@@ -1,0 +1,16 @@
+# Volcados en bruto: se registran en datos/manifest.csv, no se suben
+datos/raw/
+
+# Secretos (la sal del análisis a ciegas vive aquí)
+.env
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Herramientas
+.superpowers/
+.DS_Store

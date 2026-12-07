@@ -1,0 +1,16 @@
+Textos, tablas de resultados y gráficos de este repositorio
+© 2026 Luis Sancho
+
+Se publican bajo la licencia Creative Commons Atribución 4.0 Internacional
+(CC BY 4.0). Puedes copiarlos, redistribuirlos y adaptarlos para cualquier
+fin, también comercial, siempre que cites al autor, enlaces la licencia e
+indiques si has hecho cambios.
+
+Texto legal completo: https://creativecommons.org/licenses/by/4.0/legalcode.es
+
+Esta licencia cubre los ficheros .md, las tablas de datos/agregados/ y las
+figuras. El código (src/, tests/, scripts) se rige por la licencia MIT del
+fichero LICENSE.
+
+Los datos de terceros conservan las condiciones de su fuente, anotadas en
+datos/manifest.csv.
