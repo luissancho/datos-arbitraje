@@ -285,3 +285,5 @@ def test_cada_cambio_tiene_su_desviacion():
 - **Ramas.** El protocolo se sella en `master`; el trabajo diario va en `dev`.
 
 **8 de diciembre de 2026, sección 1 del protocolo.** Luis decidió no hacer explícitas sus simpatías ni sus vínculos. La sección 1 contiene solo su expectativa, qué la desmentiría y el compromiso de publicar los seis contrastes. El paso 4 de la tarea 7 queda cumplido con ese texto, pendiente de que Luis lo apruebe.
+
+**8 de diciembre de 2026, sección 9 del protocolo.** Decisión de Luis: el mínimo para analizar una pareja de árbitro y equipo baja de 15 a 10 partidos, y el análisis de árbitros incorpora las amarillas por falta donde existan las faltas por partido. La tabla de potencia añade los casos de 15 y 10 partidos.

@@ -153,20 +153,23 @@ Ningún hallazgo del barrido se presenta como confirmación.
 
 Exploratorio, y condicionado a que la fase 2 encuentre una fuente del árbitro de cada partido.
 
-**Test colectivo.** Para cada liga y cada medida principal: ¿varía el trato a un mismo equipo entre árbitros más de lo que produce el azar?
+**Test colectivo.** Para cada liga, con las dos medidas principales y, donde existan las faltas por partido, con las amarillas por falta: ¿varía el trato a un mismo equipo entre árbitros más de lo que produce el azar?
 
 - Estadístico: la dispersión de la anomalía media de cada pareja de árbitro y equipo con al menos 5 partidos, respecto a la media del equipo.
 - Valor p: permutando 10.000 veces los árbitros entre los partidos de un mismo equipo y temporada.
 - Corrección de Benjamini-Hochberg entre ligas y medidas.
 
-**Análisis individual.** Para cada pareja de árbitro y equipo con al menos 15 partidos, en las cinco ligas:
+**Análisis individual.** Para cada pareja de árbitro y equipo con al menos 10 partidos, en las cinco ligas:
 
+- Medidas: las dos principales y, donde existan las faltas por partido, las amarillas por falta.
 - Efecto estimado con contracción hacia cero según el tamaño de la muestra.
 - Valor p por la misma permutación.
-- Corrección de Benjamini-Hochberg, q = 0,05, sobre todas las parejas.
+- Corrección de Benjamini-Hochberg, q = 0,05, sobre todas las parejas y medidas.
 - Réplica: el efecto debe tener el mismo signo en las dos mitades de los partidos de la pareja, ordenados por fecha.
 
-Solo se destaca una pareja que supere la corrección y la réplica. Con 20 partidos solo se detectaría un efecto de casi el triple de lo esperado: este análisis señala casos extremos y no mide diferencias finas.
+Solo se destaca una pareja que supere la corrección y la réplica.
+
+Con 10 partidos, en penaltis y expulsiones solo se detectaría un aumento de entre +270 % y +748 % sobre lo esperado, y nunca un defecto, según `analisis/000-potencia-simulada/`. En esas dos medidas el análisis señala casos extremos y no mide diferencias finas. Las amarillas por falta reúnen muchos más sucesos por partido y permiten detectar desviaciones menores.
 
 **Reglas de publicación sobre árbitros.**
 

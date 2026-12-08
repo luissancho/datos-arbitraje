@@ -24,8 +24,10 @@ PARTIDOS_POR_TEMPORADA = 38
 ESCENARIOS = {
     "Hipótesis A, 17 temporadas": 17 * PARTIDOS_POR_TEMPORADA,
     "Hipótesis B, 8 temporadas": 8 * PARTIDOS_POR_TEMPORADA,
-    "Un árbitro con un equipo": 40,
-    "Un árbitro con un equipo, caso corto": 20,
+    "Un árbitro con un equipo, 40 partidos": 40,
+    "Un árbitro con un equipo, 20 partidos": 20,
+    "Un árbitro con un equipo, 15 partidos": 15,
+    "Un árbitro con un equipo, 10 partidos (mínimo del protocolo)": 10,
 }
 
 
