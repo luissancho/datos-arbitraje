@@ -1,0 +1,136 @@
+"""API-Football: la clave no se filtra, los errores no se guardan y la cobertura va sin nombres."""
+
+import json
+
+import pytest
+
+from arbitraje.fuentes.api_football import (
+    ClaveAusente,
+    LigaInesperada,
+    RespuestaConErrores,
+    clave,
+    cobertura_declarada,
+    filas_matriz,
+    resumen_temporada,
+    validar_respuesta,
+)
+from arbitraje.viabilidad import CABECERA_MATRIZ
+
+
+def _ligas(pais="Spain"):
+    cobertura = {"fixtures": {"events": True, "lineups": False, "statistics_fixtures": True,
+                              "statistics_players": False}, "standings": True}
+    antigua = {"fixtures": {"events": False, "lineups": False, "statistics_fixtures": False,
+                            "statistics_players": False}, "standings": True}
+    return {"errors": [], "response": [{
+        "league": {"id": 140, "name": "La Liga"}, "country": {"name": pais},
+        "seasons": [{"year": 2010, "coverage": antigua}, {"year": 2015, "coverage": cobertura}],
+    }]}
+
+
+def _partido(ronda, estado, arbitro):
+    return {"fixture": {"id": 1, "referee": arbitro, "status": {"short": estado}},
+            "league": {"round": ronda},
+            "teams": {"home": {"name": "Alfa"}, "away": {"name": "Beta"}}}
+
+
+def _temporada():
+    return {"errors": [], "response": [
+        _partido("Regular Season - 1", "FT", "J. Ruiz, Spain"),
+        _partido("Regular Season - 1", "FT", None),
+        _partido("Regular Season - 2", "FT", "  "),
+        _partido("Regular Season - 2", "AWD", None),
+        _partido("Relegation Round", "FT", "J. Ruiz, Spain"),
+    ]}
+
+
+def test_clave_ausente(tmp_path):
+    with pytest.raises(ClaveAusente):
+        clave({}, tmp_path / "no-existe.env")
+
+
+def test_clave_del_entorno_y_del_fichero(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("ARBITRAJE_SAL=x\nAPI_FOOTBALL_KEY='abc123'\n", encoding="utf-8")
+    assert clave({}, env) == "abc123"
+    assert clave({"API_FOOTBALL_KEY": " zzz\n"}, env) == "zzz"
+
+
+def test_respuesta_con_errores_no_vale():
+    validar_respuesta(json.dumps({"errors": [], "response": [1]}).encode())
+    with pytest.raises(RespuestaConErrores):
+        validar_respuesta(json.dumps({"errors": {"plan": "no access"}, "response": []}).encode())
+    with pytest.raises(RespuestaConErrores):
+        validar_respuesta(json.dumps({"message": "Invalid key"}).encode())
+    with pytest.raises(RespuestaConErrores):
+        validar_respuesta(b"no es json")
+
+
+def test_cobertura_declarada():
+    filas = cobertura_declarada(_ligas(), "ES1")
+    assert filas == [
+        {"liga": "ES1", "temporada": 2010, "eventos": False, "alineaciones": False, "estadisticas": False},
+        {"liga": "ES1", "temporada": 2015, "eventos": True, "alineaciones": False, "estadisticas": True},
+    ]
+
+
+def test_liga_que_no_es_la_esperada():
+    with pytest.raises(LigaInesperada):
+        cobertura_declarada(_ligas(pais="Portugal"), "ES1")
+
+
+def test_resumen_de_temporada_solo_cuenta_la_liga_regular():
+    assert resumen_temporada(_temporada()) == {"jugados": 3, "con_arbitro": 1, "otros_estados": 1}
+
+
+def test_filas_matriz_sin_nombres():
+    m = filas_matriz([("ES1", 2015, _temporada())])
+    assert ",".join(m.columns) == CABECERA_MATRIZ
+    fila = m.iloc[0]
+    assert (fila["fuente"], fila["medida"], fila["liga"], int(fila["temporada"])) == (
+        "api_football", "arbitro", "ES1", 2015)
+    assert int(fila["partidos_jugados"]) == 3 and int(fila["partidos_con_dato"]) == 1
+    assert bool(fila["apta"]) is False
+    assert "Ruiz" not in m.to_csv() and "Alfa" not in m.to_csv()
+
+
+def test_la_orden_cobertura_pide_solo_lo_que_falta_y_solo_desde_2000(tmp_path, monkeypatch, capsys):
+    from arbitraje.fuentes import api_football as modulo
+    from arbitraje.manifiesto import NoRegistrado
+
+    ligas = _ligas()
+    ligas["response"][0]["seasons"].append({"year": 1995, "coverage": {}})
+    pedidos = []
+
+    def descargar_falso(url, destino, **opciones):
+        pedidos.append((url, opciones["cabeceras"]["x-apisports-key"], opciones["tipo"]))
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        cuerpo = ligas if "/leagues" in url else _temporada()
+        opciones["validar"](json.dumps(cuerpo).encode())
+        destino.write_text(json.dumps(cuerpo), encoding="utf-8")
+
+    def verificada_falsa(fichero):
+        ruta = tmp_path / fichero
+        if not ruta.is_file():
+            raise NoRegistrado(fichero)
+        return ruta
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "api-football")
+    monkeypatch.setattr(modulo, "LIGAS_API", {"ES1": 140})
+    monkeypatch.setattr(modulo, "descargar", descargar_falso)
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("API_FOOTBALL_KEY", "clave-de-prueba")
+
+    assert modulo.main(["cobertura"]) == 0
+    assert [u for u, _, _ in pedidos] == [
+        "https://v3.football.api-sports.io/leagues?id=140",
+        "https://v3.football.api-sports.io/fixtures?league=140&season=2010",
+        "https://v3.football.api-sports.io/fixtures?league=140&season=2015",
+    ]
+    assert {c for _, c, _ in pedidos} == {"clave-de-prueba"} and {t for _, _, t in pedidos} == {"json"}
+    assert modulo.main(["cobertura"]) == 0
+    assert len(pedidos) == 3
+    assert "clave-de-prueba" not in capsys.readouterr().out
+    m = modulo.matriz_desde_bruto()
+    assert list(m["temporada"]) == [2010, 2015] and set(m["liga"]) == {"ES1"}

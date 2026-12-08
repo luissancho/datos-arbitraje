@@ -204,3 +204,42 @@ def test_permitido_por_robots():
     assert permitido_por_robots("https://ejemplo.test/datos/a.csv", robots) is False
     assert permitido_por_robots("https://ejemplo.test/libre/a.csv", robots) is True
     assert permitido_por_robots("https://ejemplo.test/datos/a.csv", "") is True
+
+
+def test_cabeceras_se_envian_y_no_se_anotan(repo):
+    class RedConCabeceras(Red):
+        def __call__(self, peticion, timeout=None):
+            self.ultima = dict(peticion.header_items())
+            return super().__call__(peticion, timeout)
+
+    red = RedConCabeceras({ROBOTS: Respuesta(404), URL: Respuesta(200, CSV_BUENO)})
+    descargar(
+        URL, repo["destino"], fuente="prueba", licencia="libre", tipo="csv",
+        cabeceras={"x-clave": "secreto-123"}, abrir=red, dormir=repo["dormir"],
+        manifiesto=repo["manifiesto"], fuentes=repo["fuentes"], raiz=repo["raiz"],
+    )
+    assert "secreto-123" in red.ultima.values()
+    assert "secreto-123" not in repo["manifiesto"].read_text(encoding="utf-8")
+
+
+def test_validar_rechaza_y_no_guarda(repo):
+    def validar(cuerpo):
+        raise ValueError("respuesta con errores")
+
+    red = Red({ROBOTS: Respuesta(404), URL: Respuesta(200, CSV_BUENO)})
+    with pytest.raises(ValueError):
+        descargar(
+            URL, repo["destino"], fuente="prueba", licencia="libre", tipo="csv",
+            validar=validar, abrir=red, dormir=repo["dormir"],
+            manifiesto=repo["manifiesto"], fuentes=repo["fuentes"], raiz=repo["raiz"],
+        )
+    assert not repo["destino"].exists()
+    assert _sin_anotar(repo)
+
+
+def test_fuente_sin_robots_no_pide_robots_txt(repo):
+    with repo["fuentes"].open("a", encoding="utf-8") as f:
+        f.write("api,https://ejemplo.test,https://ejemplo.test/t,2026-12-08,no aplica,licenciado,permitido con condiciones,\n")
+    red = Red({URL: Respuesta(200, b'{"response": []}')})
+    _descargar(repo, red, fuente="api", tipo="json")
+    assert red.veces(ROBOTS) == 0 and red.veces(URL) == 1

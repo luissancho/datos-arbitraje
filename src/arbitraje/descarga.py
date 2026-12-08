@@ -26,6 +26,7 @@ from arbitraje.manifiesto import (
     fuente_autorizada,
     huella,
     registrar,
+    sin_robots,
 )
 
 AGENTE = "datos-arbitraje/0.1 (+https://github.com/luissancho/datos-arbitraje)"
@@ -84,7 +85,11 @@ def permitido_por_robots(url: str, robots_txt: str, agente: str = AGENTE) -> boo
 
 
 def _pedir(
-    url: str, pausa: float, abrir: Callable, dormir: Callable[[float], None]
+    url: str,
+    pausa: float,
+    abrir: Callable,
+    dormir: Callable[[float], None],
+    cabeceras: Mapping[str, str] | None = None,
 ) -> tuple[int, Mapping[str, str], bytes]:
     """Una sola petición, espaciada respecto a la anterior al mismo servidor."""
     servidor = urlsplit(url).netloc
@@ -93,7 +98,7 @@ def _pedir(
         falta = pausa - (time.monotonic() - anterior)
         if falta > 0:
             dormir(falta)
-    peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE})
+    peticion = urllib.request.Request(url, headers={**(cabeceras or {}), "User-Agent": AGENTE})
     try:
         with abrir(peticion, timeout=ESPERA_MAXIMA_S) as respuesta:
             estado, cabeceras, cuerpo = respuesta.status, respuesta.headers, respuesta.read()
@@ -131,6 +136,8 @@ def descargar(
     licencia: str,
     tipo: Literal["csv", "json", "html", "binario"],
     notas: str = "",
+    cabeceras: Mapping[str, str] | None = None,
+    validar: Callable[[bytes], None] | None = None,
     pausa: float = PAUSA_MINIMA_S,
     abrir: Callable = urllib.request.urlopen,
     dormir: Callable[[float], None] = time.sleep,
@@ -141,16 +148,19 @@ def descargar(
     """Descarga una URL a `destino`, la anota en el manifiesto y devuelve su fila.
 
     Hace un único intento. Si algo no cuadra no deja ningún fichero ni anota nada.
+    `cabeceras` solo viajan en la petición del fichero (la clave de una API) y no
+    se anotan en ningún sitio. `validar` recibe el cuerpo y lanza si no vale.
     """
     if not fuente_autorizada(fuente, fuentes):
         raise FuenteNoAutorizada(fuente)
 
-    robots = _robots_del_servidor(url, pausa, abrir, dormir)
-    if robots is not None and not permitido_por_robots(url, robots):
-        raise NoPermitidoPorRobots(url)
+    if not sin_robots(fuente, fuentes):
+        robots = _robots_del_servidor(url, pausa, abrir, dormir)
+        if robots is not None and not permitido_por_robots(url, robots):
+            raise NoPermitidoPorRobots(url)
 
-    estado, cabeceras, cuerpo = _pedir(url, pausa, abrir, dormir)
-    if parece_barrera(estado, cabeceras, cuerpo):
+    estado, recibidas, cuerpo = _pedir(url, pausa, abrir, dormir, cabeceras)
+    if parece_barrera(estado, recibidas, cuerpo):
         raise BarreraDetectada(f"{url}: estado {estado}")
     if estado != 200:
         raise ContenidoInesperado(f"{url}: estado {estado}")
@@ -158,6 +168,8 @@ def descargar(
         raise ContenidoInesperado(f"{url}: respuesta vacía")
     if tipo != "html" and _es_html(cuerpo):
         raise ContenidoInesperado(f"{url}: llegó HTML y se esperaba {tipo}")
+    if validar is not None:
+        validar(cuerpo)
 
     destino.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporal = tempfile.mkstemp(dir=destino.parent, prefix=".descarga-")

@@ -70,6 +70,11 @@ def fuente_autorizada(fuente: str, fuentes: Path = FUENTES) -> bool:
     )
 
 
+def sin_robots(fuente: str, fuentes: Path = FUENTES) -> bool:
+    """Si el registro dice que a esa fuente no le aplica robots.txt (API o fichero bajo licencia)."""
+    return any(f["fuente"] == fuente and f["robots"] == "no aplica" for f in _leer(fuentes))
+
+
 def _relativo(ruta: Path, raiz: Path) -> str:
     return ruta.resolve().relative_to(raiz.resolve()).as_posix()
 
