@@ -75,3 +75,40 @@ def matriz(
         parte.insert(0, "fuente", fuente)
         partes.append(parte)
     return pd.concat(partes, ignore_index=True)[CABECERA_MATRIZ.split(",")]
+
+
+def resumir(tabla: pd.DataFrame) -> pd.DataFrame:
+    """Por fuente, medida y liga: primera y última temporada apta, cuántas lo son y los huecos.
+
+    Un hueco es una temporada no apta entre la primera y la última apta.
+    """
+    filas = []
+    for (fuente, medida, liga), grupo in tabla.groupby(["fuente", "medida", "liga"], sort=True):
+        aptas = sorted(int(t) for t in grupo.loc[grupo["apta"].astype(bool), "temporada"])
+        todas = sorted(int(t) for t in grupo["temporada"])
+        huecos = [t for t in todas if aptas and aptas[0] < t < aptas[-1] and t not in aptas]
+        filas.append(
+            {
+                "fuente": fuente,
+                "medida": medida,
+                "liga": liga,
+                "primera_apta": aptas[0] if aptas else pd.NA,
+                "ultima_apta": aptas[-1] if aptas else pd.NA,
+                "aptas": len(aptas),
+                "no_aptas": len(todas) - len(aptas),
+                "huecos": " ".join(str(t) for t in huecos),
+            }
+        )
+    return pd.DataFrame(
+        filas,
+        columns=[
+            "fuente",
+            "medida",
+            "liga",
+            "primera_apta",
+            "ultima_apta",
+            "aptas",
+            "no_aptas",
+            "huecos",
+        ],
+    )

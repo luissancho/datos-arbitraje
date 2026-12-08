@@ -114,3 +114,25 @@ def test_tablas_publicadas_sin_nombres():
     for ruta in rutas:
         texto = ruta.read_text(encoding="utf-8").lower()
         assert not any(n in texto for n in nombres), ruta.name
+
+
+def test_resumir_da_el_tramo_apto_de_cada_fuente_medida_y_liga():
+    from arbitraje.viabilidad import resumir
+
+    filas = [
+        ("f", "arbitro", "ES1", 2000, 380, 0, 0.0, False),
+        ("f", "arbitro", "ES1", 2001, 380, 380, 1.0, True),
+        ("f", "arbitro", "ES1", 2002, 380, 100, 0.2632, False),
+        ("f", "arbitro", "ES1", 2003, 380, 379, 0.9974, True),
+        ("f", "faltas", "ES1", 2000, 380, 0, 0.0, False),
+        ("g", "arbitro", "EN1", 2010, 380, 380, 1.0, True),
+    ]
+    r = resumir(pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(",")))
+    assert list(r.columns) == [
+        "fuente", "medida", "liga", "primera_apta", "ultima_apta", "aptas", "no_aptas", "huecos"]
+    uno = r[(r["fuente"] == "f") & (r["medida"] == "arbitro")].iloc[0]
+    assert (int(uno["primera_apta"]), int(uno["ultima_apta"])) == (2001, 2003)
+    assert (int(uno["aptas"]), int(uno["no_aptas"])) == (2, 2)
+    assert uno["huecos"] == "2002"
+    nada = r[(r["fuente"] == "f") & (r["medida"] == "faltas")].iloc[0]
+    assert pd.isna(nada["primera_apta"]) and int(nada["aptas"]) == 0 and nada["huecos"] == ""
