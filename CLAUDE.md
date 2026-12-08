@@ -19,7 +19,7 @@ Actualiza esta sección al cerrar cada sesión de trabajo.
 4. **Todo número sale de código versionado** en este repositorio. Nunca de cálculo mental ni de memoria.
 5. **Toda cifra lleva** su denominador, sus comparables y su probabilidad corregida por comparaciones múltiples.
 6. **No atribuir intención.** La lista de palabras vetadas está en `arbitraje.VOCABULARIO_VETADO`. La causa judicial sigue abierta y rige la presunción de inocencia. Una anomalía estadística no prueba corrupción.
-7. **Lo incómodo, primero.** Si un resultado contradice la expectativa declarada de Luis, se dice lo primero y sin rodeos. Los nulos se publican igual que los positivos.
+7. **Lo incómodo, primero.** El trabajo nace de la sospecha de un trato favorable al Barcelona. Todo resultado que no la respalde, sea nulo, contrario o no concluyente, se dice lo primero y sin rodeos. Los nulos se publican igual que los positivos.
 8. **Antes de publicar,** skill `auditoria-anomalia`. Para redactar el hilo, skill `hilo-arbitraje`.
 9. **Fuentes.** No se sortean barreras contra robots ni condiciones de uso. Cada descarga se anota en `datos/manifest.csv` con fecha y huella. Los volcados en bruto de fuentes restrictivas no se suben.
 10. **Nada sale sin permiso.** `git push`, etiquetas y publicaciones requieren el visto bueno expreso de Luis cada vez. Los tuits los publica él.
@@ -34,7 +34,7 @@ Actualiza esta sección al cerrar cada sesión de trabajo.
 
 Contraste bilateral, α = 0,05. Solo liga; fuera copas, competiciones europeas y la temporada en curso.
 
-**Expectativa declarada de Luis:** anomalías favorables al Barcelona en A; en B, un sesgo muy reducido pero todavía medible; en C, concentrado en los árbitros de la época anterior. Es una hipótesis que se contrasta, no un punto de partida.
+**Pregunta que motiva el trabajo:** si hubo anomalías favorables al Barcelona entre 2001 y 2018, y si desde 2018 queda algún sesgo medible, concentrado o no en los árbitros que ya estaban en Primera entonces. Es una pregunta que se contrasta, no un punto de partida.
 
 ## Fases
 

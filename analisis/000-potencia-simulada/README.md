@@ -34,7 +34,7 @@ Para reproducirla: `python analisis/000-potencia-simulada/tabla.py`. Una prueba 
 ## Lectura
 
 - **Hipótesis A.** Con 17 temporadas se detectan aumentos de entre una cuarta parte y la mitad sobre lo esperado, según la medida. Un efecto menor que ese pasaría inadvertido.
-- **Hipótesis B.** Con 8 temporadas hace falta un efecto bastante mayor. Un sesgo "muy reducido" tras 2018, que es lo que Luis espera, queda con toda probabilidad por debajo de lo detectable. Si B sale nula, no se podrá distinguir entre "no hay sesgo" y "hay un sesgo pequeño".
+- **Hipótesis B.** Con 8 temporadas hace falta un efecto bastante mayor. Un sesgo pequeño tras 2018 queda con toda probabilidad por debajo de lo detectable. Si B sale nula, no se podrá distinguir entre "no hay sesgo" y "hay un sesgo pequeño".
 - **Hipótesis C.** Reparte los partidos de B en dos grupos, así que su potencia es menor todavía que la de B.
 - **Árbitros individuales.** Con 40 partidos de un árbitro con un mismo equipo solo se detectaría que los sucesos se duplican o más. Con 20, que casi se triplican o más. A dos partidos por temporada, casi ningún árbitro llega a 40. El análisis individual solo puede señalar casos extremos; la potencia está en el test colectivo.
 
@@ -55,5 +55,5 @@ La tabla se rehará con las tasas reales en la fase 3, a ciegas y antes del desv
 Suficiente para redactar el protocolo. Consecuencias que el protocolo debe recoger:
 
 1. Declarar, por hipótesis, el efecto mínimo detectable, y que un resultado nulo por debajo de él no demuestra ausencia de efecto.
-2. Tratar la expectativa de un sesgo "reducido pero presente" en B como probablemente no contrastable con estos datos, salvo que el efecto sea grande.
+2. Tratar un sesgo pequeño en B como probablemente no contrastable con estos datos, salvo que el efecto sea grande.
 3. Presentar el análisis de árbitros individuales como búsqueda de casos extremos, no como medida fina.

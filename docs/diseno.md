@@ -1,10 +1,12 @@
 # Diseño del proyecto: anomalías arbitrales en las grandes ligas europeas
 
-Fecha: 7 de diciembre de 2026 · Versión 2 · Estado: **aprobado por Luis el 7 de diciembre de 2026**
+Fecha: 7 de diciembre de 2026 · Versión 2.1 · Estado: **aprobado por Luis el 7 de diciembre de 2026**
 
 Este documento describe qué se va a construir y por qué. No es el protocolo prerregistrado: el protocolo es el primer entregable y se sella antes de calcular ningún resultado.
 
 Las decisiones marcadas **(Luis)** las tomó él en la conversación. Las marcadas **(propuesta)** son mías y están abiertas a corrección.
+
+**Cambios de la versión 2.1 (8 de diciembre de 2026):** la sección 2 se formula como pregunta de trabajo y no como expectativa del autor, y el repositorio tiene nombre.
 
 **Cambios de la versión 2:** entran los árbitros como objeto de análisis, se añaden las hipótesis de persistencia tras 2018 y el nombre del repositorio es `datos-arbitraje`.
 
@@ -12,7 +14,7 @@ Las decisiones marcadas **(Luis)** las tomó él en la conversación. Las marcad
 
 Investigar con datos públicos si el arbitraje en España durante el siglo XXI muestra anomalías estadísticas, con el caso Negreira como motivo, y situarlas en el contexto de las cinco grandes ligas europeas. Lo que no se explique por azar se publica en X, junto con lo que sí se explique. **(Luis)**
 
-## 2. Hipótesis y postura del autor
+## 2. Hipótesis
 
 Tres hipótesis nulas, las tres prerregistradas:
 
@@ -22,8 +24,8 @@ Tres hipótesis nulas, las tres prerregistradas:
 | **B. Persistencia** | Lo mismo, después de los pagos | 2018/19–2025/26 |
 | **C. Mecanismo** | Tras 2018, el trato al Barcelona no difiere entre los partidos con árbitros en activo antes de 2018 (campo o VAR) y los partidos con árbitros llegados después | 2018/19–2025/26 |
 
-- **Expectativa declarada de Luis:** anomalías favorables al Barcelona en A; en B, un sesgo muy reducido pero todavía medible; en C, que ese resto se concentre en los árbitros de la época anterior. Se publica en el protocolo. El 8 de diciembre de 2026 Luis decidió no incluir una declaración de simpatías ni de vínculos. **(Luis)**
-- **Qué contradiría esa expectativa.** "Reducido pero presente" encaja con casi cualquier resultado, así que el protocolo fija de antemano qué la desmiente: un efecto en B compatible con cero y ninguna diferencia en C. **(propuesta)**
+- **Pregunta que motiva el trabajo:** si hubo anomalías favorables al Barcelona en A, si en B queda algún sesgo medible y si en C se concentra o no en los árbitros de la época anterior. **(Luis)**
+- **Qué indicaría que no hay persistencia.** Un efecto en B compatible con cero y ninguna diferencia en C, dentro de lo que los datos permiten detectar. **(propuesta)**
 - **Contraste bilateral.** Se mide trato distinto en cualquier dirección. **(propuesta, a confirmar)**
 - **Lo que un resultado significa.** Rechazar una hipótesis nula indica un trato distinto del esperable, no que los pagos lo causaran. No rechazarla no demuestra que no hubiera trato de favor: por eso se calcula antes qué tamaño de efecto es detectable.
 
