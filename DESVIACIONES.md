@@ -13,4 +13,4 @@ Todo cambio en `PROTOCOLO.md` posterior al sellado se anota aquí antes de aplic
 
 Cada desviación añade una línea a `PROTOCOLO.sha256`. Una prueba automática comprueba que ambos ficheros cuadran.
 
-Todavía no hay desviaciones: el protocolo no está sellado.
+Protocolo v1.0 sellado el 8 de diciembre de 2026. Todavía no hay desviaciones.
