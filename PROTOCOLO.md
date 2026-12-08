@@ -6,11 +6,13 @@ Este documento fija qué se va a contrastar, con qué datos, con qué método y 
 
 ## 1. Declaración del autor
 
-Antes de empezar espero encontrar anomalías favorables al FC Barcelona entre 2001 y 2018, y un sesgo mucho menor pero todavía medible desde 2018, concentrado en los árbitros que ya estaban en Primera entonces.
+Este es un trabajo científico y se somete al método científico. La hipótesis se fija antes de mirar los datos, el contraste está diseñado para poder desmentirla y el resultado se publica salga como salga.
 
-Daré esa expectativa por desmentida si el efecto desde 2018 es compatible con cero y no hay diferencia entre árbitros veteranos y nuevos. Si el contraste de 2001 a 2018 no rechaza la hipótesis nula, diré que los datos no la avalan.
+Todo está a la vista. El código, los cálculos y las tablas de resultados están en este repositorio, y cada publicación enlaza la versión exacta que la respalda. Los datos de terceros que no pueden redistribuirse se identifican por su origen y su huella, de modo que cualquiera puede descargarlos y repetir el análisis. Sin trampa ni cartón.
 
-Publicaré el resultado de los seis contrastes de este protocolo, sea cual sea.
+Mi hipótesis de trabajo es que hubo anomalías favorables al FC Barcelona entre 2001 y 2018, y que desde 2018 queda un sesgo mucho menor pero todavía medible, concentrado en los árbitros que ya estaban en Primera entonces. La daré por desmentida si el efecto desde 2018 es compatible con cero y no hay diferencia entre árbitros veteranos y nuevos. Si el contraste de 2001 a 2018 no rechaza la hipótesis nula, diré que los datos no la avalan.
+
+Quien encuentre un error en el método o en los datos puede señalarlo en el propio repositorio. Si lo es, se corrige y se anota.
 
 ## 2. Hechos de partida
 
@@ -38,7 +40,7 @@ Tres hipótesis nulas. Todas se refieren a partidos de Liga.
 
 **Contrastes primarios.** Seis: cada hipótesis con las dos medidas principales de la sección 5. Todos bilaterales, con α = 0,05 y corrección de Holm sobre los seis.
 
-**Qué desmentiría la expectativa del autor.** Un efecto en B compatible con cero junto con ninguna diferencia en C.
+**Qué desmentiría la hipótesis de trabajo del autor.** Un efecto en B compatible con cero junto con ninguna diferencia en C.
 
 **Qué puede detectarse.** Según `analisis/000-potencia-simulada/`, que es una cota optimista:
 
