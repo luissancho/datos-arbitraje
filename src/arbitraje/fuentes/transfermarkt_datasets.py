@@ -13,14 +13,37 @@ import gzip
 from collections import Counter
 from pathlib import Path
 
+import pandas as pd
+
 from arbitraje.descarga import descargar
+from arbitraje.esquema import (
+    TEMPORADA_MAX,
+    TEMPORADA_MIN,
+    TEMPORADAS_INCOMPLETAS,
+    equipos_esperados,
+)
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
+from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta
 
 FUENTE = "transfermarkt_datasets"
 LICENCIA = "CC0-1.0 declarada por el autor del volcado; datos de origen: Transfermarkt"
 BASE = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data"
 BRUTO = RAIZ / "datos" / "raw" / "transfermarkt-datasets"
 TABLAS = ("competitions", "games", "game_events")
+PAISES = {"Spain": "ES1", "England": "EN1", "Germany": "DE1", "Italy": "IT1", "France": "FR1"}
+TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "volcado_temporadas.csv"
+CATEGORIAS = ("goles_penalti", "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas")
+_PLURAL = {
+    "gol_penalti": "goles_penalti",
+    "penalti_fallado": "penaltis_fallados",
+    "roja": "rojas",
+    "segunda_amarilla": "segundas_amarillas",
+    "amarilla": "amarillas",
+}
+
+
+class VolcadoInesperado(Exception):
+    """El volcado no tiene la forma esperada."""
 
 
 def objetivos() -> list[tuple[str, Path]]:
@@ -41,6 +64,117 @@ def tipos_de_evento(ruta: Path) -> dict[str, int]:
         for fila in csv.DictReader(f):
             cuenta[fila["type"]] += 1
     return dict(cuenta)
+
+
+def ligas_del_volcado(competitions: pd.DataFrame) -> dict[str, str]:
+    """Identificador de competición del volcado para cada una de las cinco ligas."""
+    primeras = competitions[
+        (competitions["sub_type"] == "first_tier") & competitions["country_name"].isin(PAISES)
+    ]
+    if sorted(primeras["country_name"]) != sorted(PAISES):
+        raise VolcadoInesperado(f"primeras divisiones halladas: {sorted(primeras['country_name'])}")
+    return {
+        fila.competition_id: PAISES[fila.country_name] for fila in primeras.itertuples(index=False)
+    }
+
+
+def clasificar(tipo: str, descripcion: str | None) -> str | None:
+    """Categoría de un evento según su tipo y su descripción, o None si no interesa."""
+    texto = descripcion.lower() if isinstance(descripcion, str) else ""
+    if tipo == "Goals":
+        if "penalty" in texto and ("miss" in texto or "saved" in texto):
+            return "penalti_fallado"
+        return "gol_penalti" if "penalty" in texto else None
+    if tipo == "Cards":
+        if "second yellow" in texto:
+            return "segunda_amarilla"
+        if "red card" in texto:
+            return "roja"
+        return "amarilla" if "yellow card" in texto else None
+    return None
+
+
+def resumen_por_temporada(
+    games: pd.DataFrame, events: pd.DataFrame, competitions: pd.DataFrame
+) -> pd.DataFrame:
+    """Por liga y temporada: partidos, cuántos traen árbitro y eventos, y recuentos por categoría."""
+    ligas = ligas_del_volcado(competitions)
+    partidos = games[games["competition_id"].isin(ligas)].copy()
+    partidos["liga"] = partidos["competition_id"].map(ligas)
+    partidos["temporada"] = partidos["season"].astype(int)
+    partidos = partidos[partidos["temporada"].between(TEMPORADA_MIN, TEMPORADA_MAX)]
+    partidos["con_arbitro"] = partidos["referee"].fillna("").astype(str).str.strip() != ""
+
+    de_liga = events[events["game_id"].isin(partidos["game_id"])].copy()
+    de_liga["categoria"] = [
+        clasificar(t, d) for t, d in zip(de_liga["type"], de_liga["description"], strict=True)
+    ]
+    partidos["con_eventos"] = partidos["game_id"].isin(de_liga["game_id"])
+    clave = partidos.set_index("game_id")[["liga", "temporada"]]
+    de_liga = de_liga.join(clave, on="game_id")
+
+    filas = []
+    for (liga, temporada), grupo in partidos.groupby(["liga", "temporada"], sort=True):
+        suyos = de_liga[(de_liga["liga"] == liga) & (de_liga["temporada"] == temporada)]
+        cuenta = suyos["categoria"].map(_PLURAL).value_counts()
+        n = equipos_esperados(liga, int(temporada))
+        fila = {
+            "liga": liga,
+            "temporada": int(temporada),
+            "partidos": len(grupo),
+            "esperados": n * (n - 1),
+            "con_arbitro": int(grupo["con_arbitro"].sum()),
+            "con_eventos": int(grupo["con_eventos"].sum()),
+        }
+        fila.update({c: int(cuenta.get(c, 0)) for c in CATEGORIAS})
+        tarjetas = suyos[suyos["type"] == "Cards"]
+        fila["sin_clasificar"] = int(tarjetas["categoria"].isna().sum())
+        filas.append(fila)
+    return pd.DataFrame(filas)
+
+
+def filas_matriz(resumen: pd.DataFrame) -> pd.DataFrame:
+    """Filas de `matriz.csv`. Un partido sin ningún evento cuenta como sin dato de eventos."""
+    filas = []
+    for r in resumen.itertuples(index=False):
+        incompleta = (r.liga, r.temporada) in TEMPORADAS_INCOMPLETAS
+        jugados = r.partidos if incompleta else r.esperados
+        medidas = {
+            "arbitro": r.con_arbitro,
+            "expulsiones": r.con_eventos,
+            "penaltis_favor": r.con_eventos,
+            "penaltis_fallados": r.con_eventos if r.penaltis_fallados > 0 else 0,
+        }
+        for medida, con_dato in medidas.items():
+            filas.append(
+                {
+                    "fuente": FUENTE,
+                    "medida": medida,
+                    "liga": r.liga,
+                    "temporada": r.temporada,
+                    "partidos_jugados": jugados,
+                    "partidos_con_dato": con_dato,
+                    "cobertura": round(con_dato / jugados, 4) if jugados else 0.0,
+                    "apta": es_apta(con_dato, jugados),
+                }
+            )
+    return pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(","))
+
+
+def resumen_desde_bruto() -> pd.DataFrame:
+    """El resumen por temporada, leído de las tablas anotadas en el manifiesto."""
+    games = pd.read_csv(
+        verificada("games"), usecols=["game_id", "competition_id", "season", "referee"]
+    )
+    events = pd.read_csv(verificada("game_events"), usecols=["game_id", "type", "description"])
+    return resumen_por_temporada(games, events, pd.read_csv(verificada("competitions")))
+
+
+def matriz_desde_bruto() -> pd.DataFrame:
+    try:
+        return filas_matriz(resumen_desde_bruto())
+    except NoRegistrado:
+        return pd.DataFrame(columns=CABECERA_MATRIZ.split(","))
 
 
 def verificada(tabla: str) -> Path:
@@ -68,11 +202,18 @@ def _esquema() -> int:
     return 0
 
 
+def _resumen() -> int:
+    resumen = resumen_desde_bruto()
+    resumen.to_csv(TEMPORADAS_CSV, index=False, lineterminator="\n")
+    print(f"{len(resumen)} filas en {TEMPORADAS_CSV.name}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Volcado abierto de Transfermarkt")
-    analizador.add_argument("orden", choices=("descargar", "esquema"))
+    analizador.add_argument("orden", choices=("descargar", "esquema", "resumen"))
     orden = analizador.parse_args(argv).orden
-    return {"descargar": _descargar, "esquema": _esquema}[orden]()
+    return {"descargar": _descargar, "esquema": _esquema, "resumen": _resumen}[orden]()
 
 
 if __name__ == "__main__":
