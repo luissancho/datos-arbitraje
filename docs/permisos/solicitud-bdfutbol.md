@@ -1,22 +1,18 @@
 # Solicitud a BDFutbol
 
-Borrador. Lo envía Luis desde su correo, si quiere. La respuesta se archiva en esta carpeta.
+Borrador del 9 de diciembre de 2026. Lo envía Luis desde su correo. La respuesta se archiva en esta carpeta.
 
-**Asunto:** Uso de datos de BDFutbol en una investigación estadística abierta
+**Asunto:** Consulta sobre una descarga única para una investigación estadística abierta
 
 Hola:
 
-Me llamo Luis Sancho y llevo una investigación estadística abierta sobre el arbitraje en las cinco grandes ligas europeas desde 2000/01. El método está prerregistrado y es público: https://github.com/luissancho/datos-arbitraje
+Me llamo Luis Sancho y llevo una investigación estadística abierta y sin fin comercial sobre el arbitraje en las cinco grandes ligas europeas desde 2000/01. Parte del caso Negreira: contrasta si las decisiones arbitrales en los partidos de Liga del FC Barcelona difieren de lo esperable, y publica todos los resultados, salgan como salgan. Una anomalía estadística no probaría ninguna irregularidad, y el trabajo lo dice. El método está prerregistrado y es público: https://github.com/luissancho/datos-arbitraje
 
-No tiene fin comercial. Solo publicaré resultados agregados y el código; no redistribuiré sus datos en bruto, y citaré la fuente en cada publicación.
+He leído en su `llms.txt` que el acceso automatizado solo se permite con el plan Gold de su API, y no he descargado nada de la web. Ese plan, a 250 euros al mes, queda fuera de mi alcance para un proyecto personal.
 
-Necesito, para cada partido de Primera División desde 2000/01: el árbitro, los penaltis señalados a cada equipo (marcados y fallados) y las expulsiones. He leído en su `llms.txt` que el acceso automatizado solo se permite con el plan Gold de su API, y no he descargado nada de la web.
+Por eso les pregunto si autorizarían una descarga única, al ritmo que ustedes indiquen, de tres datos por partido de Primera División desde 2000/01: el árbitro, los penaltis señalados a cada equipo (marcados y fallados) y las expulsiones. O si tienen alguna modalidad para investigación o de pago único.
 
-Tres preguntas:
-
-1. ¿La API Gold incluye esos datos por partido y desde qué temporada?
-2. ¿Cuál es su precio y permite publicar estadísticas agregadas obtenidas con ella?
-3. Si la API no los incluye, ¿autorizarían una descarga única, al ritmo que ustedes indiquen?
+La recogida la haría un script que escribo con ayuda de un asistente de IA (Claude). Los datos se guardarían en mi ordenador y se usarían solo para este análisis, no para entrenar ningún modelo. Publicaría únicamente resultados agregados y el código, nunca sus datos en bruto, y citaría BDFutbol como fuente en cada publicación.
 
 Gracias por su tiempo.
 

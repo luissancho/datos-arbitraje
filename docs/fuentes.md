@@ -48,13 +48,13 @@ Los descargó Luis con su cuenta el 8 de diciembre de 2026, después de aceptar 
 | Conjunto | Licencia en su ficha | Qué trae | Qué se hizo |
 |---|---|---|---|
 | [European Soccer Database](https://www.kaggle.com/hugomathien/soccer) | Open Data | 2008/09 a 2015/16. Penaltis marcados, fallados y repetidos; tarjetas por tipo. Sin árbitro | Se usa |
-| [Football Events](https://www.kaggle.com/secareanualin/football-events) | No declara ninguna | 2011/12 a 2015/16 completos y media temporada 2016/17. Penalti señalado como evento propio. Sin árbitro | Se usa solo como segunda fuente, para cotejar |
+| [Football Events](https://www.kaggle.com/secareanualin/football-events) | No declara ninguna | 2011/12 a 2015/16 completos y media temporada 2016/17. Penalti señalado como evento propio. Sin árbitro | Se usa |
 | football-data-top-5-european-leagues | Sin comprobar | football-data.co.uk reempaquetado: mismas columnas, sin penaltis | Descartado por redundante y borrado del disco el 8 de diciembre |
 | [player-scores](https://www.kaggle.com/datasets/davidcariboo/player-scores) | Sin comprobar | Copia del volcado `dcaribou/transfermarkt-datasets`. Sus tablas de competiciones, partidos y eventos son idénticas byte a byte a las descargadas del origen | Descartado por redundante y borrado del disco el 8 de diciembre |
 
 Las filas del manifiesto de los dos conjuntos borrados se conservan: el manifiesto solo crece. Sus ficheros ya no están y ningún código los lee.
 
-Football Events no tiene licencia declarada. Por eso no se toma como fuente principal de nada, no se publica nada suyo a nivel de partido y, donde resulte ser la única fuente de un dato, se dirá.
+Football Events no declara licencia en su ficha. Luis decidió el 8 de diciembre de 2026 tratarlo como datos de uso libre, igual que los demás volcados de terceros. Que una ficha no declare licencia no equivale a que su autor conceda permiso; queda dicho aquí para que quien lea sepa en qué se apoya ese uso. Su bruto no se redistribuye, como el de ninguna fuente.
 
 ### Equivalencias de equipos decididas a mano
 
