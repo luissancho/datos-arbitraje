@@ -25,4 +25,25 @@ Hechas antes de sellar el protocolo, para saber qué existía. "Comprobado" sign
 
 ## Condiciones de uso
 
-Pendiente. Se rellena en la tarea 3 del plan 2, fuente a fuente, con la cláusula que decide y su enlace.
+Leídas el 8 de diciembre de 2026 con el lector web de Claude, sin descargar ningún dato de partidos. Donde el lector no pudo abrir una página se dice, y esa fuente no se da por permitida. La regla, fijada en el plan 2 antes de leer nada: si las condiciones callan sobre el uso automatizado o lo prohíben, el veredicto es `no permitido` y la vía es pedir permiso.
+
+| Fuente | Qué decide | Veredicto |
+|---|---|---|
+| football-data.co.uk | Su [robots.txt](https://www.football-data.co.uk/robots.txt) deja pasar a cualquier agente genérico y excluye por nombre a una docena de rastreadores de IA, entre ellos los de Anthropic. Su [aviso legal](https://www.football-data.co.uk/disclaimer.php) solo habla de apuestas | Permitido con condiciones |
+| Volcado `dcaribou/transfermarkt-datasets` | El [repositorio](https://github.com/dcaribou/transfermarkt-datasets) declara licencia CC0-1.0 y no menciona permiso de Transfermarkt. La página no dice desde qué temporada cubre ni nombra una columna de árbitro | No permitido, a decidir por Luis |
+| worldfootball.net | Su robots.txt rechazó al lector de Claude. No se localizaron condiciones de uso. Declara detalle de partido completo de España desde 1928, Inglaterra desde 1888/89, Alemania desde 1963 e Italia desde 1929, y de Francia desde 1961/62 | No permitido; pedir permiso |
+| BDFutbol | Su [llms.txt](https://www.bdfutbol.com/llms.txt) dice que el acceso automatizado de agentes de IA no está permitido por defecto ni lo está construir conjuntos de datos, y señala como vía autorizada su API de pago, plan Gold | No permitido por la web; API de pago por consultar |
+| API-Football | Sus [condiciones](https://www.api-football.com/terms) prohíben revender los datos. El plan gratuito da solo las temporadas de hace cuatro a dos años; el histórico es de pago | Permitido con condiciones |
+| Sportmonks | [Condiciones](https://www.sportmonks.com/terms-of-service/) de suscripción. El histórico de más de tres temporadas es un complemento de pago y el plan mayor anuncia hasta 14 años | Permitido con condiciones; no alcanza 2000/01 |
+| FBref | Su [política de datos](https://www.sports-reference.com/data_use.html) considera el rastreo contrario a sus condiciones y prohíbe usar su contenido para instruir modelos de IA; el [límite](https://www.sports-reference.com/bot-traffic.html) es de diez peticiones por minuto | No permitido |
+| Understat | Sin condiciones localizadas; su robots.txt devolvía un aviso de mantenimiento | No permitido; pedir permiso |
+| Conjuntos de Kaggle | European Soccer Database: 2008 a 2016, licencia ODbL. Volcado de terceros con cuenta obligatoria | No permitido, a decidir por Luis |
+| Webs oficiales | El aviso legal de la Bundesliga reserva la reproducción en bases de datos y las condiciones de la DFB prohíben el rastreo. Las de LaLiga quedan por leer enteras | No permitido para extraer; sí para consultar un acta a mano |
+| Transfermarkt | Verificación humana el 7 de diciembre. El lector de Claude no accede al sitio y sus condiciones están sin leer | No permitido; pedir permiso |
+
+### Lo que esto cambia
+
+- **Las comprobaciones del 7 de diciembre** se hicieron desde el entorno de Claude sin haber leído antes ningún robots.txt. No se guardó ningún dato. Desde hoy no se pide nada a football-data.co.uk ni a worldfootball.net con las herramientas de Claude.
+- **football-data.co.uk** admite scripts genéricos, pero no a los agentes de Anthropic. La descarga se hace con el script del proyecto, en el Mac de Luis, con el agente declarado, y la lanza Luis.
+- **Penaltis y árbitro por partido antes de 2010:** ninguna fuente gratuita queda permitida sin más. Las vías abiertas son la API de pago de BDFutbol para La Liga, un permiso de worldfootball.net o de Transfermarkt, y una API de pago general cuyo histórico hay que comprobar.
+- **Solicitudes de permiso:** los borradores están en `docs/permisos/`. Las envía Luis, si quiere.

@@ -1,12 +1,12 @@
 fuente,sitio,condiciones_url,fecha_lectura,robots,origen,veredicto,nota
-football_data,https://www.football-data.co.uk,,,,propio,pendiente,
-transfermarkt_datasets,https://github.com/dcaribou/transfermarkt-datasets,,,,volcado de terceros,pendiente,
-worldfootball,https://www.worldfootball.net,,,,propio,pendiente,
-bdfutbol,https://www.bdfutbol.com,,,,propio,pendiente,
-api_football,https://www.api-football.com,,,,licenciado,pendiente,
-sportmonks,https://www.sportmonks.com,,,,licenciado,pendiente,
-fbref,https://fbref.com,,,,propio,pendiente,
-understat,https://understat.com,,,,propio,pendiente,
-kaggle_eventos,https://www.kaggle.com,,,,volcado de terceros,pendiente,
-webs_oficiales,,,,,propio,pendiente,
-transfermarkt,https://www.transfermarkt.es,,,,propio,pendiente,
+football_data,https://www.football-data.co.uk,https://www.football-data.co.uk/robots.txt,2026-12-08,permite,propio,permitido con condiciones,"robots.txt deja pasar a los agentes genéricos y excluye por nombre a los rastreadores de IA, entre ellos los de Anthropic. Condición: no se le pide nada con las herramientas web de Claude; la descarga es el script del proyecto en el Mac de Luis, con su agente declarado, y la lanza Luis"
+transfermarkt_datasets,https://github.com/dcaribou/transfermarkt-datasets,https://github.com/dcaribou/transfermarkt-datasets,2026-12-08,no aplica,volcado de terceros,no permitido,"El repositorio declara CC0-1.0, pero su autor no es titular de los datos, que salen de Transfermarkt. Aceptar un volcado de terceros lo decide Luis"
+worldfootball,https://www.worldfootball.net,https://www.worldfootball.net/robots.txt,2026-12-08,prohíbe,propio,no permitido,"Su robots.txt rechaza al lector de Claude. Condiciones de uso no localizadas. Vía: pedir permiso al editor, HEIM:SPIEL"
+bdfutbol,https://www.bdfutbol.com,https://www.bdfutbol.com/llms.txt,2026-12-08,no leído,propio,no permitido,"Declara que el acceso automatizado de agentes de IA y la creación de conjuntos de datos no están permitidos. Vía que ofrece el propio sitio: su API de pago, plan Gold. Precio y cobertura por consultar"
+api_football,https://www.api-football.com,https://www.api-football.com/terms,2026-12-08,no aplica,licenciado,permitido con condiciones,API con clave. Prohíbe revender los datos. El plan gratuito solo da temporadas recientes; el histórico exige plan de pago. Crear la cuenta lo decide Luis. Falta confirmar que permite publicar agregados
+sportmonks,https://www.sportmonks.com,https://www.sportmonks.com/terms-of-service/,2026-12-08,no aplica,licenciado,permitido con condiciones,API de suscripción. El histórico de más de tres temporadas es un complemento de pago y el plan mayor anuncia hasta 14 años: no alcanza 2000/01. Crear la cuenta lo decide Luis
+fbref,https://fbref.com,https://www.sports-reference.com/data_use.html,2026-12-08,no leído,propio,no permitido,"Limita a diez peticiones por minuto, considera el rastreo contrario a sus condiciones y prohíbe usar su contenido para instruir modelos de IA o para crear bases de datos que lo sustituyan"
+understat,https://understat.com,https://understat.com,2026-12-08,no leído,propio,no permitido,Sin página de condiciones localizada; la copia consultada de su robots.txt era un aviso de mantenimiento. Las condiciones callan: no se descarga sin permiso. Solo afecta al xG de las especificaciones alternativas
+kaggle_eventos,https://www.kaggle.com,https://www.kaggle.com/hugomathien/soccer,2026-12-08,no aplica,volcado de terceros,no permitido,"European Soccer Database: temporadas 2008 a 2016, licencia ODbL según su ficha. Es un volcado de terceros y exige cuenta de Kaggle: lo decide Luis"
+webs_oficiales,https://www.laliga.com,https://www.laliga.com/aviso-legal/legal-web,2026-12-08,no leído,propio,no permitido,"Los avisos legales consultados (Bundesliga, DFB) reservan la reproducción en bases de datos y prohíben el rastreo. Sirven para consultar a mano un acta concreta, no para extraer"
+transfermarkt,https://www.transfermarkt.es,https://www.transfermarkt.es,2026-12-08,no leído,propio,no permitido,"Mostró verificación humana el 7 de diciembre y el lector de Claude no accede al sitio, así que sus condiciones están sin leer. Solo con permiso expreso"
