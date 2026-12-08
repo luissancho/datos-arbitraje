@@ -275,3 +275,11 @@ def test_cada_cambio_tiene_su_desviacion():
 - Se añaden `CLAUDE.md` en la raíz y las tres skills en `.claude/skills/`, para que las reglas viajen con el repositorio al trabajar con Claude Code. El repositorio es la versión que manda.
 - El andamiaje se crea primero en local, en `~/HD/Proyectos/Code/datos-arbitraje`. El paso 1 de la tarea 4, crear el repositorio remoto, queda pendiente de Luis, igual que `git init` y el primer commit.
 - La frase puente de las skills pasa a ser "Hasta que exista `PROTOCOLO.md` sellado, manda `docs/diseno.md` (en el proyecto de Claude, `diseno-proyecto.md`)", y una prueba la vigila.
+
+**8 de diciembre de 2026, tarea 7.** Cambios respecto a la tabla de parámetros de este plan, hechos al redactar el protocolo:
+
+- **Comparables.** La regla "dominio ≥ 70 % del club contrastado" se sustituye por una banda de ±0,5 desviaciones típicas alrededor de su dominio, ensanchable hasta reunir 100 club-temporadas. La regla del 70 % no servía para el barrido, donde hay clubes con dominio negativo, y usar dos reglas distintas habría sido una elección más que justificar.
+- **Salvaguarda de dependencia.** Se añade la correlación intraclase dentro de cada club: si supera 0,2, la conclusión se toma del puesto entre clubes y no del valor p por club-temporadas.
+- **Hipótesis C.** El valor p sale de permutar las etiquetas de veterano y nuevo dentro de cada temporada. La comparación con otros clubes queda como dato descriptivo.
+- **Añadidos:** semilla 2026, intervalo de confianza por remuestreo, calibración del barrido con 1.000 simulaciones, cláusula de enmienda de datos y tabla de lectura de resultados.
+- **Ramas.** El protocolo se sella en `master`; el trabajo diario va en `dev`.
