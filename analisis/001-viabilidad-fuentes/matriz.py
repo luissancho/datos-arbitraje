@@ -11,7 +11,12 @@ from pathlib import Path
 import pandas as pd
 
 from arbitraje.esquema import MEDIDAS, TEMPORADA_MIN
-from arbitraje.fuentes import api_football, transfermarkt_datasets
+from arbitraje.fuentes import (
+    api_football,
+    kaggle_esd,
+    kaggle_football_events,
+    transfermarkt_datasets,
+)
 from arbitraje.manifiesto import RAIZ
 from arbitraje.viabilidad import CABECERA_MATRIZ, matriz
 
@@ -28,7 +33,8 @@ def main() -> None:
         recuentos = pd.read_parquet(carpeta / "recuentos.parquet")
         partidos = partidos[partidos["temporada"] >= TEMPORADA_MIN]
         partes.append(matriz(partidos, recuentos, carpeta.name, (*MEDIDAS, "arbitro")))
-    for otra in (api_football.matriz_desde_bruto(), transfermarkt_datasets.matriz_desde_bruto()):
+    modulos = (api_football, transfermarkt_datasets, kaggle_esd, kaggle_football_events)
+    for otra in (modulo.matriz_desde_bruto() for modulo in modulos):
         if len(otra):
             partes.append(otra)
     columnas = CABECERA_MATRIZ.split(",")

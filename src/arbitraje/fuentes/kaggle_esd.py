@@ -14,9 +14,19 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Iterable
 
-from arbitraje.manifiesto import RAIZ, ruta_verificada
+import pandas as pd
 
-FUENTE = "kaggle_eventos"
+from arbitraje.esquema import TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
+from arbitraje.manifiesto import RAIZ, NoRegistrado, ruta_verificada
+from arbitraje.viabilidad import CABECERA_MATRIZ, filas_de_eventos
+
+FUENTE = "kaggle_esd"
+TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "kaggle_esd_temporadas.csv"
+# Códigos de la etiqueta `comment` de los goles. Su significado se deduce de los
+# recuentos y está por confirmar con la documentación del conjunto.
+GOL_DE_PENALTI = ("p",)
+PENALTI_FALLADO = ("npm", "psm")
+PENALTI_REPETIDO = ("rp",)
 URL = "https://www.kaggle.com/hugomathien/soccer"
 FICHERO = "datos/raw/kaggle/european-soccer-database/database.sqlite"
 PAISES = {"Spain": "ES1", "England": "EN1", "Germany": "DE1", "Italy": "IT1", "France": "FR1"}
@@ -80,6 +90,72 @@ def valores_frecuentes(textos: Iterable[str | None], maximo: int = 15) -> dict[s
     return {tag: dict(c) for tag, c in cuentas.items() if len(c) <= maximo}
 
 
+def _vivos(texto: str | None, etiquetas: tuple[str, ...]) -> list[str]:
+    """Valor de la primera etiqueta presente en cada evento no borrado de un XML."""
+    if not texto:
+        return []
+    valores = []
+    for evento in ET.fromstring(texto).iter("value"):
+        if (evento.findtext("del") or "").strip() == "1":
+            continue
+        for etiqueta in etiquetas:
+            hallado = evento.findtext(etiqueta)
+            if hallado:
+                valores.append(hallado.strip())
+                break
+    return valores
+
+
+def resumen_por_temporada(con: sqlite3.Connection) -> pd.DataFrame:
+    """Por liga y temporada: partidos, cuántos traen eventos y recuentos de penaltis y tarjetas."""
+    de_liga = ligas(con)
+    marcas = ",".join("?" * len(de_liga))
+    cuentas: dict[tuple[str, int], Counter[str]] = {}
+    for liga_id, texto_temporada, goles, tarjetas in con.execute(
+        f"SELECT league_id, season, goal, card FROM Match WHERE league_id IN ({marcas})",
+        list(de_liga),
+    ):
+        c = cuentas.setdefault((de_liga[liga_id], temporada(texto_temporada)), Counter())
+        c["partidos"] += 1
+        c["con_eventos"] += bool(goles) and bool(tarjetas)
+        for codigo in _vivos(goles, ("comment",)):
+            c["goles_penalti"] += codigo in GOL_DE_PENALTI
+            c["penaltis_fallados"] += codigo in PENALTI_FALLADO
+            c["penaltis_repetidos"] += codigo in PENALTI_REPETIDO
+        for codigo in _vivos(tarjetas, ("card_type", "comment")):
+            c["rojas"] += codigo == "r"
+            c["segundas_amarillas"] += codigo == "y2"
+            c["amarillas"] += codigo == "y"
+    columnas = ["partidos", "esperados", "con_eventos", "goles_penalti", "penaltis_fallados",
+                "penaltis_repetidos", "rojas", "segundas_amarillas", "amarillas"]
+    filas = []
+    for (liga, temp), c in sorted(cuentas.items()):
+        if not TEMPORADA_MIN <= temp <= TEMPORADA_MAX:
+            continue
+        n = equipos_esperados(liga, temp)
+        c["esperados"] = n * (n - 1)
+        filas.append({"liga": liga, "temporada": temp, **{k: int(c[k]) for k in columnas}})
+    return pd.DataFrame(filas, columns=["liga", "temporada", *columnas])
+
+
+def filas_matriz(resumen: pd.DataFrame) -> pd.DataFrame:
+    return filas_de_eventos(resumen, FUENTE)
+
+
+def matriz_desde_bruto() -> pd.DataFrame:
+    try:
+        return filas_matriz(resumen_por_temporada(conectar()))
+    except NoRegistrado:
+        return pd.DataFrame(columns=CABECERA_MATRIZ.split(","))
+
+
+def _resumen() -> int:
+    resumen = resumen_por_temporada(conectar())
+    resumen.to_csv(TEMPORADAS_CSV, index=False, lineterminator="\n")
+    print(f"{len(resumen)} filas en {TEMPORADAS_CSV.name}")
+    return 0
+
+
 def conectar() -> sqlite3.Connection:
     """Conexión de solo lectura a la base anotada en el manifiesto."""
     ruta = ruta_verificada(FICHERO, raiz=RAIZ)
@@ -115,9 +191,9 @@ def _esquema() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="European Soccer Database")
-    analizador.add_argument("orden", choices=("esquema",))
-    analizador.parse_args(argv)
-    return _esquema()
+    analizador.add_argument("orden", choices=("esquema", "resumen"))
+    orden = analizador.parse_args(argv).orden
+    return {"esquema": _esquema, "resumen": _resumen}[orden]()
 
 
 if __name__ == "__main__":

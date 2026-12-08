@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from arbitraje.esquema import MEDIDAS
+from arbitraje.esquema import MEDIDAS, TEMPORADAS_INCOMPLETAS
 
 COBERTURA_MINIMA = 0.98
 CONVERSION_PENALTIS = (0.65, 0.90)
@@ -112,3 +112,35 @@ def resumir(tabla: pd.DataFrame) -> pd.DataFrame:
             "huecos",
         ],
     )
+
+
+def filas_de_eventos(resumen: pd.DataFrame, fuente: str) -> pd.DataFrame:
+    """Filas de `matriz.csv` para una fuente de eventos, a partir de su resumen por temporada.
+
+    El resumen trae `liga`, `temporada`, `partidos`, `esperados`, `con_eventos` y
+    `penaltis_fallados`. Un partido sin eventos cuenta como sin dato, y el denominador
+    es el número de partidos esperado salvo en las temporadas que no se completaron.
+    """
+    filas = []
+    for r in resumen.itertuples(index=False):
+        incompleta = (r.liga, r.temporada) in TEMPORADAS_INCOMPLETAS
+        jugados = r.partidos if incompleta else r.esperados
+        medidas = {
+            "expulsiones": r.con_eventos,
+            "penaltis_favor": r.con_eventos,
+            "penaltis_fallados": r.con_eventos if r.penaltis_fallados > 0 else 0,
+        }
+        for medida, con_dato in medidas.items():
+            filas.append(
+                {
+                    "fuente": fuente,
+                    "medida": medida,
+                    "liga": r.liga,
+                    "temporada": r.temporada,
+                    "partidos_jugados": jugados,
+                    "partidos_con_dato": con_dato,
+                    "cobertura": round(con_dato / jugados, 4) if jugados else 0.0,
+                    "apta": es_apta(con_dato, jugados),
+                }
+            )
+    return pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(","))
