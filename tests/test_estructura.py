@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from arbitraje import VOCABULARIO_VETADO
+from arbitraje import contiene_vetado
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -17,6 +17,8 @@ REQUERIDOS = [
     "datos/manifest.csv",
     "pyproject.toml",
     "docs/diseno.md",
+    "docs/fuentes.md",
+    "datos/fuentes.csv",
     ".claude/skills/analisis-arbitral/SKILL.md",
     ".claude/skills/auditoria-anomalia/SKILL.md",
     ".claude/skills/hilo-arbitraje/SKILL.md",
@@ -50,9 +52,13 @@ def test_cabecera_manifiesto():
 def test_sin_vocabulario_vetado():
     textos = [RAIZ / "RESULTADOS.md", *RAIZ.glob("publicaciones/*.md")]
     for t in textos:
-        cuerpo = t.read_text(encoding="utf-8").lower()
-        for palabra in VOCABULARIO_VETADO:
-            assert palabra not in cuerpo, (t.name, palabra)
+        assert contiene_vetado(t.read_text(encoding="utf-8")) == [], t.name
+
+
+def test_vetado_por_palabra_completa():
+    assert contiene_vetado("el tamaño del efecto y el fichero robots.txt") == []
+    assert contiene_vetado("Fue un ROBO.") == ["robo"]
+    assert contiene_vetado("esto demuestra que hubo amaño") == ["amaño", "demuestra que"]
 
 
 def test_skills_remiten_al_diseno_hasta_el_sellado():

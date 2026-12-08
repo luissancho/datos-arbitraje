@@ -1,0 +1,12 @@
+fuente,sitio,condiciones_url,fecha_lectura,robots,origen,veredicto,nota
+football_data,https://www.football-data.co.uk,,,,propio,pendiente,
+transfermarkt_datasets,https://github.com/dcaribou/transfermarkt-datasets,,,,volcado de terceros,pendiente,
+worldfootball,https://www.worldfootball.net,,,,propio,pendiente,
+bdfutbol,https://www.bdfutbol.com,,,,propio,pendiente,
+api_football,https://www.api-football.com,,,,licenciado,pendiente,
+sportmonks,https://www.sportmonks.com,,,,licenciado,pendiente,
+fbref,https://fbref.com,,,,propio,pendiente,
+understat,https://understat.com,,,,propio,pendiente,
+kaggle_eventos,https://www.kaggle.com,,,,volcado de terceros,pendiente,
+webs_oficiales,,,,,propio,pendiente,
+transfermarkt,https://www.transfermarkt.es,,,,propio,pendiente,
