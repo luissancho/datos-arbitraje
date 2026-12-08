@@ -22,7 +22,7 @@ Tres hipótesis nulas, las tres prerregistradas:
 | **B. Persistencia** | Lo mismo, después de los pagos | 2018/19–2025/26 |
 | **C. Mecanismo** | Tras 2018, el trato al Barcelona no difiere entre los partidos con árbitros en activo antes de 2018 (campo o VAR) y los partidos con árbitros llegados después | 2018/19–2025/26 |
 
-- **Expectativa declarada de Luis:** anomalías favorables al Barcelona en A; en B, un sesgo muy reducido pero todavía medible; en C, que ese resto se concentre en los árbitros de la época anterior. Se publica en el protocolo junto con su declaración de simpatías futbolísticas, que redacta él. **(Luis, la expectativa; propuesta, publicarla)**
+- **Expectativa declarada de Luis:** anomalías favorables al Barcelona en A; en B, un sesgo muy reducido pero todavía medible; en C, que ese resto se concentre en los árbitros de la época anterior. Se publica en el protocolo. El 8 de diciembre de 2026 Luis decidió no incluir una declaración de simpatías ni de vínculos. **(Luis)**
 - **Qué contradiría esa expectativa.** "Reducido pero presente" encaja con casi cualquier resultado, así que el protocolo fija de antemano qué la desmiente: un efecto en B compatible con cero y ninguna diferencia en C. **(propuesta)**
 - **Contraste bilateral.** Se mide trato distinto en cualquier dirección. **(propuesta, a confirmar)**
 - **Lo que un resultado significa.** Rechazar una hipótesis nula indica un trato distinto del esperable, no que los pagos lo causaran. No rechazarla no demuestra que no hubiera trato de favor: por eso se calcula antes qué tamaño de efecto es detectable.

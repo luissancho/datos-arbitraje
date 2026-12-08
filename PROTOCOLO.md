@@ -6,7 +6,11 @@ Este documento fija qué se va a contrastar, con qué datos, con qué método y 
 
 ## 1. Declaración del autor
 
-[[LUIS]]
+Antes de empezar espero encontrar anomalías favorables al FC Barcelona entre 2001 y 2018, y un sesgo mucho menor pero todavía medible desde 2018, concentrado en los árbitros que ya estaban en Primera entonces.
+
+Daré esa expectativa por desmentida si el efecto desde 2018 es compatible con cero y no hay diferencia entre árbitros veteranos y nuevos. Si el contraste de 2001 a 2018 no rechaza la hipótesis nula, diré que los datos no la avalan.
+
+Publicaré el resultado de los seis contrastes de este protocolo, sea cual sea.
 
 ## 2. Hechos de partida
 

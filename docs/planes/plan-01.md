@@ -283,3 +283,5 @@ def test_cada_cambio_tiene_su_desviacion():
 - **Hipótesis C.** El valor p sale de permutar las etiquetas de veterano y nuevo dentro de cada temporada. La comparación con otros clubes queda como dato descriptivo.
 - **Añadidos:** semilla 2026, intervalo de confianza por remuestreo, calibración del barrido con 1.000 simulaciones, cláusula de enmienda de datos y tabla de lectura de resultados.
 - **Ramas.** El protocolo se sella en `master`; el trabajo diario va en `dev`.
+
+**8 de diciembre de 2026, sección 1 del protocolo.** Luis decidió no hacer explícitas sus simpatías ni sus vínculos. La sección 1 contiene solo su expectativa, qué la desmentiría y el compromiso de publicar los seis contrastes. El paso 4 de la tarea 7 queda cumplido con ese texto, pendiente de que Luis lo apruebe.

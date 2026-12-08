@@ -5,7 +5,7 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 ## Estado
 
 - **Fase actual:** 0 (configuración). Protocolo sin sellar.
-- **Plan vigente:** `docs/planes/plan-01.md`. Tarea 5 hecha (`docs/hechos-verificados.md`), con comprobaciones pendientes anotadas al final del documento. Tarea 6 hecha (`analisis/000-potencia-simulada/`). Tarea 7: borrador completo en `PROTOCOLO.md`; faltan la declaración de Luis (marcador `[[LUIS]]`, que hace fallar una prueba a propósito) y su aprobación. Tarea 8 pendiente.
+- **Plan vigente:** `docs/planes/plan-01.md`. Tarea 5 hecha (`docs/hechos-verificados.md`), con comprobaciones pendientes anotadas al final del documento. Tarea 6 hecha (`analisis/000-potencia-simulada/`). Tarea 7: borrador completo en `PROTOCOLO.md`; falta la aprobación de Luis. Tarea 8 pendiente.
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 
