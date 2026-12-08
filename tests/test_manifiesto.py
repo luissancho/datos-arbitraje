@@ -106,3 +106,18 @@ def test_toda_fuente_del_manifiesto_esta_autorizada():
     with MANIFIESTO.open(encoding="utf-8", newline="") as f:
         for fila in csv.DictReader(f):
             assert fuente_autorizada(fila["fuente"]), fila["fuente"]
+
+
+def test_orden_registrar_anota_una_descarga_hecha_a_mano(repo, monkeypatch, capsys):
+    from arbitraje import manifiesto as modulo
+
+    monkeypatch.setattr(modulo, "RAIZ", repo["raiz"])
+    monkeypatch.setattr(modulo, "MANIFIESTO", repo["manifiesto"])
+    monkeypatch.setattr(modulo, "FUENTES", repo["fuentes"])
+    orden = ["registrar", str(repo["fichero"]), "--fuente", "prueba",
+             "--url", "https://ejemplo.test/ficha", "--licencia", "libre", "--notas", "a mano"]
+    assert modulo.main(orden) == 0
+    filas = _filas(repo)
+    assert len(filas) == 1 and filas[0]["notas"] == "a mano" and filas[0]["bytes"] == "5"
+    assert modulo.main([*orden[:3], "dudosa", *orden[4:]]) != 0
+    assert len(_filas(repo)) == 1

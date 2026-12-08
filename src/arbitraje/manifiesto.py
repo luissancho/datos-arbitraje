@@ -9,8 +9,10 @@ y su huella coincide.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -135,3 +137,35 @@ def ruta_verificada(fichero: str, manifiesto: Path = MANIFIESTO, raiz: Path = RA
     if not ruta.is_file() or huella(ruta) != filas[-1]["sha256"]:
         raise HuellaDistinta(fichero)
     return ruta
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`registrar`: anota en el manifiesto un fichero descargado a mano."""
+    analizador = argparse.ArgumentParser(description="Manifiesto de descargas")
+    analizador.add_argument("orden", choices=("registrar",))
+    analizador.add_argument("fichero", type=Path)
+    analizador.add_argument("--fuente", required=True)
+    analizador.add_argument("--url", required=True)
+    analizador.add_argument("--licencia", required=True)
+    analizador.add_argument("--notas", default="")
+    o = analizador.parse_args(argv)
+    try:
+        fila = registrar(
+            o.fichero,
+            fuente=o.fuente,
+            url=o.url,
+            licencia=o.licencia,
+            notas=o.notas,
+            manifiesto=MANIFIESTO,
+            fuentes=FUENTES,
+            raiz=RAIZ,
+        )
+    except FuenteNoAutorizada:
+        print(f"La fuente {o.fuente} no tiene un veredicto que permita usarla", file=sys.stderr)
+        return 1
+    print(f"{fila['fichero']}: {fila['bytes']} bytes, sha256 {fila['sha256']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
