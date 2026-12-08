@@ -1,1 +1,246 @@
 clave,liga,fuente,nombre
+ES-alaves,ES1,football_data,Alaves
+ES-albacete,ES1,football_data,Albacete
+ES-almeria,ES1,football_data,Almeria
+ES-ath-bilbao,ES1,football_data,Ath Bilbao
+ES-ath-madrid,ES1,football_data,Ath Madrid
+ES-barcelona,ES1,football_data,Barcelona
+ES-betis,ES1,football_data,Betis
+ES-cadiz,ES1,football_data,Cadiz
+ES-celta,ES1,football_data,Celta
+ES-compostela,ES1,football_data,Compostela
+ES-cordoba,ES1,football_data,Cordoba
+ES-eibar,ES1,football_data,Eibar
+ES-elche,ES1,football_data,Elche
+ES-espanol,ES1,football_data,Espanol
+ES-extremadura,ES1,football_data,Extremadura
+ES-getafe,ES1,football_data,Getafe
+ES-gimnastic,ES1,football_data,Gimnastic
+ES-girona,ES1,football_data,Girona
+ES-granada,ES1,football_data,Granada
+ES-hercules,ES1,football_data,Hercules
+ES-huesca,ES1,football_data,Huesca
+ES-la-coruna,ES1,football_data,La Coruna
+ES-las-palmas,ES1,football_data,Las Palmas
+ES-leganes,ES1,football_data,Leganes
+ES-lerida,ES1,football_data,Lerida
+ES-levante,ES1,football_data,Levante
+ES-logrones,ES1,football_data,Logrones
+ES-malaga,ES1,football_data,Malaga
+ES-mallorca,ES1,football_data,Mallorca
+ES-merida,ES1,football_data,Merida
+ES-murcia,ES1,football_data,Murcia
+ES-numancia,ES1,football_data,Numancia
+ES-osasuna,ES1,football_data,Osasuna
+ES-oviedo,ES1,football_data,Oviedo
+ES-real-madrid,ES1,football_data,Real Madrid
+ES-recreativo,ES1,football_data,Recreativo
+ES-salamanca,ES1,football_data,Salamanca
+ES-santander,ES1,football_data,Santander
+ES-sevilla,ES1,football_data,Sevilla
+ES-sociedad,ES1,football_data,Sociedad
+ES-sp-gijon,ES1,football_data,Sp Gijon
+ES-tenerife,ES1,football_data,Tenerife
+ES-valencia,ES1,football_data,Valencia
+ES-valladolid,ES1,football_data,Valladolid
+ES-vallecano,ES1,football_data,Vallecano
+ES-villarreal,ES1,football_data,Villareal
+ES-villarreal,ES1,football_data,Villarreal
+ES-xerez,ES1,football_data,Xerez
+ES-zaragoza,ES1,football_data,Zaragoza
+EN-arsenal,EN1,football_data,Arsenal
+EN-aston-villa,EN1,football_data,Aston Villa
+EN-barnsley,EN1,football_data,Barnsley
+EN-birmingham,EN1,football_data,Birmingham
+EN-blackburn,EN1,football_data,Blackburn
+EN-blackpool,EN1,football_data,Blackpool
+EN-bolton,EN1,football_data,Bolton
+EN-bournemouth,EN1,football_data,Bournemouth
+EN-bradford,EN1,football_data,Bradford
+EN-brentford,EN1,football_data,Brentford
+EN-brighton,EN1,football_data,Brighton
+EN-burnley,EN1,football_data,Burnley
+EN-cardiff,EN1,football_data,Cardiff
+EN-charlton,EN1,football_data,Charlton
+EN-chelsea,EN1,football_data,Chelsea
+EN-coventry,EN1,football_data,Coventry
+EN-crystal-palace,EN1,football_data,Crystal Palace
+EN-derby,EN1,football_data,Derby
+EN-everton,EN1,football_data,Everton
+EN-fulham,EN1,football_data,Fulham
+EN-huddersfield,EN1,football_data,Huddersfield
+EN-hull,EN1,football_data,Hull
+EN-ipswich,EN1,football_data,Ipswich
+EN-leeds,EN1,football_data,Leeds
+EN-leicester,EN1,football_data,Leicester
+EN-liverpool,EN1,football_data,Liverpool
+EN-luton,EN1,football_data,Luton
+EN-man-city,EN1,football_data,Man City
+EN-man-united,EN1,football_data,Man United
+EN-middlesbrough,EN1,football_data,Middlesbrough
+EN-newcastle,EN1,football_data,Newcastle
+EN-norwich,EN1,football_data,Norwich
+EN-nottm-forest,EN1,football_data,Nott'm Forest
+EN-oldham,EN1,football_data,Oldham
+EN-portsmouth,EN1,football_data,Portsmouth
+EN-qpr,EN1,football_data,QPR
+EN-reading,EN1,football_data,Reading
+EN-sheffield-united,EN1,football_data,Sheffield United
+EN-sheffield-weds,EN1,football_data,Sheffield Weds
+EN-southampton,EN1,football_data,Southampton
+EN-stoke,EN1,football_data,Stoke
+EN-sunderland,EN1,football_data,Sunderland
+EN-swansea,EN1,football_data,Swansea
+EN-swindon,EN1,football_data,Swindon
+EN-tottenham,EN1,football_data,Tottenham
+EN-watford,EN1,football_data,Watford
+EN-west-brom,EN1,football_data,West Brom
+EN-west-ham,EN1,football_data,West Ham
+EN-wigan,EN1,football_data,Wigan
+EN-wimbledon,EN1,football_data,Wimbledon
+EN-wolves,EN1,football_data,Wolves
+DE-aachen,DE1,football_data,Aachen
+DE-augsburg,DE1,football_data,Augsburg
+DE-bayern-munich,DE1,football_data,Bayern Munich
+DE-bielefeld,DE1,football_data,Bielefeld
+DE-bochum,DE1,football_data,Bochum
+DE-braunschweig,DE1,football_data,Braunschweig
+DE-cottbus,DE1,football_data,Cottbus
+DE-darmstadt,DE1,football_data,Darmstadt
+DE-dortmund,DE1,football_data,Dortmund
+DE-dresden,DE1,football_data,Dresden
+DE-duisburg,DE1,football_data,Duisburg
+DE-fortuna-dusseldorf,DE1,football_data,Dusseldorf
+DE-ein-frankfurt,DE1,football_data,Ein Frankfurt
+DE-fc-koln,DE1,football_data,FC Koln
+DE-fortuna-dusseldorf,DE1,football_data,Fortuna Dusseldorf
+DE-freiburg,DE1,football_data,Freiburg
+DE-greuther-furth,DE1,football_data,Greuther Furth
+DE-hamburg,DE1,football_data,Hamburg
+DE-hannover,DE1,football_data,Hannover
+DE-hansa-rostock,DE1,football_data,Hansa Rostock
+DE-heidenheim,DE1,football_data,Heidenheim
+DE-hertha,DE1,football_data,Hertha
+DE-hoffenheim,DE1,football_data,Hoffenheim
+DE-holstein-kiel,DE1,football_data,Holstein Kiel
+DE-ingolstadt,DE1,football_data,Ingolstadt
+DE-kaiserslautern,DE1,football_data,Kaiserslautern
+DE-karlsruhe,DE1,football_data,Karlsruhe
+DE-vfb-leipzig,DE1,football_data,Leipzig
+DE-leverkusen,DE1,football_data,Leverkusen
+DE-mgladbach,DE1,football_data,M'Gladbach
+DE-mgladbach,DE1,football_data,M'gladbach
+DE-mainz,DE1,football_data,Mainz
+DE-munich-1860,DE1,football_data,Munich 1860
+DE-nurnberg,DE1,football_data,Nurnberg
+DE-paderborn,DE1,football_data,Paderborn
+DE-rb-leipzig,DE1,football_data,RB Leipzig
+DE-schalke-04,DE1,football_data,Schalke 04
+DE-st-pauli,DE1,football_data,St Pauli
+DE-stuttgart,DE1,football_data,Stuttgart
+DE-uerdingen,DE1,football_data,Uerdingen
+DE-ulm,DE1,football_data,Ulm
+DE-union-berlin,DE1,football_data,Union Berlin
+DE-unterhaching,DE1,football_data,Unterhaching
+DE-wattenscheid,DE1,football_data,Wattenscheid
+DE-werder-bremen,DE1,football_data,Werder Bremen
+DE-wolfsburg,DE1,football_data,Wolfsburg
+IT-ancona,IT1,football_data,Ancona
+IT-ascoli,IT1,football_data,Ascoli
+IT-atalanta,IT1,football_data,Atalanta
+IT-bari,IT1,football_data,Bari
+IT-benevento,IT1,football_data,Benevento
+IT-bologna,IT1,football_data,Bologna
+IT-brescia,IT1,football_data,Brescia
+IT-cagliari,IT1,football_data,Cagliari
+IT-carpi,IT1,football_data,Carpi
+IT-catania,IT1,football_data,Catania
+IT-cesena,IT1,football_data,Cesena
+IT-chievo,IT1,football_data,Chievo
+IT-como,IT1,football_data,Como
+IT-cremonese,IT1,football_data,Cremonese
+IT-crotone,IT1,football_data,Crotone
+IT-empoli,IT1,football_data,Empoli
+IT-fiorentina,IT1,football_data,Fiorentina
+IT-foggia,IT1,football_data,Foggia
+IT-frosinone,IT1,football_data,Frosinone
+IT-genoa,IT1,football_data,Genoa
+IT-inter,IT1,football_data,Inter
+IT-juventus,IT1,football_data,Juventus
+IT-lazio,IT1,football_data,Lazio
+IT-lecce,IT1,football_data,Lecce
+IT-livorno,IT1,football_data,Livorno
+IT-messina,IT1,football_data,Messina
+IT-milan,IT1,football_data,Milan
+IT-modena,IT1,football_data,Modena
+IT-monza,IT1,football_data,Monza
+IT-napoli,IT1,football_data,Napoli
+IT-novara,IT1,football_data,Novara
+IT-padova,IT1,football_data,Padova
+IT-palermo,IT1,football_data,Palermo
+IT-parma,IT1,football_data,Parma
+IT-perugia,IT1,football_data,Perugia
+IT-pescara,IT1,football_data,Pescara
+IT-piacenza,IT1,football_data,Piacenza
+IT-pisa,IT1,football_data,Pisa
+IT-reggiana,IT1,football_data,Reggiana
+IT-reggina,IT1,football_data,Reggina
+IT-roma,IT1,football_data,Roma
+IT-salernitana,IT1,football_data,Salernitana
+IT-sampdoria,IT1,football_data,Sampdoria
+IT-sassuolo,IT1,football_data,Sassuolo
+IT-siena,IT1,football_data,Siena
+IT-spal,IT1,football_data,Spal
+IT-spezia,IT1,football_data,Spezia
+IT-torino,IT1,football_data,Torino
+IT-treviso,IT1,football_data,Treviso
+IT-udinese,IT1,football_data,Udinese
+IT-venezia,IT1,football_data,Venezia
+IT-verona,IT1,football_data,Verona
+IT-vicenza,IT1,football_data,Vicenza
+FR-ajaccio,FR1,football_data,Ajaccio
+FR-ajaccio-gfco,FR1,football_data,Ajaccio GFCO
+FR-amiens,FR1,football_data,Amiens
+FR-angers,FR1,football_data,Angers
+FR-arles,FR1,football_data,Arles
+FR-auxerre,FR1,football_data,Auxerre
+FR-bastia,FR1,football_data,Bastia
+FR-bordeaux,FR1,football_data,Bordeaux
+FR-boulogne,FR1,football_data,Boulogne
+FR-brest,FR1,football_data,Brest
+FR-caen,FR1,football_data,Caen
+FR-cannes,FR1,football_data,Cannes
+FR-chateauroux,FR1,football_data,Chateauroux
+FR-clermont,FR1,football_data,Clermont
+FR-dijon,FR1,football_data,Dijon
+FR-evian-thonon-gaillard,FR1,football_data,Evian Thonon Gaillard
+FR-grenoble,FR1,football_data,Grenoble
+FR-gueugnon,FR1,football_data,Gueugnon
+FR-guingamp,FR1,football_data,Guingamp
+FR-istres,FR1,football_data,Istres
+FR-le-havre,FR1,football_data,Le Havre
+FR-le-mans,FR1,football_data,Le Mans
+FR-lens,FR1,football_data,Lens
+FR-lille,FR1,football_data,Lille
+FR-lorient,FR1,football_data,Lorient
+FR-lyon,FR1,football_data,Lyon
+FR-marseille,FR1,football_data,Marseille
+FR-martigues,FR1,football_data,Martigues
+FR-metz,FR1,football_data,Metz
+FR-monaco,FR1,football_data,Monaco
+FR-montpellier,FR1,football_data,Montpellier
+FR-nancy,FR1,football_data,Nancy
+FR-nantes,FR1,football_data,Nantes
+FR-nice,FR1,football_data,Nice
+FR-nimes,FR1,football_data,Nimes
+FR-paris-fc,FR1,football_data,Paris FC
+FR-paris-sg,FR1,football_data,Paris SG
+FR-reims,FR1,football_data,Reims
+FR-rennes,FR1,football_data,Rennes
+FR-sedan,FR1,football_data,Sedan
+FR-sochaux,FR1,football_data,Sochaux
+FR-st-etienne,FR1,football_data,St Etienne
+FR-strasbourg,FR1,football_data,Strasbourg
+FR-toulouse,FR1,football_data,Toulouse
+FR-troyes,FR1,football_data,Troyes
+FR-valenciennes,FR1,football_data,Valenciennes
