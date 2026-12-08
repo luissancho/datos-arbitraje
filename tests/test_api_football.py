@@ -94,7 +94,7 @@ def test_filas_matriz_sin_nombres():
     assert "Ruiz" not in m.to_csv() and "Alfa" not in m.to_csv()
 
 
-def test_la_orden_cobertura_pide_solo_lo_que_falta_y_solo_desde_2000(tmp_path, monkeypatch, capsys):
+def test_las_ordenes_piden_solo_lo_que_falta_y_solo_lo_pedido(tmp_path, monkeypatch, capsys):
     from arbitraje.fuentes import api_football as modulo
     from arbitraje.manifiesto import NoRegistrado
 
@@ -122,15 +122,34 @@ def test_la_orden_cobertura_pide_solo_lo_que_falta_y_solo_desde_2000(tmp_path, m
     monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
     monkeypatch.setenv("API_FOOTBALL_KEY", "clave-de-prueba")
 
-    assert modulo.main(["cobertura"]) == 0
-    assert [u for u, _, _ in pedidos] == [
-        "https://v3.football.api-sports.io/leagues?id=140",
-        "https://v3.football.api-sports.io/fixtures?league=140&season=2010",
-        "https://v3.football.api-sports.io/fixtures?league=140&season=2015",
-    ]
+    base = "https://v3.football.api-sports.io"
+    assert modulo.main(["ligas"]) == 0
+    assert [u for u, _, _ in pedidos] == [f"{base}/leagues?id=140"]
+    assert modulo.main(["partidos", "--desde", "2015", "--hasta", "2015"]) == 0
+    assert [u for u, _, _ in pedidos][1:] == [f"{base}/fixtures?league=140&season=2015"]
+    assert modulo.main(["partidos", "--desde", "1990", "--hasta", "2015"]) == 0
+    assert [u for u, _, _ in pedidos][2:] == [f"{base}/fixtures?league=140&season=2010"]
     assert {c for _, c, _ in pedidos} == {"clave-de-prueba"} and {t for _, _, t in pedidos} == {"json"}
-    assert modulo.main(["cobertura"]) == 0
+    assert modulo.main(["ligas"]) == 0
     assert len(pedidos) == 3
     assert "clave-de-prueba" not in capsys.readouterr().out
     m = modulo.matriz_desde_bruto()
     assert list(m["temporada"]) == [2010, 2015] and set(m["liga"]) == {"ES1"}
+
+
+def test_partidos_sin_haber_bajado_las_ligas_no_pide_nada(tmp_path, monkeypatch):
+    from arbitraje.fuentes import api_football as modulo
+    from arbitraje.manifiesto import NoRegistrado
+
+    pedidos = []
+
+    def verificada_falsa(fichero):
+        raise NoRegistrado(fichero)
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "api-football")
+    monkeypatch.setattr(modulo, "descargar", lambda *a, **k: pedidos.append(a))
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("API_FOOTBALL_KEY", "clave-de-prueba")
+    assert modulo.main(["partidos", "--desde", "2022", "--hasta", "2024"]) != 0
+    assert pedidos == []

@@ -167,26 +167,38 @@ def _leer_json(ruta: Path) -> dict:
     return json.loads(ruta_verificada(_relativa(ruta)).read_text(encoding="utf-8"))
 
 
-def _descargar_cobertura() -> int:
+def _con_clave(tarea) -> int:
+    """Ejecuta una tarea de descarga y, si la API devuelve un error, para sin mostrar la clave."""
     secreto = clave()
-    cabeceras = {"x-apisports-key": secreto}
-    nuevos = 0
     try:
-        for liga, identificador in LIGAS_API.items():
-            nuevos += _bajar(f"{BASE}/leagues?id={identificador}", _ruta_ligas(liga), cabeceras)
-            for fila in cobertura_declarada(_leer_json(_ruta_ligas(liga)), liga):
-                if TEMPORADA_MIN <= fila["temporada"] <= TEMPORADA_MAX:
-                    nuevos += _bajar(
-                        f"{BASE}/fixtures?league={identificador}&season={fila['temporada']}",
-                        _ruta_partidos(liga, fila["temporada"]),
-                        cabeceras,
-                    )
+        nuevos = tarea({"x-apisports-key": secreto})
     except RespuestaConErrores as error:
         print(f"La API respondió con un error: {str(error).replace(secreto, '***')}", file=sys.stderr)
-        print(f"{nuevos} ficheros nuevos antes del error", file=sys.stderr)
         return 1
     print(f"{nuevos} ficheros nuevos")
     return 0
+
+
+def _descargar_ligas(cabeceras: Mapping[str, str]) -> int:
+    """Una petición por liga: qué temporadas tiene la API y qué declara cubrir."""
+    return sum(
+        _bajar(f"{BASE}/leagues?id={identificador}", _ruta_ligas(liga), cabeceras)
+        for liga, identificador in LIGAS_API.items()
+    )
+
+
+def _descargar_partidos(cabeceras: Mapping[str, str], desde: int, hasta: int) -> int:
+    """Una petición por liga y temporada, solo para las temporadas que la API dice tener."""
+    nuevos = 0
+    for liga, identificador in LIGAS_API.items():
+        for fila in cobertura_declarada(_leer_json(_ruta_ligas(liga)), liga):
+            if max(desde, TEMPORADA_MIN) <= fila["temporada"] <= min(hasta, TEMPORADA_MAX):
+                nuevos += _bajar(
+                    f"{BASE}/fixtures?league={identificador}&season={fila['temporada']}",
+                    _ruta_partidos(liga, fila["temporada"]),
+                    cabeceras,
+                )
+    return nuevos
 
 
 def matriz_desde_bruto() -> pd.DataFrame:
@@ -220,9 +232,19 @@ def _resumen() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="API-Football")
-    analizador.add_argument("orden", choices=("cobertura", "resumen"))
-    orden = analizador.parse_args(argv).orden
-    return {"cobertura": _descargar_cobertura, "resumen": _resumen}[orden]()
+    analizador.add_argument("orden", choices=("ligas", "partidos", "resumen"))
+    analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
+    analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
+    opciones = analizador.parse_args(argv)
+    if opciones.orden == "resumen":
+        return _resumen()
+    try:
+        if opciones.orden == "ligas":
+            return _con_clave(_descargar_ligas)
+        return _con_clave(lambda c: _descargar_partidos(c, opciones.desde, opciones.hasta))
+    except NoRegistrado as error:
+        print(f"Falta descargar antes: {error}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
