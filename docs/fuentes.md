@@ -41,6 +41,31 @@ Leídas el 8 de diciembre de 2026 con el lector web de Claude, sin descargar nin
 | Webs oficiales | El aviso legal de la Bundesliga reserva la reproducción en bases de datos y las condiciones de la DFB prohíben el rastreo. Las de LaLiga quedan por leer enteras | No permitido para extraer; sí para consultar un acta a mano |
 | Transfermarkt | Verificación humana el 7 de diciembre. El lector de Claude no accede al sitio y sus condiciones están sin leer | No permitido; pedir permiso |
 
+### Conjuntos de Kaggle
+
+Los descargó Luis con su cuenta el 8 de diciembre de 2026, después de aceptar los volcados de terceros. Están anotados en el manifiesto con la fuente `kaggle_eventos`.
+
+| Conjunto | Licencia en su ficha | Qué trae | Qué se hizo |
+|---|---|---|---|
+| [European Soccer Database](https://www.kaggle.com/hugomathien/soccer) | Open Data | 2008/09 a 2015/16. Penaltis marcados, fallados y repetidos; tarjetas por tipo. Sin árbitro | Se usa |
+| [Football Events](https://www.kaggle.com/secareanualin/football-events) | No declara ninguna | 2011/12 a 2015/16 completos y media temporada 2016/17. Penalti señalado como evento propio. Sin árbitro | Se usa solo como segunda fuente, para cotejar |
+| football-data-top-5-european-leagues | Sin comprobar | football-data.co.uk reempaquetado: mismas columnas, sin penaltis | Descartado por redundante y borrado del disco el 8 de diciembre |
+| [player-scores](https://www.kaggle.com/datasets/davidcariboo/player-scores) | Sin comprobar | Copia del volcado `dcaribou/transfermarkt-datasets`. Sus tablas de competiciones, partidos y eventos son idénticas byte a byte a las descargadas del origen | Descartado por redundante y borrado del disco el 8 de diciembre |
+
+Las filas del manifiesto de los dos conjuntos borrados se conservan: el manifiesto solo crece. Sus ficheros ya no están y ningún código los lee.
+
+Football Events no tiene licencia declarada. Por eso no se toma como fuente principal de nada, no se publica nada suyo a nivel de partido y, donde resulte ser la única fuente de un dato, se dirá.
+
+### Equivalencias de equipos decididas a mano
+
+`datos/equivalencias/equipos.csv` sale de los nombres de football-data.co.uk. Tres casos no eran evidentes y se resolvieron mirando solo en qué temporadas aparece cada nombre:
+
+| Nombre en la fuente | Temporadas | Clave | Motivo |
+|---|---|---|---|
+| Villareal | 1998/99 | `ES-villarreal` | Errata de "Villarreal", que aparece desde 2000/01 |
+| Dusseldorf | 1995/96 y 1996/97 | `DE-fortuna-dusseldorf` | Mismo club que "Fortuna Dusseldorf" (2012/13, 2018/19, 2019/20) |
+| Leipzig | 1993/94 | `DE-vfb-leipzig` | Club distinto de "RB Leipzig", que aparece desde 2016/17 |
+
 ### Lo que esto cambia
 
 - **Las comprobaciones del 7 de diciembre** se hicieron desde el entorno de Claude sin haber leído antes ningún robots.txt. No se guardó ningún dato. Desde hoy no se pide nada a football-data.co.uk ni a worldfootball.net con las herramientas de Claude.
