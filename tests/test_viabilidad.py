@@ -1,0 +1,116 @@
+"""Criterios de viabilidad, fijados antes de ver datos, y matriz de cobertura sin nombres."""
+
+import csv
+from datetime import date
+
+import pandas as pd
+
+from arbitraje.equipos import cargar_equivalencias
+from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS
+from arbitraje.manifiesto import RAIZ, fuente_autorizada
+from arbitraje.viabilidad import (
+    CABECERA_MATRIZ,
+    COBERTURA_MINIMA,
+    CONVERSION_PENALTIS,
+    MUESTRA_TEMPORADAS,
+    cobertura,
+    conversion_plausible,
+    es_apta,
+    matriz,
+)
+
+MATRIZ = RAIZ / "analisis" / "001-viabilidad-fuentes" / "matriz.csv"
+
+
+def _tablas():
+    partidos = pd.DataFrame(
+        [
+            ("p1", "ES1", 2005, date(2005, 9, 1), "a", "b", 1, 0, "jugado", "X", "f"),
+            ("p2", "ES1", 2005, date(2005, 9, 8), "b", "a", 0, 0, "jugado", None, "f"),
+            ("p3", "ES1", 2005, date(2005, 9, 9), "a", "c", 0, 3, "despachos", None, "f"),
+        ],
+        columns=list(COLUMNAS_PARTIDOS),
+    )
+    recuentos = pd.DataFrame(
+        [
+            ("p1", "a", "expulsiones", 0, "f"),
+            ("p1", "b", "expulsiones", 1, "f"),
+            ("p2", "b", "expulsiones", 0, "f"),
+            ("p3", "a", "expulsiones", 0, "f"),
+            ("p3", "c", "expulsiones", 0, "f"),
+        ],
+        columns=list(COLUMNAS_RECUENTOS),
+    )
+    return partidos, recuentos
+
+
+def test_criterios_fijados_en_el_plan():
+    assert COBERTURA_MINIMA == 0.98
+    assert CONVERSION_PENALTIS == (0.65, 0.90)
+    assert MUESTRA_TEMPORADAS == (2000, 2001, 2005, 2010, 2017, 2018, 2025)
+
+
+def test_cobertura_exige_el_dato_de_los_dos_equipos():
+    c = cobertura(*_tablas(), "expulsiones")
+    assert int(c.loc[0, "partidos_jugados"]) == 2
+    assert int(c.loc[0, "partidos_con_dato"]) == 1
+    assert c.loc[0, "cobertura"] == 0.5
+    assert bool(c.loc[0, "apta"]) is False
+
+
+def test_cobertura_del_arbitro():
+    c = cobertura(*_tablas(), "arbitro")
+    assert int(c.loc[0, "partidos_con_dato"]) == 1
+
+
+def test_cobertura_de_una_medida_sin_ningun_dato():
+    c = cobertura(*_tablas(), "penaltis_favor")
+    assert int(c.loc[0, "partidos_con_dato"]) == 0 and bool(c.loc[0, "apta"]) is False
+
+
+def test_umbral():
+    assert es_apta(373, 380) is True
+    assert es_apta(372, 380) is False
+    assert es_apta(0, 0) is False
+
+
+def test_conversion():
+    assert conversion_plausible(75, 100) is True
+    assert conversion_plausible(100, 100) is False
+    assert conversion_plausible(60, 100) is False
+    assert conversion_plausible(0, 0) is False
+
+
+def test_matriz_de_una_fuente():
+    m = matriz(*_tablas(), "prueba", ("expulsiones", "arbitro"))
+    assert ",".join(m.columns) == CABECERA_MATRIZ
+    assert list(m["medida"]) == ["expulsiones", "arbitro"]
+    assert set(m["fuente"]) == {"prueba"}
+
+
+def _filas_matriz():
+    with MATRIZ.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_matriz_sin_equipos_ni_arbitros():
+    cabecera = MATRIZ.read_text(encoding="utf-8").splitlines()[0]
+    assert cabecera == "fuente,medida,liga,temporada,partidos_jugados,partidos_con_dato,cobertura,apta"
+    assert cabecera == CABECERA_MATRIZ
+
+
+def test_toda_fuente_de_la_matriz_esta_autorizada():
+    for f in {fila["fuente"] for fila in _filas_matriz()}:
+        assert fuente_autorizada(f), f
+
+
+def test_tablas_publicadas_sin_nombres():
+    equivalencias = cargar_equivalencias()
+    nombres = {n.lower() for n in equivalencias["nombre"]} | {
+        c.lower() for c in equivalencias["clave"]
+    }
+    rutas = [*RAIZ.glob("analisis/00[1-9]*/*.csv"), *RAIZ.glob("datos/ciego/*.csv")]
+    assert MATRIZ in rutas
+    for ruta in rutas:
+        texto = ruta.read_text(encoding="utf-8").lower()
+        assert not any(n in texto for n in nombres), ruta.name

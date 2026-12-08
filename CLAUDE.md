@@ -6,6 +6,8 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 
 - **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.0 sellado el 8 de diciembre de 2026 con la etiqueta `protocolo-v1.0`.
 - **Plan vigente:** el plan 2 (`docs/planes/plan-02.md`), aprobado el 8 de diciembre de 2026 y en ejecución. El plan 1 está completo salvo el hilo de las reglas, que publica Luis.
+- **Plan 2, a 8 de diciembre:** tareas 1 a 5 completas (manifiesto, descarga, condiciones de uso de las once fuentes, esquema, ciego). Tareas 6 y 7 con el código y las pruebas hechos, a falta de los datos. Todavía no se ha descargado ningún dato de partidos.
+- **Bloqueado por decisiones de Luis:** lanzar él la descarga de football-data.co.uk (su robots.txt excluye a los agentes de Anthropic); aceptar o no volcados de terceros; cuentas en API de pago; enviar las solicitudes de `docs/permisos/`. El detalle está en `docs/fuentes.md`.
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 
@@ -68,6 +70,11 @@ tests/            pruebas; vigilan estructura, vocabulario y sellado
 pip install -e ".[dev]"   # instalar
 pytest -v                 # pruebas
 ruff check .              # estilo
+
+python -m arbitraje.fuentes.football_data descargar   # baja los CSV y los anota en el manifiesto
+python -m arbitraje.fuentes.football_data nombres     # propone equivalencias para nombres nuevos
+python -m arbitraje.fuentes.football_data ingerir     # normaliza y muestra el calendario
+python -m arbitraje.ciego --origen datos/intermedio/football_data   # ciega; exige la sal sellada
 ```
 
 ## Convenciones
