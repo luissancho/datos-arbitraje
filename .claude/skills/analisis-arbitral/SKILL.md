@@ -30,7 +30,7 @@ El valor de esta investigación está en que nadie pueda decir que el resultado 
 ## Después
 
 1. Añade la fila a `RESULTADOS.md`, también si el resultado es nulo.
-2. Resume a Luis en este orden: lo que contradiga su expectativa, lo que la apoye, lo que no se puede concluir. Cada cifra con su denominador, sus comparables y su probabilidad corregida.
+2. Resume a Luis en este orden: lo que no respalde la sospecha que motiva el trabajo, lo que la respalde, lo que no se puede concluir. Cada cifra con su denominador, sus comparables y su probabilidad corregida.
 3. Recuerda que nada es publicable hasta pasar por `auditoria-anomalia`.
 4. Actualiza el estado.
 
