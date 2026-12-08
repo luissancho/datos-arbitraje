@@ -36,6 +36,8 @@ DECLARADO = RAIZ / "analisis" / "001-viabilidad-fuentes" / "api_football_declara
 LIGAS_API = {"ES1": 140, "EN1": 39, "DE1": 78, "IT1": 135, "FR1": 61}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
 RONDA_REGULAR = "Regular Season"
+# El plan gratuito admite 10 peticiones por minuto: con 7 segundos no se llega a 9.
+PAUSA_S = 7.0
 
 
 class ClaveAusente(Exception):
@@ -159,6 +161,7 @@ def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str]) -> bool:
             tipo="json",
             cabeceras=cabeceras,
             validar=validar_respuesta,
+            pausa=PAUSA_S,
         )
         return True
 

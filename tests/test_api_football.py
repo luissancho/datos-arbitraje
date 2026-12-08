@@ -104,6 +104,7 @@ def test_las_ordenes_piden_solo_lo_que_falta_y_solo_lo_pedido(tmp_path, monkeypa
 
     def descargar_falso(url, destino, **opciones):
         pedidos.append((url, opciones["cabeceras"]["x-apisports-key"], opciones["tipo"]))
+        assert 60 / opciones["pausa"] < 10  # el plan gratuito admite 10 peticiones por minuto
         destino.parent.mkdir(parents=True, exist_ok=True)
         cuerpo = ligas if "/leagues" in url else _temporada()
         opciones["validar"](json.dumps(cuerpo).encode())
