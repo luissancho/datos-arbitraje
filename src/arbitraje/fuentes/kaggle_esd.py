@@ -18,7 +18,7 @@ from arbitraje.manifiesto import RAIZ, ruta_verificada
 
 FUENTE = "kaggle_eventos"
 URL = "https://www.kaggle.com/hugomathien/soccer"
-FICHERO = "datos/raw/kaggle/database.sqlite"
+FICHERO = "datos/raw/kaggle/european-soccer-database/database.sqlite"
 PAISES = {"Spain": "ES1", "England": "EN1", "Germany": "DE1", "Italy": "IT1", "France": "FR1"}
 COLUMNAS_XML = ("goal", "card", "foulcommit", "shoton", "shotoff", "cross", "corner", "possession")
 # Columnas que no interesan al mirar el esquema: cuotas de apuestas y alineaciones.
