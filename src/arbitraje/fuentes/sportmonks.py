@@ -75,7 +75,15 @@ INCLUDES = "fixtures.events;fixtures.referees"
 INCLUDES_FASES = "stages"
 # Estadísticas por equipo y partido (faltas, tiros...). `tipos` trae además el nombre de cada
 # tipo de estadística; pesa más y basta pedirlo para una temporada.
-INCLUDES_ESTADISTICAS = "fixtures.statistics"
+# Solo los tipos que hacen falta para las medidas del protocolo y para cotejarlas: penaltis (47),
+# tiros (42), faltas (56), rojas (83), amarillas (84), dobles amarillas (85) y tiros a puerta (86).
+TIPOS_ESTADISTICA = {
+    47: "penaltis", 42: "tiros", 56: "faltas", 83: "rojas", 84: "amarillas", 85: "segundas_amarillas",
+    86: "tiros_puerta",
+}  # fmt: skip
+INCLUDES_ESTADISTICAS = "fixtures.statistics&filters=fixtureStatisticTypes:" + ",".join(
+    str(tipo) for tipo in sorted(TIPOS_ESTADISTICA)
+)
 INCLUDES_TIPOS = "fixtures.statistics.type"
 
 # Ámbito del control europeo: desde la fase de grupos o de liga hasta la final. Se decide por el
