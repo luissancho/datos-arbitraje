@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.0 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.1 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. Queda sellado con la etiqueta de git `protocolo-v1.0` y con su huella en `PROTOCOLO.sha256`. Todo lo que cambie después se anota en `DESVIACIONES.md`.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. Esta es la versión 1.1, del 9 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.1` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -34,9 +34,11 @@ Tres hipótesis nulas. Todas se refieren a partidos de Liga.
 
 | | Hipótesis nula | Periodo |
 |---|---|---|
-| **A. Época** | El FC Barcelona no recibió un trato arbitral distinto del esperable para un equipo de su nivel | 2001/02–2017/18 |
+| **A. Época** | El FC Barcelona no recibió un trato arbitral distinto del esperable para un equipo de su nivel | Saldo de expulsiones: 2005/06–2017/18. Saldo de penaltis: 2006/07–2017/18 |
 | **B. Persistencia** | Lo mismo, después de los pagos | 2018/19–2025/26 |
 | **C. Mecanismo** | Desde 2018/19, el trato al FC Barcelona no difiere entre los partidos dirigidos por árbitros que ya estaban en Primera antes del 1 de julio de 2018 y los dirigidos por árbitros llegados después | 2018/19–2025/26 |
+
+**Periodo A.** Los pagos empezaron en 2001, pero la fase 2 mostró que ninguna fuente autorizada da las expulsiones de La Liga antes de 2005/06 ni los penaltis, con los fallados, antes de 2006/07. Cada medida empieza donde hay dato. Quedan sin analizar los primeros años de los pagos, y así se dirá en cada publicación.
 
 **Contrastes primarios.** Seis: cada hipótesis con las dos medidas principales de la sección 5. Todos bilaterales, con α = 0,05 y corrección de Holm sobre los seis.
 
@@ -44,9 +46,10 @@ Tres hipótesis nulas. Todas se refieren a partidos de Liga.
 
 **Qué puede detectarse.** Según `analisis/000-potencia-simulada/`, que es una cota optimista:
 
-- En A, aumentos de entre +23 % y +48 % sobre lo esperado, según la medida.
+- En A, aumentos de entre +27 % y +57 % sobre lo esperado en expulsiones, con 13 temporadas, y de entre +30 % y +43 % en penaltis, con 12.
 - En B, de entre +36 % y +75 %.
 - En C, efectos mayores aún, porque reparte los partidos de B en dos grupos.
+- En el control europeo de la sección 14, con 100 a 150 partidos, solo aumentos de entre +52 % y +145 %.
 
 Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. La tabla se recalcula con las tasas reales antes del desvelado.
 
@@ -60,9 +63,9 @@ Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. L
 
 ## 4. Datos y fuentes
 
-**Ámbito.** Liga de las cinco grandes competiciones europeas: La Liga, Premier League, Bundesliga, Serie A y Ligue 1, de 2000/01 a 2025/26. Quedan fuera copas, competiciones europeas y la temporada en curso.
+**Ámbito.** Liga de las cinco grandes competiciones europeas: La Liga, Premier League, Bundesliga, Serie A y Ligue 1, de 2000/01 a 2025/26. Quedan fuera las copas y la temporada en curso. Las competiciones europeas entran solo en el control de la sección 14.
 
-**Fuentes previstas.** Las del catálogo `fuentes.md`: football-data.co.uk para resultados, faltas, tarjetas y tiros; una fuente de penaltis y de árbitro por partido que se validará en la fase 2; Understat para xG desde 2014/15.
+**Fuentes.** Las que la fase 2 dio por aptas, según `analisis/001-viabilidad-fuentes/` y `docs/fuentes.md`: football-data.co.uk para resultados, expulsiones, amarillas, faltas y tiros; Sportmonks para los penaltis; y para el árbitro de campo, football-data.co.uk en la Premier League, Sportmonks en la Bundesliga, la Serie A y la Ligue 1, y el volcado abierto de Transfermarkt en La Liga, completado con Sportmonks. No hay fuente autorizada de xG ni del árbitro de VAR.
 
 **Reglas.**
 
@@ -71,7 +74,8 @@ Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. L
 - Cada recuento se coteja con una segunda fuente donde exista. Las discrepancias se publican.
 - Se excluyen los partidos suspendidos o resueltos en los despachos, y los que carezcan del dato de la medida. Se informa de cuántos son.
 - Las temporadas 2019/20 y 2020/21, con partidos sin público, se incluyen. Todo contraste se repite sin ellas como análisis de sensibilidad.
-- La temporada 2000/01 queda fuera del periodo A y se incluye como análisis de sensibilidad.
+- Las temporadas anteriores al inicio de cada medida quedan fuera por falta de datos. El análisis de sensibilidad con la temporada 2000/01, previsto en la versión 1.0, no puede hacerse.
+- Un partido jugado que falte en la fuente principal puede completarse con un documento primario, como el acta o la ficha oficial. Cada dato se anota en `datos/correcciones.csv` con la dirección del documento y la fecha de consulta. Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
 
 **Enmienda de datos.** Si la fase 2 muestra que una medida no puede obtenerse para parte del periodo o de las ligas, el alcance se recorta a lo disponible. La enmienda se anota en `DESVIACIONES.md` antes del desvelado y solo puede recortar el alcance: no puede cambiar medidas, modelo ni contrastes.
 
@@ -112,7 +116,7 @@ Para cada recuento (penaltis a favor de un equipo en un partido, expulsiones de 
 **Especificaciones alternativas,** como análisis de robustez y nunca como sustituto:
 
 - Añadir los tiros de ambos equipos, donde existan.
-- Añadir el xG de ambos equipos, desde 2014/15.
+- Añadir el xG de ambos equipos, desde 2014/15, solo si se localiza una fuente autorizada. Hoy no la hay.
 - Ajustar el modelo sin los partidos del club contrastado.
 
 ## 7. Comparables y placebos
@@ -121,7 +125,7 @@ Para cada recuento (penaltis a favor de un equipo en un partido, expulsiones de 
 
 **Club-temporadas comparables.** Las de cualquier club de las cinco ligas, salvo el contrastado, cuyo dominio esté a menos de 0,5 desviaciones típicas del dominio medio del club contrastado en su periodo. La desviación típica es la del dominio de todas las club-temporadas. Si hay menos de 100 comparables, la banda se ensancha en pasos de 0,1 hasta alcanzarlas.
 
-**Hipótesis A y B.** Se extraen 10.000 conjuntos de club-temporadas comparables, sin reemplazo, del mismo tamaño que el periodo: 17 para A y 8 para B. La semilla es 2026. El valor p bilateral es la proporción de conjuntos con un estadístico tan extremo o más que el observado, en valor absoluto, sumando uno al numerador y al denominador.
+**Hipótesis A y B.** Se extraen 10.000 conjuntos de club-temporadas comparables, sin reemplazo, del mismo tamaño que el periodo: en A, 13 para el saldo de expulsiones y 12 para el de penaltis; en B, 8. La semilla es 2026. El valor p bilateral es la proporción de conjuntos con un estadístico tan extremo o más que el observado, en valor absoluto, sumando uno al numerador y al denominador.
 
 **Salvaguarda de dependencia.** Las temporadas de un mismo club se parecen entre sí, y eso hace optimista el valor p anterior. Por eso:
 
@@ -202,8 +206,42 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- Este protocolo se sella en la rama `master` con la etiqueta `protocolo-v1.0`.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.0 sigue en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.
 - Un cambio decidido después de ver resultados convierte en exploratorio el contraste al que afecta.
+
+## 14. Control europeo
+
+Añadido en la versión 1.1, antes de ver ningún resultado. Es un contraste secundario: no forma parte de los seis primarios ni entra en su corrección, y nunca se presenta en su lugar.
+
+**Pregunta.** ¿Difiere el trato arbitral que recibe un club en su liga del que recibe en las competiciones europeas, donde los árbitros no dependen del comité de su país? El club sirve de control de sí mismo: lo que se deba a su forma de jugar debería aparecer en las dos competiciones.
+
+**Datos.** Partidos de la Liga de Campeones, la Liga Europa, antes Copa de la UEFA, y la Liga Conferencia, desde la fase de grupos o de liga hasta la final. Quedan fuera las rondas previas y la Supercopa de Europa. La fuente es la de los penaltis de liga, con los mismos criterios de la fase 2: una competición y temporada entra solo si el 98 % de sus partidos trae el dato y la fuente anota los penaltis fallados. En Europa las expulsiones salen de esa misma fuente, porque la de liga no cubre estas competiciones. Si no hay datos suficientes, el control no se hace y se dice.
+
+**Medidas.** Las dos principales de la sección 5.
+
+**Modelo de lo esperable en Europa.** Para cada recuento, un modelo de conteo de la misma familia que el de la sección 6, ajustado con todos los partidos europeos del ámbito, de cualquier club.
+
+- **Variables:** competición y temporada como efecto fijo conjunto; fase de grupos o de liga frente a eliminatorias; local, visitante o campo neutral; Elo europeo del equipo y del rival antes del partido.
+- **Elo europeo:** calculado solo con los resultados de esos partidos, con los parámetros de la sección 6: valor inicial 1500, K = 20 y ventaja local de 60 puntos, que no se aplica en campo neutral. Arranca en la primera temporada que dé la fuente. Un club entra con 1500 en su primer partido.
+- **Limitación:** un club juega en Europa pocos partidos por temporada, así que este Elo mide su nivel peor que el de liga.
+
+**Estadístico.** Para un club y un periodo, la anomalía media por partido del saldo en su liga, que es la del análisis principal, menos la anomalía media por partido del saldo en Europa.
+
+**Contraste.**
+
+- Club contrastado: FC Barcelona. Periodos: A y B, con el inicio que cada medida tiene en la sección 3.
+- Comparables: los clubes de las cinco ligas, salvo el contrastado, con al menos 30 partidos europeos del ámbito en el periodo.
+- El valor p bilateral es la proporción de comparables con una diferencia tan extrema o más que la observada, en valor absoluto, sumando uno al numerador y al denominador. Se publica el puesto del club entre los comparables.
+- Si hay menos de 20 comparables, la diferencia se publica como dato descriptivo, sin valor p.
+- Cada contraste se acompaña del efecto y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces, con semilla 2026.
+- Son cuatro contrastes, dos medidas por dos periodos, corregidos entre sí con Benjamini-Hochberg, q = 0,05.
+- Se publica, como dato descriptivo, la misma diferencia para cada club comparable.
+
+**Robustez,** nunca como sustituto: sin el Elo europeo en el modelo; y solo con los partidos de la fase de grupos o de liga, donde el rival no depende de lo lejos que llegue el club.
+
+**Qué puede detectarse.** Poco. Según `analisis/000-potencia-simulada/`, con 100 a 150 partidos solo se detectarían aumentos de entre +52 % y +145 % sobre lo esperado. La tabla se recalcula con los partidos y las tasas reales antes del desvelado. Un resultado nulo no indica que no haya diferencia.
+
+**Cómo se leerá.** Una diferencia entre liga y Europa no indica causa ni intención. Puede deberse a criterios arbitrales distintos, al tipo de rival o a la forma de competir en las eliminatorias. Se publica salga como salga, junto a los contrastes primarios.

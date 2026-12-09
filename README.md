@@ -1,6 +1,6 @@
 # datos-arbitraje: anomalías estadísticas en el arbitraje de las cinco grandes ligas
 
-> **Estado: protocolo v1.0 sellado el 8 de diciembre de 2026.** Todavía no se ha descargado ningún dato de partidos ni se ha calculado ningún resultado.
+> **Estado: protocolo v1.1 sellado el 9 de diciembre de 2026** (la versión 1.0 es del día anterior; lo que cambió está en [`DESVIACIONES.md`](DESVIACIONES.md)). Hay datos descargados y medidos por liga y temporada. Todavía no se ha calculado ningún resultado.
 
 Investigación abierta sobre si el arbitraje en España durante el siglo XXI muestra anomalías estadísticas, con el caso Negreira como motivo, y cómo se comparan con las de la Premier League, la Bundesliga, la Serie A y la Ligue 1.
 
@@ -16,9 +16,9 @@ Investigación abierta sobre si el arbitraje en España durante el siglo XXI mue
 
 | | |
 |---|---|
-| Versión | 1.0 |
-| Etiqueta de git | `protocolo-v1.0` |
-| Huella SHA-256 de `PROTOCOLO.md` | `735d9388bfb0f16abbd5b0d0c4be2e8492e6d6553af887b4dce6cfde062103ec` |
+| Versión | 1.1 |
+| Etiqueta de git | `protocolo-v1.1` (la versión 1.0 lleva `protocolo-v1.0`) |
+| Huella SHA-256 de `PROTOCOLO.md` | `0618d783a6e5f6fe54d0fb94c50abab4f671f6d20509e9dc6be8356e328518b0` |
 | Huella SHA-256 de la sal del análisis a ciegas | `d756c6a3f5bd5c7bfb8a17f5d2013196c9c32fbaef03acec112073caa29b3f3a` |
 
 Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella. La sal se publicará en el desvelado; su SHA-256, calculado sobre la cadena en UTF-8, debe dar la segunda.
@@ -27,11 +27,13 @@ Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella. La sa
 
 | | Hipótesis nula | Periodo |
 |---|---|---|
-| **A. Época** | El FC Barcelona no recibió en Liga un trato arbitral distinto del esperable para un equipo de su nivel y estilo | 2001/02–2017/18 |
+| **A. Época** | El FC Barcelona no recibió en Liga un trato arbitral distinto del esperable para un equipo de su nivel y estilo | Expulsiones: 2005/06–2017/18. Penaltis: 2006/07–2017/18 |
 | **B. Persistencia** | Lo mismo, después de los pagos | 2018/19–2025/26 |
 | **C. Mecanismo** | Tras 2018, el trato no difiere entre partidos con árbitros en activo antes de 2018 y partidos con árbitros llegados después | 2018/19–2025/26 |
 
-Además, un barrido de todos los equipos de las cinco ligas y un análisis de árbitros, ambos exploratorios. El detalle está en [`docs/diseno.md`](docs/diseno.md).
+Los pagos empezaron en 2001, pero ninguna fuente autorizada da esos datos de La Liga antes de 2005/06, así que los primeros años quedan sin analizar.
+
+Además, un control secundario que compara el trato a cada club en su liga y en las competiciones europeas, un barrido de todos los equipos de las cinco ligas y un análisis de árbitros, estos dos exploratorios. El detalle está en [`PROTOCOLO.md`](PROTOCOLO.md); el diseño original, en [`docs/diseno.md`](docs/diseno.md).
 
 ## Estructura
 

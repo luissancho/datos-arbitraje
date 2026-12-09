@@ -328,7 +328,7 @@ Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sp
 
 ### Enmienda de datos
 
-Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alcance se recorta a lo disponible, se anota en `DESVIACIONES.md` antes del desvelado y no puede cambiar medidas, modelo ni contrastes. Luis decidió el 9 de diciembre de 2026 recortar el periodo A en lugar de esperar a los permisos, antes de ver ningún resultado. La enmienda se escribirá después del cotejo entre fuentes, para que sea una sola.
+Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alcance se recorta a lo disponible, se anota en `DESVIACIONES.md` antes del desvelado y no puede cambiar medidas, modelo ni contrastes. Luis decidió el 9 de diciembre de 2026 recortar el periodo A en lugar de esperar a los permisos, antes de ver ningún resultado. El recorte quedó recogido ese mismo día en la versión 1.1 del protocolo, anotada como Desviación 1.
 
 ### Lo que depende de un permiso o de pagar
 
