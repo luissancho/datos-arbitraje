@@ -82,4 +82,5 @@ El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertur
 - **El volcado de Transfermarkt** da el árbitro de las cinco ligas desde 2012/13 y los goles de penalti, pero ningún penalti fallado.
 - **Los dos conjuntos de Kaggle** sirven de segunda fuente entre 2008/09 y 2015/16.
 - **API-Football,** en su plan gratuito, sirve de segunda fuente para 2022/23 a 2024/25. Falta confirmar que permite publicar agregados.
+- **Competiciones europeas,** para el control de la sección 14 del protocolo v1.1: Sportmonks es apta en la Liga de Campeones desde 2005/06, en la Liga Europa desde 2008/09 y en la Liga Conferencia desde 2021/22, contando desde la fase de grupos.
 - **Sin fuente autorizada:** penaltis y expulsiones de La Liga antes de 2005/06, el árbitro de VAR y el xG.

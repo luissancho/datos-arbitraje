@@ -1,0 +1,645 @@
+liga,temporada,fase,tipo,partidos,con_eventos
+ES1,2005,Regular Season,223,380,380
+ES1,2006,Regular Season,223,380,380
+ES1,2007,Regular Season,223,380,380
+ES1,2008,Regular Season,223,380,380
+ES1,2009,Regular Season,223,380,380
+ES1,2010,Regular Season,223,380,380
+ES1,2011,Regular Season,223,380,380
+ES1,2012,Regular Season,223,380,380
+ES1,2013,Regular Season,223,380,380
+ES1,2014,Regular Season,223,380,380
+ES1,2015,Regular Season,223,380,380
+ES1,2016,Regular Season,223,380,380
+ES1,2017,Regular Season,223,380,380
+ES1,2018,Regular Season,223,380,380
+ES1,2019,Regular Season,223,380,380
+ES1,2020,Regular Season,223,380,380
+ES1,2021,Regular Season,223,380,380
+ES1,2022,Regular Season,223,380,380
+ES1,2023,Regular Season,223,380,380
+ES1,2024,Regular Season,223,380,380
+ES1,2025,Regular Season,223,380,380
+EN1,2000,Regular Season,223,380,0
+EN1,2001,Regular Season,223,380,0
+EN1,2002,Regular Season,223,380,22
+EN1,2003,Regular Season,223,380,376
+EN1,2004,Regular Season,223,380,380
+EN1,2005,Regular Season,223,380,379
+EN1,2006,Regular Season,223,380,380
+EN1,2007,Regular Season,223,380,380
+EN1,2008,Regular Season,223,380,380
+EN1,2009,Regular Season,223,380,380
+EN1,2010,Regular Season,223,380,380
+EN1,2011,Regular Season,223,380,380
+EN1,2012,Regular Season,223,380,380
+EN1,2013,Regular Season,223,380,380
+EN1,2014,Regular Season,223,380,380
+EN1,2015,Regular Season,223,380,380
+EN1,2016,Regular Season,223,380,380
+EN1,2017,Regular Season,223,380,380
+EN1,2018,Regular Season,223,380,380
+EN1,2019,Regular Season,223,380,380
+EN1,2020,Regular Season,223,380,372
+EN1,2021,Regular Season,223,380,380
+EN1,2022,Regular Season,223,380,380
+EN1,2023,Regular Season,223,380,380
+EN1,2024,Regular Season,223,380,380
+EN1,2025,Regular Season,223,380,380
+DE1,2005,Regular Season,223,306,306
+DE1,2006,Regular Season,223,306,306
+DE1,2007,Regular Season,223,306,306
+DE1,2008,Regular Season,223,306,306
+DE1,2009,Regular Season,223,306,306
+DE1,2010,Regular Season,223,306,306
+DE1,2011,Regular Season,223,306,306
+DE1,2012,Regular Season,223,306,306
+DE1,2013,Regular Season,223,306,306
+DE1,2014,Regular Season,223,306,306
+DE1,2015,Regular Season,223,306,306
+DE1,2016,Regular Season,223,306,306
+DE1,2017,Regular Season,223,306,306
+DE1,2018,Regular Season,223,306,306
+DE1,2019,Regular Season,223,306,306
+DE1,2020,Regular Season,223,306,306
+DE1,2021,Regular Season,223,306,306
+DE1,2022,Regular Season,223,306,306
+DE1,2023,Regular Season,223,306,306
+DE1,2024,Regular Season,223,305,305
+DE1,2025,Regular Season,223,306,306
+IT1,2005,Regular Season,223,380,380
+IT1,2006,Regular Season,223,380,380
+IT1,2007,Regular Season,223,380,380
+IT1,2008,Regular Season,223,380,380
+IT1,2009,Regular Season,223,380,380
+IT1,2010,Regular Season,223,380,380
+IT1,2011,Regular Season,223,380,380
+IT1,2012,Regular Season,223,380,379
+IT1,2013,Regular Season,223,380,380
+IT1,2014,Regular Season,223,380,380
+IT1,2015,Regular Season,223,380,380
+IT1,2016,Regular Season,223,380,380
+IT1,2017,Regular Season,223,380,380
+IT1,2018,Regular Season,223,380,380
+IT1,2019,Regular Season,223,380,380
+IT1,2020,Regular Season,223,380,380
+IT1,2021,Regular Season,223,380,380
+IT1,2022,Regular Season,223,380,380
+IT1,2022,Relegation Decider,224,1,1
+IT1,2023,Regular Season,223,380,380
+IT1,2024,Regular Season,223,380,380
+IT1,2025,Regular Season,223,380,380
+FR1,2005,Regular Season,223,380,0
+FR1,2006,Regular Season,223,380,354
+FR1,2007,Regular Season,223,380,380
+FR1,2008,Regular Season,223,380,380
+FR1,2009,Regular Season,223,380,380
+FR1,2010,Regular Season,223,380,380
+FR1,2011,Regular Season,223,380,380
+FR1,2012,Regular Season,223,380,380
+FR1,2013,Regular Season,223,380,380
+FR1,2014,Regular Season,223,380,380
+FR1,2015,Regular Season,223,380,380
+FR1,2016,Regular Season,223,380,380
+FR1,2017,Regular Season,223,380,380
+FR1,2018,Regular Season,223,380,380
+FR1,2019,Regular Season,223,279,279
+FR1,2020,Regular Season,223,380,380
+FR1,2021,Regular Season,223,380,380
+FR1,2022,Regular Season,223,380,380
+FR1,2023,Regular Season,223,306,306
+FR1,2024,Regular Season,223,306,306
+FR1,2025,Regular Season,223,305,305
+UCL,2000,1st Round Qualifying,225,20,0
+UCL,2000,2nd Round Qualifying,225,28,0
+UCL,2000,3rd Round Qualifying,225,32,0
+UCL,2000,1st Group Stage,223,96,0
+UCL,2000,2nd Group Stage,223,48,0
+UCL,2000,Quarter-finals,224,8,0
+UCL,2000,Semi-finals,224,4,0
+UCL,2000,Final,224,1,0
+UCL,2001,1st Round Qualifying,225,20,0
+UCL,2001,2nd Round Qualifying,225,28,0
+UCL,2001,3rd Round Qualifying,225,32,0
+UCL,2001,1st Group Stage,223,96,0
+UCL,2001,2nd Group Stage,223,48,0
+UCL,2001,Quarter-finals,224,8,0
+UCL,2001,Semi-finals,224,4,0
+UCL,2001,Final,224,1,0
+UCL,2002,1st Round Qualifying,225,20,0
+UCL,2002,2nd Round Qualifying,225,28,0
+UCL,2002,3rd Round Qualifying,225,32,0
+UCL,2002,1st Group Stage,223,96,0
+UCL,2002,2nd Group Stage,223,48,0
+UCL,2002,Quarter-finals,224,8,0
+UCL,2002,Semi-finals,224,4,0
+UCL,2002,Final,224,1,0
+UCL,2003,1st Round Qualifying,225,20,0
+UCL,2003,2nd Round Qualifying,225,28,0
+UCL,2003,3rd Round Qualifying,225,32,0
+UCL,2003,Group Stage,223,96,0
+UCL,2003,Round of 16,224,16,0
+UCL,2003,Quarter-finals,224,8,0
+UCL,2003,Semi-finals,224,4,0
+UCL,2003,Final,224,1,0
+UCL,2004,1st Qualifying Round,225,20,0
+UCL,2004,2nd Qualifying Round,225,28,0
+UCL,2004,3rd Qualifying Round,225,32,0
+UCL,2004,Group Stage,223,96,0
+UCL,2004,Round of 16,224,16,0
+UCL,2004,Quarter-finals,224,8,0
+UCL,2004,Semi-finals,224,4,0
+UCL,2004,Final,224,1,0
+UCL,2005,1st Qualifying Round,225,24,24
+UCL,2005,2nd Qualifying Round,225,28,28
+UCL,2005,3rd Qualifying Round,225,32,32
+UCL,2005,Group stage,223,96,96
+UCL,2005,8th Finals,224,16,16
+UCL,2005,Quarter-finals,224,8,8
+UCL,2005,Semi-finals,224,4,4
+UCL,2005,Final,224,1,1
+UCL,2006,1st Round Qualifying,225,22,22
+UCL,2006,2nd Round Qualifying,225,28,28
+UCL,2006,3rd Round Qualifying,225,32,32
+UCL,2006,Group Stage,223,96,96
+UCL,2006,Round of 16,224,16,16
+UCL,2006,Quarter-finals,224,8,8
+UCL,2006,Semi-finals,224,4,4
+UCL,2006,Final,224,1,1
+UCL,2007,1st Qualifying Round,225,28,28
+UCL,2007,2nd Qualifying Round,225,28,28
+UCL,2007,3rd Qualifying Round,225,32,32
+UCL,2007,Group Stage,223,96,96
+UCL,2007,Round of 16,224,16,16
+UCL,2007,Quarter-finals,224,8,8
+UCL,2007,Semi-finals,224,4,4
+UCL,2007,Final,224,1,1
+UCL,2008,1st Round Qualifying,225,28,28
+UCL,2008,2nd Round Qualifying,225,28,28
+UCL,2008,3rd Qualifying Round,225,32,32
+UCL,2008,Group Stage,223,96,96
+UCL,2008,Round of 16,224,16,16
+UCL,2008,Quarter-finals,224,8,8
+UCL,2008,Semi-finals,224,4,4
+UCL,2008,Final,224,1,1
+UCL,2009,1st Qualifying Round,225,4,4
+UCL,2009,2nd Qualifying Round,225,34,34
+UCL,2009,3rd Qualifying Round,225,30,30
+UCL,2009,Play-offs,225,20,20
+UCL,2009,Group Stage,223,96,96
+UCL,2009,Round of 16,224,16,16
+UCL,2009,Quarter-finals,224,8,8
+UCL,2009,Semi-finals,224,4,4
+UCL,2009,Final,224,1,1
+UCL,2010,1st Round Qualifying,225,4,3
+UCL,2010,2nd Round Qualifying,225,34,34
+UCL,2010,3rd Round Qualifying,225,30,30
+UCL,2010,Play-offs,225,20,20
+UCL,2010,Group Stage,223,96,96
+UCL,2010,Round of 16,224,16,16
+UCL,2010,Quarter-finals,224,8,8
+UCL,2010,Semi-finals,224,4,4
+UCL,2010,Final,224,1,1
+UCL,2011,1st Qualifying Round,225,4,4
+UCL,2011,2nd Qualifying Round,225,34,34
+UCL,2011,3rd Qualifying Round,225,30,30
+UCL,2011,Play-off Round,225,20,20
+UCL,2011,Group Stage,223,96,96
+UCL,2011,Round of 16,224,16,16
+UCL,2011,Quarter-finals,224,8,8
+UCL,2011,Semi-finals,224,4,4
+UCL,2011,Final,224,1,1
+UCL,2012,1st Qualifying Round,225,6,6
+UCL,2012,2nd Qualifying Round,225,34,34
+UCL,2012,3rd Qualifying Round,225,28,28
+UCL,2012,Play-off Round,225,20,20
+UCL,2012,Group Stage,223,96,96
+UCL,2012,Round of 16,224,16,16
+UCL,2012,Quarter-finals,224,8,8
+UCL,2012,Semi-finals,224,4,4
+UCL,2012,Final,224,1,1
+UCL,2013,1st Qualifying Round,225,4,4
+UCL,2013,2nd Qualifying Round,225,34,34
+UCL,2013,3rd Qualifying Round,225,30,30
+UCL,2013,Play-off Round,225,20,20
+UCL,2013,Group Stage,223,96,96
+UCL,2013,Round of 16,224,16,16
+UCL,2013,Quarter-finals,224,8,8
+UCL,2013,Semi-finals,224,4,4
+UCL,2013,Final,224,1,1
+UCL,2014,1st Qualifying Round,225,6,6
+UCL,2014,2nd Qualifying Round,225,34,34
+UCL,2014,3rd Qualifying Round,225,30,30
+UCL,2014,Play-offs,225,20,20
+UCL,2014,Group stage,223,96,96
+UCL,2014,8th Finals,224,16,16
+UCL,2014,Quarter-finals,224,8,8
+UCL,2014,Semi-finals,224,4,4
+UCL,2014,Final,224,1,1
+UCL,2015,1st Qualifying Round,225,8,8
+UCL,2015,2nd Qualifying Round,225,34,34
+UCL,2015,3rd Qualifying Round,225,30,30
+UCL,2015,Play-offs,225,20,20
+UCL,2015,Group Stage,223,96,96
+UCL,2015,8th Finals,224,16,16
+UCL,2015,Quarter-finals,224,8,8
+UCL,2015,Semi-finals,224,4,4
+UCL,2015,Final,224,1,1
+UCL,2016,1st Qualifying Round,225,8,8
+UCL,2016,2nd Qualifying Round,225,34,34
+UCL,2016,3rd Qualifying Round,225,30,30
+UCL,2016,Play-offs,225,20,20
+UCL,2016,Group Stage,223,96,96
+UCL,2016,8th Finals,224,16,16
+UCL,2016,Quarter-finals,224,8,8
+UCL,2016,Semi-finals,224,4,4
+UCL,2016,Final,224,1,1
+UCL,2017,1st Qualifying Round,225,10,10
+UCL,2017,2nd Qualifying Round,225,34,34
+UCL,2017,3rd Qualifying Round,225,30,30
+UCL,2017,Play-offs,225,20,20
+UCL,2017,Group Stage,223,96,96
+UCL,2017,8th Finals,224,16,16
+UCL,2017,Quarter-finals,224,8,8
+UCL,2017,Semi-finals,224,4,4
+UCL,2017,Final,224,1,1
+UCL,2018,Preliminary Round - Semi-finals,225,2,2
+UCL,2018,Preliminary Round - Final,225,1,1
+UCL,2018,1st Qualifying Round,225,32,32
+UCL,2018,2nd Qualifying Round,225,24,24
+UCL,2018,3rd Qualifying Round,225,20,20
+UCL,2018,Play-offs,225,12,12
+UCL,2018,Group Stage,223,96,96
+UCL,2018,Round of 16,224,16,16
+UCL,2018,Quarter-finals,224,8,8
+UCL,2018,Semi-finals,224,4,4
+UCL,2018,Final,224,1,1
+UCL,2019,Preliminary Round - Semi-finals,225,2,2
+UCL,2019,Preliminary Round - Final,225,1,1
+UCL,2019,1st Qualifying Round,225,32,32
+UCL,2019,2nd Qualifying Round,225,24,24
+UCL,2019,3rd Qualifying Round,225,20,20
+UCL,2019,Play-offs,225,12,12
+UCL,2019,Group Stage,223,96,96
+UCL,2019,Round of 16,224,16,16
+UCL,2019,Quarter-finals,224,4,4
+UCL,2019,Semi-finals,224,2,2
+UCL,2019,Final,224,1,1
+UCL,2020,Preliminary Round - Semi-finals,225,2,2
+UCL,2020,Preliminary Round - Final,225,0,0
+UCL,2020,1st Qualifying Round,225,16,16
+UCL,2020,2nd Qualifying Round,225,13,13
+UCL,2020,3rd Qualifying Round,225,8,8
+UCL,2020,Play-offs,225,12,12
+UCL,2020,Group Stage,223,96,96
+UCL,2020,8th Finals,224,16,16
+UCL,2020,Quarter-finals,224,8,8
+UCL,2020,Semi-finals,224,4,4
+UCL,2020,Final,224,1,1
+UCL,2021,Preliminary Round - Semi-finals,225,2,2
+UCL,2021,Preliminary Round - Final,225,1,1
+UCL,2021,1st Qualifying Round,225,32,32
+UCL,2021,2nd Qualifying Round,225,26,26
+UCL,2021,3rd Qualifying Round,225,20,20
+UCL,2021,Play-offs,225,12,12
+UCL,2021,Group Stage,223,96,96
+UCL,2021,Round of 16,224,16,16
+UCL,2021,Quarter-finals,224,8,8
+UCL,2021,Semi-finals,224,4,4
+UCL,2021,Final,224,1,1
+UCL,2022,Preliminary Round - Semi-finals,225,2,2
+UCL,2022,Preliminary Round - Final,225,1,1
+UCL,2022,1st Qualifying Round,225,30,30
+UCL,2022,2nd Qualifying Round,225,24,24
+UCL,2022,3rd Qualifying Round,225,20,20
+UCL,2022,Play-offs,225,12,12
+UCL,2022,Group Stage,223,96,96
+UCL,2022,Round of 16,224,16,16
+UCL,2022,Quarter-finals,224,8,8
+UCL,2022,Semi-finals,224,4,4
+UCL,2022,Final,224,1,1
+UCL,2023,Preliminary Round - Semi-finals,225,2,2
+UCL,2023,Preliminary Round - Final,225,1,1
+UCL,2023,1st Qualifying Round,225,30,30
+UCL,2023,2nd Qualifying Round,225,24,24
+UCL,2023,3rd Qualifying Round,225,20,20
+UCL,2023,Play-offs,225,12,12
+UCL,2023,Group Stage,223,96,96
+UCL,2023,Round of 16,224,16,16
+UCL,2023,Quarter-finals,224,8,8
+UCL,2023,Semi-finals,224,4,4
+UCL,2023,Final,224,1,1
+UCL,2024,1st Qualifying Round,225,28,28
+UCL,2024,2nd Qualifying Round,225,28,28
+UCL,2024,3rd Qualifying Round,225,20,20
+UCL,2024,Play-offs,225,14,14
+UCL,2024,League Stage,223,144,144
+UCL,2024,Knockout Round Play-offs,224,16,16
+UCL,2024,Round of 16,224,16,16
+UCL,2024,Quarter-finals,224,8,8
+UCL,2024,Semi-finals,224,4,4
+UCL,2024,Final,224,1,1
+UCL,2025,Qualification Round 1,225,28,28
+UCL,2025,Qualification Round 2,225,30,30
+UCL,2025,Qualification Round 3,225,20,20
+UCL,2025,Play-offs,225,14,14
+UCL,2025,League Stage,223,144,144
+UCL,2025,Knockout Round Play-offs,224,16,16
+UCL,2025,8th Finals,224,16,16
+UCL,2025,Quarter-finals,224,8,8
+UCL,2025,Semi-finals,224,4,4
+UCL,2025,Final,224,1,1
+UEL,2000,Qualifying,225,82,0
+UEL,2000,1st Round,224,96,0
+UEL,2000,2nd Round,224,48,0
+UEL,2000,3rd Round,224,32,0
+UEL,2000,4th Round,224,16,0
+UEL,2000,Quarter-finals,224,8,0
+UEL,2000,Semi-finals,224,4,0
+UEL,2000,Final,224,1,0
+UEL,2001,Qualifying,225,82,0
+UEL,2001,1st Round,224,96,0
+UEL,2001,2nd Round,224,48,0
+UEL,2001,3rd Round,224,32,0
+UEL,2001,4th Round,224,16,0
+UEL,2001,Quarter-finals,224,8,0
+UEL,2001,Semi-finals,224,4,0
+UEL,2001,Final,224,1,0
+UEL,2002,Qualifying,225,82,0
+UEL,2002,1st Round,224,96,0
+UEL,2002,2nd Round,224,48,0
+UEL,2002,3rd Round,224,32,0
+UEL,2002,4th Round,224,16,0
+UEL,2002,Quarter-finals,224,8,0
+UEL,2002,Semi-finals,224,4,0
+UEL,2002,Final,224,1,0
+UEL,2003,Qualifying,225,82,0
+UEL,2003,1st Round,224,96,0
+UEL,2003,2nd Round,224,48,0
+UEL,2003,3rd Round,224,32,0
+UEL,2003,4th Round,224,16,0
+UEL,2003,Quarter-finals,224,8,0
+UEL,2003,Semi-finals,224,4,0
+UEL,2003,Final,224,1,0
+UEL,2004,1st Round Qualifying,225,50,0
+UEL,2004,2nd Round Qualifying,225,64,0
+UEL,2004,1st Round,225,78,0
+UEL,2004,Group Stage,223,80,0
+UEL,2004,3rd Round,224,32,0
+UEL,2004,Round of 16,224,16,0
+UEL,2004,Quarter-finals,224,8,0
+UEL,2004,Semi-finals,224,4,0
+UEL,2004,Final,224,1,0
+UEL,2005,1st Round Qualifying,225,50,0
+UEL,2005,2nd Round Qualifying,225,62,0
+UEL,2005,1st Round,225,80,0
+UEL,2005,Group Stage,223,80,0
+UEL,2005,3rd Round,224,32,0
+UEL,2005,Round of 16,224,16,0
+UEL,2005,Quarter-finals,224,8,0
+UEL,2005,Semi-finals,224,4,0
+UEL,2005,Final,224,1,0
+UEL,2006,1st Qualifying Round,225,70,0
+UEL,2006,2nd Qualifying Round,225,64,0
+UEL,2006,1st Round,225,80,0
+UEL,2006,Group Stage,223,80,0
+UEL,2006,Round of 64,224,30,0
+UEL,2006,Round of 16,224,16,15
+UEL,2006,Quarter-finals,224,8,0
+UEL,2006,Semi-finals,224,4,4
+UEL,2006,Final,224,1,1
+UEL,2007,1st Round Qualifying,225,74,0
+UEL,2007,2nd Round Qualifying,225,64,0
+UEL,2007,1st Round,225,80,0
+UEL,2007,Group Stage,223,80,77
+UEL,2007,Round of 32,224,32,28
+UEL,2007,Round of 16,224,16,16
+UEL,2007,Quarter-finals,224,8,7
+UEL,2007,Semi-finals,224,4,4
+UEL,2007,Final,224,1,1
+UEL,2008,1st Round Qualifying,225,74,74
+UEL,2008,2nd Round Qualifying,225,63,63
+UEL,2008,1st Round,223,80,80
+UEL,2008,Group Stage,223,80,80
+UEL,2008,Round of 32,224,32,32
+UEL,2008,Round of 16,224,16,16
+UEL,2008,Quarter-finals,224,8,8
+UEL,2008,Semi-finals,224,4,4
+UEL,2008,Final,224,1,1
+UEL,2009,1st Qualifying Round,224,46,46
+UEL,2009,2nd Qualifying Round,224,80,80
+UEL,2009,3rd Qualifying Round,224,70,70
+UEL,2009,Play-offs,223,76,76
+UEL,2009,Group stage,223,144,144
+UEL,2009,16th Finals,224,32,32
+UEL,2009,8th Finals,224,16,16
+UEL,2009,Quarter-finals,224,8,8
+UEL,2009,Semi-finals,224,4,4
+UEL,2009,Final,224,1,1
+UEL,2010,1st Qualifying Round,224,52,52
+UEL,2010,2nd Qualifying Round,224,80,80
+UEL,2010,3rd Qualifying Round,224,70,70
+UEL,2010,Play-offs,223,74,74
+UEL,2010,Group stage,223,144,144
+UEL,2010,16th Finals,224,32,32
+UEL,2010,8th Finals,224,16,16
+UEL,2010,Quarter-finals,224,8,8
+UEL,2010,Semi-finals,224,4,4
+UEL,2010,Final,224,1,1
+UEL,2011,1st Qualifying Round,224,50,50
+UEL,2011,2nd Qualifying Round,224,80,80
+UEL,2011,3rd Qualifying Round,224,70,70
+UEL,2011,Play-off Round,225,75,75
+UEL,2011,Group Stage,223,144,144
+UEL,2011,Round of 32,224,32,32
+UEL,2011,Round of 16,224,16,16
+UEL,2011,Quarter-finals,224,8,8
+UEL,2011,Semi-finals,224,4,4
+UEL,2011,Final,224,1,1
+UEL,2012,1st Qualifying Round,224,74,74
+UEL,2012,2nd Qualifying Round,224,80,80
+UEL,2012,3rd Qualifying Round,224,58,58
+UEL,2012,Play-offs Round,224,62,62
+UEL,2012,Group stage,223,144,144
+UEL,2012,16th Finals,224,32,32
+UEL,2012,8th Finals,224,16,16
+UEL,2012,Quarter-finals,224,8,8
+UEL,2012,Semi-finals,224,4,4
+UEL,2012,Final,224,1,1
+UEL,2013,1st Qualifying Round,224,76,76
+UEL,2013,2nd Qualifying Round,224,80,80
+UEL,2013,3rd Qualifying Round,224,58,58
+UEL,2013,Play-offs Round,224,60,60
+UEL,2013,Group stage,223,144,144
+UEL,2013,16th Finals,224,32,32
+UEL,2013,8th Finals,224,16,16
+UEL,2013,Quarter-finals,224,8,8
+UEL,2013,Semi-finals,224,4,4
+UEL,2013,Final,224,1,1
+UEL,2014,1st Qualifying Round,224,78,78
+UEL,2014,2nd Qualifying Round,224,80,80
+UEL,2014,3rd Qualifying Round,224,58,58
+UEL,2014,Play-offs,223,62,62
+UEL,2014,Group stage,223,144,144
+UEL,2014,16th Finals,224,32,32
+UEL,2014,8th Finals,224,16,16
+UEL,2014,Quarter-finals,224,8,8
+UEL,2014,Semi-finals,224,4,4
+UEL,2014,Final,224,1,1
+UEL,2015,1st Qualifying Round,224,102,102
+UEL,2015,2nd Qualifying Round,224,66,66
+UEL,2015,3rd Qualifying Round,224,58,58
+UEL,2015,Play-offs,224,44,44
+UEL,2015,Group Stage,223,144,144
+UEL,2015,16th Finals,224,32,32
+UEL,2015,8th Finals,224,16,16
+UEL,2015,Quarter-finals,224,8,8
+UEL,2015,Semi-finals,224,4,4
+UEL,2015,Final,224,1,1
+UEL,2016,1st Qualifying Round,225,95,95
+UEL,2016,2nd Qualifying Round,225,66,66
+UEL,2016,3rd Qualifying Round,225,58,58
+UEL,2016,Play-offs,225,44,44
+UEL,2016,Group Stage,223,144,144
+UEL,2016,Round of 32,224,32,32
+UEL,2016,Round of 16,224,16,16
+UEL,2016,Quarter-finals,224,8,8
+UEL,2016,Semi-finals,224,4,4
+UEL,2016,Final,224,1,1
+UEL,2017,1st Qualifying Round,225,100,100
+UEL,2017,2nd Qualifying Round,225,66,66
+UEL,2017,3rd Qualifying Round,225,58,58
+UEL,2017,Play-offs,225,44,44
+UEL,2017,Group Stage,223,144,144
+UEL,2017,Round of 32,224,32,32
+UEL,2017,Round of 16,224,16,16
+UEL,2017,Quarter-finals,224,8,8
+UEL,2017,Semi-finals,224,4,4
+UEL,2017,Final,224,1,1
+UEL,2018,Preliminary Round,225,14,14
+UEL,2018,1st Qualifying Round,225,94,94
+UEL,2018,2nd Qualifying Round,225,92,92
+UEL,2018,3rd Qualifying Round,225,72,72
+UEL,2018,Play-offs,225,42,42
+UEL,2018,Group Stage,223,144,144
+UEL,2018,Round of 32,224,32,32
+UEL,2018,Round of 16,224,16,16
+UEL,2018,Quarter-finals,224,8,8
+UEL,2018,Semi-finals,224,4,4
+UEL,2018,Final,224,1,1
+UEL,2019,Preliminary Round,224,14,14
+UEL,2019,1st Qualifying Round,225,94,94
+UEL,2019,2nd Qualifying Round,225,92,92
+UEL,2019,3rd Qualifying Round,225,72,72
+UEL,2019,Play-offs,225,42,42
+UEL,2019,Group Stage,223,144,144
+UEL,2019,16th Finals,224,32,32
+UEL,2019,8th Finals,224,14,14
+UEL,2019,Quarter-finals,224,4,4
+UEL,2019,Semi-finals,224,2,2
+UEL,2019,Final,224,1,1
+UEL,2020,Preliminary Round,224,7,7
+UEL,2020,1st Qualifying Round,225,47,47
+UEL,2020,2nd Qualifying Round,225,46,46
+UEL,2020,3rd Qualifying Round,225,35,35
+UEL,2020,Play-offs,225,21,21
+UEL,2020,Group Stage,223,143,143
+UEL,2020,Round of 32,224,32,32
+UEL,2020,Round of 16,224,16,16
+UEL,2020,Quarter-finals,224,8,8
+UEL,2020,Semi-finals,224,4,4
+UEL,2020,Final,224,1,1
+UEL,2021,3rd Qualifying Round,225,16,16
+UEL,2021,Play-offs,225,20,20
+UEL,2021,Group Stage,223,96,96
+UEL,2021,Knockout Round Play-offs,224,16,16
+UEL,2021,Round of 16,224,14,14
+UEL,2021,Quarter-finals,224,8,8
+UEL,2021,Semi-finals,224,4,4
+UEL,2021,Final,224,1,1
+UEL,2022,3rd Qualifying Round,225,14,14
+UEL,2022,Play-offs,225,20,20
+UEL,2022,Group Stage,223,96,96
+UEL,2022,Knockout Round Play-offs,224,16,16
+UEL,2022,Round of 16,224,16,16
+UEL,2022,Quarter-finals,224,8,8
+UEL,2022,Semi-finals,224,4,4
+UEL,2022,Final,224,1,1
+UEL,2023,3rd Qualifying Round,225,14,14
+UEL,2023,Play-offs,225,20,20
+UEL,2023,Group Stage,223,96,96
+UEL,2023,Knockout Round Play-offs,224,16,16
+UEL,2023,Round of 16,224,16,16
+UEL,2023,Quarter-finals,224,8,8
+UEL,2023,Semi-finals,224,4,4
+UEL,2023,Final,224,1,1
+UEL,2024,1st Qualifying Round,225,12,12
+UEL,2024,2nd Qualifying Round,225,18,18
+UEL,2024,3rd Qualifying Round,225,26,26
+UEL,2024,Play-offs,225,24,24
+UEL,2024,League Stage,223,144,144
+UEL,2024,Knockout Round Play-offs,224,16,16
+UEL,2024,Round of 16,224,16,16
+UEL,2024,Quarter-finals,224,8,8
+UEL,2024,Semi-finals,224,4,4
+UEL,2024,Final,224,1,1
+UEL,2025,Qualification Round 1,225,16,16
+UEL,2025,Qualification Round 2,225,16,16
+UEL,2025,Qualification Round 3,225,26,26
+UEL,2025,Play-offs,225,24,24
+UEL,2025,League Stage,223,144,144
+UEL,2025,Knockout Round Play-offs,224,16,16
+UEL,2025,8th Finals,224,16,16
+UEL,2025,Quarter-finals,224,8,8
+UEL,2025,Semi-finals,224,4,4
+UEL,2025,Final,224,1,1
+UECL,2021,1st Qualifying Round,225,66,66
+UECL,2021,2nd Qualifying Round,225,108,108
+UECL,2021,3rd Qualifying Round,225,64,64
+UECL,2021,Play-offs,225,44,44
+UECL,2021,Group Stage,223,95,95
+UECL,2021,Knockout Round Play-offs,224,16,16
+UECL,2021,Round of 16,224,16,16
+UECL,2021,Quarter-finals,224,8,8
+UECL,2021,Semi-finals,224,4,4
+UECL,2021,Final,224,1,1
+UECL,2022,1st Qualifying Round,225,60,60
+UECL,2022,2nd Qualifying Round,225,106,106
+UECL,2022,3rd Qualifying Round,225,64,64
+UECL,2022,Play-offs,225,44,44
+UECL,2022,Group Stage,223,96,96
+UECL,2022,Knockout Round Play-offs,224,16,16
+UECL,2022,Round of 16,224,16,16
+UECL,2022,Quarter-finals,224,8,8
+UECL,2022,Semi-finals,224,4,4
+UECL,2022,Final,224,1,1
+UECL,2023,1st Qualifying Round,225,62,62
+UECL,2023,2nd Qualifying Round,225,106,106
+UECL,2023,3rd Qualifying Round,225,64,64
+UECL,2023,Play-offs,225,44,44
+UECL,2023,Group Stage,223,96,96
+UECL,2023,Knockout Round Play-offs,224,16,16
+UECL,2023,Round of 16,224,16,16
+UECL,2023,Quarter-finals,224,8,8
+UECL,2023,Semi-finals,224,4,4
+UECL,2023,Final,224,1,1
+UECL,2024,1st Qualifying Round,224,50,50
+UECL,2024,2nd Qualifying Round,224,96,81
+UECL,2024,3rd Qualifying Round,224,60,54
+UECL,2024,Play-offs,224,48,41
+UECL,2024,League Stage,223,108,108
+UECL,2024,Knockout Round Play-offs,224,16,16
+UECL,2024,Round of 16,224,16,16
+UECL,2024,Quarter-finals,224,8,8
+UECL,2024,Semi-finals,224,4,4
+UECL,2024,Final,224,1,1
+UECL,2025,Qualification Round 1,225,48,48
+UECL,2025,Qualification Round 2,225,100,100
+UECL,2025,Qualification Round 3,225,60,60
+UECL,2025,Play-offs,225,48,48
+UECL,2025,League Stage,223,108,108
+UECL,2025,Knockout Round Play-offs,224,16,16
+UECL,2025,8th Finals,224,16,16
+UECL,2025,Quarter-finals,224,8,8
+UECL,2025,Semi-finals,224,4,4
+UECL,2025,Final,224,1,1

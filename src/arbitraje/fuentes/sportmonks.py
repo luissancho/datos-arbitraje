@@ -21,6 +21,7 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Mapping
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -28,7 +29,26 @@ import pandas as pd
 from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
 from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
-from arbitraje.esquema import LIGAS, TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
+from arbitraje.equipos import (
+    cargar_equivalencias,
+    casar_por_resultados,
+    clave_de,
+    pendientes,
+    propuestas,
+)
+from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_RECUENTOS,
+    LIGAS,
+    TEMPORADA_MAX,
+    TEMPORADA_MIN,
+    TEMPORADAS_INCOMPLETAS,
+    comprobar_calendario,
+    equipos_esperados,
+    id_partido,
+    validar_partidos,
+    validar_recuentos,
+)
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
 from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta, filas_de_eventos
 
@@ -38,19 +58,71 @@ VARIABLE = "SPORTMONKS_KEY"
 FICHERO_ENV = RAIZ / ".env"
 BASE = "https://api.sportmonks.com/v3/football"
 BRUTO = RAIZ / "datos" / "raw" / "sportmonks"
+INTERMEDIO = RAIZ / "datos" / "intermedio" / FUENTE
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
 ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
+FASES_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_fases.csv"
+EUROPA_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_europa.csv"
+ESTADISTICAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estadisticas.csv"
 
 LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
+# Competiciones europeas del control de la sección 14 del protocolo. El identificador se
+# comprueba contra el nombre que devuelve la API antes de usar sus temporadas.
+COMPETICIONES_UEFA = {"UCL": 2, "UEL": 5, "UECL": 2286}
+NOMBRES_UEFA = {"UCL": "Champions League", "UEL": "Europa League", "UECL": "Conference League"}
 INCLUDES = "fixtures.events;fixtures.referees"
+INCLUDES_FASES = "stages"
+# Estadísticas por equipo y partido (faltas, tiros...). `tipos` trae además el nombre de cada
+# tipo de estadística; pesa más y basta pedirlo para una temporada.
+# Solo los tipos que hacen falta para las medidas del protocolo y para cotejarlas: penaltis (47),
+# tiros (42), faltas (56), rojas (83), amarillas (84), dobles amarillas (85) y tiros a puerta (86).
+TIPOS_ESTADISTICA = {
+    47: "penaltis", 42: "tiros", 56: "faltas", 83: "rojas", 84: "amarillas", 85: "segundas_amarillas",
+    86: "tiros_puerta",
+}  # fmt: skip
+INCLUDES_ESTADISTICAS = "fixtures.statistics&filters=fixtureStatisticTypes:" + ",".join(
+    str(tipo) for tipo in sorted(TIPOS_ESTADISTICA)
+)
+INCLUDES_TIPOS = "fixtures.statistics.type"
+
+# Ámbito del control europeo: desde la fase de grupos o de liga hasta la final. Se decide por el
+# nombre de la fase, porque el tipo que da Sportmonks no es fiable: marca como eliminatoria o como
+# grupo rondas previas enteras. Un nombre que no esté aquí detiene el recuento.
+FASES_DE_GRUPOS = ("Group Stage", "Group stage", "1st Group Stage", "2nd Group Stage", "League Stage")
+FASES_ELIMINATORIAS = (
+    "Knockout Round Play-offs", "Round of 32", "16th Finals", "Round of 16", "8th Finals",
+    "Quarter-finals", "Semi-finals", "Final",
+)  # fmt: skip
+# Rondas previas, y las rondas de la Copa de la UEFA anteriores a su fase de grupos o de temporadas
+# que no la tenían.
+FASES_FUERA = (
+    "Preliminary Round", "Preliminary Round - Semi-finals", "Preliminary Round - Final", "Qualifying",
+    "1st Qualifying Round", "2nd Qualifying Round", "3rd Qualifying Round", "1st Round Qualifying",
+    "2nd Round Qualifying", "3rd Round Qualifying", "Qualification Round 1", "Qualification Round 2",
+    "Qualification Round 3", "Play-offs", "Play-off Round", "Play-offs Round", "1st Round", "2nd Round",
+    "3rd Round", "4th Round", "Round of 64",
+)  # fmt: skip
+# En las ligas solo cuenta la fase regular. Un desempate por el descenso, como el de la Serie A
+# 2022/23, no es un partido de liga.
+FASES_DE_LIGA = ("Regular Season",)
+FASES_FUERA_DE_LIGA = ("Relegation Decider",)
+COLUMNAS_ESTADISTICAS = (
+    "partidos", "con_faltas", "con_tiros", "faltas", "tiros", "tiros_puerta", "amarillas", "rojas",
+    "segundas_amarillas", "penaltis",
+)  # fmt: skip
+COLUMNAS_EUROPA = (
+    "partidos", "de_grupos", "fuera_de_ambito", "con_eventos", "goles_penalti", "penaltis_fallados",
+    "rojas", "segundas_amarillas",
+)  # fmt: skip
 INCLUDES_EQUIPOS = "fixtures.participants;fixtures.scores;fixtures.referees.referee"
 
 # Identificadores de la documentación de Sportmonks.
 # Estados que la documentación da por acabados: FT (5), AET (7) y FT_PEN (8). En liga no hay
 # prórroga, pero Sportmonks etiqueta así algunos partidos jugados (13 de La Liga 2016/17).
 ESTADOS_TERMINADOS = (5, 7, 8)
+ESTADO_ADJUDICADO = 17  # resuelto en los despachos
 ARBITRO_PRINCIPAL, ARBITRO_VAR = 6, 10
 EVENTOS = {
     16: "goles_penalti",
@@ -82,6 +154,10 @@ class ClaveAusente(Exception):
 
 class RespuestaConErrores(Exception):
     """La API respondió con un error en lugar de datos."""
+
+
+class FaseDesconocida(Exception):
+    """Una fase de competición no está clasificada como dentro o fuera del ámbito."""
 
 
 class LigaInesperada(Exception):
@@ -117,8 +193,11 @@ def validar_respuesta(cuerpo: bytes) -> None:
 def temporadas_de(liga_json: dict, liga: str) -> list[tuple[int, int]]:
     """Año de inicio e identificador de cada temporada de una liga, por orden."""
     datos = liga_json["data"]
-    if datos["country"]["name"] != PAISES_API[liga]:
-        raise LigaInesperada(f"{liga}: la API devuelve {datos['country']['name']}")
+    if liga in PAISES_API:
+        if datos["country"]["name"] != PAISES_API[liga]:
+            raise LigaInesperada(f"{liga}: la API devuelve {datos['country']['name']}")
+    elif NOMBRES_UEFA[liga] not in str(datos.get("name")):
+        raise LigaInesperada(f"{liga}: la API devuelve {datos.get('name')}")
     return sorted((int(str(t["name"])[:4]), int(t["id"])) for t in datos["seasons"])
 
 
@@ -201,6 +280,158 @@ def _local_y_visitante(partido: dict) -> tuple[int, int] | None:
     return None
 
 
+COLUMNAS_PARTIDOS_FUENTE = (
+    "id_fuente", "fecha", "local", "visitante", "id_local", "id_visitante", "goles_local",
+    "goles_visitante", "estado_fuente",
+)  # fmt: skip
+
+
+def partidos_de(equipos_json: dict) -> pd.DataFrame:
+    """Partidos de una temporada con los nombres de la fuente, su marcador final y su estado.
+
+    Un partido sin local y visitante no lleva fila, salvo que esté jugado: entonces es un error.
+    """
+    filas = []
+    for partido in equipos_json["data"].get("fixtures") or []:
+        pareja = _local_y_visitante(partido)
+        if pareja is None:
+            if partido.get("state_id") in ESTADOS_TERMINADOS:
+                raise RespuestaConErrores(f"partido jugado sin local y visitante: {partido.get('id')}")
+            continue
+        nombres = {e["id"]: e.get("name") for e in partido.get("participants") or []}
+        goles = {
+            m.get("participant_id"): (m.get("score") or {}).get("goals")
+            for m in partido.get("scores") or []
+            if m.get("description") == "CURRENT"
+        }
+        filas.append(
+            (
+                int(partido["id"]),
+                date.fromisoformat(str(partido.get("starting_at"))[:10]),
+                nombres[pareja[0]],
+                nombres[pareja[1]],
+                pareja[0],
+                pareja[1],
+                goles.get(pareja[0]),
+                goles.get(pareja[1]),
+                int(partido.get("state_id") or 0),
+            )
+        )
+    tabla = pd.DataFrame(filas, columns=list(COLUMNAS_PARTIDOS_FUENTE))
+    tabla[["goles_local", "goles_visitante"]] = tabla[["goles_local", "goles_visitante"]].astype("Int64")
+    return tabla
+
+
+def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> int:
+    """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni, si se pide, las del banquillo."""
+    return sum(
+        1
+        for e in eventos
+        if e.get("type_id") in tipos
+        and e.get("participant_id") == equipo
+        and not e.get("rescinded")
+        and not (sobre_el_campo and e.get("on_bench"))
+    )
+
+
+def leer(
+    eventos_json: dict,
+    equipos_json: dict,
+    liga: str,
+    temporada: int,
+    tabla: pd.DataFrame,
+    correcciones=(),
+    fases_json: dict | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Partidos y recuentos de una liga y temporada, en el esquema común.
+
+    Con `fases_json` solo entran los partidos de la fase regular; una fase que no esté
+    clasificada detiene la lectura.
+
+    Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
+    también los ceros. Uno sin eventos solo lleva los penaltis si está completado a mano en
+    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento.
+    Los aplazados y cancelados no llevan fila.
+    """
+    a_mano = _a_mano(correcciones)
+    eventos_de = {p["id"]: p.get("events") or [] for p in eventos_json["data"].get("fixtures") or []}
+    arbitro_de = {}
+    for partido in equipos_json["data"].get("fixtures") or []:
+        nombres = [
+            (a.get("referee") or {}).get("name")
+            for a in partido.get("referees") or []
+            if a.get("type_id") == ARBITRO_PRINCIPAL
+        ]
+        arbitro_de[partido["id"]] = next((n for n in nombres if n), None)
+    fuera_de_liga: set[int] = set()
+    if fases_json is not None:
+        nombres_de_fase = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
+        for partido in equipos_json["data"].get("fixtures") or []:
+            fase = nombres_de_fase.get(partido.get("stage_id"))
+            if fase in FASES_FUERA_DE_LIGA:
+                fuera_de_liga.add(partido["id"])
+            elif fase not in FASES_DE_LIGA:
+                raise FaseDesconocida(f"{liga} {temporada}: {fase}")
+    partidos, recuentos = [], []
+    vistos: dict[str, str] = {}
+    for f in partidos_de(equipos_json).itertuples(index=False):
+        if f.id_fuente in fuera_de_liga:
+            continue
+        if f.estado_fuente in ESTADOS_TERMINADOS:
+            estado = "jugado"
+        elif f.estado_fuente == ESTADO_ADJUDICADO:
+            estado = "despachos"
+        else:
+            continue
+        if pd.isna(f.goles_local) or pd.isna(f.goles_visitante):
+            raise RespuestaConErrores(f"partido {f.id_fuente} sin marcador final")
+        local = clave_de(f.local, FUENTE, liga, tabla)
+        visitante = clave_de(f.visitante, FUENTE, liga, tabla)
+        identificador = id_partido(liga, temporada, local, visitante)
+        este = f"{f.id_fuente} ({f.fecha}, estado {f.estado_fuente})"
+        if identificador in vistos:
+            raise RespuestaConErrores(
+                f"{liga} {temporada}: partido repetido en la fuente: {vistos[identificador]} y {este}"
+            )
+        vistos[identificador] = este
+        partidos.append(
+            {
+                "id_partido": identificador,
+                "liga": liga,
+                "temporada": temporada,
+                "fecha": f.fecha,
+                "local": local,
+                "visitante": visitante,
+                "goles_local": int(f.goles_local),
+                "goles_visitante": int(f.goles_visitante),
+                "estado": estado,
+                "arbitro": arbitro_de.get(f.id_fuente),
+                "fuente": FUENTE,
+            }
+        )
+        if estado != "jugado":
+            continue
+        eventos = eventos_de.get(f.id_fuente, [])
+        lados = (("local", local, f.id_local), ("visitante", visitante, f.id_visitante))
+        if eventos:
+            for _lado, clave, equipo in lados:
+                recuentos += [
+                    (identificador, clave, "penaltis_favor", _cuenta(eventos, equipo, (16, 17)), FUENTE),
+                    (identificador, clave, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, clave, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
+                ]
+        elif f.id_fuente in a_mano:
+            for lado, clave, _equipo in lados:
+                valor = sum(v for (_medida, su_lado), v in a_mano[f.id_fuente].items() if su_lado == lado)
+                recuentos.append((identificador, clave, "penaltis_favor", valor, FUENTE))
+    tabla_partidos = pd.DataFrame(partidos, columns=list(COLUMNAS_PARTIDOS))
+    tabla_partidos["arbitro"] = tabla_partidos["arbitro"].astype(object)
+    tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
+    validar_partidos(tabla_partidos)
+    validar_recuentos(tabla_recuentos)
+    return tabla_partidos, tabla_recuentos
+
+
 def partidos_sin_eventos(temporada_json: dict) -> list[int]:
     """Identificadores de los partidos jugados de una temporada que no traen ningún evento."""
     return [
@@ -208,6 +439,94 @@ def partidos_sin_eventos(temporada_json: dict) -> list[int]:
         for p in temporada_json["data"].get("fixtures") or []
         if p.get("state_id") in ESTADOS_TERMINADOS and not p.get("events")
     ]
+
+
+def ambito_de(fase: str) -> str:
+    """Si una fase es de grupos, eliminatoria o queda fuera del control europeo."""
+    if fase in FASES_DE_GRUPOS:
+        return "grupos"
+    if fase in FASES_ELIMINATORIAS:
+        return "eliminatorias"
+    if fase in FASES_FUERA:
+        return "fuera"
+    raise FaseDesconocida(str(fase))
+
+
+def resumen_europeo(eventos_json: dict, fases_json: dict) -> dict[str, int]:
+    """Partidos terminados de una competición europea desde la fase de grupos, y sus eventos."""
+    nombres = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
+    cuenta: Counter[str] = Counter()
+    for partido in eventos_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        if partido.get("stage_id") not in nombres:
+            raise FaseDesconocida(f"partido {partido.get('id')} sin fase conocida")
+        ambito = ambito_de(nombres[partido["stage_id"]])
+        if ambito == "fuera":
+            cuenta["fuera_de_ambito"] += 1
+            continue
+        eventos = partido.get("events") or []
+        cuenta["partidos"] += 1
+        cuenta["de_grupos"] += ambito == "grupos"
+        cuenta["con_eventos"] += bool(eventos)
+        for evento in eventos:
+            categoria = EVENTOS.get(evento.get("type_id"))
+            if categoria in COLUMNAS_EUROPA:
+                cuenta[categoria] += 1
+    return {k: int(cuenta[k]) for k in COLUMNAS_EUROPA}
+
+
+def _en_ambito(fase: str) -> bool:
+    """Si un partido de esa fase cuenta: fase regular de una liga, o Europa desde la fase de grupos."""
+    if fase in FASES_DE_LIGA:
+        return True
+    if fase in FASES_FUERA_DE_LIGA:
+        return False
+    return ambito_de(fase) != "fuera"
+
+
+def resumen_estadisticas(estadisticas_json: dict, fases_json: dict) -> dict[str, int]:
+    """Partidos terminados en ámbito, cuántos traen faltas y tiros de los dos equipos, y los totales.
+
+    Las tarjetas y los penaltis solo traen fila cuando no son cero, así que de ellos se da el total.
+    """
+    nombres = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
+    cuenta: Counter[str] = Counter()
+    for partido in estadisticas_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        if not _en_ambito(nombres.get(partido.get("stage_id"))):
+            continue
+        cuenta["partidos"] += 1
+        lados: dict[str, set[str]] = {}
+        for dato in partido.get("statistics") or []:
+            medida = TIPOS_ESTADISTICA.get(dato.get("type_id"))
+            if medida is None:
+                continue
+            cuenta[medida] += int((dato.get("data") or {}).get("value") or 0)
+            lados.setdefault(medida, set()).add(dato.get("location"))
+        cuenta["con_faltas"] += lados.get("faltas", set()) >= {"home", "away"}
+        cuenta["con_tiros"] += lados.get("tiros", set()) >= {"home", "away"}
+    return {k: int(cuenta[k]) for k in COLUMNAS_ESTADISTICAS}
+
+
+def fases_temporada(eventos_json: dict, fases_json: dict) -> list[dict]:
+    """Por fase de una competición: partidos terminados y cuántos traen eventos. Sin nombres de equipo."""
+    fases = sorted(fases_json["data"].get("stages") or [], key=lambda f: f.get("sort_order") or 0)
+    cuentas: dict[int, Counter[str]] = {f["id"]: Counter() for f in fases}
+    for partido in eventos_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        cuenta = cuentas.setdefault(partido.get("stage_id") if partido.get("stage_id") in cuentas else 0, Counter())
+        cuenta["partidos"] += 1
+        cuenta["con_eventos"] += bool(partido.get("events"))
+    filas = [
+        {"fase": f.get("name"), "tipo": int(f.get("type_id") or 0), **{k: int(cuentas[f["id"]][k]) for k in ("partidos", "con_eventos")}}
+        for f in fases
+    ]
+    if 0 in cuentas:
+        filas.append({"fase": "(sin fase)", "tipo": 0, **{k: int(cuentas[0][k]) for k in ("partidos", "con_eventos")}})
+    return filas
 
 
 def _con_marcador(partido: dict) -> bool:
@@ -291,6 +610,18 @@ def _ruta_partido(identificador: int) -> Path:
     return BRUTO / f"partido_{identificador}.json"
 
 
+def _ruta_fases(liga: str, temporada: int) -> Path:
+    return BRUTO / f"fases_{liga}_{temporada}.json"
+
+
+def _ruta_estadisticas(liga: str, temporada: int) -> Path:
+    return BRUTO / f"estadisticas_{liga}_{temporada}.json"
+
+
+def _ruta_tipos(liga: str, temporada: int) -> Path:
+    return BRUTO / f"tipos_{liga}_{temporada}.json"
+
+
 def _relativa(ruta: Path) -> str:
     return ruta.relative_to(RAIZ).as_posix()
 
@@ -319,15 +650,21 @@ def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str]) -> bool:
 def _descargar_ligas(cabeceras: Mapping[str, str]) -> int:
     return sum(
         _bajar(f"{BASE}/leagues/{identificador}?include=seasons;country", _ruta_liga(liga), cabeceras)
-        for liga, identificador in LIGAS_API.items()
+        for liga, identificador in {**LIGAS_API, **COMPETICIONES_UEFA}.items()
     )
 
 
 def _descargar_temporadas(
-    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, equipos: bool = False
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, que: str = "temporadas"
 ) -> int:
-    """Una petición por temporada: sus eventos y árbitros o, con `equipos`, sus equipos y marcadores."""
-    includes, ruta = (INCLUDES_EQUIPOS, _ruta_equipos) if equipos else (INCLUDES, _ruta_temporada)
+    """Una petición por temporada: sus eventos y árbitros, sus equipos y marcadores o sus fases."""
+    includes, ruta = {
+        "temporadas": (INCLUDES, _ruta_temporada),
+        "equipos": (INCLUDES_EQUIPOS, _ruta_equipos),
+        "fases": (INCLUDES_FASES, _ruta_fases),
+        "estadisticas": (INCLUDES_ESTADISTICAS, _ruta_estadisticas),
+        "tipos": (INCLUDES_TIPOS, _ruta_tipos),
+    }[que]
     nuevos = 0
     for temporada, identificador in temporadas_de(_leer_json(_ruta_liga(liga)), liga):
         if not max(desde, TEMPORADA_MIN) <= temporada <= min(hasta, TEMPORADA_MAX):
@@ -400,6 +737,48 @@ def _temporadas_con_los_dos_ficheros():
             yield liga, temporada, eventos, equipos
 
 
+def fases_desde_bruto() -> pd.DataFrame:
+    """Partidos por competición, temporada y fase, de los ficheros anotados."""
+    filas = []
+    for liga in (*LIGAS_API, *COMPETICIONES_UEFA):
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                eventos = _leer_json(_ruta_temporada(liga, temporada))
+                fases = _leer_json(_ruta_fases(liga, temporada))
+            except NoRegistrado:
+                continue
+            filas += [{"liga": liga, "temporada": temporada, **f} for f in fases_temporada(eventos, fases)]
+    return pd.DataFrame(filas, columns=["liga", "temporada", "fase", "tipo", "partidos", "con_eventos"])
+
+
+def europa_desde_bruto() -> pd.DataFrame:
+    """Resumen por competición europea y temporada, desde la fase de grupos."""
+    filas = []
+    for liga in COMPETICIONES_UEFA:
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                eventos = _leer_json(_ruta_temporada(liga, temporada))
+                fases = _leer_json(_ruta_fases(liga, temporada))
+            except NoRegistrado:
+                continue
+            filas.append({"liga": liga, "temporada": temporada, **resumen_europeo(eventos, fases)})
+    return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_EUROPA])
+
+
+def estadisticas_desde_bruto() -> pd.DataFrame:
+    """Resumen de las estadísticas por competición y temporada, de los ficheros anotados."""
+    filas = []
+    for liga in (*LIGAS_API, *COMPETICIONES_UEFA):
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                estadisticas = _leer_json(_ruta_estadisticas(liga, temporada))
+                fases = _leer_json(_ruta_fases(liga, temporada))
+            except NoRegistrado:
+                continue
+            filas.append({"liga": liga, "temporada": temporada, **resumen_estadisticas(estadisticas, fases)})
+    return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_ESTADISTICAS])
+
+
 def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     """Penaltis por fecha y lado de una liga y temporada, con las correcciones a mano."""
     eventos = _leer_json(_ruta_temporada(liga, temporada))
@@ -440,8 +819,85 @@ def _resumen() -> int:
     return 0
 
 
+def votos_de_liga(liga: str) -> pd.DataFrame:
+    """Votos de cada nombre de Sportmonks por cada clave, sumando todas las temporadas de una liga.
+
+    La referencia son los partidos ya ingeridos de football-data.co.uk.
+    """
+    referencia = pd.read_parquet(RAIZ / "datos" / "intermedio" / "football_data" / "partidos.parquet")
+    referencia = referencia[referencia["liga"] == liga].copy()
+    referencia["fecha"] = pd.to_datetime(referencia["fecha"]).dt.date
+    partes = []
+    for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+        try:
+            de_la_fuente = partidos_de(_leer_json(_ruta_equipos(liga, temporada)))
+        except NoRegistrado:
+            continue
+        jugados = de_la_fuente[
+            de_la_fuente["estado_fuente"].isin(ESTADOS_TERMINADOS) & de_la_fuente["goles_local"].notna()
+        ]
+        partes.append(casar_por_resultados(jugados, referencia[referencia["temporada"] == temporada]))
+    if not partes:
+        return pd.DataFrame(columns=["nombre", "clave", "votos", "partidos"])
+    suma = pd.concat(partes).groupby(["nombre", "clave"], as_index=False)[["votos", "partidos"]].sum()
+    return suma.sort_values(["nombre", "votos"], ascending=[True, False]).reset_index(drop=True)
+
+
+def _nombres() -> int:
+    """Propone filas de equivalencia para los nombres de Sportmonks que aún no la tienen."""
+    tabla = cargar_equivalencias()
+    for liga in LIGAS:
+        votos = votos_de_liga(liga)
+        sin_clave = set(pendientes(votos["nombre"], FUENTE, liga, tabla))
+        seguras, dudosas = propuestas(votos[votos["nombre"].isin(sin_clave)])
+        for f in seguras.itertuples(index=False):
+            print(f"{f.clave},{liga},{FUENTE},{f.nombre}")
+        for f in dudosas.itertuples(index=False):
+            print(f"POR DECIDIR {liga}: {f.nombre} -> {f.clave} ({f.votos} votos)", file=sys.stderr)
+        resumen = f"{liga}: {len(seguras)} propuestas, {dudosas['nombre'].nunique()} nombres por decidir"
+        print(resumen, file=sys.stderr)
+    return 0
+
+
+def _ingerir() -> int:
+    """Lleva las cinco ligas al esquema común, las escribe y comprueba el calendario."""
+    tabla, correcciones = cargar_equivalencias(), cargar_correcciones()
+    partidos, recuentos = [], []
+    for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
+        fases = _leer_json(_ruta_fases(liga, temporada))
+        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases)
+        partidos.append(p)
+        recuentos.append(r)
+    todos_partidos = pd.concat(partidos, ignore_index=True)
+    todos_recuentos = pd.concat(recuentos, ignore_index=True)
+    validar_partidos(todos_partidos)
+    validar_recuentos(todos_recuentos)
+    INTERMEDIO.mkdir(parents=True, exist_ok=True)
+    todos_partidos.to_parquet(INTERMEDIO / "partidos.parquet", index=False)
+    todos_recuentos.to_parquet(INTERMEDIO / "recuentos.parquet", index=False)
+    calendario = comprobar_calendario(todos_partidos)
+    print(calendario.to_string(index=False))
+    raros = [
+        (f.liga, f.temporada)
+        for f in calendario.itertuples()
+        if not f.completo and (f.liga, f.temporada) not in TEMPORADAS_INCOMPLETAS
+    ]
+    print(f"{len(todos_partidos)} partidos y {len(todos_recuentos)} recuentos en {INTERMEDIO.name}/")
+    if raros:
+        print(f"Calendarios que no cuadran: {raros}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _enlace() -> int:
-    for tabla, destino in ((enlace_desde_bruto(), ENLACE_CSV), (estados_desde_bruto(), ESTADOS_CSV)):
+    tablas = (
+        (enlace_desde_bruto(), ENLACE_CSV),
+        (estados_desde_bruto(), ESTADOS_CSV),
+        (fases_desde_bruto(), FASES_CSV),
+        (europa_desde_bruto(), EUROPA_CSV),
+        (estadisticas_desde_bruto(), ESTADISTICAS_CSV),
+    )
+    for tabla, destino in tablas:
         tabla.to_csv(destino, index=False, lineterminator="\n")
         print(f"{len(tabla)} filas en {destino.name}")
     return 0
@@ -449,8 +905,12 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "sueltos", "resumen", "enlace"))
-    analizador.add_argument("--liga", choices=tuple(LIGAS_API))
+    ordenes = (
+        "ligas", "temporadas", "equipos", "fases", "estadisticas", "tipos", "sueltos", "resumen",
+        "enlace", "nombres", "ingerir",
+    )  # fmt: skip
+    analizador.add_argument("orden", choices=ordenes)
+    analizador.add_argument("--liga", choices=(*LIGAS_API, *COMPETICIONES_UEFA))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
     analizador.add_argument("--maximo", type=int, default=30, help="peticiones como mucho")
@@ -459,7 +919,11 @@ def main(argv: list[str] | None = None) -> int:
         return _resumen()
     if o.orden == "enlace":
         return _enlace()
-    if o.orden in ("temporadas", "equipos", "sueltos") and not o.liga:
+    if o.orden == "nombres":
+        return _nombres()
+    if o.orden == "ingerir":
+        return _ingerir()
+    if o.orden in ("temporadas", "equipos", "fases", "estadisticas", "tipos", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()
     cabeceras = {"Authorization": secreto}
@@ -474,9 +938,7 @@ def main(argv: list[str] | None = None) -> int:
         if o.orden == "ligas":
             nuevos = _descargar_ligas(cabeceras)
         else:
-            nuevos = _descargar_temporadas(
-                cabeceras, o.liga, o.desde, o.hasta, o.maximo, equipos=o.orden == "equipos"
-            )
+            nuevos = _descargar_temporadas(cabeceras, o.liga, o.desde, o.hasta, o.maximo, que=o.orden)
     except NoRegistrado as error:
         print(f"Falta descargar antes: {error}", file=sys.stderr)
         return 1

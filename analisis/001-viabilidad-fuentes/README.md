@@ -62,7 +62,7 @@ python analisis/001-viabilidad-fuentes/cotejo_fechas.py EN1 2020
 
 ## Resultado
 
-Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las ligas son ES1 (La Liga), EN1 (Premier League), DE1 (Bundesliga), IT1 (Serie A) y FR1 (Ligue 1). Una prueba automática comprueba que estas cuatro tablas son exactamente las que genera `resumen.py`.
+Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las ligas son ES1 (La Liga), EN1 (Premier League), DE1 (Bundesliga), IT1 (Serie A) y FR1 (Ligue 1). UCL, UEL y UECL son la Liga de Campeones, la Liga Europa y la Liga Conferencia. Una prueba automática comprueba que estas seis tablas son exactamente las que genera `resumen.py`.
 
 ### Tramo apto de cada fuente, medida y liga
 
@@ -138,10 +138,15 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | kaggle_football_events | penaltis_favor | ES1 | 2012 | 2015 | 4 | 2 | — |
 | kaggle_football_events | penaltis_favor | FR1 | 2012 | 2015 | 4 | 2 | — |
 | kaggle_football_events | penaltis_favor | IT1 | 2012 | 2015 | 4 | 2 | — |
+| sportmonks | amarillas | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | amarillas | EN1 | 2003 | 2025 | 22 | 4 | 2020 |
+| sportmonks | amarillas | ES1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | amarillas | FR1 | 2007 | 2025 | 19 | 2 | — |
+| sportmonks | amarillas | IT1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | arbitro | DE1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | arbitro | EN1 | 2009 | 2025 | 17 | 9 | — |
 | sportmonks | arbitro | ES1 | 2008 | 2025 | 12 | 9 | 2009 2011 2012 2013 2014 2015 |
-| sportmonks | arbitro | FR1 | 2009 | 2025 | 16 | 5 | 2019 |
+| sportmonks | arbitro | FR1 | 2009 | 2025 | 17 | 4 | — |
 | sportmonks | arbitro | IT1 | 2005 | 2025 | 20 | 1 | 2009 |
 | sportmonks | arbitro_var | DE1 | — | — | 0 | 21 | — |
 | sportmonks | arbitro_var | EN1 | — | — | 0 | 26 | — |
@@ -153,6 +158,11 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | expulsiones | ES1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | expulsiones | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | expulsiones | IT1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | faltas | DE1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | EN1 | — | — | 0 | 26 | — |
+| sportmonks | faltas | ES1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | FR1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | IT1 | — | — | 0 | 21 | — |
 | sportmonks | penaltis_fallados | DE1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_fallados | EN1 | 2006 | 2025 | 20 | 6 | — |
 | sportmonks | penaltis_fallados | ES1 | 2006 | 2025 | 20 | 1 | — |
@@ -163,6 +173,21 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | penaltis_favor | ES1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_favor | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | penaltis_favor | IT1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | tiros | DE1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | EN1 | — | — | 0 | 26 | — |
+| sportmonks | tiros | ES1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | FR1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | IT1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | DE1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | EN1 | — | — | 0 | 26 | — |
+| sportmonks | tiros_puerta | ES1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | FR1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | IT1 | — | — | 0 | 21 | — |
+| transfermarkt_datasets | amarillas | DE1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | EN1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | ES1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | FR1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | IT1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | DE1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | EN1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | ES1 | 2012 | 2025 | 14 | 0 | — |
@@ -173,23 +198,40 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | transfermarkt_datasets | expulsiones | ES1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | expulsiones | FR1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | expulsiones | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | faltas | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | IT1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | DE1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | EN1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | ES1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | FR1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | IT1 | — | — | 0 | 14 | — |
-| transfermarkt_datasets | penaltis_favor | DE1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | EN1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | ES1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | FR1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | IT1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | IT1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | IT1 | — | — | 0 | 14 | — |
 
 ### Fuente principal de cada medida
 
 | Medida | Fuente | Origen | Ligas y temporadas aptas | Ligas | Principal |
 |---|---|---|---|---|---|
 | amarillas | football_data | propio | 114 | 5 | sí |
-| arbitro | sportmonks | licenciado | 86 | 5 | sí |
+| amarillas | sportmonks | licenciado | 104 | 5 | no |
+| amarillas | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| arbitro | sportmonks | licenciado | 87 | 5 | sí |
 | arbitro | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | arbitro | football_data | propio | 30 | 3 | no |
 | arbitro | api_football | licenciado | 15 | 5 | no |
@@ -200,17 +242,23 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
+| faltas | sportmonks | licenciado | 0 | 0 | no |
+| faltas | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
 | penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
 | penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_fallados | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_favor | sportmonks | licenciado | 105 | 5 | sí |
-| penaltis_favor | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | penaltis_favor | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_favor | football_data | propio | 0 | 0 | no |
+| penaltis_favor | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros | football_data | propio | 113 | 5 | sí |
+| tiros | sportmonks | licenciado | 0 | 0 | no |
+| tiros | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros_puerta | football_data | propio | 110 | 5 | sí |
+| tiros_puerta | sportmonks | licenciado | 0 | 0 | no |
+| tiros_puerta | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 
 ### Conversión de penaltis por liga y bloque de cinco temporadas
 
@@ -298,6 +346,41 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | FR1 | 2019 | 12, cancelado | 80 | 0 | 0 |
 | FR1 | 2025 | 17, adjudicado | 1 | 0 | 1 |
 
+### Competiciones europeas: tramo apto en Sportmonks
+
+| Fuente | Medida | Liga | Primera apta | Última apta | Aptas | No aptas | Huecos |
+|---|---|---|---|---|---|---|---|
+| sportmonks | expulsiones | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | expulsiones | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | expulsiones | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks | penaltis_fallados | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | penaltis_fallados | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | penaltis_fallados | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks | penaltis_favor | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | penaltis_favor | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | penaltis_favor | UEL | 2008 | 2025 | 18 | 8 | — |
+
+### Competiciones europeas: conversión de penaltis por bloque de cinco temporadas
+
+| Fuente | Liga | Bloque | Temporadas | Goles de penalti | Fallados | Marcados | Entre 65 % y 90 % |
+|---|---|---|---|---|---|---|---|
+| sportmonks | UCL | 2005 | 5 | 76 | 27 | 73,8 % | sí |
+| sportmonks | UCL | 2010 | 5 | 132 | 47 | 73,7 % | sí |
+| sportmonks | UCL | 2015 | 5 | 157 | 64 | 71,0 % | sí |
+| sportmonks | UCL | 2020 | 5 | 177 | 60 | 74,7 % | sí |
+| sportmonks | UCL | 2025 | 1 | 59 | 20 | 74,7 % | sí |
+| sportmonks | UECL | 2020 | 4 | 110 | 37 | 74,8 % | sí |
+| sportmonks | UECL | 2025 | 1 | 24 | 12 | 66,7 % | sí |
+| sportmonks | UEL | 2005 | 4 | 93 | 10 | 90,3 % | no |
+| sportmonks | UEL | 2010 | 5 | 196 | 59 | 76,9 % | sí |
+| sportmonks | UEL | 2015 | 5 | 199 | 54 | 78,7 % | sí |
+| sportmonks | UEL | 2020 | 5 | 215 | 56 | 79,3 % | sí |
+| sportmonks | UEL | 2025 | 1 | 41 | 19 | 68,3 % | sí |
+
+Desde el 9 de diciembre las medidas de Sportmonks en las cinco ligas se cuentan partido a partido, en el esquema común: solo la fase regular, sin el desempate por el descenso de la Serie A 2022/23. Sus equipos se casaron con las claves existentes por los resultados de los partidos, sin mirar el parecido de los nombres; los 210 nombres salieron por encima del 90 % de los votos.
+
+También el volcado de Transfermarkt se cuenta ya partido a partido: 25.241 partidos de 2012/13 a 2025/26, con sus 176 clubes casados por los resultados, todos por encima del 90 % de los votos. Como no anota los penaltis fallados, deja de figurar como fuente de `penaltis_favor`; sus goles de penalti quedan como medida de cotejo, fuera de esta matriz.
+
 Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sportmonks todo partido jugado trae local, visitante y marcador final, que todo evento se atribuye a uno de los dos equipos y que todo árbitro de campo viene con nombre.
 
 ## Veredicto
@@ -325,6 +408,55 @@ Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sp
 - **Comparables.** En el saldo de penaltis, la Ligue 1 no entra hasta 2008/09 y la Premier, la Serie A y La Liga hasta 2006/07. En el de expulsiones, las cinco ligas están desde 2005/06, y la Premier y la Bundesliga desde 2000/01, esta última sin 2002/03.
 - **Árbitro de VAR.** Sin fuente: Sportmonks prevé el dato y no lo trae en ningún partido. La repetición exploratoria de la hipótesis C con el árbitro de VAR no puede hacerse.
 - **xG.** Sin fuente: la especificación de robustez que lo añade al modelo no puede hacerse.
+
+### Competiciones europeas
+
+Son las del control de la sección 14 del protocolo v1.1. Se descargaron y midieron el 9 de diciembre de 2026, después de publicar esa versión. Cuentan los partidos desde la fase de grupos o de liga hasta la final. El ámbito se decide por el nombre de la fase, porque el tipo de fase que da Sportmonks marca como eliminatorias o como grupos rondas previas enteras (`sportmonks_fases.csv`); un nombre sin clasificar detiene el recuento.
+
+- **Liga de Campeones:** apta de 2005/06 a 2025/26, con eventos en todos los partidos de las 21 temporadas.
+- **Liga Europa:** apta de 2008/09 a 2025/26.
+- **Liga Conferencia:** apta en sus cinco temporadas, de 2021/22 a 2025/26.
+- La conversión de penaltis es plausible en todos los bloques aptos. El bloque 2005 de la Liga Europa sale en el 90,3 % porque incluye dos temporadas sin ningún fallado anotado, que no son aptas.
+- El control europeo puede hacerse en los dos periodos: en el A, con la Liga de Campeones desde el principio y la Liga Europa desde 2008/09.
+- Por comprobar al escribir el adaptador: que las tandas de penaltis no entran en el recuento, y por qué la proporción de marcados cambia tanto de una temporada a otra en la Liga de Campeones (55 marcados y 4 fallados en 2020/21; 33 y 20 en 2016/17).
+
+### Estadísticas de equipo de Sportmonks
+
+Además de los eventos, Sportmonks da por equipo y partido faltas, tiros, tiros a puerta, tarjetas y penaltis. Se descargaron el 9 de diciembre de 2026, solo esos tipos, para las cinco ligas y las tres competiciones europeas (`sportmonks_estadisticas.csv`).
+
+- **Faltas aptas,** según `faltas_aptas.py`: el 98 % de los partidos trae el dato de los dos equipos y la media está entre 15 y 40 faltas por partido. La temporada se nombra por su año de inicio:
+
+| Competición | Temporadas aptas | Con cobertura y total inverosímil |
+|---|---|---|
+| ES1 | 2014, 2016–2025 | ninguna |
+| EN1 | 2016–2025 | ninguna |
+| DE1 | 2014, 2016–2025 | ninguna |
+| IT1 | 2014, 2016–2025 | ninguna |
+| FR1 | 2016–2025 | ninguna |
+| UCL | 2013–2014, 2016–2025 | 2015 |
+| UEL | 2017–2025 | ninguna |
+| UECL | 2021–2025 | ninguna |
+
+- **La Liga de Campeones 2015/16 queda fuera.** Trae el campo en sus 125 partidos, pero suma 159 faltas: está casi vacío. El criterio de verosimilitud se añadió el 9 de diciembre de 2026 al verlo, sin mirar nada por equipo; el intervalo de 15 a 40 es de Claude y es revisable. Una versión anterior de este informe daba esa temporada por apta.
+- **No cambian la fuente principal.** football-data.co.uk es apta en más ligas y temporadas y empieza antes. Sportmonks sirve de segunda fuente para cotejar desde 2016/17, y es la única con faltas en las competiciones europeas.
+- **Cotejo de totales por liga y temporada** con `cotejo_faltas.py`, donde las dos fuentes son aptas. La razón es el total de Sportmonks entre el de football-data.co.uk:
+
+| Medida | Liga | Temporadas comparadas | Dentro del 2 % | Razón mínima | Razón máxima |
+|---|---|---|---|---|---|
+| Faltas | DE1 | 11 | 8 | 0,988 | 1,062 |
+| Faltas | EN1 | 10 | 10 | 0,985 | 1,008 |
+| Faltas | ES1 | 11 | 10 | 0,985 | 1,026 |
+| Faltas | FR1 | 10 | 10 | 0,981 | 1,015 |
+| Faltas | IT1 | 11 | 8 | 0,971 | 1,024 |
+| Tiros | DE1 | 11 | 10 | 1,000 | 1,022 |
+| Tiros | EN1 | 11 | 11 | 1,000 | 1,005 |
+| Tiros | ES1 | 11 | 11 | 0,999 | 1,005 |
+| Tiros | FR1 | 10 | 10 | 0,998 | 1,010 |
+| Tiros | IT1 | 10 | 7 | 0,999 | 1,362 |
+
+- **Dos discrepancias que tiene que resolver el cotejo partido a partido:**
+  - Los tiros de la Serie A de 2018/19 a 2020/21: Sportmonks da entre un 14 % y un 36 % más que football-data.co.uk.
+  - Los penaltis de La Liga 2024/25: la estadística de Sportmonks suma 130, sus eventos traen 78 marcados y 26 fallados, y el volcado de Transfermarkt, 109 marcados. Todo apunta a que a los eventos de esa temporada les faltan penaltis. En 2025/26 la estadística y los eventos coinciden.
 
 ### Enmienda de datos
 

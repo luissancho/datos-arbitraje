@@ -125,3 +125,12 @@ def test_calendario_con_menos_equipos_de_los_documentados_no_es_completo():
 def test_calendario_no_lleva_nombres():
     cal = comprobar_calendario(_partidos(TODAS, temporada=1994))
     assert list(cal.columns) == ["liga", "temporada", "equipos", "partidos", "esperados", "completo"]
+
+
+def test_una_medida_de_cotejo_vale_en_los_recuentos():
+    from arbitraje.esquema import MEDIDAS, MEDIDAS_DE_COTEJO
+
+    assert "goles_penalti" in MEDIDAS_DE_COTEJO and "goles_penalti" not in MEDIDAS
+    validar_recuentos(
+        pd.DataFrame([("p", "a", "goles_penalti", 1, "f")], columns=list(COLUMNAS_RECUENTOS))
+    )

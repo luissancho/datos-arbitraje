@@ -2,18 +2,26 @@
 
 import json
 
+import pandas as pd
 import pytest
 
 from arbitraje.fuentes import sportmonks as modulo
 from arbitraje.fuentes.sportmonks import (
     ClaveAusente,
+    FaseDesconocida,
     LigaInesperada,
     RespuestaConErrores,
+    ambito_de,
     clave,
     enlace_temporada,
     estados_temporada,
+    fases_temporada,
+    leer,
+    partidos_de,
     partidos_sin_eventos,
     penaltis_por_fecha,
+    resumen_estadisticas,
+    resumen_europeo,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -102,6 +110,7 @@ def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
     monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "sportmonks")
     monkeypatch.setattr(modulo, "LIGAS_API", {"ES1": 564})
+    monkeypatch.setattr(modulo, "COMPETICIONES_UEFA", {})
     monkeypatch.setattr(modulo, "descargar", descargar_falso)
     monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
     monkeypatch.setenv("SPORTMONKS_KEY", "clave-de-prueba")
@@ -243,3 +252,239 @@ def test_penaltis_por_fecha_y_lado():
         "penaltis_fallados_local", "penaltis_fallados_visitante"]
     assert r.values.tolist() == [["2021-01-01", 2, 1, 1, 0, 1], ["2021-01-02", 1, 0, 1, 0, 0]]
     assert "Alfa" not in r.to_csv()
+
+
+def _competicion(nombre="UEFA Champions League"):
+    return {"data": {"id": 2, "name": nombre, "country": {"name": "Europe"}, "seasons": [
+        {"id": 900, "name": "2015/2016"}, {"id": 700, "name": "2005/2006"}]}}
+
+
+def test_temporadas_de_una_competicion_europea():
+    assert temporadas_de(_competicion(), "UCL") == [(2005, 700), (2015, 900)]
+    with pytest.raises(LigaInesperada):
+        temporadas_de(_competicion("Copa del Rey"), "UCL")
+    with pytest.raises(LigaInesperada):
+        temporadas_de(_competicion("UEFA Europa League"), "UECL")
+
+
+def test_las_competiciones_europeas_se_piden_con_sus_fases(tmp_path, monkeypatch, capsys):
+    pedidos = []
+
+    def descargar_falso(url, destino, **opciones):
+        pedidos.append(url)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        cuerpo = _competicion() if "/leagues/" in url else _temporada()
+        destino.write_text(json.dumps(cuerpo), encoding="utf-8")
+
+    def verificada_falsa(fichero):
+        ruta = tmp_path / fichero
+        if not ruta.is_file():
+            raise NoRegistrado(fichero)
+        return ruta
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "sportmonks")
+    monkeypatch.setattr(modulo, "LIGAS_API", {})
+    monkeypatch.setattr(modulo, "COMPETICIONES_UEFA", {"UCL": 2})
+    monkeypatch.setattr(modulo, "descargar", descargar_falso)
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("SPORTMONKS_KEY", "clave-de-prueba")
+    base = "https://api.sportmonks.com/v3/football"
+
+    assert modulo.main(["ligas"]) == 0
+    assert modulo.main(["temporadas", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert modulo.main(["fases", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert pedidos == [
+        f"{base}/leagues/2?include=seasons;country",
+        f"{base}/seasons/700?include=fixtures.events;fixtures.referees",
+        f"{base}/seasons/700?include=stages",
+    ]
+    assert (tmp_path / "datos/raw/sportmonks/fases_UCL_2005.json").is_file()
+    assert modulo.main(["estadisticas", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert modulo.main(["tipos", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert pedidos[3:] == [
+        f"{base}/seasons/700?include=fixtures.statistics&filters=fixtureStatisticTypes:42,47,56,83,84,85,86",
+        f"{base}/seasons/700?include=fixtures.statistics.type",
+    ]
+    assert (tmp_path / "datos/raw/sportmonks/estadisticas_UCL_2005.json").is_file()
+    assert (tmp_path / "datos/raw/sportmonks/tipos_UCL_2005.json").is_file()
+    assert "clave-de-prueba" not in capsys.readouterr().out
+
+
+def test_partidos_por_fase_de_una_competicion():
+    def partido(identificador, estado, fase, eventos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase,
+                "events": [{"type_id": 19}] * eventos}
+
+    eventos = {"data": {"fixtures": [
+        partido(1, 5, 10, 2), partido(2, 5, 10, 0), partido(3, 5, 20, 1), partido(4, 10, 20, 0),
+        partido(5, 5, 99, 1)]}}
+    fases = {"data": {"stages": [
+        {"id": 20, "name": "Final", "type_id": 224, "sort_order": 2},
+        {"id": 10, "name": "Group Stage", "type_id": 223, "sort_order": 1},
+        {"id": 30, "name": "Preliminary Round", "type_id": 225, "sort_order": 0}]}}
+    assert fases_temporada(eventos, fases) == [
+        {"fase": "Preliminary Round", "tipo": 225, "partidos": 0, "con_eventos": 0},
+        {"fase": "Group Stage", "tipo": 223, "partidos": 2, "con_eventos": 1},
+        {"fase": "Final", "tipo": 224, "partidos": 1, "con_eventos": 1},
+        {"fase": "(sin fase)", "tipo": 0, "partidos": 1, "con_eventos": 1},
+    ]
+
+
+def test_ambito_de_las_fases():
+    assert ambito_de("Group Stage") == ambito_de("Group stage") == ambito_de("League Stage") == "grupos"
+    assert ambito_de("8th Finals") == ambito_de("Knockout Round Play-offs") == ambito_de("Final") == "eliminatorias"
+    assert ambito_de("Play-offs") == ambito_de("3rd Qualifying Round") == ambito_de("1st Round") == "fuera"
+    with pytest.raises(FaseDesconocida):
+        ambito_de("Super Final")
+
+
+def test_resumen_europeo_solo_cuenta_desde_la_fase_de_grupos():
+    def partido(identificador, estado, fase, tipos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase,
+                "events": [{"type_id": t} for t in tipos]}
+
+    eventos = {"data": {"fixtures": [
+        partido(1, 5, 10, [16, 20]), partido(2, 5, 10, []), partido(3, 7, 20, [17, 21, 19]),
+        partido(4, 5, 30, [16, 16]), partido(5, 10, 10, [])]}}
+    fases = {"data": {"stages": [
+        {"id": 10, "name": "Group Stage"}, {"id": 20, "name": "Final"}, {"id": 30, "name": "Play-offs"}]}}
+    assert resumen_europeo(eventos, fases) == {
+        "partidos": 3, "de_grupos": 2, "fuera_de_ambito": 1, "con_eventos": 2, "goles_penalti": 1,
+        "penaltis_fallados": 1, "rojas": 1, "segundas_amarillas": 1}
+    eventos["data"]["fixtures"].append(partido(6, 5, 99, []))
+    with pytest.raises(FaseDesconocida):
+        resumen_europeo(eventos, fases)
+
+
+def test_partidos_de_una_temporada_con_nombres_y_marcador():
+    from datetime import date
+
+    datos = _equipos()
+    for partido, cuando in zip(datos["data"]["fixtures"], ("2021-01-01 20:00:00", "2021-01-02 15:00:00",
+                                                          "2021-01-03 15:00:00"), strict=True):
+        partido["starting_at"] = cuando
+    datos["data"]["fixtures"][1]["state_id"] = 10  # aplazado y con un solo equipo: no lleva fila
+    r = partidos_de(datos)
+    assert list(r.columns) == [
+        "id_fuente", "fecha", "local", "visitante", "id_local", "id_visitante", "goles_local",
+        "goles_visitante", "estado_fuente"]
+    assert r.iloc[0].tolist() == [1, date(2021, 1, 1), "Alfa", "Beta", 11, 12, 2, 0, 5]
+    assert list(r["id_fuente"]) == [1, 4] and pd.isna(r.iloc[1]["goles_local"])
+
+
+def _temporada_para_leer():
+    def evento(tipo, equipo, **mas):
+        return {"type_id": tipo, "participant_id": equipo, **mas}
+
+    def partido(identificador, estado, local, visitante, goles=None, arbitro=None):
+        nombres = {11: "Alfa", 12: "Beta", 13: "Gamma"}
+        marcador = [] if goles is None else [
+            {"participant_id": e, "description": "CURRENT", "score": {"goals": g}}
+            for e, g in zip((local, visitante), goles, strict=True)]
+        arbitros = [] if arbitro is None else [
+            {"referee_id": 7, "type_id": 6, "referee": {"id": 7, "name": arbitro}},
+            {"referee_id": 8, "type_id": 7, "referee": {"id": 8, "name": "Asistente"}}]
+        return {"id": identificador, "state_id": estado, "starting_at": f"2021-01-0{identificador} 20:00:00",
+                "participants": [{"id": local, "name": nombres[local], "meta": {"location": "home"}},
+                                 {"id": visitante, "name": nombres[visitante], "meta": {"location": "away"}}],
+                "scores": marcador, "referees": arbitros}
+
+    eventos = {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "events": [
+            evento(16, 11), evento(17, 11), evento(16, 12), evento(20, 12), evento(21, 12),
+            evento(20, 12, on_bench=True), evento(20, 11, rescinded=True), evento(19, 11),
+            evento(19, 11, rescinded=True), evento(16, 99)]},
+        {"id": 2, "state_id": 5, "events": []},
+        {"id": 3, "state_id": 5, "events": []},
+        {"id": 4, "state_id": 17, "events": [evento(16, 13)]},
+        {"id": 5, "state_id": 10, "events": []},
+    ]}}
+    equipos = {"data": {"fixtures": [
+        partido(1, 5, 11, 12, (2, 1), "Mengano"), partido(2, 5, 12, 11, (0, 0)),
+        partido(3, 5, 11, 13, (1, 0)), partido(4, 17, 13, 11, (3, 0)), partido(5, 10, 12, 13)]}}
+    tabla = pd.DataFrame(
+        [("ES-alfa", "ES1", "sportmonks", "Alfa"), ("ES-beta", "ES1", "sportmonks", "Beta"),
+         ("ES-gamma", "ES1", "sportmonks", "Gamma")],
+        columns=["clave", "liga", "fuente", "nombre"])
+    return eventos, equipos, tabla
+
+
+def test_leer_lleva_una_temporada_al_esquema_comun():
+    from datetime import date
+
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos, recuentos = leer(eventos, equipos, "ES1", 2020, tabla, _a_mano(2, goles_penalti_local=1))
+    assert list(partidos["id_partido"]) == [
+        "ES1-2020-ES-alfa-ES-beta", "ES1-2020-ES-beta-ES-alfa", "ES1-2020-ES-alfa-ES-gamma",
+        "ES1-2020-ES-gamma-ES-alfa"]
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+    primero = partidos.iloc[0]
+    assert (primero["fecha"], primero["goles_local"], primero["goles_visitante"]) == (date(2021, 1, 1), 2, 1)
+    assert primero["arbitro"] == "Mengano" and pd.isna(partidos.iloc[1]["arbitro"])
+    assert set(partidos["fuente"]) == {"sportmonks"}
+    valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in recuentos.itertuples()}
+    assert valores == {
+        # partido con eventos: las tres medidas de los dos equipos, también los ceros
+        ("ES-alfa-ES-beta", "ES-alfa", "penaltis_favor"): 2,
+        ("ES-alfa-ES-beta", "ES-beta", "penaltis_favor"): 1,
+        ("ES-alfa-ES-beta", "ES-alfa", "expulsiones"): 0,
+        ("ES-alfa-ES-beta", "ES-beta", "expulsiones"): 2,
+        ("ES-alfa-ES-beta", "ES-alfa", "amarillas"): 1,
+        ("ES-alfa-ES-beta", "ES-beta", "amarillas"): 0,
+        # partido sin eventos completado a mano: solo los penaltis
+        ("ES-beta-ES-alfa", "ES-beta", "penaltis_favor"): 1,
+        ("ES-beta-ES-alfa", "ES-alfa", "penaltis_favor"): 0,
+    }
+
+
+def test_leer_se_detiene_ante_un_equipo_sin_equivalencia():
+    from arbitraje.equipos import EquipoDesconocido
+
+    eventos, equipos, tabla = _temporada_para_leer()
+    with pytest.raises(EquipoDesconocido):
+        leer(eventos, equipos, "ES1", 2020, tabla[tabla["nombre"] != "Gamma"])
+
+
+def test_leer_dice_que_partidos_estan_repetidos_en_la_fuente():
+    eventos, equipos, tabla = _temporada_para_leer()
+    repetido = dict(equipos["data"]["fixtures"][0], id=9, starting_at="2021-01-09 20:00:00")
+    equipos["data"]["fixtures"].append(repetido)
+    with pytest.raises(RespuestaConErrores, match=r"ES1 2020: partido repetido en la fuente: 1 \(2021-01-01, estado 5\) y 9 \(2021-01-09, estado 5\)"):
+        leer(eventos, equipos, "ES1", 2020, tabla)
+
+
+def test_leer_deja_fuera_los_partidos_que_no_son_de_la_fase_regular():
+    eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    desempate = dict(equipos["data"]["fixtures"][0], id=9, starting_at="2021-06-11 20:00:00", stage_id=2)
+    equipos["data"]["fixtures"].append(desempate)
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}, {"id": 2, "name": "Relegation Decider"}]}}
+    partidos, _ = leer(eventos, equipos, "ES1", 2020, tabla, fases_json=fases)
+    assert len(partidos) == 4 and "2021-06-11" not in set(map(str, partidos["fecha"]))
+    fases["data"]["stages"][1]["name"] = "Fase inventada"
+    with pytest.raises(FaseDesconocida):
+        leer(eventos, equipos, "ES1", 2020, tabla, fases_json=fases)
+
+
+def test_resumen_de_las_estadisticas_por_equipo():
+    def dato(tipo, lado, valor):
+        return {"type_id": tipo, "location": lado, "data": {"value": valor}}
+
+    def partido(identificador, estado, fase, datos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase, "statistics": datos}
+
+    temporada = {"data": {"fixtures": [
+        partido(1, 5, 1, [dato(56, "home", 10), dato(56, "away", 12), dato(42, "home", 8),
+                          dato(42, "away", 5), dato(86, "home", 3), dato(84, "home", 2),
+                          dato(47, "home", 1), dato(34, "home", 7)]),
+        partido(2, 7, 1, [dato(56, "home", 9)]),
+        partido(3, 5, 1, []),
+        partido(4, 10, 1, [dato(56, "home", 99), dato(56, "away", 99)]),
+        partido(5, 5, 2, [dato(56, "home", 50), dato(56, "away", 50)]),
+    ]}}
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}, {"id": 2, "name": "Relegation Decider"}]}}
+    assert resumen_estadisticas(temporada, fases) == {
+        "partidos": 3, "con_faltas": 1, "con_tiros": 1, "faltas": 31, "tiros": 13, "tiros_puerta": 3,
+        "amarillas": 2, "rojas": 0, "segundas_amarillas": 0, "penaltis": 1}

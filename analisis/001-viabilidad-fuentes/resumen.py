@@ -2,10 +2,11 @@
 
 Uso: python analisis/001-viabilidad-fuentes/resumen.py
 
-Cuatro tablas: el tramo apto de cada fuente, medida y liga; la fuente principal de
+Seis tablas: el tramo apto de cada fuente, medida y liga; la fuente principal de
 cada medida según la regla de elección del plan 2; la conversión de penaltis por liga
-y bloque de cinco temporadas; y los partidos de Sportmonks que no figuran como jugados.
-Solo agregados por liga y temporada.
+y bloque de cinco temporadas; los partidos de Sportmonks que no figuran como jugados;
+y, para las competiciones europeas del control de la sección 14 del protocolo, el
+tramo apto y la conversión de penaltis. Solo agregados por competición y temporada.
 """
 
 import csv
@@ -14,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from arbitraje.manifiesto import FUENTES
-from arbitraje.viabilidad import conversion_por_bloque, principal, resumir
+from arbitraje.viabilidad import conversion_por_bloque, filas_de_eventos, principal, resumir
 
 AQUI = Path(__file__).resolve().parent
 
@@ -62,10 +63,10 @@ def _principales(matriz: pd.DataFrame) -> None:
     _tabla(["Medida", "Fuente", "Origen", "Ligas y temporadas aptas", "Ligas", "Principal"], filas)
 
 
-def _conversiones() -> None:
+def _conversiones(recuentos: dict[str, pd.DataFrame]) -> None:
     filas = []
-    for fuente, fichero in RECUENTOS.items():
-        for f in conversion_por_bloque(pd.read_csv(AQUI / fichero), fuente).itertuples(index=False):
+    for fuente, recuento in recuentos.items():
+        for f in conversion_por_bloque(recuento, fuente).itertuples(index=False):
             porcentaje = f"{f.conversion * 100:.1f} %".replace(".", ",")
             filas.append(
                 [f.fuente, f.liga, f.bloque, f.temporadas, f.goles_penalti, f.penaltis_fallados, porcentaje]
@@ -94,9 +95,17 @@ def main() -> None:
     print("\n### Fuente principal de cada medida\n")
     _principales(matriz)
     print("\n### Conversión de penaltis por liga y bloque de cinco temporadas\n")
-    _conversiones()
+    _conversiones({fuente: pd.read_csv(AQUI / fichero) for fuente, fichero in RECUENTOS.items()})
     print("\n### Partidos de Sportmonks con un estado distinto de \"acabado\"\n")
     _no_jugados()
+    # Competiciones europeas: partidos desde la fase de grupos o de liga hasta la final. El
+    # denominador es el número de esos partidos que la fuente da por jugados.
+    europa = pd.read_csv(AQUI / "sportmonks_europa.csv")
+    europa["esperados"] = europa["partidos"]
+    print("\n### Competiciones europeas: tramo apto en Sportmonks\n")
+    _tramos(filas_de_eventos(europa, "sportmonks"))
+    print("\n### Competiciones europeas: conversión de penaltis por bloque de cinco temporadas\n")
+    _conversiones({"sportmonks": europa})
 
 
 if __name__ == "__main__":
