@@ -167,8 +167,8 @@ COLUMNAS_GAMES = [
 ]
 COLUMNAS_EVENTS = ["game_id", "type", "club_id", "description"]
 TABLA = pd.DataFrame(
-    [("ES-alfa", "ES1", "transfermarkt_datasets", "10"), ("ES-beta", "ES1", "transfermarkt_datasets", "20"),
-     ("ES-gama", "ES1", "transfermarkt_datasets", "30")],
+    [("ES-alfa", "ES1", "transfermarkt_datasets", "tm-10"), ("ES-beta", "ES1", "transfermarkt_datasets", "tm-20"),
+     ("ES-gama", "ES1", "transfermarkt_datasets", "tm-30")],
     columns=["clave", "liga", "fuente", "nombre"],
 )
 
@@ -208,14 +208,15 @@ def _valor(recuentos, equipo, medida, partido="ES1-2020-ES-alfa-ES-beta"):
     return int(fila["valor"].iloc[0])
 
 
-def test_partidos_de_usa_el_identificador_del_club_como_nombre():
+def test_partidos_de_usa_el_identificador_del_club_con_prefijo_como_nombre():
+    # El prefijo evita que un identificador se confunda con una cifra cualquiera de una tabla.
     games, _ = _liga()
     p = partidos_de(games, "ES1", 2020)
     assert list(p.columns) == [
         "id_fuente", "fecha", "local", "visitante", "goles_local", "goles_visitante", "arbitro"]
     assert p.values.tolist() == [
-        [1, date(2020, 9, 12), "10", "20", 2, 1, "Árbitro Uno"],
-        [2, date(2020, 9, 19), "20", "30", 0, 0, None],
+        [1, date(2020, 9, 12), "tm-10", "tm-20", 2, 1, "Árbitro Uno"],
+        [2, date(2020, 9, 19), "tm-20", "tm-30", 0, 0, None],
     ]
 
 
@@ -261,7 +262,7 @@ def test_una_tarjeta_sin_clasificar_detiene_la_lectura():
 
 def test_un_club_sin_equivalencia_detiene_la_lectura():
     with pytest.raises(EquipoDesconocido):
-        leer(*_liga(), "ES1", "ES1", 2020, TABLA[TABLA["nombre"] != "30"])
+        leer(*_liga(), "ES1", "ES1", 2020, TABLA[TABLA["nombre"] != "tm-30"])
 
 
 def test_un_emparejamiento_repetido_detiene_la_lectura_y_dice_cuales():
@@ -290,4 +291,4 @@ def test_votos_casa_los_clubes_por_resultados_sumando_temporadas():
     )
     v = votos(games, "ES1", referencia)
     assert v.values.tolist() == [
-        ["10", "ES-alfa", 2, 2], ["20", "ES-beta", 3, 3], ["30", "ES-gama", 1, 1]]
+        ["tm-10", "ES-alfa", 2, 2], ["tm-20", "ES-beta", 3, 3], ["tm-30", "ES-gama", 1, 1]]

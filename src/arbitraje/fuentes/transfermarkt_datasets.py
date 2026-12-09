@@ -200,11 +200,16 @@ def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     return penaltis_por_fecha(games, events, competiciones[liga], temporada)
 
 
+def _club(identificador) -> str:
+    """Nombre de un club del volcado en la tabla de equivalencias."""
+    return f"tm-{int(identificador)}"
+
+
 def partidos_de(games: pd.DataFrame, competicion: str, temporada: int) -> pd.DataFrame:
     """Partidos de una competición y temporada del volcado, sin pasar aún a claves.
 
-    `local` y `visitante` son el identificador del club en el volcado, como texto: es lo que
-    se casa con las claves, porque el nombre cambia y a veces falta.
+    `local` y `visitante` son el identificador del club en el volcado, con el prefijo `tm-`:
+    es lo que se casa con las claves, porque el nombre cambia y a veces falta.
     """
     suyos = games[(games["competition_id"] == competicion) & (games["season"].astype(int) == temporada)]
     filas = []
@@ -216,8 +221,8 @@ def partidos_de(games: pd.DataFrame, competicion: str, temporada: int) -> pd.Dat
             (
                 int(g.game_id),
                 pd.Timestamp(g.date).date(),
-                str(int(g.home_club_id)),
-                str(int(g.away_club_id)),
+                _club(g.home_club_id),
+                _club(g.away_club_id),
                 int(g.home_club_goals),
                 int(g.away_club_goals),
                 arbitro or None,
@@ -250,7 +255,7 @@ def leer(
         categoria = clasificar(e.type, e.description)
         if categoria is None and e.type == "Cards":
             raise VolcadoInesperado(f"partido {e.game_id}: tarjeta sin clasificar")
-        club = None if pd.isna(e.club_id) else str(int(e.club_id))
+        club = None if pd.isna(e.club_id) else _club(e.club_id)
         por_partido.setdefault(int(e.game_id), []).append((club, categoria))
     medidas = {
         "expulsiones": ("roja", "segunda_amarilla"),
