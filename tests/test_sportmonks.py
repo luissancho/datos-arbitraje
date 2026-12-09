@@ -435,3 +435,11 @@ def test_leer_se_detiene_ante_un_equipo_sin_equivalencia():
     eventos, equipos, tabla = _temporada_para_leer()
     with pytest.raises(EquipoDesconocido):
         leer(eventos, equipos, "ES1", 2020, tabla[tabla["nombre"] != "Gamma"])
+
+
+def test_leer_dice_que_partidos_estan_repetidos_en_la_fuente():
+    eventos, equipos, tabla = _temporada_para_leer()
+    repetido = dict(equipos["data"]["fixtures"][0], id=9, starting_at="2021-01-09 20:00:00")
+    equipos["data"]["fixtures"].append(repetido)
+    with pytest.raises(RespuestaConErrores, match=r"ES1 2020: partido repetido en la fuente: 1 \(2021-01-01, estado 5\) y 9 \(2021-01-09, estado 5\)"):
+        leer(eventos, equipos, "ES1", 2020, tabla)

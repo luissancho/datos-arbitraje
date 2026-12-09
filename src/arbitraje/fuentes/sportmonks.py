@@ -339,6 +339,7 @@ def leer(
         ]
         arbitro_de[partido["id"]] = next((n for n in nombres if n), None)
     partidos, recuentos = [], []
+    vistos: dict[str, str] = {}
     for f in partidos_de(equipos_json).itertuples(index=False):
         if f.estado_fuente in ESTADOS_TERMINADOS:
             estado = "jugado"
@@ -351,6 +352,12 @@ def leer(
         local = clave_de(f.local, FUENTE, liga, tabla)
         visitante = clave_de(f.visitante, FUENTE, liga, tabla)
         identificador = id_partido(liga, temporada, local, visitante)
+        este = f"{f.id_fuente} ({f.fecha}, estado {f.estado_fuente})"
+        if identificador in vistos:
+            raise RespuestaConErrores(
+                f"{liga} {temporada}: partido repetido en la fuente: {vistos[identificador]} y {este}"
+            )
+        vistos[identificador] = este
         partidos.append(
             {
                 "id_partido": identificador,
