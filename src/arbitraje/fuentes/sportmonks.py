@@ -658,9 +658,9 @@ def _temporadas_con_los_dos_ficheros():
 
 
 def fases_desde_bruto() -> pd.DataFrame:
-    """Partidos por competición europea, temporada y fase, de los ficheros anotados."""
+    """Partidos por competición, temporada y fase, de los ficheros anotados."""
     filas = []
-    for liga in COMPETICIONES_UEFA:
+    for liga in (*LIGAS_API, *COMPETICIONES_UEFA):
         for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
             try:
                 eventos = _leer_json(_ruta_temporada(liga, temporada))
