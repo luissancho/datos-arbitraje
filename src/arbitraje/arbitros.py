@@ -23,6 +23,9 @@ FUENTES = ("transfermarkt_datasets", "sportmonks", "football_data")
 COLUMNAS_VOTOS = ["nombre", "clave", "votos", "partidos"]
 MEDICION_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "arbitros_entre_fuentes.csv"
 ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
+# Lo decidido a mano con Luis: nombres repartidos entre dos árbitros o con muy pocos partidos.
+DECISIONES = RAIZ / "datos" / "equivalencias" / "arbitros_a_mano.csv"
+COLUMNAS_DECISIONES = ["liga", "fuente", "nombre", "clave", "motivo"]
 # Primera temporada en que el árbitro de una liga entra en la tabla. En la Premier, antes de
 # 2009/10 solo lo da football-data.co.uk, que escribe a un mismo árbitro de varias formas, y no
 # hay segunda fuente con la que casarlas. Decisión de Luis del 9 de diciembre de 2026.
@@ -83,11 +86,15 @@ def clave_nueva(nombre: str, liga: str) -> str:
 
 
 COLUMNAS_NUEVAS = ["clave", "liga", "fuente", "nombre", "motivo"]
-COLUMNAS_DUDAS = ["liga", "fuente", "nombre", "candidata", "votos", "partidos", "motivo"]
+COLUMNAS_DUDAS = ["liga", "fuente", "nombre", "candidata", "votos", "partidos", "motivo", "detalle"]
+
+
+class DecisionInvalida(Exception):
+    """Una decisión a mano no encaja con los datos o con la tabla."""
 
 
 def proponer(
-    tablas: dict[str, pd.DataFrame], liga: str, tabla: pd.DataFrame
+    tablas: dict[str, pd.DataFrame], liga: str, tabla: pd.DataFrame, decisiones=()
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Filas nuevas para la tabla de árbitros de una liga, y los nombres que hay que decidir a mano.
 
@@ -101,6 +108,9 @@ def proponer(
     - sin ningún partido en común: clave nueva, sacada del nombre, si no está ya usada.
 
     Lo demás queda por decidir: nunca se casa por el parecido del nombre.
+
+    `decisiones` trae lo ya decidido a mano, como (liga, fuente, nombre, clave). Ese nombre no
+    vota: recibe la clave que se decidió, que tiene que existir ya o salir de su propio nombre.
     """
     de_la_liga = tabla[tabla["liga"] == liga]
     claves = {(f.fuente, f.nombre): f.clave for f in de_la_liga.itertuples(index=False)}
@@ -114,17 +124,40 @@ def proponer(
         usadas.add(clave)
         nuevas.append((clave, liga, fuente, nombre, motivo))
 
+    de_esta_liga = [d for d in decisiones if d[0] == liga]
+    for _liga, fuente, nombre, _clave in de_esta_liga:
+        if fuente not in tablas:
+            raise DecisionInvalida(f"{liga}: la fuente {fuente} no entra en la tabla ({nombre})")
+
     for fuente, suya in tablas.items():
         suya = suya.dropna(subset=["arbitro"])
         dirigidos = suya.groupby("arbitro")["id_partido"].count()
+        a_mano = {}
+        for _liga, suya_fuente, nombre, clave in de_esta_liga:
+            if suya_fuente != fuente:
+                continue
+            if nombre not in dirigidos.index:
+                raise DecisionInvalida(f"{liga} {fuente}: {nombre} no aparece en los datos")
+            if (fuente, nombre) in claves:
+                if claves[(fuente, nombre)] != clave:
+                    raise DecisionInvalida(f"{liga} {fuente}: {nombre} ya tiene la clave {claves[(fuente, nombre)]}")
+                continue
+            a_mano[nombre] = clave
+        for nombre in [n for n, clave in a_mano.items() if clave in usadas]:
+            anotar(fuente, nombre, a_mano.pop(nombre), "a mano")
         suyos_con_clave = {n for (f, n) in claves if f == fuente}
-        sin_clave = suya[~suya["arbitro"].isin(suyos_con_clave)]
+        sin_clave = suya[~suya["arbitro"].isin(suyos_con_clave | set(a_mano))]
         referencia = (
             pd.concat(referencias, ignore_index=True).drop_duplicates()
             if referencias
             else pd.DataFrame(columns=["id_partido", "arbitro"])
         )
-        estado = situaciones(casar_por_partidos(sin_clave, referencia))
+        votos = casar_por_partidos(sin_clave, referencia)
+        reparto = {
+            nombre: "; ".join(f"{f.clave}: {f.votos}" for f in grupo.itertuples(index=False))
+            for nombre, grupo in votos.groupby("nombre", sort=False)
+        }
+        estado = situaciones(votos)
         for f in estado[estado["situacion"] == "seguro"].itertuples(index=False):
             anotar(fuente, f.nombre, f.clave, "seguro")
         juntos = suya.merge(referencia, on="id_partido", suffixes=("", "_ref"))
@@ -136,16 +169,23 @@ def proponer(
             if f.votos == f.partidos_con_voto and not ajenos:
                 anotar(fuente, f.nombre, f.clave, "escaso y unánime")
             else:
-                dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "escaso"))
+                detalle = reparto[f.nombre]
+                if ajenos:
+                    detalle += "; en esos partidos también: " + ", ".join(sorted(ajenos))
+                dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "escaso", detalle))
         for f in estado[estado["situacion"] == "repartido"].itertuples(index=False):
-            dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "repartido"))
+            dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "repartido", reparto[f.nombre]))
         con_voto = set(estado["nombre"])
         for nombre in sorted(set(sin_clave["arbitro"]) - con_voto):
             clave = clave_nueva(nombre, liga)
             if clave in usadas:
-                dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada"))
+                dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada", ""))
             else:
                 anotar(fuente, nombre, clave, "nombre nuevo")
+        for nombre, clave in a_mano.items():
+            if clave not in usadas and clave != clave_nueva(nombre, liga):
+                raise DecisionInvalida(f"{liga} {fuente}: la clave {clave} no existe ni sale de {nombre}")
+            anotar(fuente, nombre, clave, "a mano")
         con_clave = suya[suya["arbitro"].isin({n for (f, n) in claves if f == fuente})].copy()
         con_clave["arbitro"] = [claves[(fuente, n)] for n in con_clave["arbitro"]]
         referencias.append(con_clave[["id_partido", "arbitro"]])
@@ -189,28 +229,78 @@ def cargar(ruta=ARBITROS) -> pd.DataFrame:
     return cargar_equivalencias(ruta) if ruta.exists() else pd.DataFrame(columns=COLUMNAS)
 
 
+def cargar_decisiones(ruta=DECISIONES) -> list[tuple[str, str, str, str]]:
+    """Las decisiones tomadas a mano, como (liga, fuente, nombre, clave)."""
+    if not ruta.exists():
+        return []
+    tabla = pd.read_csv(ruta, dtype=str, keep_default_na=False, encoding="utf-8")
+    if list(tabla.columns) != COLUMNAS_DECISIONES:
+        raise DecisionInvalida(f"columnas {list(tabla.columns)}; se esperaban {COLUMNAS_DECISIONES}")
+    if (tabla == "").any().any():
+        raise DecisionInvalida("hay casillas vacías")
+    repetidas = tabla[tabla.duplicated(["liga", "fuente", "nombre"], keep=False)]
+    if not repetidas.empty:
+        raise DecisionInvalida(f"nombres decididos dos veces: {sorted(set(repetidas['nombre']))}")
+    return [(f.liga, f.fuente, f.nombre, f.clave) for f in tabla.itertuples(index=False)]
+
+
+def _propuestas() -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str]]:
+    """Filas nuevas y dudas de las cinco ligas, y qué fuentes no entran en cada una."""
+    tabla, decisiones = cargar(), cargar_decisiones()
+    nuevas, dudas, fuera = [], [], {}
+    for liga in LIGAS:
+        todas = {fuente: _arbitros_de(fuente, liga, INICIO_ARBITRO.get(liga, 0)) for fuente in FUENTES}
+        tablas = fuentes_utiles(todas, PRINCIPAL[liga])
+        suyas, sus_dudas = proponer(tablas, liga, tabla, decisiones)
+        nuevas.append(suyas)
+        dudas.append(sus_dudas)
+        fuera[liga] = ", ".join(f for f in todas if f not in tablas) or "ninguna"
+    return pd.concat(nuevas, ignore_index=True), pd.concat(dudas, ignore_index=True), fuera
+
+
+def _resumir(nuevas: pd.DataFrame, dudas: pd.DataFrame, fuera: dict[str, str]) -> None:
+    """Imprime, sin nombres, cuántas filas salen por liga y motivo."""
+    for liga in LIGAS:
+        motivos = pd.concat(
+            [
+                nuevas.loc[nuevas["liga"] == liga, "motivo"],
+                dudas.loc[dudas["liga"] == liga, "motivo"].map("por decidir, {}".format),
+            ]
+        ).value_counts()
+        resumen = "; ".join(f"{n} {motivo}" for motivo, n in sorted(motivos.items()))
+        print(f"RESUMEN {liga}: {resumen or 'nada nuevo'}. Fuentes que no entran: {fuera[liga]}", file=sys.stderr)
+
+
+def _escribir() -> int:
+    """Añade a la tabla de árbitros las filas nuevas, si no queda ningún nombre por decidir."""
+    nuevas, dudas, fuera = _propuestas()
+    _resumir(nuevas, dudas, fuera)
+    if len(dudas):
+        print(f"No se escribe nada: quedan {len(dudas)} nombres por decidir.", file=sys.stderr)
+        return 1
+    ya_hay = ARBITROS.exists()
+    with ARBITROS.open("a", encoding="utf-8", newline="") as f:
+        if not ya_hay:
+            csv.writer(f, lineterminator="\n").writerow(COLUMNAS)
+        escribir_filas(nuevas, f)
+    print(f"{len(nuevas)} filas nuevas en {ARBITROS.name}; {len(cargar())} en total")
+    return 0
+
+
 def _proponer() -> int:
     """Imprime las filas nuevas de la tabla de árbitros y, aparte, lo que hay que decidir.
 
     Imprime nombres de árbitro, sin ninguna medida.
     """
-    tabla = cargar()
-    for liga in LIGAS:
-        desde = INICIO_ARBITRO.get(liga, 0)
-        todas = {fuente: _arbitros_de(fuente, liga, desde) for fuente in FUENTES}
-        tablas = fuentes_utiles(todas, PRINCIPAL[liga])
-        nuevas, dudas = proponer(tablas, liga, tabla)
-        escribir_filas(nuevas, sys.stdout)
-        for f in dudas.itertuples(index=False):
-            print(
-                f"POR DECIDIR {f.liga} {f.fuente}: {f.nombre} -> {f.candidata} "
-                f"({f.votos} votos de {f.partidos} partidos; {f.motivo})",
-                file=sys.stderr,
-            )
-        motivos = pd.concat([nuevas["motivo"], dudas["motivo"].map("por decidir, {}".format)]).value_counts()
-        resumen = "; ".join(f"{n} {motivo}" for motivo, n in sorted(motivos.items()))
-        fuera = ", ".join(f for f in todas if f not in tablas) or "ninguna"
-        print(f"RESUMEN {liga}: {resumen or 'nada nuevo'}. Fuentes que no entran: {fuera}", file=sys.stderr)
+    nuevas, dudas, fuera = _propuestas()
+    escribir_filas(nuevas, sys.stdout)
+    for f in dudas.itertuples(index=False):
+        print(
+            f"POR DECIDIR {f.liga} {f.fuente}: {f.nombre} -> {f.candidata} "
+            f"({f.votos} votos de {f.partidos} partidos; {f.motivo}) [{f.detalle}]",
+            file=sys.stderr,
+        )
+    _resumir(nuevas, dudas, fuera)
     return 0
 
 
@@ -250,7 +340,7 @@ def _medir() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Equivalencias de árbitros")
-    ordenes = {"medir": _medir, "proponer": _proponer}
+    ordenes = {"medir": _medir, "proponer": _proponer, "escribir": _escribir}
     analizador.add_argument("orden", choices=tuple(ordenes))
     return ordenes[analizador.parse_args(argv).orden]()
 

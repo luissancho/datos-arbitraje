@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.2 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.3 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. Esta es la versión 1.2, del mismo día, sellada con la etiqueta `protocolo-v1.2` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. Esta es la versión 1.3, también del 9 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.3` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -158,6 +158,8 @@ Ningún hallazgo del barrido se presenta como confirmación.
 
 Exploratorio, y condicionado a que la fase 2 encuentre una fuente del árbitro de cada partido.
 
+**Alcance.** En la Premier League el análisis de árbitros empieza en 2009/10. Antes solo da el árbitro una fuente, que escribe a un mismo árbitro de varias formas, y no hay una segunda con la que casar esos nombres por los partidos que dirigieron.
+
 **Test colectivo.** Para cada liga, con las dos medidas principales y, donde existan las faltas por partido, con las amarillas por falta: ¿varía el trato a un mismo equipo entre árbitros más de lo que produce el azar?
 
 - Estadístico: la dispersión de la anomalía media de cada pareja de árbitro y equipo con al menos 5 partidos, respecto a la media del equipo.
@@ -207,7 +209,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. Las versiones anteriores siguen en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.

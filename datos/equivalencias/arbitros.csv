@@ -1,0 +1,825 @@
+clave,liga,fuente,nombre
+ES-adrian-cordero-vega,ES1,transfermarkt_datasets,Adrián Cordero Vega
+ES-alejandro-hernandez-hernandez,ES1,transfermarkt_datasets,Alejandro Hernández Hernández
+ES-alejandro-muniz-ruiz,ES1,transfermarkt_datasets,Alejandro Muñiz Ruiz
+ES-alejandro-quintero-gonzalez,ES1,transfermarkt_datasets,Alejandro Quintero González
+ES-alejandro-ruiz-aguilera,ES1,transfermarkt_datasets,Alejandro Ruiz Aguilera
+ES-andres-hernandez,ES1,transfermarkt_datasets,Andrés Hernández
+ES-carlos-clos-gomez,ES1,transfermarkt_datasets,Carlos Clos Gómez
+ES-carlos-delgado-ferreiro,ES1,transfermarkt_datasets,Carlos Delgado Ferreiro
+ES-carlos-velasco-carballo,ES1,transfermarkt_datasets,Carlos Velasco Carballo
+ES-carlos-del-cerro-grande,ES1,transfermarkt_datasets,Carlos del Cerro Grande
+ES-cesar-muniz-fernandez,ES1,transfermarkt_datasets,César Muñiz Fernández
+ES-cesar-soto-grado,ES1,transfermarkt_datasets,César Soto Grado
+ES-daniel-jesus-trujillo-suarez,ES1,transfermarkt_datasets,Daniel Jesús Trujillo Suárez
+ES-daniel-ocon-arraiz,ES1,transfermarkt_datasets,Daniel Ocón Arráiz
+ES-david-fernandez-borbalan,ES1,transfermarkt_datasets,David Fernández Borbalán
+ES-de-burgos-bengoetxea,ES1,transfermarkt_datasets,De Burgos Bengoetxea
+ES-eduardo-prieto-iglesias,ES1,transfermarkt_datasets,Eduardo Prieto Iglesias
+ES-estrada-fernandez,ES1,transfermarkt_datasets,Estrada Fernández
+ES-fernando-teixeira-vitienes,ES1,transfermarkt_datasets,Fernando Teixeira Vitienes
+ES-francisco-jose-hernandez-maeso,ES1,transfermarkt_datasets,Francisco José Hernández Maeso
+ES-gonzalez-gonzalez,ES1,transfermarkt_datasets,González González
+ES-guillermo-cuadra-fernandez,ES1,transfermarkt_datasets,Guillermo Cuadra Fernández
+ES-iosu-galech-apezteguia,ES1,transfermarkt_datasets,Iosu Galech Apezteguía
+ES-isidro-diaz-de-mera-escuderos,ES1,transfermarkt_datasets,Isidro Díaz de Mera Escuderos
+ES-inaki-bikandi-garrido,ES1,transfermarkt_datasets,Iñaki Bikandi Garrido
+ES-javier-alberola-rojas,ES1,transfermarkt_datasets,Javier Alberola Rojas
+ES-javier-iglesias-villanueva,ES1,transfermarkt_datasets,Javier Iglesias Villanueva
+ES-jesus-gil-manzano,ES1,transfermarkt_datasets,Jesús Gil Manzano
+ES-jorge-figueroa-vazquez,ES1,transfermarkt_datasets,Jorge Figueroa Vázquez
+ES-jose-antonio-teixeira-vitienes,ES1,transfermarkt_datasets,José Antonio Teixeira Vitienes
+ES-jose-gonzalez-echeverria,ES1,transfermarkt_datasets,José González Echeverría
+ES-jose-luis-guzman-mansilla,ES1,transfermarkt_datasets,José Luis Guzmán Mansilla
+ES-jose-luis-munuera-montero,ES1,transfermarkt_datasets,José Luis Munuera Montero
+ES-jose-luis-paradas-romero,ES1,transfermarkt_datasets,José Luis Paradas Romero
+ES-jose-maria-sanchez-martinez,ES1,transfermarkt_datasets,José María Sánchez Martínez
+ES-jose-sanchez-santos,ES1,transfermarkt_datasets,José Sánchez Santos
+ES-juan-luis-pulido-santana,ES1,transfermarkt_datasets,Juan Luis Pulido Santana
+ES-juan-martinez-munuera,ES1,transfermarkt_datasets,Juan Martínez Munuera
+ES-mario-melero-lopez,ES1,transfermarkt_datasets,Mario Melero López
+ES-mateo-busquets-ferrer,ES1,transfermarkt_datasets,Mateo Busquets Ferrer
+ES-mateu-lahoz,ES1,transfermarkt_datasets,Mateu Lahoz
+ES-medie-jimenez,ES1,transfermarkt_datasets,Medié Jiménez
+ES-miguel-lopez-lopez,ES1,transfermarkt_datasets,Miguel López López
+ES-miguel-sesma-espinosa,ES1,transfermarkt_datasets,Miguel Sesma Espinosa
+ES-miguel-angel-ayza-gamez,ES1,transfermarkt_datasets,Miguel Ángel Ayza Gámez
+ES-miguel-angel-ortiz-arias,ES1,transfermarkt_datasets,Miguel Ángel Ortiz Arias
+ES-miguel-angel-perez-lasa,ES1,transfermarkt_datasets,Miguel Ángel Pérez Lasa
+ES-nacho-iglesias-villanueva,ES1,transfermarkt_datasets,Nacho Iglesias Villanueva
+ES-pablo-gonzalez-fuertes,ES1,transfermarkt_datasets,Pablo González Fuertes
+ES-pedro-jesus-perez-montero,ES1,transfermarkt_datasets,Pedro Jesús Pérez Montero
+ES-santiago-jaime-latre,ES1,transfermarkt_datasets,Santiago Jaime Latre
+ES-undiano-mallenco,ES1,transfermarkt_datasets,Undiano Mallenco
+ES-valentin-pizarro-gomez,ES1,transfermarkt_datasets,Valentin Pizarro Gomez
+ES-victor-garcia-acosta,ES1,transfermarkt_datasets,Víctor García Acosta
+ES-victor-garcia-verdura,ES1,transfermarkt_datasets,Víctor García Verdura
+ES-alvarez-izquierdo,ES1,transfermarkt_datasets,Álvarez Izquierdo
+ES-angel-alvarez-pinardo,ES1,transfermarkt_datasets,Ángel Álvarez Pinardo
+ES-nacho-iglesias-villanueva,ES1,transfermarkt_datasets,Iglesias Villanueva
+ES-fernando-teixeira-vitienes,ES1,sportmonks,Fernando Teixeira Vitienes
+ES-adrian-cordero-vega,ES1,sportmonks,Adrián Cordero Vega
+ES-undiano-mallenco,ES1,sportmonks,Alberto Undiano
+ES-undiano-mallenco,ES1,sportmonks,Alberto Undiano Mallenco
+ES-alejandro-hernandez-hernandez,ES1,sportmonks,Alejandro José Hernández Hernández
+ES-alejandro-muniz-ruiz,ES1,sportmonks,Alejandro Muñíz Ruiz
+ES-alejandro-quintero-gonzalez,ES1,sportmonks,Alejandro Quintero González
+ES-alvarez-izquierdo,ES1,sportmonks,Alfonso Alvarez Izquierdo
+ES-alvarez-izquierdo,ES1,sportmonks,Alfonso Álvarez Izquierdo
+ES-mateu-lahoz,ES1,sportmonks,Antonio Mateu
+ES-mateu-lahoz,ES1,sportmonks,Antonio Miguel Mateu Lahoz
+ES-carlos-clos-gomez,ES1,sportmonks,Carlos Clos Gomez
+ES-carlos-clos-gomez,ES1,sportmonks,Carlos Clos Gómez
+ES-carlos-velasco-carballo,ES1,sportmonks,Carlos Velasco Carballo
+ES-carlos-del-cerro-grande,ES1,sportmonks,Carlos del Cerro Grande
+ES-cesar-soto-grado,ES1,sportmonks,César Soto Grado
+ES-daniel-jesus-trujillo-suarez,ES1,sportmonks,Daniel Jesus Trujillo Suarez
+ES-daniel-jesus-trujillo-suarez,ES1,sportmonks,Daniel Jesús Trujillo Suárez
+ES-daniel-ocon-arraiz,ES1,sportmonks,Daniel Ocon Arraiz
+ES-david-fernandez-borbalan,ES1,sportmonks,David Fernandez Borbalan
+ES-david-fernandez-borbalan,ES1,sportmonks,David Fernández Borbalan
+ES-medie-jimenez,ES1,sportmonks,David Medié Jiménez
+ES-eduardo-prieto-iglesias,ES1,sportmonks,Eduardo Prieto Iglesias
+ES-francisco-jose-hernandez-maeso,ES1,sportmonks,Francisco José Hernández Maeso
+ES-guillermo-cuadra-fernandez,ES1,sportmonks,Guillermo Cuadra Fernández
+ES-nacho-iglesias-villanueva,ES1,sportmonks,Ignacio Iglesias Villanueva
+ES-inaki-bikandi-garrido,ES1,sportmonks,Inaki Vicandi Garrido
+ES-iosu-galech-apezteguia,ES1,sportmonks,Iosu Galech Apezteguía
+ES-isidro-diaz-de-mera-escuderos,ES1,sportmonks,Isidro Díaz de Mera Escuderos
+ES-inaki-bikandi-garrido,ES1,sportmonks,Iñaki Bikandi Garrido
+ES-javier-alberola-rojas,ES1,sportmonks,Javier Alberola Rojas
+ES-estrada-fernandez,ES1,sportmonks,Javier Estrada Fernandez
+ES-estrada-fernandez,ES1,sportmonks,Javier Estrada Fernández
+ES-javier-iglesias-villanueva,ES1,sportmonks,Javier Iglesias Villanueva
+ES-jesus-gil-manzano,ES1,sportmonks,Jesús Gil Manzano
+ES-jorge-figueroa-vazquez,ES1,sportmonks,Jorge Figueroa Vazquez
+ES-jorge-figueroa-vazquez,ES1,sportmonks,Jorge Figueroa Vázquez
+ES-gonzalez-gonzalez,ES1,sportmonks,Jose Luis Gonzalez Gonzalez
+ES-jose-antonio-teixeira-vitienes,ES1,sportmonks,José Antonio Teixeira Vitienes
+ES-gonzalez-gonzalez,ES1,sportmonks,José Luis González González
+ES-jose-luis-guzman-mansilla,ES1,sportmonks,José Luis Guzmán Mansilla
+ES-jose-luis-munuera-montero,ES1,sportmonks,José Luis Munuera Montero
+ES-jose-maria-sanchez-martinez,ES1,sportmonks,José María Sánchez Martínez
+ES-juan-luis-pulido-santana,ES1,sportmonks,Juan Luis Pulido Santana
+ES-juan-martinez-munuera,ES1,sportmonks,Juan Martínez Munuera
+ES-mario-melero-lopez,ES1,sportmonks,Mario Melero López
+ES-mateo-busquets-ferrer,ES1,sportmonks,Mateo Busquets Ferrer
+ES-miguel-sesma-espinosa,ES1,sportmonks,Miguel Sesma Espinosa
+ES-miguel-angel-ortiz-arias,ES1,sportmonks,Miguel Ángel Ortiz Arias
+ES-pablo-gonzalez-fuertes,ES1,sportmonks,Pablo González Fuertes
+ES-de-burgos-bengoetxea,ES1,sportmonks,Ricardo De Burgos Bengoetxea
+ES-santiago-jaime-latre,ES1,sportmonks,Santiago Jaime Latre
+ES-valentin-pizarro-gomez,ES1,sportmonks,Valentín Pizarro Gómez
+ES-victor-garcia-verdura,ES1,sportmonks,Víctor García Verdura
+ES-carlos-delgado-ferreiro,ES1,sportmonks,Carlos Delgado Ferreiro
+ES-cesar-muniz-fernandez,ES1,sportmonks,César Muñiz Fernández
+ES-medie-jimenez,ES1,sportmonks,David Medie Jimenez
+ES-guillermo-cuadra-fernandez,ES1,sportmonks,Guillermo Cuadra Fernandez
+ES-jose-luis-paradas-romero,ES1,sportmonks,José Luis Paradas Romero
+ES-juan-martinez-munuera,ES1,sportmonks,Juan Martinez Munuera
+ES-mario-melero-lopez,ES1,sportmonks,Mario Melero Lopez
+ES-miguel-angel-ayza-gamez,ES1,sportmonks,Miguel Ángel Ayza Gámez
+ES-miguel-angel-perez-lasa,ES1,sportmonks,Miguel Ángel Pérez Lasa
+ES-pablo-gonzalez-fuertes,ES1,sportmonks,Pablo Gonzales Fuertes
+ES-pedro-jesus-perez-montero,ES1,sportmonks,Pedro Jesús Pérez Montero
+ES-valentin-pizarro-gomez,ES1,sportmonks,Valentin Pizarro Gomez
+ES-alfonso-perez-burrull,ES1,sportmonks,Alfonso Perez Burrull
+ES-antonio-rubinos-perez,ES1,sportmonks,Antonio Rubinos Perez
+ES-arturo-dauden-ibanez,ES1,sportmonks,Arturo Daudén Ibáñez
+ES-bernardino-gonzalez-vazquez,ES1,sportmonks,Bernardino Gonzalez Vazquez
+ES-carlos-megia-davila,ES1,sportmonks,Carlos Megía Dávila
+ES-eduardo-iturralde-gonzalez,ES1,sportmonks,Eduardo Iturralde Gonzalez
+ES-javier-turienzo-alvarez,ES1,sportmonks,Javier Turienzo Álvarez
+ES-julian-rodriguez-santiago,ES1,sportmonks,Julian Rodriguez Santiago
+ES-luis-medina-cantalejo,ES1,sportmonks,Luis Medina Cantalejo
+ES-manuel-enrique-mejuto-gonzalez,ES1,sportmonks,Manuel Enrique Mejuto Gonzalez
+ES-rafael-ramirez-dominguez,ES1,sportmonks,Rafael Ramírez Domínguez
+EN-andre-marriner,EN1,transfermarkt_datasets,Andre Marriner
+EN-andrew-kitchen,EN1,transfermarkt_datasets,Andrew Kitchen
+EN-andrew-madley,EN1,transfermarkt_datasets,Andrew Madley
+EN-anthony-taylor,EN1,transfermarkt_datasets,Anthony Taylor
+EN-bobby-madley,EN1,transfermarkt_datasets,Bobby Madley
+EN-chris-foy,EN1,transfermarkt_datasets,Chris Foy
+EN-chris-kavanagh,EN1,transfermarkt_datasets,Chris Kavanagh
+EN-craig-pawson,EN1,transfermarkt_datasets,Craig Pawson
+EN-darren-bond,EN1,transfermarkt_datasets,Darren Bond
+EN-darren-england,EN1,transfermarkt_datasets,Darren England
+EN-david-coote,EN1,transfermarkt_datasets,David Coote
+EN-david-webb,EN1,transfermarkt_datasets,David Webb
+EN-farai-hallam,EN1,transfermarkt_datasets,Farai Hallam
+EN-graham-scott,EN1,transfermarkt_datasets,Graham Scott
+EN-howard-webb,EN1,transfermarkt_datasets,Howard Webb
+EN-jarred-gillett,EN1,transfermarkt_datasets,Jarred Gillett
+EN-john-brooks,EN1,transfermarkt_datasets,John Brooks
+EN-jonathan-moss,EN1,transfermarkt_datasets,Jonathan Moss
+EN-josh-smith,EN1,transfermarkt_datasets,Josh Smith
+EN-keith-stroud,EN1,transfermarkt_datasets,Keith Stroud
+EN-kevin-friend,EN1,transfermarkt_datasets,Kevin Friend
+EN-lee-mason,EN1,transfermarkt_datasets,Lee Mason
+EN-lee-probert,EN1,transfermarkt_datasets,Lee Probert
+EN-lewis-smith,EN1,transfermarkt_datasets,Lewis Smith
+EN-mark-clattenburg,EN1,transfermarkt_datasets,Mark Clattenburg
+EN-mark-halsey,EN1,transfermarkt_datasets,Mark Halsey
+EN-martin-atkinson,EN1,transfermarkt_datasets,Martin Atkinson
+EN-matthew-donohue,EN1,transfermarkt_datasets,Matthew Donohue
+EN-michael-oliver,EN1,transfermarkt_datasets,Michael Oliver
+EN-michael-salisbury,EN1,transfermarkt_datasets,Michael Salisbury
+EN-mike-dean,EN1,transfermarkt_datasets,Mike Dean
+EN-mike-jones,EN1,transfermarkt_datasets,Mike Jones
+EN-neil-swarbrick,EN1,transfermarkt_datasets,Neil Swarbrick
+EN-paul-tierney,EN1,transfermarkt_datasets,Paul Tierney
+EN-peter-bankes,EN1,transfermarkt_datasets,Peter Bankes
+EN-phil-dowd,EN1,transfermarkt_datasets,Phil Dowd
+EN-rebecca-welch,EN1,transfermarkt_datasets,Rebecca Welch
+EN-robert-jones,EN1,transfermarkt_datasets,Robert Jones
+EN-roger-east,EN1,transfermarkt_datasets,Roger East
+EN-samuel-allison,EN1,transfermarkt_datasets,Samuel Allison
+EN-samuel-barrott,EN1,transfermarkt_datasets,Samuel Barrott
+EN-simon-hooper,EN1,transfermarkt_datasets,Simon Hooper
+EN-stuart-attwell,EN1,transfermarkt_datasets,Stuart Attwell
+EN-sunny-gill,EN1,transfermarkt_datasets,Sunny Gill
+EN-thomas-bramall,EN1,transfermarkt_datasets,Thomas Bramall
+EN-thomas-kirk,EN1,transfermarkt_datasets,Thomas Kirk
+EN-tim-robinson,EN1,transfermarkt_datasets,Tim Robinson
+EN-tony-harrington,EN1,transfermarkt_datasets,Tony Harrington
+EN-samuel-allison,EN1,transfermarkt_datasets,Sam Allison
+EN-farai-hallam,EN1,sportmonks,Farai Hallam
+EN-samuel-allison,EN1,sportmonks,Samuel Allison
+EN-andre-marriner,EN1,sportmonks,Andre Marriner
+EN-andrew-madley,EN1,sportmonks,Andy Madley
+EN-anthony-taylor,EN1,sportmonks,Anthony Taylor
+EN-chris-foy,EN1,sportmonks,Chris Foy
+EN-chris-kavanagh,EN1,sportmonks,Chris Kavanagh
+EN-craig-pawson,EN1,sportmonks,Craig Pawson
+EN-darren-bond,EN1,sportmonks,Darren Bond
+EN-darren-england,EN1,sportmonks,Darren England
+EN-david-coote,EN1,sportmonks,David Coote
+EN-graham-scott,EN1,sportmonks,Graham Scott
+EN-howard-webb,EN1,sportmonks,Howard Webb
+EN-jarred-gillett,EN1,sportmonks,Jarred Gillett
+EN-john-brooks,EN1,sportmonks,John Brooks
+EN-jonathan-moss,EN1,sportmonks,Jonathan Moss
+EN-kevin-friend,EN1,sportmonks,Kevin Friend
+EN-lee-mason,EN1,sportmonks,Lee Mason
+EN-lee-probert,EN1,sportmonks,Lee Probert
+EN-lewis-smith,EN1,sportmonks,Lewis Smith
+EN-mike-dean,EN1,sportmonks,M. Dean
+EN-mark-clattenburg,EN1,sportmonks,Mark Clattenburg
+EN-mark-halsey,EN1,sportmonks,Mark Halsey
+EN-martin-atkinson,EN1,sportmonks,Martin Atkinson
+EN-michael-oliver,EN1,sportmonks,Michael Oliver
+EN-michael-salisbury,EN1,sportmonks,Michael Salisbury
+EN-mike-jones,EN1,sportmonks,Mike Jones
+EN-neil-swarbrick,EN1,sportmonks,Neil Swarbrick
+EN-paul-tierney,EN1,sportmonks,Paul Tierney
+EN-peter-bankes,EN1,sportmonks,Peter Bankes
+EN-phil-dowd,EN1,sportmonks,Phil Dowd
+EN-robert-jones,EN1,sportmonks,Robert Jones
+EN-bobby-madley,EN1,sportmonks,Robert Madley
+EN-roger-east,EN1,sportmonks,Roger East
+EN-samuel-barrott,EN1,sportmonks,Samuel Barrott
+EN-simon-hooper,EN1,sportmonks,Simon Hooper
+EN-stuart-attwell,EN1,sportmonks,Stuart Attwell
+EN-thomas-bramall,EN1,sportmonks,Thomas Bramall
+EN-tim-robinson,EN1,sportmonks,Tim Robinson
+EN-tony-harrington,EN1,sportmonks,Tony Harrington
+EN-andrew-kitchen,EN1,sportmonks,Andrew Kitchen
+EN-david-webb,EN1,sportmonks,David Webb
+EN-josh-smith,EN1,sportmonks,Joshua Smith
+EN-keith-stroud,EN1,sportmonks,Keith Stroud
+EN-matthew-donohue,EN1,sportmonks,Matt Donohue
+EN-graham-scott,EN1,sportmonks,Oliver Langford
+EN-rebecca-welch,EN1,sportmonks,Rebecca Welch
+EN-sunny-gill,EN1,sportmonks,Sunny Singh
+EN-thomas-kirk,EN1,sportmonks,Thomas Kirk
+EN-a-webb,EN1,sportmonks,A Webb
+EN-alan-wiley,EN1,sportmonks,Alan Wiley
+EN-peter-walton,EN1,sportmonks,Peter Walton
+EN-steve-bennett,EN1,sportmonks,Steve Bennett
+EN-farai-hallam,EN1,football_data,F Hallam
+EN-chris-kavanagh,EN1,football_data,K Kavanagh
+EN-martin-atkinson,EN1,football_data,Mn Atkinson
+EN-michael-oliver,EN1,football_data,O Oliver
+EN-steve-bennett,EN1,football_data,St Bennett
+EN-lee-mason,EN1,football_data,l Mason
+EN-graham-scott,EN1,football_data,S Scott
+EN-graham-scott,EN1,football_data,O Langford
+EN-samuel-allison,EN1,football_data,S Allison
+EN-andrew-madley,EN1,football_data,A Madley
+EN-andre-marriner,EN1,football_data,A Marriner
+EN-anthony-taylor,EN1,football_data,A Taylor
+EN-alan-wiley,EN1,football_data,A Wiley
+EN-chris-foy,EN1,football_data,C Foy
+EN-chris-kavanagh,EN1,football_data,C Kavanagh
+EN-craig-pawson,EN1,football_data,C Pawson
+EN-darren-bond,EN1,football_data,D Bond
+EN-david-coote,EN1,football_data,D Coote
+EN-darren-england,EN1,football_data,D England
+EN-graham-scott,EN1,football_data,G Scott
+EN-howard-webb,EN1,football_data,H Webb
+EN-john-brooks,EN1,football_data,J Brooks
+EN-jarred-gillett,EN1,football_data,J Gillett
+EN-jonathan-moss,EN1,football_data,J Moss
+EN-kevin-friend,EN1,football_data,K Friend
+EN-lee-mason,EN1,football_data,L Mason
+EN-lee-probert,EN1,football_data,L Probert
+EN-lewis-smith,EN1,football_data,L Smith
+EN-martin-atkinson,EN1,football_data,M Atkinson
+EN-mark-clattenburg,EN1,football_data,M Clattenburg
+EN-mike-dean,EN1,football_data,M Dean
+EN-mark-halsey,EN1,football_data,M Halsey
+EN-mike-jones,EN1,football_data,M Jones
+EN-michael-oliver,EN1,football_data,M Oliver
+EN-michael-salisbury,EN1,football_data,M Salisbury
+EN-neil-swarbrick,EN1,football_data,N Swarbrick
+EN-peter-bankes,EN1,football_data,P Bankes
+EN-phil-dowd,EN1,football_data,P Dowd
+EN-paul-tierney,EN1,football_data,P Tierney
+EN-peter-walton,EN1,football_data,P Walton
+EN-roger-east,EN1,football_data,R East
+EN-robert-jones,EN1,football_data,R Jones
+EN-bobby-madley,EN1,football_data,R Madley
+EN-stuart-attwell,EN1,football_data,S Attwell
+EN-samuel-barrott,EN1,football_data,S Barrott
+EN-steve-bennett,EN1,football_data,S Bennett
+EN-simon-hooper,EN1,football_data,S Hooper
+EN-thomas-bramall,EN1,football_data,T Bramall
+EN-tony-harrington,EN1,football_data,T Harrington
+EN-tim-robinson,EN1,football_data,T Robinson
+EN-andrew-kitchen,EN1,football_data,A Kitchen
+EN-jonathan-moss,EN1,football_data,A Moss
+EN-david-webb,EN1,football_data,D Webb
+EN-josh-smith,EN1,football_data,J Smith
+EN-keith-stroud,EN1,football_data,K Stroud
+EN-matthew-donohue,EN1,football_data,M Donohue
+EN-rebecca-welch,EN1,football_data,R Welch
+EN-sunny-gill,EN1,football_data,S Singh
+EN-thomas-kirk,EN1,football_data,T Kirk
+DE-bastian-dankert,DE1,transfermarkt_datasets,Bastian Dankert
+DE-benjamin-brand,DE1,transfermarkt_datasets,Benjamin Brand
+DE-benjamin-cortus,DE1,transfermarkt_datasets,Benjamin Cortus
+DE-bibiana-steinhaus-webb,DE1,transfermarkt_datasets,Bibiana Steinhaus-Webb
+DE-christian-dingert,DE1,transfermarkt_datasets,Christian Dingert
+DE-daniel-schlager,DE1,transfermarkt_datasets,Daniel Schlager
+DE-daniel-siebert,DE1,transfermarkt_datasets,Daniel Siebert
+DE-deniz-aytekin,DE1,transfermarkt_datasets,Deniz Aytekin
+DE-dr-arne-aarnink,DE1,transfermarkt_datasets,Dr. Arne Aarnink
+DE-dr-felix-brych,DE1,transfermarkt_datasets,Dr. Felix Brych
+DE-dr-jochen-drees,DE1,transfermarkt_datasets,Dr. Jochen Drees
+DE-dr-martin-thomsen,DE1,transfermarkt_datasets,Dr. Martin Thomsen
+DE-dr-matthias-jollenbeck,DE1,transfermarkt_datasets,Dr. Matthias Jöllenbeck
+DE-dr-robert-kampka,DE1,transfermarkt_datasets,Dr. Robert Kampka
+DE-dr-robin-braun,DE1,transfermarkt_datasets,Dr. Robin Braun
+DE-felix-zwayer,DE1,transfermarkt_datasets,Felix Zwayer
+DE-florian-badstubner,DE1,transfermarkt_datasets,Florian Badstübner
+DE-florian-exner,DE1,transfermarkt_datasets,Florian Exner
+DE-florian-meyer,DE1,transfermarkt_datasets,Florian Meyer
+DE-frank-willenborg,DE1,transfermarkt_datasets,Frank Willenborg
+DE-guido-winkmann,DE1,transfermarkt_datasets,Guido Winkmann
+DE-gunter-perl,DE1,transfermarkt_datasets,Günter Perl
+DE-harm-osmers,DE1,transfermarkt_datasets,Harm Osmers
+DE-knut-kircher,DE1,transfermarkt_datasets,Knut Kircher
+DE-manuel-grafe,DE1,transfermarkt_datasets,Manuel Gräfe
+DE-marco-fritz,DE1,transfermarkt_datasets,Marco Fritz
+DE-markus-schmidt,DE1,transfermarkt_datasets,Markus Schmidt
+DE-martin-petersen,DE1,transfermarkt_datasets,Martin Petersen
+DE-max-burda,DE1,transfermarkt_datasets,Max Burda
+DE-michael-weiner,DE1,transfermarkt_datasets,Michael Weiner
+DE-patrick-ittrich,DE1,transfermarkt_datasets,Patrick Ittrich
+DE-peter-gagelmann,DE1,transfermarkt_datasets,Peter Gagelmann
+DE-peter-sippel,DE1,transfermarkt_datasets,Peter Sippel
+DE-robert-hartmann,DE1,transfermarkt_datasets,Robert Hartmann
+DE-robert-schroder,DE1,transfermarkt_datasets,Robert Schröder
+DE-robin-braun,DE1,transfermarkt_datasets,Robin Braun
+DE-sascha-stegemann,DE1,transfermarkt_datasets,Sascha Stegemann
+DE-sven-jablonski,DE1,transfermarkt_datasets,Sven Jablonski
+DE-soren-storks,DE1,transfermarkt_datasets,Sören Storks
+DE-thorsten-kinhofer,DE1,transfermarkt_datasets,Thorsten Kinhöfer
+DE-timo-gerach,DE1,transfermarkt_datasets,Timo Gerach
+DE-tobias-reichel,DE1,transfermarkt_datasets,Tobias Reichel
+DE-tobias-stieler,DE1,transfermarkt_datasets,Tobias Stieler
+DE-tobias-welz,DE1,transfermarkt_datasets,Tobias Welz
+DE-wolfgang-haslberger,DE1,transfermarkt_datasets,Wolfgang Haslberger
+DE-wolfgang-stark,DE1,transfermarkt_datasets,Wolfgang Stark
+DE-robert-schroder,DE1,sportmonks,Robert Schroder
+DE-bastian-dankert,DE1,sportmonks,Bastian Dankert
+DE-benjamin-brand,DE1,sportmonks,Benjamin Brand
+DE-benjamin-cortus,DE1,sportmonks,Benjamin Cortus
+DE-bibiana-steinhaus-webb,DE1,sportmonks,Bibiana Steinhaus-Webb
+DE-christian-dingert,DE1,sportmonks,Christian Dingert
+DE-daniel-schlager,DE1,sportmonks,Daniel Schlager
+DE-daniel-siebert,DE1,sportmonks,Daniel Siebert
+DE-deniz-aytekin,DE1,sportmonks,Deniz Aytekin
+DE-dr-felix-brych,DE1,sportmonks,Felix Brych
+DE-felix-zwayer,DE1,sportmonks,Felix Zwayer
+DE-florian-badstubner,DE1,sportmonks,Florian Badstübner
+DE-florian-exner,DE1,sportmonks,Florian Exner
+DE-florian-meyer,DE1,sportmonks,Florian Meyer
+DE-frank-willenborg,DE1,sportmonks,Frank Willenborg
+DE-guido-winkmann,DE1,sportmonks,Guido Winkmann
+DE-gunter-perl,DE1,sportmonks,Günter Perl
+DE-harm-osmers,DE1,sportmonks,Harm Osmers
+DE-dr-jochen-drees,DE1,sportmonks,Jochen Drees
+DE-knut-kircher,DE1,sportmonks,Knut Kircher
+DE-manuel-grafe,DE1,sportmonks,Manuel Gräfe
+DE-marco-fritz,DE1,sportmonks,Marco Fritz
+DE-markus-schmidt,DE1,sportmonks,Markus Schmidt
+DE-martin-petersen,DE1,sportmonks,Martin Petersen
+DE-dr-matthias-jollenbeck,DE1,sportmonks,Matthias Jöllenbeck
+DE-michael-weiner,DE1,sportmonks,Michael Weiner
+DE-patrick-ittrich,DE1,sportmonks,Patrick Ittrich
+DE-peter-gagelmann,DE1,sportmonks,Peter Gagelmann
+DE-peter-sippel,DE1,sportmonks,Peter Sippel
+DE-robert-hartmann,DE1,sportmonks,Robert Hartmann
+DE-dr-robert-kampka,DE1,sportmonks,Robert Kampka
+DE-robert-schroder,DE1,sportmonks,Robert Schröder
+DE-robin-braun,DE1,sportmonks,Robin Braun
+DE-sascha-stegemann,DE1,sportmonks,Sascha Stegemann
+DE-sven-jablonski,DE1,sportmonks,Sven Jablonski
+DE-soren-storks,DE1,sportmonks,Sören Storks
+DE-thorsten-kinhofer,DE1,sportmonks,Thorsten Kinhöfer
+DE-timo-gerach,DE1,sportmonks,Timo Gerach
+DE-tobias-reichel,DE1,sportmonks,Tobias Reichel
+DE-tobias-stieler,DE1,sportmonks,Tobias Stieler
+DE-tobias-welz,DE1,sportmonks,Tobias Welz
+DE-wolfgang-stark,DE1,sportmonks,Wolfgang Stark
+DE-max-burda,DE1,sportmonks,Max Burda
+DE-felix-zwayer,DE1,sportmonks,Thomas Gorniak
+DE-wolfgang-haslberger,DE1,sportmonks,Wolfgang Haslberger
+DE-babak-rafati,DE1,sportmonks,Babak Rafati
+DE-franz-xaver-wack,DE1,sportmonks,Franz-Xaver Wack
+DE-helmut-fleischer,DE1,sportmonks,Helmut Fleischer
+DE-herbert-fandel,DE1,sportmonks,Herbert Fandel
+DE-lutz-wagner,DE1,sportmonks,Lutz Wagner
+DE-marc-seemann,DE1,sportmonks,Marc Seemann
+DE-markus-merk,DE1,sportmonks,Markus Merk
+DE-markus-wingenbach,DE1,sportmonks,Markus Wingenbach
+DE-michael-kempter,DE1,sportmonks,Michael Kempter
+DE-thorsten-kinnhofer,DE1,sportmonks,Thorsten Kinnhöfer
+DE-robert-schorgenhofer,DE1,sportmonks,Robert Schörgenhofer
+IT-alberto-ruben-arena,IT1,transfermarkt_datasets,Alberto Ruben Arena
+IT-alberto-santoro,IT1,transfermarkt_datasets,Alberto Santoro
+IT-aleandro-di-paolo,IT1,transfermarkt_datasets,Aleandro Di Paolo
+IT-alessandro-prontera,IT1,transfermarkt_datasets,Alessandro Prontera
+IT-andrea-calzavara,IT1,transfermarkt_datasets,Andrea Calzavara
+IT-andrea-colombo,IT1,transfermarkt_datasets,Andrea Colombo
+IT-andrea-de-marco,IT1,transfermarkt_datasets,Andrea De Marco
+IT-andrea-gervasoni,IT1,transfermarkt_datasets,Andrea Gervasoni
+IT-andrea-romeo,IT1,transfermarkt_datasets,Andrea Romeo
+IT-andrea-zanotti,IT1,transfermarkt_datasets,Andrea Zanotti
+IT-angelo-cervellera,IT1,transfermarkt_datasets,Angelo Cervellera
+IT-antonio-damato,IT1,transfermarkt_datasets,Antonio Damato
+IT-antonio-di-martino,IT1,transfermarkt_datasets,Antonio Di Martino
+IT-antonio-giannoccaro,IT1,transfermarkt_datasets,Antonio Giannoccaro
+IT-antonio-giua,IT1,transfermarkt_datasets,Antonio Giua
+IT-antonio-rapuano,IT1,transfermarkt_datasets,Antonio Rapuano
+IT-carmine-russo,IT1,transfermarkt_datasets,Carmine Russo
+IT-claudio-gavillucci,IT1,transfermarkt_datasets,Claudio Gavillucci
+IT-daniel-amabile,IT1,transfermarkt_datasets,Daniel Amabile
+IT-daniele-chiffi,IT1,transfermarkt_datasets,Daniele Chiffi
+IT-daniele-doveri,IT1,transfermarkt_datasets,Daniele Doveri
+IT-daniele-martinelli,IT1,transfermarkt_datasets,Daniele Martinelli
+IT-daniele-minelli,IT1,transfermarkt_datasets,Daniele Minelli
+IT-daniele-orsato,IT1,transfermarkt_datasets,Daniele Orsato
+IT-daniele-paterna,IT1,transfermarkt_datasets,Daniele Paterna
+IT-daniele-perenzoni,IT1,transfermarkt_datasets,Daniele Perenzoni
+IT-daniele-rutella,IT1,transfermarkt_datasets,Daniele Rutella
+IT-davide-di-marco,IT1,transfermarkt_datasets,Davide Di Marco
+IT-davide-ghersini,IT1,transfermarkt_datasets,Davide Ghersini
+IT-davide-massa,IT1,transfermarkt_datasets,Davide Massa
+IT-diego-roca,IT1,transfermarkt_datasets,Diego Roca
+IT-dino-tommasi,IT1,transfermarkt_datasets,Dino Tommasi
+IT-domenico-celi,IT1,transfermarkt_datasets,Domenico Celi
+IT-emilio-ostinelli,IT1,transfermarkt_datasets,Emilio Ostinelli
+IT-ermanno-feliciani,IT1,transfermarkt_datasets,Ermanno Feliciani
+IT-eugenio-abbattista,IT1,transfermarkt_datasets,Eugenio Abbattista
+IT-fabio-maresca,IT1,transfermarkt_datasets,Fabio Maresca
+IT-fabrizio-pasqua,IT1,transfermarkt_datasets,Fabrizio Pasqua
+IT-federico-dionisi,IT1,transfermarkt_datasets,Federico Dionisi
+IT-federico-la-penna,IT1,transfermarkt_datasets,Federico La Penna
+IT-filippo-merchiori,IT1,transfermarkt_datasets,Filippo Merchiori
+IT-francesco-borriello,IT1,transfermarkt_datasets,Francesco Borriello
+IT-francesco-cosso,IT1,transfermarkt_datasets,Francesco Cosso
+IT-francesco-fourneau,IT1,transfermarkt_datasets,Francesco Fourneau
+IT-francesco-meraviglia,IT1,transfermarkt_datasets,Francesco Meraviglia
+IT-francesco-paolo-saia,IT1,transfermarkt_datasets,Francesco Paolo Saia
+IT-giacomo-camplone,IT1,transfermarkt_datasets,Giacomo Camplone
+IT-gianluca-aureliano,IT1,transfermarkt_datasets,Gianluca Aureliano
+IT-gianluca-manganiello,IT1,transfermarkt_datasets,Gianluca Manganiello
+IT-gianluca-rocchi,IT1,transfermarkt_datasets,Gianluca Rocchi
+IT-gianpaolo-calvarese,IT1,transfermarkt_datasets,Gianpaolo Calvarese
+IT-gianpiero-miele,IT1,transfermarkt_datasets,Gianpiero Miele
+IT-giovanni-ayroldi,IT1,transfermarkt_datasets,Giovanni Ayroldi
+IT-giuseppe-collu,IT1,transfermarkt_datasets,Giuseppe Collu
+IT-giuseppe-mucera,IT1,transfermarkt_datasets,Giuseppe Mucera
+IT-ivano-pezzuto,IT1,transfermarkt_datasets,Ivano Pezzuto
+IT-juan-luca-sacchi,IT1,transfermarkt_datasets,Juan Luca Sacchi
+IT-kevin-bonacina,IT1,transfermarkt_datasets,Kevin Bonacina
+IT-livio-marinelli,IT1,transfermarkt_datasets,Livio Marinelli
+IT-lorenzo-illuzzi,IT1,transfermarkt_datasets,Lorenzo Illuzzi
+IT-lorenzo-maggioni,IT1,transfermarkt_datasets,Lorenzo Maggioni
+IT-luca-banti,IT1,transfermarkt_datasets,Luca Banti
+IT-luca-massimi,IT1,transfermarkt_datasets,Luca Massimi
+IT-luca-pairetto,IT1,transfermarkt_datasets,Luca Pairetto
+IT-luca-zufferli,IT1,transfermarkt_datasets,Luca Zufferli
+IT-luigi-nasca,IT1,transfermarkt_datasets,Luigi Nasca
+IT-manuel-volpi,IT1,transfermarkt_datasets,Manuel Volpi
+IT-marco-di-bello,IT1,transfermarkt_datasets,Marco Di Bello
+IT-marco-guida,IT1,transfermarkt_datasets,Marco Guida
+IT-marco-monaldi,IT1,transfermarkt_datasets,Marco Monaldi
+IT-marco-piccinini,IT1,transfermarkt_datasets,Marco Piccinini
+IT-marco-serra,IT1,transfermarkt_datasets,Marco Serra
+IT-maria-sole-ferrieri-caputi,IT1,transfermarkt_datasets,Maria Sole Ferrieri Caputi
+IT-mario-perri,IT1,transfermarkt_datasets,Mario Perri
+IT-massimiliano-irrati,IT1,transfermarkt_datasets,Massimiliano Irrati
+IT-matteo-gariglio,IT1,transfermarkt_datasets,Matteo Gariglio
+IT-matteo-marcenaro,IT1,transfermarkt_datasets,Matteo Marcenaro
+IT-matteo-marchetti,IT1,transfermarkt_datasets,Matteo Marchetti
+IT-maurizio-mariani,IT1,transfermarkt_datasets,Maurizio Mariani
+IT-mauro-bergonzi,IT1,transfermarkt_datasets,Mauro Bergonzi
+IT-michael-fabbri,IT1,transfermarkt_datasets,Michael Fabbri
+IT-niccolo-baroni,IT1,transfermarkt_datasets,Niccolò Baroni
+IT-niccolo-turrini,IT1,transfermarkt_datasets,Niccolò Turrini
+IT-nicola-rizzoli,IT1,transfermarkt_datasets,Nicola Rizzoli
+IT-paolo-silvio-mazzoleni,IT1,transfermarkt_datasets,Paolo Silvio Mazzoleni
+IT-paolo-tagliavento,IT1,transfermarkt_datasets,Paolo Tagliavento
+IT-paolo-valeri,IT1,transfermarkt_datasets,Paolo Valeri
+IT-paride-tremolada,IT1,transfermarkt_datasets,Paride Tremolada
+IT-piero-giacomelli,IT1,transfermarkt_datasets,Piero Giacomelli
+IT-riccardo-pinzani,IT1,transfermarkt_datasets,Riccardo Pinzani
+IT-riccardo-ros,IT1,transfermarkt_datasets,Riccardo Ros
+IT-rosario-abisso,IT1,transfermarkt_datasets,Rosario Abisso
+IT-sebastiano-peruzzo,IT1,transfermarkt_datasets,Sebastiano Peruzzo
+IT-simone-galipo,IT1,transfermarkt_datasets,Simone Galipò
+IT-simone-sozza,IT1,transfermarkt_datasets,Simone Sozza
+IT-valerio-crezzini,IT1,transfermarkt_datasets,Valerio Crezzini
+IT-valerio-marini,IT1,transfermarkt_datasets,Valerio Marini
+IT-andrea-colombo,IT1,transfermarkt_datasets,Andrea Airaghi Colombo
+IT-lorenzo-maggioni,IT1,sportmonks,Lorenzo Maggioni
+IT-alberto-ruben-arena,IT1,sportmonks,Alberto Arena
+IT-alberto-santoro,IT1,sportmonks,Alberto Santoro
+IT-alessandro-prontera,IT1,sportmonks,Alessandro Prontera
+IT-andrea-colombo,IT1,sportmonks,Andrea Colombo
+IT-andrea-de-marco,IT1,sportmonks,Andrea De Marco
+IT-andrea-gervasoni,IT1,sportmonks,Andrea Gervasoni
+IT-andrea-romeo,IT1,sportmonks,Andrea Romeo
+IT-angelo-cervellera,IT1,sportmonks,Angelo Cervellera
+IT-antonio-damato,IT1,sportmonks,Antonio Damato
+IT-antonio-giannoccaro,IT1,sportmonks,Antonio Giannoccaro
+IT-antonio-giua,IT1,sportmonks,Antonio Giua
+IT-antonio-rapuano,IT1,sportmonks,Antonio Rapuano
+IT-carmine-russo,IT1,sportmonks,Carmine Russo
+IT-claudio-gavillucci,IT1,sportmonks,Claudio Gavillucci
+IT-daniele-chiffi,IT1,sportmonks,Daniele Chiffi
+IT-daniele-doveri,IT1,sportmonks,Daniele Doveri
+IT-daniele-orsato,IT1,sportmonks,Daniele Orsato
+IT-davide-ghersini,IT1,sportmonks,Davide Ghersini
+IT-davide-massa,IT1,sportmonks,Davide Massa
+IT-dino-tommasi,IT1,sportmonks,Dino Tommasi
+IT-domenico-celi,IT1,sportmonks,Domenico Celi
+IT-ermanno-feliciani,IT1,sportmonks,Ermanno Feliciani
+IT-eugenio-abbattista,IT1,sportmonks,Eugenio Abbattista
+IT-fabio-maresca,IT1,sportmonks,Fabio Maresca
+IT-fabrizio-pasqua,IT1,sportmonks,Fabrizio Pasqua
+IT-federico-dionisi,IT1,sportmonks,Federico Dionisi
+IT-federico-la-penna,IT1,sportmonks,Federico La Penna
+IT-francesco-cosso,IT1,sportmonks,Francesco Cosso
+IT-francesco-fourneau,IT1,sportmonks,Francesco Fourneau
+IT-gianpaolo-calvarese,IT1,sportmonks,Giampaolo Calvarese
+IT-gianluca-aureliano,IT1,sportmonks,Gianluca Aureliano
+IT-gianluca-manganiello,IT1,sportmonks,Gianluca Manganiello
+IT-gianluca-rocchi,IT1,sportmonks,Gianluca Rocchi
+IT-giovanni-ayroldi,IT1,sportmonks,Giovanni Ayroldi
+IT-giuseppe-collu,IT1,sportmonks,Giuseppe Collu
+IT-ivano-pezzuto,IT1,sportmonks,Ivano Pezzuto
+IT-juan-luca-sacchi,IT1,sportmonks,Juan Luca Sacchi
+IT-kevin-bonacina,IT1,sportmonks,Kevin Bonacina
+IT-livio-marinelli,IT1,sportmonks,Livio Marinelli
+IT-luca-banti,IT1,sportmonks,Luca Banti
+IT-luca-massimi,IT1,sportmonks,Luca Massimi
+IT-luca-pairetto,IT1,sportmonks,Luca Pairetto
+IT-luca-zufferli,IT1,sportmonks,Luca Zufferli
+IT-manuel-volpi,IT1,sportmonks,Manuel Volpi
+IT-marco-di-bello,IT1,sportmonks,Marco Di Bello
+IT-marco-guida,IT1,sportmonks,Marco Guida
+IT-marco-piccinini,IT1,sportmonks,Marco Piccinini
+IT-marco-serra,IT1,sportmonks,Marco Serra
+IT-maria-sole-ferrieri-caputi,IT1,sportmonks,Maria Sole Ferrieri Caputi
+IT-massimiliano-irrati,IT1,sportmonks,Massimiliano Irrati
+IT-matteo-marcenaro,IT1,sportmonks,Matteo Marcenaro
+IT-matteo-marchetti,IT1,sportmonks,Matteo Marchetti
+IT-maurizio-mariani,IT1,sportmonks,Maurizio Mariani
+IT-mauro-bergonzi,IT1,sportmonks,Mauro Bergonzi
+IT-michael-fabbri,IT1,sportmonks,Michael Fabbri
+IT-nicola-rizzoli,IT1,sportmonks,Nicola Rizzoli
+IT-paolo-silvio-mazzoleni,IT1,sportmonks,Paolo Silvio Mazzoleni
+IT-paolo-tagliavento,IT1,sportmonks,Paolo Tagliavento
+IT-paolo-valeri,IT1,sportmonks,Paolo Valeri
+IT-paride-tremolada,IT1,sportmonks,Paride Tremolada
+IT-piero-giacomelli,IT1,sportmonks,Piero Giacomelli
+IT-rosario-abisso,IT1,sportmonks,Rosario Abisso
+IT-sebastiano-peruzzo,IT1,sportmonks,Sebastiano Peruzzo
+IT-simone-sozza,IT1,sportmonks,Simone Sozza
+IT-valerio-crezzini,IT1,sportmonks,Valerio Crezzini
+IT-valerio-marini,IT1,sportmonks,Valerio Marini
+IT-aleandro-di-paolo,IT1,sportmonks,Aleandro Di Paolo
+IT-andrea-calzavara,IT1,sportmonks,Andrea Calzavara
+IT-antonio-rapuano,IT1,sportmonks,Andrea Rapuano
+IT-andrea-zanotti,IT1,sportmonks,Andrea Zanotti
+IT-francesco-borriello,IT1,sportmonks,Antonio Borriello
+IT-antonio-di-martino,IT1,sportmonks,Antonio Di Martino
+IT-daniel-amabile,IT1,sportmonks,Daniel Amabile
+IT-daniele-martinelli,IT1,sportmonks,Daniele Martinelli
+IT-daniele-minelli,IT1,sportmonks,Daniele Minelli
+IT-daniele-paterna,IT1,sportmonks,Daniele Paterna
+IT-daniele-perenzoni,IT1,sportmonks,Daniele Perenzoni
+IT-daniele-rutella,IT1,sportmonks,Daniele Rutella
+IT-davide-di-marco,IT1,sportmonks,Davide Di Marco
+IT-diego-roca,IT1,sportmonks,Diego Roca
+IT-emilio-ostinelli,IT1,sportmonks,Emilio Ostinelli
+IT-francesco-paolo-saia,IT1,sportmonks,F. Paolo Saia
+IT-filippo-merchiori,IT1,sportmonks,Filippo Merchiori
+IT-francesco-meraviglia,IT1,sportmonks,Francesco Meraviglia
+IT-juan-luca-sacchi,IT1,sportmonks,Gabriele Sacchi
+IT-giacomo-camplone,IT1,sportmonks,Giacomo Camplone
+IT-gianpiero-miele,IT1,sportmonks,Gianpiero Miele
+IT-giuseppe-mucera,IT1,sportmonks,Giuseppe Mucera
+IT-lorenzo-illuzzi,IT1,sportmonks,Lorenzo Illuzzi
+IT-luigi-nasca,IT1,sportmonks,Luigi Nasca
+IT-marco-monaldi,IT1,sportmonks,Marco Monaldi
+IT-mario-perri,IT1,sportmonks,Mario Perri
+IT-matteo-gariglio,IT1,sportmonks,Matteo Gariglio
+IT-niccolo-baroni,IT1,sportmonks,Niccolò Baroni
+IT-niccolo-turrini,IT1,sportmonks,Niccolò Turrini
+IT-luca-pairetto,IT1,sportmonks,Pierluigi Pairetto
+IT-riccardo-pinzani,IT1,sportmonks,Riccardo Pinzani
+IT-riccardo-ros,IT1,sportmonks,Riccardo Ros
+IT-simone-galipo,IT1,sportmonks,Simone Galipò
+IT-angelo-martino-giancola,IT1,sportmonks,Angelo Martino Giancola
+IT-antonio-dattilo,IT1,sportmonks,Antonio Dattilo
+IT-christian-brighi,IT1,sportmonks,Christian Brighi
+IT-daniele-tombolini,IT1,sportmonks,Daniele Tombolini
+IT-denis-salati,IT1,sportmonks,Denis Salati
+IT-diego-preschern,IT1,sportmonks,Diego Preschern
+IT-domenico-messina,IT1,sportmonks,Domenico Messina
+IT-emidio-morganti,IT1,sportmonks,Emidio Morganti
+IT-francesco-squillace,IT1,sportmonks,Francesco Squillace
+IT-gabriele-gava,IT1,sportmonks,Gabriele Gava
+IT-gennaro-palazzino,IT1,sportmonks,Gennaro Palazzino
+IT-gianluca-paparesta,IT1,sportmonks,Gianluca Paparesta
+IT-giorgio-lops,IT1,sportmonks,Giorgio Lops
+IT-leonardo-baracani,IT1,sportmonks,Leonardo Baracani
+IT-luca-marelli,IT1,sportmonks,Luca Marelli
+IT-luca-palanca,IT1,sportmonks,Luca Palanca
+IT-marco-farina,IT1,sportmonks,Marco Farina
+IT-marco-gabriele,IT1,sportmonks,Marco Gabriele
+IT-mario-gallione,IT1,sportmonks,Mario Gallione
+IT-mario-mazzoleni,IT1,sportmonks,Mario Mazzoleni
+IT-massimiliano-saccani,IT1,sportmonks,Massimiliano Saccani
+IT-massimiliano-velotto,IT1,sportmonks,Massimiliano Velotto
+IT-massimo-de-santis,IT1,sportmonks,Massimo De Santis
+IT-matteo-russo,IT1,sportmonks,Matteo Russo
+IT-matteo-trefoloni,IT1,sportmonks,Matteo Trefoloni
+IT-maurizio-ciampi,IT1,sportmonks,Maurizio Ciampi
+IT-michele-cavarretta,IT1,sportmonks,Michele Cavarretta
+IT-nicola-giovanni-ayroldi,IT1,sportmonks,Nicola Giovanni Ayroldi
+IT-nicola-pierpaoli,IT1,sportmonks,Nicola Pierpaoli
+IT-nicola-stefanini,IT1,sportmonks,Nicola Stefanini
+IT-oberdan-pantana,IT1,sportmonks,Oberdan Pantana
+IT-oscar-girardi,IT1,sportmonks,Oscar Girardi
+IT-paolo-bertini,IT1,sportmonks,Paolo Bertini
+IT-paolo-dondarini,IT1,sportmonks,Paolo Dondarini
+IT-pasquale-rodomonti,IT1,sportmonks,Pasquale Rodomonti
+IT-renzo-candussio,IT1,sportmonks,Renzo Candussio
+IT-riccardo-tozzi,IT1,sportmonks,Riccardo Tozzi
+IT-roberto-rosetti,IT1,sportmonks,Roberto Rosetti
+IT-roland-herberg,IT1,sportmonks,Roland Herberg
+IT-salvatore-racalbuto,IT1,sportmonks,Salvatore Racalbuto
+IT-silvio-baratta,IT1,sportmonks,Silvio Baratta
+IT-stefano-cassara,IT1,sportmonks,Stefano Cassara
+IT-stefano-farina,IT1,sportmonks,Stefano Farina
+IT-tiziano-pieri,IT1,sportmonks,Tiziano Pieri
+IT-valerio-scoditti,IT1,sportmonks,Valerio Scoditti
+IT-velotto-massimiliano,IT1,sportmonks,Velotto Massimiliano
+IT-antonio-giannoccaro,IT1,football_data,A. Giannoccaro
+IT-mario-mazzoleni,IT1,football_data,M. Mazzoleni
+IT-antonio-damato,IT1,football_data,A. Damato
+IT-antonio-dattilo,IT1,football_data,A. Dattilo
+IT-andrea-de-marco,IT1,football_data,A. De Marco
+IT-andrea-romeo,IT1,football_data,A. Romeo
+IT-christian-brighi,IT1,football_data,C. Brighi
+IT-domenico-messina,IT1,football_data,D. Messina
+IT-daniele-tombolini,IT1,football_data,D. Tombolini
+IT-emidio-morganti,IT1,football_data,E. Morganti
+IT-gabriele-gava,IT1,football_data,G. Gava
+IT-gianluca-paparesta,IT1,football_data,G. Paparesta
+IT-gianluca-rocchi,IT1,football_data,G. Rocchi
+IT-luca-banti,IT1,football_data,L. Banti
+IT-luca-palanca,IT1,football_data,L. Palanca
+IT-mauro-bergonzi,IT1,football_data,M. Bergonzi
+IT-massimo-de-santis,IT1,football_data,M. De Santis
+IT-massimiliano-saccani,IT1,football_data,M. Saccani
+IT-matteo-trefoloni,IT1,football_data,M. Trefoloni
+IT-nicola-giovanni-ayroldi,IT1,football_data,N. Ayroldi
+IT-nicola-rizzoli,IT1,football_data,N. Rizzoli
+IT-nicola-stefanini,IT1,football_data,N. Stefanini
+IT-oscar-girardi,IT1,football_data,O. Girardi
+IT-oberdan-pantana,IT1,football_data,O. Pantana
+IT-paolo-bertini,IT1,football_data,P. Bertini
+IT-paolo-dondarini,IT1,football_data,P. Dondarini
+IT-paolo-silvio-mazzoleni,IT1,football_data,P. Mazzoleni
+IT-pasquale-rodomonti,IT1,football_data,P. Rodomonti
+IT-paolo-tagliavento,IT1,football_data,P. Tagliavento
+IT-roberto-rosetti,IT1,football_data,R. Rosetti
+IT-stefano-farina,IT1,football_data,S. Farina
+IT-salvatore-racalbuto,IT1,football_data,S. Racalbuto
+IT-tiziano-pieri,IT1,football_data,T. Pieri
+IT-domenico-celi,IT1,football_data,D. Celi
+IT-daniele-orsato,IT1,football_data,D. Orsato
+IT-diego-preschern,IT1,football_data,D. Preschern
+IT-denis-salati,IT1,football_data,D. Salati
+IT-francesco-squillace,IT1,football_data,F. Squillace
+IT-giorgio-lops,IT1,football_data,G. Lops
+IT-luca-marelli,IT1,football_data,L. Marelli
+IT-maurizio-ciampi,IT1,football_data,M. Ciampi
+IT-marco-gabriele,IT1,football_data,M. Gabriele
+IT-oscar-girardi,IT1,football_data,M. Girard
+IT-velotto-massimiliano,IT1,football_data,M. Velotto
+IT-nicola-pierpaoli,IT1,football_data,N. Pierpaoli
+IT-roland-herberg,IT1,football_data,R. Herberg
+IT-stefano-cassara,IT1,football_data,S. Cassara'
+FR-abdelatif-kherradji,FR1,transfermarkt_datasets,Abdelatif Kherradji
+FR-alain-bieri,FR1,transfermarkt_datasets,Alain Bieri
+FR-alejandro-castro,FR1,transfermarkt_datasets,Alejandro Castro
+FR-alexandre-castro,FR1,transfermarkt_datasets,Alexandre Castro
+FR-amaury-delerue,FR1,transfermarkt_datasets,Amaury Delerue
+FR-anthony-ustaritz,FR1,transfermarkt_datasets,Anthony Ustaritz
+FR-antony-gautier,FR1,transfermarkt_datasets,Antony Gautier
+FR-antonio-nobre,FR1,transfermarkt_datasets,António Nobre
+FR-aurelien-petit,FR1,transfermarkt_datasets,Aurélien Petit
+FR-bartolomeu-varela,FR1,transfermarkt_datasets,Bartolomeu Varela
+FR-bastien-courbet,FR1,transfermarkt_datasets,Bastien Courbet
+FR-bastien-dechepy,FR1,transfermarkt_datasets,Bastien Dechepy
+FR-benoit-bastien,FR1,transfermarkt_datasets,Benoît Bastien
+FR-benoit-millot,FR1,transfermarkt_datasets,Benoît Millot
+FR-clement-turpin,FR1,transfermarkt_datasets,Clément Turpin
+FR-eric-wattellier,FR1,transfermarkt_datasets,Eric Wattellier
+FR-florent-batta,FR1,transfermarkt_datasets,Florent Batta
+FR-frank-schneider,FR1,transfermarkt_datasets,Frank Schneider
+FR-francois-letexier,FR1,transfermarkt_datasets,François Letexier
+FR-fredy-fautrel,FR1,transfermarkt_datasets,Fredy Fautrel
+FR-gael-angoula,FR1,transfermarkt_datasets,Gaël Angoula
+FR-guillaume-paradis,FR1,transfermarkt_datasets,Guillaume Paradis
+FR-gustavo-correia,FR1,transfermarkt_datasets,Gustavo Correia
+FR-hakim-ben-el-hadj,FR1,transfermarkt_datasets,Hakim Ben El Hadj
+FR-hugo-miguel,FR1,transfermarkt_datasets,Hugo Miguel
+FR-jean-charles-cailleux,FR1,transfermarkt_datasets,Jean-Charles Cailleux
+FR-johan-hamel,FR1,transfermarkt_datasets,Johan Hamel
+FR-jeremie-pignard,FR1,transfermarkt_datasets,Jérémie Pignard
+FR-jeremy-stinat,FR1,transfermarkt_datasets,Jérémy Stinat
+FR-jerome-brisard,FR1,transfermarkt_datasets,Jérôme Brisard
+FR-jerome-miguelgorry,FR1,transfermarkt_datasets,Jérôme Miguelgorry
+FR-karim-abed,FR1,transfermarkt_datasets,Karim Abed
+FR-laurent-duhamel,FR1,transfermarkt_datasets,Laurent Duhamel
+FR-lionel-jaffredo,FR1,transfermarkt_datasets,Lionel Jaffredo
+FR-luis-godinho,FR1,transfermarkt_datasets,Luís Godinho
+FR-marc-bollengier,FR1,transfermarkt_datasets,Marc Bollengier
+FR-mathieu-vernice,FR1,transfermarkt_datasets,Mathieu Vernice
+FR-mickael-leleu,FR1,transfermarkt_datasets,Mickaël Leleu
+FR-miguel-nogueira,FR1,transfermarkt_datasets,Miguel Nogueira
+FR-mikael-lesage,FR1,transfermarkt_datasets,Mikael Lesage
+FR-nicolas-rainville,FR1,transfermarkt_datasets,Nicolas Rainville
+FR-olivier-thual,FR1,transfermarkt_datasets,Olivier Thual
+FR-philippe-kalt,FR1,transfermarkt_datasets,Philippe Kalt
+FR-pierre-gaillouste,FR1,transfermarkt_datasets,Pierre Gaillouste
+FR-romain-lissorgue,FR1,transfermarkt_datasets,Romain Lissorgue
+FR-ruddy-buquet,FR1,transfermarkt_datasets,Ruddy Buquet
+FR-said-ennjimi,FR1,transfermarkt_datasets,Said Ennjimi
+FR-sandro-scharer,FR1,transfermarkt_datasets,Sandro Schärer
+FR-stephan-klossner,FR1,transfermarkt_datasets,Stephan Klossner
+FR-stephane-jochem,FR1,transfermarkt_datasets,Stéphane Jochem
+FR-stephane-lannoy,FR1,transfermarkt_datasets,Stéphane Lannoy
+FR-stephanie-frappart,FR1,transfermarkt_datasets,Stéphanie Frappart
+FR-sebastien-desiage,FR1,transfermarkt_datasets,Sébastien Desiage
+FR-sebastien-moreira,FR1,transfermarkt_datasets,Sébastien Moreira
+FR-thomas-leonard,FR1,transfermarkt_datasets,Thomas Léonard
+FR-tony-chapron,FR1,transfermarkt_datasets,Tony Chapron
+FR-vitor-ferreira,FR1,transfermarkt_datasets,Vítor Ferreira
+FR-wilfried-bien,FR1,transfermarkt_datasets,Wilfried Bien
+FR-willy-delajod,FR1,transfermarkt_datasets,Willy Delajod
+FR-abdelatif-kherradji,FR1,sportmonks,A. Kherradji
+FR-alexandre-castro,FR1,sportmonks,Alexandre Castro
+FR-amaury-delerue,FR1,sportmonks,Amaury Delerue
+FR-antony-gautier,FR1,sportmonks,Antony Gautier
+FR-aurelien-petit,FR1,sportmonks,Aurélien Petit
+FR-bartolomeu-varela,FR1,sportmonks,Bartolomeu Varela
+FR-bastien-dechepy,FR1,sportmonks,Bastien Dechepy
+FR-benoit-bastien,FR1,sportmonks,Benoît Bastien
+FR-benoit-millot,FR1,sportmonks,Benoît Millot
+FR-clement-turpin,FR1,sportmonks,Clément Turpin
+FR-eric-wattellier,FR1,sportmonks,Eric Wattellier
+FR-florent-batta,FR1,sportmonks,Florent Batta
+FR-frank-schneider,FR1,sportmonks,Frank Schneider
+FR-francois-letexier,FR1,sportmonks,François Letexier
+FR-fredy-fautrel,FR1,sportmonks,Fredy Fautrel
+FR-gael-angoula,FR1,sportmonks,Gaël Angoula
+FR-guillaume-paradis,FR1,sportmonks,Guillaume Paradis
+FR-hakim-ben-el-hadj,FR1,sportmonks,Hakim Ben El Hadj
+FR-jean-charles-cailleux,FR1,sportmonks,Jean-Charles Cailleux
+FR-jeremy-stinat,FR1,sportmonks,Jeremy Stinat
+FR-johan-hamel,FR1,sportmonks,Johan Hamel
+FR-jeremie-pignard,FR1,sportmonks,Jérémie Pignard
+FR-jerome-brisard,FR1,sportmonks,Jérôme Brisard
+FR-jerome-miguelgorry,FR1,sportmonks,Jérôme Miguelgorry
+FR-karim-abed,FR1,sportmonks,Karim Abed
+FR-laurent-duhamel,FR1,sportmonks,Laurent Duhamel
+FR-lionel-jaffredo,FR1,sportmonks,Lionel Jaffredo
+FR-marc-bollengier,FR1,sportmonks,Marc Bollengier
+FR-mathieu-vernice,FR1,sportmonks,Mathieu Vernice
+FR-mikael-lesage,FR1,sportmonks,Mikael Lesage
+FR-nicolas-rainville,FR1,sportmonks,Nicolas Rainville
+FR-olivier-thual,FR1,sportmonks,Olivier Thual
+FR-philippe-kalt,FR1,sportmonks,Philippe Kalt
+FR-pierre-gaillouste,FR1,sportmonks,Pierre Gaillouste
+FR-romain-lissorgue,FR1,sportmonks,Romain Lissorgue
+FR-ruddy-buquet,FR1,sportmonks,Ruddy Buquet
+FR-said-ennjimi,FR1,sportmonks,Saïd Ennjimi
+FR-stephane-jochem,FR1,sportmonks,Stéphane Jochem
+FR-stephane-lannoy,FR1,sportmonks,Stéphane Lannoy
+FR-stephanie-frappart,FR1,sportmonks,Stéphanie Frappart
+FR-sebastien-desiage,FR1,sportmonks,Sébastien Desiage
+FR-sebastien-moreira,FR1,sportmonks,Sébastien Moreira
+FR-thomas-leonard,FR1,sportmonks,Thomas Léonard
+FR-tony-chapron,FR1,sportmonks,Tony Chapron
+FR-wilfried-bien,FR1,sportmonks,Wilfried Bien
+FR-willy-delajod,FR1,sportmonks,Willy Delajod
+FR-alain-bieri,FR1,sportmonks,Alain Bieri
+FR-anthony-ustaritz,FR1,sportmonks,Anthony Ustaritz
+FR-antonio-nobre,FR1,sportmonks,António Emanuel Carvalho Nobre
+FR-gustavo-correia,FR1,sportmonks,Gustavo Fernandes Correia
+FR-hugo-miguel,FR1,sportmonks,Hugo Filipe Ferreira de Campos Moreira Miguel
+FR-luis-godinho,FR1,sportmonks,Luis Miguel Branco Godinho
+FR-miguel-nogueira,FR1,sportmonks,Miguel Bertolo Nogueira
+FR-sandro-scharer,FR1,sportmonks,Sandro Schärer
+FR-stephan-klossner,FR1,sportmonks,Stephan Klossner
+FR-vitor-ferreira,FR1,sportmonks,Vitor Jorge Fernandes Ferreira
+FR-alain-hamer,FR1,sportmonks,Alain Hamer
+FR-alban-hung,FR1,sportmonks,Alban Hung
+FR-alexandre-perreau-niel,FR1,sportmonks,Alexandre Perreau Niel
+FR-bertrand-layec,FR1,sportmonks,Bertrand Layec
+FR-bruno-coue,FR1,sportmonks,Bruno Coue
+FR-bruno-ruffray,FR1,sportmonks,Bruno Ruffray
+FR-christian-guillard,FR1,sportmonks,Christian Guillard
+FR-damien-ledentu,FR1,sportmonks,Damien Ledentu
+FR-didier-falcone,FR1,sportmonks,Didier Falcone
+FR-floris-aubin,FR1,sportmonks,Floris Aubin
+FR-herve-piccirillo,FR1,sportmonks,Hervé Piccirillo
+FR-olivier-lamarre,FR1,sportmonks,Olivier Lamarre
+FR-pascal-vileo,FR1,sportmonks,Pascal Vileo
+FR-philippe-malige,FR1,sportmonks,Philippe Malige
+FR-romain-delpech,FR1,sportmonks,Romain Delpech
+FR-silas-billong,FR1,sportmonks,Silas Billong
+FR-stephane-bre,FR1,sportmonks,Stephane Bre
+FR-stephane-moulin,FR1,sportmonks,Stéphane Moulin
+FR-thierry-auriac,FR1,sportmonks,Thierry Auriac
+FR-eric-poulat,FR1,sportmonks,Éric Poulat
