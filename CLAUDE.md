@@ -6,8 +6,10 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 
 - **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.0 sellado el 8 de diciembre de 2026 con la etiqueta `protocolo-v1.0`.
 - **Plan vigente:** el plan 2 (`docs/planes/plan-02.md`), aprobado el 8 de diciembre de 2026 y en ejecución. El plan 1 está completo salvo el hilo de las reglas, que publica Luis.
-- **Plan 2, a 8 de diciembre:** tareas 1 a 5 completas (manifiesto, descarga, condiciones de uso de las once fuentes, esquema, ciego). Tareas 6 y 7 con el código y las pruebas hechos, a falta de los datos. Todavía no se ha descargado ningún dato de partidos.
-- **Bloqueado por decisiones de Luis:** lanzar él la descarga de football-data.co.uk (su robots.txt excluye a los agentes de Anthropic); aceptar o no volcados de terceros; cuentas en API de pago; enviar las solicitudes de `docs/permisos/`. El detalle está en `docs/fuentes.md`.
+- **Plan 2, a 9 de diciembre:** tareas 1 a 7 completas. Hay datos en bruto en el Mac de Luis (football-data.co.uk, Sportmonks, API-Football, el volcado de Transfermarkt y dos conjuntos de Kaggle), todos anotados en el manifiesto, y tablas cegadas solo de football-data.co.uk. El informe de viabilidad de la tarea 8 está en `analisis/001-viabilidad-fuentes/README.md`.
+- **Decisiones de Luis ya tomadas:** lanzó él la descarga de football-data.co.uk; aceptó los volcados de terceros; contrató Sportmonks; y recorta el periodo A a lo disponible (desde 2005/06) en lugar de esperar a los permisos. La enmienda de datos, Desviación 1, está sin escribir: se redacta tras el cotejo entre fuentes y Luis la aprueba antes del commit.
+- **Pendiente de Luis en la puerta de la tarea 8:** confirmar las fuentes principales del informe, en particular la combinación por liga para el árbitro, y qué hacer con la Premier 2020/21 en Sportmonks.
+- **Siguiente:** `docs/planes/plan-02b.md` con los adaptadores de la tarea 9, y después el cotejo, la enmienda y las tasas base.
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 

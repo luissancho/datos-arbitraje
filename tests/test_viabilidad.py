@@ -1,6 +1,8 @@
 """Criterios de viabilidad, fijados antes de ver datos, y matriz de cobertura sin nombres."""
 
 import csv
+import subprocess
+import sys
 from datetime import date
 
 import pandas as pd
@@ -176,3 +178,18 @@ def test_fuente_principal_por_medida():
         ["faltas", "g", "licenciado", 0, 0, False],
         ["xg", "g", "licenciado", 0, 0, False],
     ]
+
+
+def test_el_resumen_del_readme_es_el_del_script():
+    carpeta = RAIZ / "analisis" / "001-viabilidad-fuentes"
+    generado = subprocess.run(
+        [sys.executable, str(carpeta / "resumen.py")], capture_output=True, text=True, check=True, cwd=RAIZ
+    ).stdout
+    assert generado.strip() in (carpeta / "README.md").read_text(encoding="utf-8")
+
+
+def test_el_informe_no_usa_vocabulario_vetado():
+    from arbitraje import contiene_vetado
+
+    informe = RAIZ / "analisis" / "001-viabilidad-fuentes" / "README.md"
+    assert contiene_vetado(informe.read_text(encoding="utf-8")) == []

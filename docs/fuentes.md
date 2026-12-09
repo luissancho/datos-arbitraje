@@ -72,3 +72,14 @@ Football Events no declara licencia en su ficha. Luis decidió el 8 de diciembre
 - **football-data.co.uk** admite scripts genéricos, pero no a los agentes de Anthropic. La descarga se hace con el script del proyecto, en el Mac de Luis, con el agente declarado, y la lanza Luis.
 - **Penaltis y árbitro por partido antes de 2010:** ninguna fuente gratuita queda permitida sin más. Las vías abiertas son la API de pago de BDFutbol para La Liga, un permiso de worldfootball.net o de Transfermarkt, y una API de pago general cuyo histórico hay que comprobar.
 - **Solicitudes de permiso:** los borradores están en `docs/permisos/`. Las envía Luis, si quiere.
+
+## Lo medido en la fase 2
+
+El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertura de cada fuente por medida, liga y temporada, la fuente principal que sale de la regla de elección y los tramos que quedan sin datos. En resumen, a 9 de diciembre de 2026:
+
+- **Sportmonks,** que Luis contrató ese día (plan Starter con el complemento de datos históricos), da los eventos de las cinco ligas con su minuto, el equipo de cada evento, el marcador y el árbitro de campo. Anota los penaltis fallados desde 2006/07 en La Liga, la Premier y la Serie A, desde 2005/06 en la Bundesliga y desde 2008/09 en la Ligue 1. No trae el árbitro de VAR. Luis confirmó que sus condiciones permiten publicar agregados; el bruto no se redistribuye.
+- **football-data.co.uk** da tarjetas, faltas y tiros desde 2000/01 en la Premier y la Bundesliga y desde 2005/06 en las otras tres ligas, y el árbitro solo en la Premier.
+- **El volcado de Transfermarkt** da el árbitro de las cinco ligas desde 2012/13 y los goles de penalti, pero ningún penalti fallado.
+- **Los dos conjuntos de Kaggle** sirven de segunda fuente entre 2008/09 y 2015/16.
+- **API-Football,** en su plan gratuito, sirve de segunda fuente para 2022/23 a 2024/25. Falta confirmar que permite publicar agregados.
+- **Sin fuente autorizada:** penaltis y expulsiones de La Liga antes de 2005/06, el árbitro de VAR y el xG.
