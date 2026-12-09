@@ -148,6 +148,15 @@ def _local_y_visitante(partido: dict) -> tuple[int, int] | None:
     return None
 
 
+def partidos_sin_eventos(temporada_json: dict) -> list[int]:
+    """Identificadores de los partidos jugados de una temporada que no traen ningún evento."""
+    return [
+        int(p["id"])
+        for p in temporada_json["data"].get("fixtures") or []
+        if p.get("state_id") in ESTADOS_TERMINADOS and not p.get("events")
+    ]
+
+
 def _con_marcador(partido: dict) -> bool:
     """Si el partido trae local, visitante y el marcador final de los dos."""
     pareja = _local_y_visitante(partido)
@@ -225,6 +234,10 @@ def _ruta_equipos(liga: str, temporada: int) -> Path:
     return BRUTO / f"equipos_{liga}_{temporada}.json"
 
 
+def _ruta_partido(identificador: int) -> Path:
+    return BRUTO / f"partido_{identificador}.json"
+
+
 def _relativa(ruta: Path) -> str:
     return ruta.relative_to(RAIZ).as_posix()
 
@@ -294,6 +307,33 @@ def resumen_desde_bruto() -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["liga", "temporada", "esperados", *COLUMNAS])
 
 
+def _descargar_sueltos(
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int
+) -> tuple[int, int, int]:
+    """Pide uno a uno los partidos jugados sin eventos, por si la petición por temporada los perdió.
+
+    Devuelve cuántos hay sin eventos, cuántos están ya pedidos y cuántos de esos traen eventos.
+    """
+    sin_eventos = pedidos = con_eventos = nuevos = 0
+    for temporada in range(max(desde, TEMPORADA_MIN), min(hasta, TEMPORADA_MAX) + 1):
+        try:
+            datos = _leer_json(_ruta_temporada(liga, temporada))
+        except NoRegistrado:
+            continue
+        for identificador in partidos_sin_eventos(datos):
+            sin_eventos += 1
+            ruta = _ruta_partido(identificador)
+            if nuevos < maximo:
+                nuevos += _bajar(f"{BASE}/fixtures/{identificador}?include=events", ruta, cabeceras)
+            try:
+                partido = _leer_json(ruta)
+            except NoRegistrado:
+                continue
+            pedidos += 1
+            con_eventos += bool(partido["data"].get("events"))
+    return sin_eventos, pedidos, con_eventos
+
+
 def _temporadas_con_los_dos_ficheros():
     """Liga, temporada y los dos JSON de cada temporada que tiene anotados ambos ficheros."""
     for liga in LIGAS:
@@ -348,7 +388,7 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "resumen", "enlace"))
+    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "sueltos", "resumen", "enlace"))
     analizador.add_argument("--liga", choices=tuple(LIGAS_API))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
@@ -358,11 +398,18 @@ def main(argv: list[str] | None = None) -> int:
         return _resumen()
     if o.orden == "enlace":
         return _enlace()
-    if o.orden in ("temporadas", "equipos") and not o.liga:
+    if o.orden in ("temporadas", "equipos", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()
     cabeceras = {"Authorization": secreto}
     try:
+        if o.orden == "sueltos":
+            sin_eventos, pedidos, con_eventos = _descargar_sueltos(cabeceras, o.liga, o.desde, o.hasta, o.maximo)
+            print(
+                f"{sin_eventos} partidos jugados sin eventos; {pedidos} pedidos uno a uno; "
+                f"{con_eventos} traen eventos"
+            )
+            return 0
         if o.orden == "ligas":
             nuevos = _descargar_ligas(cabeceras)
         else:

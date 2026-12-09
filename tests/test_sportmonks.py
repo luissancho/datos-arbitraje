@@ -12,6 +12,7 @@ from arbitraje.fuentes.sportmonks import (
     clave,
     enlace_temporada,
     estados_temporada,
+    partidos_sin_eventos,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -125,6 +126,10 @@ def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_
     assert all("clave-de-prueba" not in u for u, _ in pedidos)
     e = modulo.enlace_desde_bruto()
     assert list(e["temporada"]) == [2005] and list(e["partidos"]) == [3]
+    assert modulo.main(["sueltos", "--liga", "ES1", "--desde", "2005", "--hasta", "2005"]) == 0
+    assert [u for u, _ in pedidos][4:] == [f"{base}/fixtures/1?include=events"]
+    assert (tmp_path / "datos/raw/sportmonks/partido_1.json").is_file()
+    assert "1 partidos jugados sin eventos; 1 pedidos uno a uno; 0 traen eventos" in capsys.readouterr().out
     s = modulo.estados_desde_bruto()
     assert list(s.columns) == ["liga", "temporada", "estado", "partidos", "con_eventos", "con_marcador"]
     assert s.values.tolist() == [["ES1", 2005, 1, 1, 0, 0], ["ES1", 2005, 5, 3, 2, 0]]
@@ -187,3 +192,7 @@ def test_un_partido_acabado_en_la_prorroga_o_en_penaltis_cuenta_como_terminado()
     assert (r["partidos"], r["otros_estados"]) == (3, 2)
     assert (r["goles_penalti"], r["penaltis_fallados"], r["con_arbitro"]) == (1, 1, 2)
     assert enlace_temporada(temporada, {"data": {"fixtures": []}})["partidos"] == 3
+
+
+def test_partidos_jugados_sin_eventos():
+    assert partidos_sin_eventos(_eventos_con_equipo()) == [3]
