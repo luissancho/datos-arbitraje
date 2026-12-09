@@ -183,6 +183,11 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | tiros_puerta | ES1 | — | — | 0 | 21 | — |
 | sportmonks | tiros_puerta | FR1 | — | — | 0 | 21 | — |
 | sportmonks | tiros_puerta | IT1 | — | — | 0 | 21 | — |
+| transfermarkt_datasets | amarillas | DE1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | EN1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | ES1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | FR1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | amarillas | IT1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | DE1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | EN1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | ES1 | 2012 | 2025 | 14 | 0 | — |
@@ -193,16 +198,31 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | transfermarkt_datasets | expulsiones | ES1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | expulsiones | FR1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | expulsiones | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | faltas | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | faltas | IT1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | DE1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | EN1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | ES1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | FR1 | — | — | 0 | 14 | — |
 | transfermarkt_datasets | penaltis_fallados | IT1 | — | — | 0 | 14 | — |
-| transfermarkt_datasets | penaltis_favor | DE1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | EN1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | ES1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | FR1 | 2012 | 2025 | 14 | 0 | — |
-| transfermarkt_datasets | penaltis_favor | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | IT1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros | IT1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | tiros_puerta | IT1 | — | — | 0 | 14 | — |
 
 ### Fuente principal de cada medida
 
@@ -210,6 +230,7 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 |---|---|---|---|---|---|
 | amarillas | football_data | propio | 114 | 5 | sí |
 | amarillas | sportmonks | licenciado | 104 | 5 | no |
+| amarillas | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | arbitro | sportmonks | licenciado | 87 | 5 | sí |
 | arbitro | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | arbitro | football_data | propio | 30 | 3 | no |
@@ -222,19 +243,22 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
 | faltas | sportmonks | licenciado | 0 | 0 | no |
+| faltas | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
 | penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
 | penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_fallados | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_favor | sportmonks | licenciado | 105 | 5 | sí |
-| penaltis_favor | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | penaltis_favor | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_favor | football_data | propio | 0 | 0 | no |
+| penaltis_favor | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros | football_data | propio | 113 | 5 | sí |
 | tiros | sportmonks | licenciado | 0 | 0 | no |
+| tiros | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros_puerta | football_data | propio | 110 | 5 | sí |
 | tiros_puerta | sportmonks | licenciado | 0 | 0 | no |
+| tiros_puerta | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 
 ### Conversión de penaltis por liga y bloque de cinco temporadas
 
@@ -354,6 +378,8 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | UEL | 2025 | 1 | 41 | 19 | 68,3 % | sí |
 
 Desde el 9 de diciembre las medidas de Sportmonks en las cinco ligas se cuentan partido a partido, en el esquema común: solo la fase regular, sin el desempate por el descenso de la Serie A 2022/23. Sus equipos se casaron con las claves existentes por los resultados de los partidos, sin mirar el parecido de los nombres; los 210 nombres salieron por encima del 90 % de los votos.
+
+También el volcado de Transfermarkt se cuenta ya partido a partido: 25.241 partidos de 2012/13 a 2025/26, con sus 176 clubes casados por los resultados, todos por encima del 90 % de los votos. Como no anota los penaltis fallados, deja de figurar como fuente de `penaltis_favor`; sus goles de penalti quedan como medida de cotejo, fuera de esta matriz.
 
 Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sportmonks todo partido jugado trae local, visitante y marcador final, que todo evento se atribuye a uno de los dos equipos y que todo árbitro de campo viene con nombre.
 
