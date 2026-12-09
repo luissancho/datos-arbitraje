@@ -40,6 +40,14 @@ Cómo se aplicaron, donde el criterio dejaba algo por concretar:
 - En Sportmonks cuentan como partido jugado los estados que su documentación da por acabados: 5, 7 y 8. En liga no hay prórroga, pero trece partidos de La Liga 2016/17 llevan el estado 7 y traen eventos y marcador. Los adjudicados, aplazados y cancelados no cuentan.
 - De API-Football solo hay eventos de una muestra, así que su conversión es orientativa.
 
+**Regla añadida el 9 de diciembre de 2026,** después de ver la cobertura y antes de ver ningún resultado. La decidió Luis:
+
+- Un partido jugado que falte en la fuente principal puede completarse a mano con un documento primario, como el acta o la crónica oficial.
+- Cada dato se anota en `datos/correcciones.csv` con la dirección del documento y la fecha de consulta, también los ceros. El partido se identifica por su identificador en la fuente y por el lado, local o visitante, sin nombres.
+- Un partido completado cuenta como partido con dato.
+- Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
+- Hoy la regla tiene un solo caso: ocho partidos de la Premier 2020/21, jugados entre el 30 de diciembre de 2020 y el 4 de enero de 2021, que Sportmonks trae sin ningún evento. Pedidos uno a uno, tampoco los traen. Desde 2006/07 es la única temporada de Sportmonks a la que le faltan partidos sueltos.
+
 Para reproducirlo, con los datos en bruto en su sitio:
 
 ```
@@ -309,7 +317,7 @@ Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sp
 ### Tramos de las hipótesis sin datos
 
 - **Hipótesis A (2001/02 a 2017/18).** En La Liga no hay penaltis con los fallados antes de 2006/07 ni expulsiones antes de 2005/06, en ninguna fuente autorizada. Faltan las cinco primeras temporadas de penaltis y las cuatro primeras de expulsiones.
-- **Hipótesis B (2018/19 a 2025/26).** Completa en La Liga. Entre los comparables, la Premier 2020/21 no llega al 98 % en Sportmonks (372 de 380 partidos con eventos) y queda fuera del saldo de penaltis mientras la fuente no lo corrija.
+- **Hipótesis B (2018/19 a 2025/26).** Completa en La Liga. Entre los comparables, la Premier 2020/21 no llega al 98 % en Sportmonks (372 de 380 partidos con eventos) y queda fuera del saldo de penaltis mientras no se completen esos ocho partidos. Luis decidió completarlos a mano con la regla añadida el 9 de diciembre; las tablas de este informe son de antes.
 - **Hipótesis C.** El árbitro de campo de La Liga está completo desde 2012/13: basta para clasificar cada partido desde 2018/19 y para saber quién arbitraba ya antes del 1 de julio de 2018, con seis temporadas previas. Un árbitro que hubiera debutado antes de 2012 y no hubiera vuelto a pitar hasta después de 2018 se clasificaría mal; es improbable y se comprobará al construir la tabla de árbitros.
 - **Comparables.** En el saldo de penaltis, la Ligue 1 no entra hasta 2008/09 y la Premier, la Serie A y La Liga hasta 2006/07. En el de expulsiones, las cinco ligas están desde 2005/06, y la Premier y la Bundesliga desde 2000/01, esta última sin 2002/03.
 - **Árbitro de VAR.** Sin fuente: Sportmonks prevé el dato y no lo trae en ningún partido. La repetición exploratoria de la hipótesis C con el árbitro de VAR no puede hacerse.
@@ -334,5 +342,5 @@ Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alc
 ## Lo que decide Luis en la puerta
 
 1. Las fuentes principales de la tabla, en particular la combinación por liga para el árbitro.
-2. Si se pide a Sportmonks que corrija los ocho partidos sin eventos de la Premier 2020/21, o se acepta que esa temporada quede fuera del saldo de penaltis.
+2. La Premier 2020/21: decidido el 9 de diciembre. Los ocho partidos sin eventos se completan a mano en `datos/correcciones.csv`.
 3. El recorte del periodo A, ya decidido, cuando lea el texto de la enmienda.
