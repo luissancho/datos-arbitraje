@@ -20,6 +20,7 @@ from arbitraje.fuentes.sportmonks import (
     partidos_de,
     partidos_sin_eventos,
     penaltis_por_fecha,
+    resumen_estadisticas,
     resumen_europeo,
     resumen_temporada,
     temporadas_de,
@@ -465,3 +466,25 @@ def test_leer_deja_fuera_los_partidos_que_no_son_de_la_fase_regular():
     fases["data"]["stages"][1]["name"] = "Fase inventada"
     with pytest.raises(FaseDesconocida):
         leer(eventos, equipos, "ES1", 2020, tabla, fases_json=fases)
+
+
+def test_resumen_de_las_estadisticas_por_equipo():
+    def dato(tipo, lado, valor):
+        return {"type_id": tipo, "location": lado, "data": {"value": valor}}
+
+    def partido(identificador, estado, fase, datos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase, "statistics": datos}
+
+    temporada = {"data": {"fixtures": [
+        partido(1, 5, 1, [dato(56, "home", 10), dato(56, "away", 12), dato(42, "home", 8),
+                          dato(42, "away", 5), dato(86, "home", 3), dato(84, "home", 2),
+                          dato(47, "home", 1), dato(34, "home", 7)]),
+        partido(2, 7, 1, [dato(56, "home", 9)]),
+        partido(3, 5, 1, []),
+        partido(4, 10, 1, [dato(56, "home", 99), dato(56, "away", 99)]),
+        partido(5, 5, 2, [dato(56, "home", 50), dato(56, "away", 50)]),
+    ]}}
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}, {"id": 2, "name": "Relegation Decider"}]}}
+    assert resumen_estadisticas(temporada, fases) == {
+        "partidos": 3, "con_faltas": 1, "con_tiros": 1, "faltas": 31, "tiros": 13, "tiros_puerta": 3,
+        "amarillas": 2, "rojas": 0, "segundas_amarillas": 0, "penaltis": 1}
