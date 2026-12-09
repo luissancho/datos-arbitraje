@@ -124,15 +124,18 @@ def filas_de_eventos(resumen: pd.DataFrame, fuente: str) -> pd.DataFrame:
     El resumen trae `liga`, `temporada`, `partidos`, `esperados`, `con_eventos` y
     `penaltis_fallados`. Un partido sin eventos cuenta como sin dato, y el denominador
     es el número de partidos esperado salvo en las temporadas que no se completaron.
+    Si trae `completados`, los partidos completados a mano cuentan para los penaltis,
+    que es lo único que se mete a mano, y no para las expulsiones.
     """
     filas = []
     for r in resumen.itertuples(index=False):
         incompleta = (r.liga, r.temporada) in TEMPORADAS_INCOMPLETAS
         jugados = r.partidos if incompleta else r.esperados
+        con_penaltis = r.con_eventos + getattr(r, "completados", 0)
         medidas = {
             "expulsiones": r.con_eventos,
-            "penaltis_favor": r.con_eventos,
-            "penaltis_fallados": r.con_eventos if r.penaltis_fallados > 0 else 0,
+            "penaltis_favor": con_penaltis,
+            "penaltis_fallados": con_penaltis if r.penaltis_fallados > 0 else 0,
         }
         for medida, con_dato in medidas.items():
             filas.append(

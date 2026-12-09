@@ -13,6 +13,7 @@ from arbitraje.fuentes.sportmonks import (
     enlace_temporada,
     estados_temporada,
     partidos_sin_eventos,
+    penaltis_por_fecha,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -67,7 +68,7 @@ def test_resumen_de_temporada_sin_nombres():
     r = resumen_temporada(_temporada())
     assert r == {"partidos": 3, "otros_estados": 1, "con_arbitro": 2, "con_var": 1,
                  "con_eventos": 2, "goles_penalti": 1, "penaltis_fallados": 1, "rojas": 1,
-                 "segundas_amarillas": 1, "amarillas": 1, "eventos_var": 1}
+                 "segundas_amarillas": 1, "amarillas": 1, "eventos_var": 1, "completados": 0}
 
 
 def test_filas_matriz_con_arbitro_de_var():
@@ -196,3 +197,49 @@ def test_un_partido_acabado_en_la_prorroga_o_en_penaltis_cuenta_como_terminado()
 
 def test_partidos_jugados_sin_eventos():
     assert partidos_sin_eventos(_eventos_con_equipo()) == [3]
+
+
+def _a_mano(identificador, **valores):
+    """Las cuatro filas de penaltis de un partido completado a mano."""
+    return [
+        {"fuente": "sportmonks", "id_partido_fuente": str(identificador), "lado": lado,
+         "medida": medida, "valor": str(valores.get(f"{medida}_{lado}", 0)),
+         "motivo": "falta en la fuente"}
+        for lado in ("local", "visitante")
+        for medida in ("goles_penalti", "penaltis_fallados")
+    ]
+
+
+def test_un_partido_completado_a_mano_cuenta_sus_penaltis():
+    # El 3 está jugado y sin eventos; el 1 ya trae eventos y su corrección no se aplica.
+    correcciones = (_a_mano(3, goles_penalti_local=1, penaltis_fallados_visitante=2)
+                    + _a_mano(1, goles_penalti_local=5)
+                    + [{**_a_mano(3)[0], "fuente": "api_football", "valor": "9"}])
+    r = resumen_temporada(_eventos_con_equipo(), correcciones)
+    assert (r["partidos"], r["con_eventos"], r["completados"]) == (3, 2, 1)
+    assert (r["goles_penalti"], r["penaltis_fallados"]) == (1 + 1, 0 + 2)
+
+
+def test_penaltis_por_fecha_y_lado():
+    eventos = {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "starting_at": "2021-01-01 20:00:00", "events": [
+            {"type_id": 16, "participant_id": 11}, {"type_id": 17, "participant_id": 12},
+            {"type_id": 19, "participant_id": 12}]},
+        {"id": 2, "state_id": 5, "starting_at": "2021-01-01 15:00:00", "events": []},
+        {"id": 3, "state_id": 5, "starting_at": "2021-01-02 15:00:00", "events": [
+            {"type_id": 16, "participant_id": 21}]},
+        {"id": 4, "state_id": 10, "starting_at": "2021-01-02 15:00:00", "events": []},
+    ]}}
+
+    def partido(identificador, local, visitante):
+        return {"id": identificador, "participants": [
+            {"id": local, "name": "Alfa", "meta": {"location": "home"}},
+            {"id": visitante, "name": "Beta", "meta": {"location": "away"}}]}
+
+    equipos = {"data": {"fixtures": [partido(1, 11, 12), partido(2, 13, 14), partido(3, 22, 21)]}}
+    r = penaltis_por_fecha(eventos, equipos, _a_mano(2, goles_penalti_visitante=1))
+    assert list(r.columns) == [
+        "fecha", "partidos", "goles_penalti_local", "goles_penalti_visitante",
+        "penaltis_fallados_local", "penaltis_fallados_visitante"]
+    assert r.values.tolist() == [["2021-01-01", 2, 1, 1, 0, 1], ["2021-01-02", 1, 0, 1, 0, 0]]
+    assert "Alfa" not in r.to_csv()

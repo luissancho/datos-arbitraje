@@ -193,3 +193,18 @@ def test_el_informe_no_usa_vocabulario_vetado():
 
     informe = RAIZ / "analisis" / "001-viabilidad-fuentes" / "README.md"
     assert contiene_vetado(informe.read_text(encoding="utf-8")) == []
+
+
+def test_los_partidos_completados_a_mano_cuentan_para_penaltis_y_no_para_expulsiones():
+    from arbitraje.viabilidad import filas_de_eventos
+
+    resumen = pd.DataFrame(
+        [("EN1", 2020, 380, 380, 372, 5, 8)],
+        columns=["liga", "temporada", "partidos", "esperados", "con_eventos", "penaltis_fallados",
+                 "completados"])
+    m = filas_de_eventos(resumen, "f").set_index("medida")
+    assert int(m.loc["expulsiones", "partidos_con_dato"]) == 372
+    assert bool(m.loc["expulsiones", "apta"]) is False
+    assert int(m.loc["penaltis_favor", "partidos_con_dato"]) == 380
+    assert int(m.loc["penaltis_fallados", "partidos_con_dato"]) == 380
+    assert bool(m.loc["penaltis_fallados", "apta"]) is True

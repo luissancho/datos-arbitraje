@@ -131,3 +131,23 @@ def test_filas_matriz_del_volcado():
     fallados = m[(m["liga"] == "ES1") & (m["medida"] == "penaltis_fallados")].iloc[0]
     assert int(fallados["partidos_con_dato"]) == 0
     assert "Árbitro" not in m.to_csv()
+
+
+def test_penaltis_marcados_por_fecha_y_lado():
+    import pandas as pd
+
+    from arbitraje.fuentes.transfermarkt_datasets import penaltis_por_fecha
+
+    games = pd.DataFrame(
+        [(1, "GB1", 2020, "2021-01-01", 10, 20), (2, "GB1", 2020, "2021-01-01", 30, 40),
+         (3, "GB1", 2020, "2021-01-02", 20, 10), (4, "GB1", 2019, "2020-01-01", 10, 20),
+         (5, "ES1", 2020, "2021-01-01", 50, 60)],
+        columns=["game_id", "competition_id", "season", "date", "home_club_id", "away_club_id"])
+    events = pd.DataFrame(
+        [(1, "Goals", 10, ", Penalty, 1. Tournament Goal"), (1, "Goals", 20, ", Penalty, 2. Goal"),
+         (1, "Goals", 10, ", Header"), (2, "Cards", 30, "1. Yellow card"),
+         (3, "Goals", 10, ", Penalty"), (4, "Goals", 10, ", Penalty"), (5, "Goals", 50, ", Penalty")],
+        columns=["game_id", "type", "club_id", "description"])
+    r = penaltis_por_fecha(games, events, "GB1", 2020)
+    assert list(r.columns) == ["fecha", "partidos", "goles_penalti_local", "goles_penalti_visitante"]
+    assert r.values.tolist() == [["2021-01-01", 2, 1, 1], ["2021-01-02", 1, 0, 1]]

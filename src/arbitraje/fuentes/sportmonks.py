@@ -25,6 +25,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
+from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
 from arbitraje.esquema import LIGAS, TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
@@ -61,7 +63,11 @@ EVENTOS = {
 }
 COLUMNAS = (
     "partidos", "otros_estados", "con_arbitro", "con_var", "con_eventos", "goles_penalti",
-    "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas", "eventos_var",
+    "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas", "eventos_var", "completados",
+)  # fmt: skip
+COLUMNAS_FECHAS = (
+    "partidos", "goles_penalti_local", "goles_penalti_visitante", "penaltis_fallados_local",
+    "penaltis_fallados_visitante",
 )  # fmt: skip
 COLUMNAS_ESTADOS = ("partidos", "con_eventos", "con_marcador")
 COLUMNAS_ENLACE = (
@@ -116,8 +122,23 @@ def temporadas_de(liga_json: dict, liga: str) -> list[tuple[int, int]]:
     return sorted((int(str(t["name"])[:4]), int(t["id"])) for t in datos["seasons"])
 
 
-def resumen_temporada(temporada_json: dict) -> dict[str, int]:
-    """Partidos terminados de una temporada y cuántos traen árbitro, VAR y eventos."""
+def _a_mano(correcciones) -> dict[int, dict[tuple[str, str], int]]:
+    """Penaltis metidos a mano en partidos que faltaban en esta fuente: (medida, lado) -> valor."""
+    tabla: dict[int, dict[tuple[str, str], int]] = {}
+    for fila in correcciones:
+        if fila["fuente"] == FUENTE and fila["motivo"] == FALTA and fila["medida"] in MEDIDAS_PENALTIS:
+            partido = tabla.setdefault(int(fila["id_partido_fuente"]), {})
+            partido[(fila["medida"], fila["lado"])] = int(fila["valor"])
+    return tabla
+
+
+def resumen_temporada(temporada_json: dict, correcciones=()) -> dict[str, int]:
+    """Partidos terminados de una temporada y cuántos traen árbitro, VAR y eventos.
+
+    Un partido terminado sin eventos que esté completado a mano en `correcciones`
+    suma sus penaltis y cuenta en `completados`, no en `con_eventos`.
+    """
+    a_mano = _a_mano(correcciones)
     cuenta: Counter[str] = Counter()
     for partido in temporada_json["data"].get("fixtures") or []:
         if partido.get("state_id") not in ESTADOS_TERMINADOS:
@@ -133,7 +154,39 @@ def resumen_temporada(temporada_json: dict) -> dict[str, int]:
             categoria = EVENTOS.get(evento.get("type_id"))
             if categoria:
                 cuenta[categoria] += 1
+        if not eventos and partido.get("id") in a_mano:
+            cuenta["completados"] += 1
+            for (medida, _lado), valor in a_mano[partido["id"]].items():
+                cuenta[medida] += valor
     return {k: int(cuenta[k]) for k in COLUMNAS}
+
+
+def penaltis_por_fecha(eventos_json: dict, equipos_json: dict, correcciones=()) -> pd.DataFrame:
+    """Penaltis marcados y fallados por fecha y lado, en los partidos terminados. Sin nombres.
+
+    Sirve para cotejar con otra fuente sin tener que casar los partidos uno a uno.
+    """
+    a_mano = _a_mano(correcciones)
+    con_equipos = {p["id"]: p for p in equipos_json["data"].get("fixtures") or []}
+    medidas = {16: "goles_penalti", 17: "penaltis_fallados"}
+    fechas: dict[str, Counter[str]] = {}
+    for partido in eventos_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        cuenta = fechas.setdefault(str(partido.get("starting_at"))[:10], Counter())
+        cuenta["partidos"] += 1
+        eventos = partido.get("events") or []
+        pareja = _local_y_visitante(con_equipos.get(partido["id"]) or {})
+        for evento in eventos:
+            medida = medidas.get(evento.get("type_id"))
+            if medida and pareja and evento.get("participant_id") in pareja:
+                lado = LADOS[pareja.index(evento["participant_id"])]
+                cuenta[f"{medida}_{lado}"] += 1
+        if not eventos:
+            for (medida, lado), valor in a_mano.get(partido["id"], {}).items():
+                cuenta[f"{medida}_{lado}"] += valor
+    filas = [{"fecha": f, **{k: int(c[k]) for k in COLUMNAS_FECHAS}} for f, c in sorted(fechas.items())]
+    return pd.DataFrame(filas, columns=["fecha", *COLUMNAS_FECHAS])
 
 
 def _local_y_visitante(partido: dict) -> tuple[int, int] | None:
@@ -288,6 +341,7 @@ def _descargar_temporadas(
 
 def resumen_desde_bruto() -> pd.DataFrame:
     """Resumen por liga y temporada de los ficheros de temporada anotados en el manifiesto."""
+    correcciones = cargar_correcciones()
     filas = []
     for liga in LIGAS:
         for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
@@ -301,7 +355,7 @@ def resumen_desde_bruto() -> pd.DataFrame:
                     "liga": liga,
                     "temporada": temporada,
                     "esperados": n * (n - 1),
-                    **resumen_temporada(datos),
+                    **resumen_temporada(datos, correcciones),
                 }
             )
     return pd.DataFrame(filas, columns=["liga", "temporada", "esperados", *COLUMNAS])
@@ -344,6 +398,13 @@ def _temporadas_con_los_dos_ficheros():
             except NoRegistrado:
                 continue
             yield liga, temporada, eventos, equipos
+
+
+def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
+    """Penaltis por fecha y lado de una liga y temporada, con las correcciones a mano."""
+    eventos = _leer_json(_ruta_temporada(liga, temporada))
+    equipos = _leer_json(_ruta_equipos(liga, temporada))
+    return penaltis_por_fecha(eventos, equipos, cargar_correcciones())
 
 
 def enlace_desde_bruto() -> pd.DataFrame:

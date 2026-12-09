@@ -133,6 +133,50 @@ def resumen_por_temporada(
     return pd.DataFrame(filas)
 
 
+def penaltis_por_fecha(
+    games: pd.DataFrame, events: pd.DataFrame, competicion: str, temporada: int
+) -> pd.DataFrame:
+    """Goles de penalti por fecha y lado en una competición y temporada. Sin nombres.
+
+    El volcado no anota los penaltis fallados. Sirve para cotejar con otra fuente sin
+    tener que casar los partidos uno a uno.
+    """
+    partidos = games[
+        (games["competition_id"] == competicion) & (games["season"].astype(int) == temporada)
+    ].copy()
+    partidos["fecha"] = partidos["date"].astype(str).str[:10]
+    goles = events[events["game_id"].isin(partidos["game_id"])]
+    es_penalti = [
+        clasificar(t, d) == "gol_penalti" for t, d in zip(goles["type"], goles["description"], strict=True)
+    ]
+    goles = goles[es_penalti].merge(partidos, on="game_id")
+    filas = []
+    for fecha, grupo in partidos.groupby("fecha", sort=True):
+        suyos = goles[goles["fecha"] == fecha]
+        filas.append(
+            {
+                "fecha": fecha,
+                "partidos": len(grupo),
+                "goles_penalti_local": int((suyos["club_id"] == suyos["home_club_id"]).sum()),
+                "goles_penalti_visitante": int((suyos["club_id"] == suyos["away_club_id"]).sum()),
+            }
+        )
+    return pd.DataFrame(
+        filas, columns=["fecha", "partidos", "goles_penalti_local", "goles_penalti_visitante"]
+    )
+
+
+def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
+    """Goles de penalti por fecha y lado de una liga y temporada, del volcado anotado."""
+    competiciones = {v: k for k, v in ligas_del_volcado(pd.read_csv(verificada("competitions"))).items()}
+    columnas_partidos = ["game_id", "competition_id", "season", "date", "home_club_id", "away_club_id"]
+    games = pd.read_csv(verificada("games"), usecols=columnas_partidos)
+    events = pd.read_csv(
+        verificada("game_events"), usecols=["game_id", "type", "club_id", "description"]
+    )
+    return penaltis_por_fecha(games, events, competiciones[liga], temporada)
+
+
 def filas_matriz(resumen: pd.DataFrame) -> pd.DataFrame:
     """Filas de `matriz.csv`. Un partido sin ningún evento cuenta como sin dato de eventos."""
     filas = []
