@@ -245,3 +245,9 @@ def test_la_orden_eventos_pide_lotes_de_veinte_y_respeta_el_maximo(tmp_path, mon
         str(n) for n in range(1, 21))
     assert modulo.main([*orden, "--maximo", "5"]) == 0
     assert len(pedidos) == 3 and pedidos[2].endswith("ids=41-42-43-44-45")
+    assert modulo.main([*orden, "--maximo", "2", "--tamano", "1"]) == 0
+    assert pedidos[3:] == ["https://v3.football.api-sports.io/fixtures?id=1",
+                           "https://v3.football.api-sports.io/fixtures?id=2"]
+    assert modulo.main([*orden, "--maximo", "1", "--tamano", "1"]) == 0
+    assert pedidos[5:] == ["https://v3.football.api-sports.io/fixtures?id=3"]
+    assert len(modulo._eventos_anotados("ES1", 2024)) == 6

@@ -198,8 +198,8 @@ def resumen_de_eventos(respuestas: Iterable[dict]) -> dict[str, int]:
     return {k: int(cuenta[k]) for k in ("partidos", "con_eventos", *CATEGORIAS)}
 
 
-def _ruta_eventos(liga: str, temporada: int, lote: int) -> Path:
-    return BRUTO / f"eventos_{liga}_{temporada}_{lote:02d}.json"
+def _ruta_eventos(liga: str, temporada: int, lote: int, tamano: int = TAMANO_LOTE) -> Path:
+    return BRUTO / f"eventos_{liga}_{temporada}_t{tamano}_{lote:03d}.json"
 
 
 def _ruta_ligas(liga: str) -> Path:
@@ -271,30 +271,36 @@ def _descargar_partidos(cabeceras: Mapping[str, str], desde: int, hasta: int) ->
 
 
 def _descargar_eventos(
-    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, tamano: int
 ) -> int:
-    """Eventos de los partidos de una liga, en lotes de 20, sin pasar de `maximo` peticiones."""
+    """Eventos de los partidos de una liga, por lotes, sin pasar de `maximo` peticiones.
+
+    Con lotes de un partido se usa `id=`, que es lo que admite el plan gratuito.
+    """
     nuevos = 0
     for temporada in range(max(desde, TEMPORADA_MIN), min(hasta, TEMPORADA_MAX) + 1):
         try:
             ids = ids_de_partidos(_leer_json(_ruta_partidos(liga, temporada)))
         except NoRegistrado:
             continue
-        for numero, lote in enumerate(lotes(ids), start=1):
+        for numero, lote in enumerate(lotes(ids, tamano), start=1):
             if nuevos >= maximo:
                 return nuevos
-            direccion = f"{BASE}/fixtures?ids={'-'.join(str(i) for i in lote)}"
-            nuevos += _bajar(direccion, _ruta_eventos(liga, temporada, numero), cabeceras)
+            parametro = "id" if tamano == 1 else "ids"
+            direccion = f"{BASE}/fixtures?{parametro}={'-'.join(str(i) for i in lote)}"
+            destino = _ruta_eventos(liga, temporada, numero, tamano)
+            nuevos += _bajar(direccion, destino, cabeceras)
     return nuevos
 
 
 def _eventos_anotados(liga: str, temporada: int) -> list[dict]:
     respuestas = []
-    for numero in range(1, 40):
-        try:
-            respuestas.append(_leer_json(_ruta_eventos(liga, temporada, numero)))
-        except NoRegistrado:
-            break
+    for tamano in (TAMANO_LOTE, 1):
+        for numero in range(1, 401):
+            try:
+                respuestas.append(_leer_json(_ruta_eventos(liga, temporada, numero, tamano)))
+            except NoRegistrado:
+                break
     return respuestas
 
 
@@ -352,6 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
     analizador.add_argument("--liga", choices=tuple(LIGAS_API))
     analizador.add_argument("--maximo", type=int, default=20, help="peticiones como mucho")
+    analizador.add_argument("--tamano", type=int, default=TAMANO_LOTE, help="partidos por petición")
     o = analizador.parse_args(argv)
     if o.orden == "resumen":
         return _resumen()
@@ -364,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
             if not o.liga:
                 analizador.error("la orden eventos exige --liga")
             return _con_clave(
-                lambda c: _descargar_eventos(c, o.liga, o.desde, o.hasta, o.maximo)
+                lambda c: _descargar_eventos(c, o.liga, o.desde, o.hasta, o.maximo, o.tamano)
             )
         return _con_clave(lambda c: _descargar_partidos(c, o.desde, o.hasta))
     except NoRegistrado as error:
