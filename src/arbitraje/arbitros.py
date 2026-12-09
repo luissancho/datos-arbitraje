@@ -7,10 +7,13 @@ mismo árbitro. Nunca por el parecido del nombre.
 from __future__ import annotations
 
 import argparse
+import re
+import sys
+import unicodedata
 
 import pandas as pd
 
-from arbitraje.equipos import UMBRAL_VOTOS, VOTOS_MINIMOS
+from arbitraje.equipos import COLUMNAS, UMBRAL_VOTOS, VOTOS_MINIMOS, cargar_equivalencias
 from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ
 
@@ -18,6 +21,11 @@ INTERMEDIO = RAIZ / "datos" / "intermedio"
 FUENTES = ("transfermarkt_datasets", "sportmonks", "football_data")
 COLUMNAS_VOTOS = ["nombre", "clave", "votos", "partidos"]
 MEDICION_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "arbitros_entre_fuentes.csv"
+ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
+# Primera temporada en que el árbitro de una liga entra en la tabla. En la Premier, antes de
+# 2009/10 solo lo da football-data.co.uk, que escribe a un mismo árbitro de varias formas, y no
+# hay segunda fuente con la que casarlas. Decisión de Luis del 9 de diciembre de 2026.
+INICIO_ARBITRO = {"EN1": 2009}
 
 
 def casar_por_partidos(de_la_fuente: pd.DataFrame, de_referencia: pd.DataFrame) -> pd.DataFrame:
@@ -52,14 +60,125 @@ def situaciones(votos: pd.DataFrame) -> pd.DataFrame:
             situacion = "escaso"
         else:
             situacion = "seguro"
-        filas.append((nombre, primera["clave"], int(primera["votos"]), int(primera["partidos"]), situacion))
-    return pd.DataFrame(filas, columns=[*COLUMNAS_VOTOS, "situacion"])
+        filas.append(
+            (nombre, primera["clave"], int(primera["votos"]), int(primera["partidos"]), situacion,
+             int(grupo["votos"].sum()))
+        )
+    return pd.DataFrame(filas, columns=[*COLUMNAS_VOTOS, "situacion", "partidos_con_voto"])
 
 
-def _arbitros_de(fuente: str, liga: str) -> pd.DataFrame:
+def clave_nueva(nombre: str, liga: str) -> str:
+    """Clave de un árbitro a partir de su nombre: sin acentos ni signos, con el país de la liga."""
+    sin_acentos = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode("ascii")
+    return f"{liga[:2]}-" + re.sub(r"[^a-z0-9]+", "-", sin_acentos.lower()).strip("-")
+
+
+COLUMNAS_NUEVAS = ["clave", "liga", "fuente", "nombre", "motivo"]
+COLUMNAS_DUDAS = ["liga", "fuente", "nombre", "candidata", "votos", "partidos", "motivo"]
+
+
+def proponer(
+    tablas: dict[str, pd.DataFrame], liga: str, tabla: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Filas nuevas para la tabla de árbitros de una liga, y los nombres que hay que decidir a mano.
+
+    `tablas` da, por fuente y en orden de preferencia, `id_partido` y `arbitro` con el nombre de
+    esa fuente. `tabla` es la de equivalencias que ya existe. Cada fuente se casa con las claves
+    de las anteriores por los partidos que comparten:
+
+    - seguro: la clave reúne el 90 % de los votos del nombre, con 10 o más;
+    - escaso y unánime: menos de 10 votos, todos para la misma clave, y en los partidos de esa
+      clave la fuente no usa ningún nombre que no sea ya suyo;
+    - sin ningún partido en común: clave nueva, sacada del nombre, si no está ya usada.
+
+    Lo demás queda por decidir: nunca se casa por el parecido del nombre.
+    """
+    de_la_liga = tabla[tabla["liga"] == liga]
+    claves = {(f.fuente, f.nombre): f.clave for f in de_la_liga.itertuples(index=False)}
+    usadas = set(de_la_liga["clave"])
+    nuevas: list[tuple] = []
+    dudas: list[tuple] = []
+    referencias: list[pd.DataFrame] = []
+
+    def anotar(fuente: str, nombre: str, clave: str, motivo: str) -> None:
+        claves[(fuente, nombre)] = clave
+        usadas.add(clave)
+        nuevas.append((clave, liga, fuente, nombre, motivo))
+
+    for fuente, suya in tablas.items():
+        suya = suya.dropna(subset=["arbitro"])
+        dirigidos = suya.groupby("arbitro")["id_partido"].count()
+        sin_clave = suya[[(fuente, n) not in claves for n in suya["arbitro"]]]
+        referencia = (
+            pd.concat(referencias, ignore_index=True).drop_duplicates()
+            if referencias
+            else pd.DataFrame(columns=["id_partido", "arbitro"])
+        )
+        estado = situaciones(casar_por_partidos(sin_clave, referencia))
+        for f in estado[estado["situacion"] == "seguro"].itertuples(index=False):
+            anotar(fuente, f.nombre, f.clave, "seguro")
+        juntos = suya.merge(referencia, on="id_partido", suffixes=("", "_ref"))
+        nombres_de = juntos.groupby("arbitro_ref")["arbitro"].agg(set).to_dict()
+        for f in estado[estado["situacion"] == "escaso"].itertuples(index=False):
+            ajenos = {
+                n for n in nombres_de.get(f.clave, set()) if n != f.nombre and claves.get((fuente, n)) != f.clave
+            }
+            if f.votos == f.partidos_con_voto and not ajenos:
+                anotar(fuente, f.nombre, f.clave, "escaso y unánime")
+            else:
+                dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "escaso"))
+        for f in estado[estado["situacion"] == "repartido"].itertuples(index=False):
+            dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "repartido"))
+        con_voto = set(estado["nombre"])
+        for nombre in sorted(set(sin_clave["arbitro"]) - con_voto):
+            clave = clave_nueva(nombre, liga)
+            if clave in usadas:
+                dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada"))
+            else:
+                anotar(fuente, nombre, clave, "nombre nuevo")
+        con_clave = suya[[(fuente, n) in claves for n in suya["arbitro"]]].copy()
+        con_clave["arbitro"] = [claves[(fuente, n)] for n in con_clave["arbitro"]]
+        referencias.append(con_clave[["id_partido", "arbitro"]])
+    return (
+        pd.DataFrame(nuevas, columns=COLUMNAS_NUEVAS),
+        pd.DataFrame(dudas, columns=COLUMNAS_DUDAS),
+    )
+
+
+def _arbitros_de(fuente: str, liga: str, desde: int = 0) -> pd.DataFrame:
     ruta = INTERMEDIO / fuente / "partidos.parquet"
-    partidos = pd.read_parquet(ruta, columns=["id_partido", "liga", "arbitro"])
-    return partidos.loc[partidos["liga"] == liga, ["id_partido", "arbitro"]]
+    partidos = pd.read_parquet(ruta, columns=["id_partido", "liga", "temporada", "arbitro"])
+    suyos = (partidos["liga"] == liga) & (partidos["temporada"] >= desde)
+    return partidos.loc[suyos, ["id_partido", "arbitro"]]
+
+
+def cargar(ruta=ARBITROS) -> pd.DataFrame:
+    """La tabla de equivalencias de árbitros, o una vacía si aún no existe."""
+    return cargar_equivalencias(ruta) if ruta.exists() else pd.DataFrame(columns=COLUMNAS)
+
+
+def _proponer() -> int:
+    """Imprime las filas nuevas de la tabla de árbitros y, aparte, lo que hay que decidir.
+
+    Imprime nombres de árbitro, sin ninguna medida.
+    """
+    tabla = cargar()
+    for liga in LIGAS:
+        desde = INICIO_ARBITRO.get(liga, 0)
+        tablas = {fuente: _arbitros_de(fuente, liga, desde) for fuente in FUENTES}
+        nuevas, dudas = proponer(tablas, liga, tabla)
+        for f in nuevas.itertuples(index=False):
+            print(f"{f.clave},{f.liga},{f.fuente},{f.nombre}")
+        for f in dudas.itertuples(index=False):
+            print(
+                f"POR DECIDIR {f.liga} {f.fuente}: {f.nombre} -> {f.candidata} "
+                f"({f.votos} votos de {f.partidos} partidos; {f.motivo})",
+                file=sys.stderr,
+            )
+        motivos = pd.concat([nuevas["motivo"], dudas["motivo"].map("por decidir, {}".format)]).value_counts()
+        resumen = "; ".join(f"{n} {motivo}" for motivo, n in sorted(motivos.items()))
+        print(f"RESUMEN {liga}: {resumen or 'nada nuevo'}", file=sys.stderr)
+    return 0
 
 
 def medir() -> pd.DataFrame:
@@ -98,7 +217,7 @@ def _medir() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Equivalencias de árbitros")
-    ordenes = {"medir": _medir}
+    ordenes = {"medir": _medir, "proponer": _proponer}
     analizador.add_argument("orden", choices=tuple(ordenes))
     return ordenes[analizador.parse_args(argv).orden]()
 

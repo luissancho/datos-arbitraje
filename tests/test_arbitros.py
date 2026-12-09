@@ -39,3 +39,105 @@ def test_situaciones_separa_seguros_escasos_y_repartidos():
         "Seguro": "seguro", "Escaso": "escaso", "Repartido": "repartido"}
     assert dict(zip(s["nombre"], s["clave"], strict=True)) == {
         "Seguro": "k1", "Escaso": "k3", "Repartido": "k4"}
+
+
+# --- Propuesta de equivalencias ---
+
+from arbitraje.arbitros import clave_nueva, proponer
+
+VACIA = pd.DataFrame(columns=["clave", "liga", "fuente", "nombre"])
+
+
+def _partidos(arbitro, desde, cuantos):
+    return [(f"p{i}", arbitro) for i in range(desde, desde + cuantos)]
+
+
+def _fila(tabla, nombre):
+    filas = tabla[tabla["nombre"] == nombre]
+    assert len(filas) == 1, nombre
+    return filas.iloc[0]
+
+
+def test_clave_nueva_sale_del_nombre_sin_acentos_ni_signos():
+    assert clave_nueva("José Mª  Sánchez-Martínez", "ES1") == "ES-jose-ma-sanchez-martinez"
+    assert clave_nueva("M. Dean", "EN1") == "EN-m-dean"
+
+
+def test_la_primera_fuente_da_una_clave_a_cada_uno_de_sus_nombres():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3) + [("p9", None)])}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    assert nuevas[["clave", "liga", "fuente", "nombre", "motivo"]].values.tolist() == [
+        ["ES-juan-garcia", "ES1", "a", "Juan García", "nombre nuevo"]]
+    assert dudas.empty
+
+
+def test_un_nombre_de_otra_fuente_con_diez_partidos_en_comun_toma_la_clave():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 12)), "b": _tabla(_partidos("J. Garcia", 0, 10))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    fila = _fila(nuevas, "J. Garcia")
+    assert (fila["clave"], fila["fuente"], fila["motivo"]) == ("ES-juan-garcia", "b", "seguro")
+    assert dudas.empty
+
+
+def test_con_menos_de_diez_partidos_vale_si_el_voto_es_unanime_en_los_dos_sentidos():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 4)), "b": _tabla(_partidos("J. Garcia", 0, 4))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    fila = _fila(nuevas, "J. Garcia")
+    assert (fila["clave"], fila["motivo"]) == ("ES-juan-garcia", "escaso y unánime")
+    assert dudas.empty
+
+
+def test_con_pocos_partidos_y_otro_nombre_en_los_de_esa_clave_queda_por_decidir():
+    # La referencia da 4 partidos a García; la fuente b reparte esos 4 entre dos nombres.
+    tablas = {
+        "a": _tabla(_partidos("Juan García", 0, 4)),
+        "b": _tabla(_partidos("J. Garcia", 0, 2) + _partidos("Garcia J", 2, 2)),
+    }
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    assert set(nuevas["nombre"]) == {"Juan García"}
+    assert set(dudas["nombre"]) == {"J. Garcia", "Garcia J"}
+    assert set(dudas["motivo"]) == {"escaso"} and set(dudas["candidata"]) == {"ES-juan-garcia"}
+
+
+def test_dos_formas_seguras_de_un_mismo_arbitro_toman_la_misma_clave():
+    tablas = {
+        "a": _tabla(_partidos("Juan García", 0, 24)),
+        "b": _tabla(_partidos("J. Garcia", 0, 12) + _partidos("Garcia J", 12, 12)),
+    }
+    nuevas, _ = proponer(tablas, "ES1", VACIA)
+    assert _fila(nuevas, "J. Garcia")["clave"] == _fila(nuevas, "Garcia J")["clave"] == "ES-juan-garcia"
+
+
+def test_un_nombre_repartido_entre_dos_claves_queda_por_decidir():
+    tablas = {
+        "a": _tabla(_partidos("Uno", 0, 12) + _partidos("Dos", 12, 8)),
+        "b": _tabla(_partidos("X", 0, 20)),
+    }
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    assert "X" not in set(nuevas["nombre"])
+    duda = _fila(dudas, "X")
+    assert (duda["motivo"], duda["candidata"], int(duda["votos"])) == ("repartido", "ES-uno", 12)
+
+
+def test_un_nombre_sin_ningun_partido_en_comun_recibe_clave_propia():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 5)), "b": _tabla(_partidos("Pedro Ruiz", 50, 5))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    fila = _fila(nuevas, "Pedro Ruiz")
+    assert (fila["clave"], fila["motivo"]) == ("ES-pedro-ruiz", "nombre nuevo")
+    assert dudas.empty
+
+
+def test_un_nombre_sin_partidos_en_comun_cuya_clave_ya_existe_queda_por_decidir():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 5)), "b": _tabla(_partidos("JUAN GARCIA", 50, 5))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    assert "JUAN GARCIA" not in set(nuevas["nombre"])
+    duda = _fila(dudas, "JUAN GARCIA")
+    assert (duda["motivo"], duda["candidata"]) == ("clave ya usada", "ES-juan-garcia")
+
+
+def test_lo_que_ya_esta_en_la_tabla_no_se_vuelve_a_proponer_y_sirve_de_referencia():
+    actual = pd.DataFrame(
+        [("ES-arbitro-antiguo", "ES1", "a", "Juan García")], columns=["clave", "liga", "fuente", "nombre"])
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 12)), "b": _tabla(_partidos("J. Garcia", 0, 12))}
+    nuevas, _ = proponer(tablas, "ES1", actual)
+    assert nuevas[["clave", "fuente", "nombre"]].values.tolist() == [["ES-arbitro-antiguo", "b", "J. Garcia"]]
