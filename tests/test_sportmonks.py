@@ -10,6 +10,7 @@ from arbitraje.fuentes.sportmonks import (
     LigaInesperada,
     RespuestaConErrores,
     clave,
+    enlace_temporada,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -116,3 +117,51 @@ def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_
     assert "clave-de-prueba" not in capsys.readouterr().out
     r = modulo.resumen_desde_bruto()
     assert list(r["temporada"]) == [2005, 2015] and list(r["esperados"]) == [380, 380]
+    assert modulo.main(["equipos", "--liga", "ES1", "--maximo", "1"]) == 0
+    assert [u for u, _ in pedidos][3:] == [
+        f"{base}/seasons/700?include=fixtures.participants;fixtures.scores;fixtures.referees.referee"]
+    assert (tmp_path / "datos/raw/sportmonks/equipos_ES1_2005.json").is_file()
+    assert all("clave-de-prueba" not in u for u, _ in pedidos)
+    e = modulo.enlace_desde_bruto()
+    assert list(e["temporada"]) == [2005] and list(e["partidos"]) == [3]
+
+
+def _eventos_con_equipo():
+    return {"data": {"id": 700, "fixtures": [
+        {"id": 1, "state_id": 5, "events": [
+            {"type_id": 16, "participant_id": 11}, {"type_id": 19, "participant_id": 12},
+            {"type_id": 19, "participant_id": 99}]},
+        {"id": 2, "state_id": 5, "events": [{"type_id": 19, "participant_id": 11}]},
+        {"id": 3, "state_id": 5, "events": []},
+        {"id": 4, "state_id": 1, "events": [{"type_id": 19, "participant_id": 11}]},
+    ]}}
+
+
+def _equipos():
+    def equipo(identificador, nombre, lugar):
+        return {"id": identificador, "name": nombre, "meta": {"location": lugar}}
+
+    def marcador(identificador, lugar, goles):
+        return {"participant_id": identificador, "description": "CURRENT",
+                "score": {"goals": goles, "participant": lugar}}
+
+    return {"data": {"id": 700, "fixtures": [
+        {"id": 1, "state_id": 5,
+         "participants": [equipo(11, "Alfa", "home"), equipo(12, "Beta", "away")],
+         "scores": [marcador(11, "home", 2), marcador(12, "away", 0),
+                    {"participant_id": 11, "description": "1ST_HALF", "score": {"goals": 1}}],
+         "referees": [{"referee_id": 7, "type_id": 6, "referee": {"id": 7, "name": "Mengano"}},
+                      {"referee_id": 9, "type_id": 7, "referee": {"id": 9, "name": "Zutano"}}]},
+        {"id": 2, "state_id": 5, "participants": [equipo(11, "Alfa", "home")], "scores": [],
+         "referees": [{"referee_id": 8, "type_id": 6}]},
+        {"id": 4, "state_id": 1,
+         "participants": [equipo(11, "Alfa", "home"), equipo(12, "Beta", "away")],
+         "scores": [], "referees": []},
+    ]}}
+
+
+def test_enlace_de_eventos_con_equipos():
+    r = enlace_temporada(_eventos_con_equipo(), _equipos())
+    assert r == {"partidos": 3, "con_equipos": 1, "con_marcador": 1, "eventos": 4,
+                 "eventos_enlazados": 2, "arbitros": 2, "arbitros_con_nombre": 1}
+    assert "Alfa" not in str(r) and "Mengano" not in str(r)
