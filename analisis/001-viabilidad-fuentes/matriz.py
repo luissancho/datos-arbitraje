@@ -3,7 +3,9 @@
 Uso: python analisis/001-viabilidad-fuentes/matriz.py
 
 Lee las tablas con nombres de datos/intermedio/<fuente>/ y solo escribe
-agregados por liga y temporada, desde 2000/01.
+agregados por liga y temporada, desde 2000/01. De una fuente ya llevada al
+esquema común, las medidas salen de ahí, partido a partido; de su resumen en
+bruto solo se toman las que el esquema común no tiene, como `penaltis_fallados`.
 """
 
 from pathlib import Path
@@ -41,7 +43,14 @@ def main() -> None:
         kaggle_esd,
         kaggle_football_events,
     )
+    ya_medidas = {
+        (fuente, medida)
+        for parte in partes
+        for fuente, medida in zip(parte["fuente"], parte["medida"], strict=True)
+    }
     for otra in (modulo.matriz_desde_bruto() for modulo in modulos):
+        pares = zip(otra["fuente"], otra["medida"], strict=True)
+        otra = otra[[par not in ya_medidas for par in pares]]
         if len(otra):
             partes.append(otra)
     columnas = CABECERA_MATRIZ.split(",")
