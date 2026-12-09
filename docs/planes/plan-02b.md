@@ -108,12 +108,20 @@ Lo que enseñó la medición:
 - **football-data.co.uk escribe a los árbitros de la Premier de muchas formas:** 164 nombres frente a los 49 del volcado. De ellos, 97 no coinciden en ningún partido con Sportmonks, porque son anteriores a 2009/10, y no hay otra fuente con la que casarlos.
 - **Muchos nombres casan sin llegar a diez partidos en común** («escasos» en la tabla): árbitros con pocos partidos.
 
-Diseño previsto, pendiente de dos decisiones de Luis:
+**Decisión de Luis, 9 de diciembre de 2026, 14:23:** el análisis de árbitros de la Premier League empieza en 2009/10. Recorta el alcance de la sección 9 del protocolo: hay que anotarlo como Desviación 3 antes de ejecutar ningún análisis de árbitros. En el código es `arbitros.INICIO_ARBITRO`.
 
-- La clave de un árbitro sale del nombre del volcado; donde el volcado no llega, del de Sportmonks, y en último caso del de football-data.co.uk. Las demás fuentes se casan con esas claves por partidos, con el umbral de los equipos: 90 % de los votos y 10 votos.
-- **Decisión 1:** qué hacer con los nombres que casan con menos de diez partidos en común. O se aceptan solos si el voto es unánime en los dos sentidos, o se revisan a mano.
-- **Decisión 2:** qué hacer con los nombres de la Premier anteriores a 2009/10 que no se pueden casar con otra fuente. O cada forma de escribirlo cuenta como un árbitro distinto, y se dice; o se hace a mano una lista de alias; o el análisis de árbitros de la Premier empieza en 2009/10.
-- Los nombres repartidos se deciden siempre a mano y se anotan en `docs/fuentes.md`.
+Cómo se construye la tabla (`arbitros.proponer`, orden `python -m arbitraje.arbitros proponer`):
+
+- Las fuentes se recorren en este orden: volcado de Transfermarkt, Sportmonks, football-data.co.uk. La primera da una clave a cada nombre suyo, sacada del nombre (`clave_nueva`). Cada una de las siguientes se casa con las claves de las anteriores por los partidos que comparten.
+- **Seguro:** la clave reúne el 90 % de los votos del nombre, con 10 o más.
+- **Escaso y unánime:** menos de 10 votos, todos para la misma clave, y en los partidos de esa clave la fuente no usa ningún nombre que no sea ya suyo. Es la propuesta de Claude para la decisión 1; **Luis no la ha confirmado todavía.**
+- **Nombre nuevo:** ningún partido en común con las fuentes anteriores. Recibe clave propia si no está ya usada.
+- **Por decidir a mano:** los repartidos, los escasos que no son unánimes y los nombres nuevos cuya clave ya existe.
+- Una fuente que no es la principal de la liga y no comparte ningún partido con otra no entra: football-data.co.uk en La Liga, la Bundesliga y la Ligue 1.
+
+Resultado con los datos del 9 de diciembre: 804 filas propuestas y 20 nombres por decidir a mano. `datos/equivalencias/arbitros.csv` no se ha escrito todavía.
+
+Queda: que Luis confirme la regla de los escasos y decida los 20 nombres; escribir la tabla y anotar las decisiones en `docs/fuentes.md`; prueba de que la tabla del repositorio es válida; y que `consolidar` (tarea 9e) deje vacío el árbitro de la Premier antes de 2009/10.
 
 ### Tarea 9e: consolidar y cegar
 
