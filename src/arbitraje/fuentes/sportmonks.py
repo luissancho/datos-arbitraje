@@ -91,6 +91,10 @@ FASES_FUERA = (
     "Qualification Round 3", "Play-offs", "Play-off Round", "Play-offs Round", "1st Round", "2nd Round",
     "3rd Round", "4th Round", "Round of 64",
 )  # fmt: skip
+# En las ligas solo cuenta la fase regular. Un desempate por el descenso, como el de la Serie A
+# 2022/23, no es un partido de liga.
+FASES_DE_LIGA = ("Regular Season",)
+FASES_FUERA_DE_LIGA = ("Relegation Decider",)
 COLUMNAS_EUROPA = (
     "partidos", "de_grupos", "fuera_de_ambito", "con_eventos", "goles_penalti", "penaltis_fallados",
     "rojas", "segundas_amarillas",
@@ -320,8 +324,12 @@ def leer(
     temporada: int,
     tabla: pd.DataFrame,
     correcciones=(),
+    fases_json: dict | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Partidos y recuentos de una liga y temporada, en el esquema común.
+
+    Con `fases_json` solo entran los partidos de la fase regular; una fase que no esté
+    clasificada detiene la lectura.
 
     Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
     también los ceros. Uno sin eventos solo lleva los penaltis si está completado a mano en
@@ -338,9 +346,20 @@ def leer(
             if a.get("type_id") == ARBITRO_PRINCIPAL
         ]
         arbitro_de[partido["id"]] = next((n for n in nombres if n), None)
+    fuera_de_liga: set[int] = set()
+    if fases_json is not None:
+        nombres_de_fase = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
+        for partido in equipos_json["data"].get("fixtures") or []:
+            fase = nombres_de_fase.get(partido.get("stage_id"))
+            if fase in FASES_FUERA_DE_LIGA:
+                fuera_de_liga.add(partido["id"])
+            elif fase not in FASES_DE_LIGA:
+                raise FaseDesconocida(f"{liga} {temporada}: {fase}")
     partidos, recuentos = [], []
     vistos: dict[str, str] = {}
     for f in partidos_de(equipos_json).itertuples(index=False):
+        if f.id_fuente in fuera_de_liga:
+            continue
         if f.estado_fuente in ESTADOS_TERMINADOS:
             estado = "jugado"
         elif f.estado_fuente == ESTADO_ADJUDICADO:
@@ -770,7 +789,8 @@ def _ingerir() -> int:
     tabla, correcciones = cargar_equivalencias(), cargar_correcciones()
     partidos, recuentos = [], []
     for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
-        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones)
+        fases = _leer_json(_ruta_fases(liga, temporada))
+        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases)
         partidos.append(p)
         recuentos.append(r)
     todos_partidos = pd.concat(partidos, ignore_index=True)

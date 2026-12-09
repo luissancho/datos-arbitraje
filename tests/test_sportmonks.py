@@ -443,3 +443,17 @@ def test_leer_dice_que_partidos_estan_repetidos_en_la_fuente():
     equipos["data"]["fixtures"].append(repetido)
     with pytest.raises(RespuestaConErrores, match=r"ES1 2020: partido repetido en la fuente: 1 \(2021-01-01, estado 5\) y 9 \(2021-01-09, estado 5\)"):
         leer(eventos, equipos, "ES1", 2020, tabla)
+
+
+def test_leer_deja_fuera_los_partidos_que_no_son_de_la_fase_regular():
+    eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    desempate = dict(equipos["data"]["fixtures"][0], id=9, starting_at="2021-06-11 20:00:00", stage_id=2)
+    equipos["data"]["fixtures"].append(desempate)
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}, {"id": 2, "name": "Relegation Decider"}]}}
+    partidos, _ = leer(eventos, equipos, "ES1", 2020, tabla, fases_json=fases)
+    assert len(partidos) == 4 and "2021-06-11" not in set(map(str, partidos["fecha"]))
+    fases["data"]["stages"][1]["name"] = "Fase inventada"
+    with pytest.raises(FaseDesconocida):
+        leer(eventos, equipos, "ES1", 2020, tabla, fases_json=fases)
