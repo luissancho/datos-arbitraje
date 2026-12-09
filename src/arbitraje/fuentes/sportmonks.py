@@ -42,6 +42,7 @@ TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temp
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
 ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
 FASES_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_fases.csv"
+EUROPA_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_europa.csv"
 
 LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
@@ -51,6 +52,28 @@ COMPETICIONES_UEFA = {"UCL": 2, "UEL": 5, "UECL": 2286}
 NOMBRES_UEFA = {"UCL": "Champions League", "UEL": "Europa League", "UECL": "Conference League"}
 INCLUDES = "fixtures.events;fixtures.referees"
 INCLUDES_FASES = "stages"
+
+# Ámbito del control europeo: desde la fase de grupos o de liga hasta la final. Se decide por el
+# nombre de la fase, porque el tipo que da Sportmonks no es fiable: marca como eliminatoria o como
+# grupo rondas previas enteras. Un nombre que no esté aquí detiene el recuento.
+FASES_DE_GRUPOS = ("Group Stage", "Group stage", "1st Group Stage", "2nd Group Stage", "League Stage")
+FASES_ELIMINATORIAS = (
+    "Knockout Round Play-offs", "Round of 32", "16th Finals", "Round of 16", "8th Finals",
+    "Quarter-finals", "Semi-finals", "Final",
+)  # fmt: skip
+# Rondas previas, y las rondas de la Copa de la UEFA anteriores a su fase de grupos o de temporadas
+# que no la tenían.
+FASES_FUERA = (
+    "Preliminary Round", "Preliminary Round - Semi-finals", "Preliminary Round - Final", "Qualifying",
+    "1st Qualifying Round", "2nd Qualifying Round", "3rd Qualifying Round", "1st Round Qualifying",
+    "2nd Round Qualifying", "3rd Round Qualifying", "Qualification Round 1", "Qualification Round 2",
+    "Qualification Round 3", "Play-offs", "Play-off Round", "Play-offs Round", "1st Round", "2nd Round",
+    "3rd Round", "4th Round", "Round of 64",
+)  # fmt: skip
+COLUMNAS_EUROPA = (
+    "partidos", "de_grupos", "fuera_de_ambito", "con_eventos", "goles_penalti", "penaltis_fallados",
+    "rojas", "segundas_amarillas",
+)  # fmt: skip
 INCLUDES_EQUIPOS = "fixtures.participants;fixtures.scores;fixtures.referees.referee"
 
 # Identificadores de la documentación de Sportmonks.
@@ -88,6 +111,10 @@ class ClaveAusente(Exception):
 
 class RespuestaConErrores(Exception):
     """La API respondió con un error en lugar de datos."""
+
+
+class FaseDesconocida(Exception):
+    """Una fase de competición no está clasificada como dentro o fuera del ámbito."""
 
 
 class LigaInesperada(Exception):
@@ -217,6 +244,41 @@ def partidos_sin_eventos(temporada_json: dict) -> list[int]:
         for p in temporada_json["data"].get("fixtures") or []
         if p.get("state_id") in ESTADOS_TERMINADOS and not p.get("events")
     ]
+
+
+def ambito_de(fase: str) -> str:
+    """Si una fase es de grupos, eliminatoria o queda fuera del control europeo."""
+    if fase in FASES_DE_GRUPOS:
+        return "grupos"
+    if fase in FASES_ELIMINATORIAS:
+        return "eliminatorias"
+    if fase in FASES_FUERA:
+        return "fuera"
+    raise FaseDesconocida(str(fase))
+
+
+def resumen_europeo(eventos_json: dict, fases_json: dict) -> dict[str, int]:
+    """Partidos terminados de una competición europea desde la fase de grupos, y sus eventos."""
+    nombres = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
+    cuenta: Counter[str] = Counter()
+    for partido in eventos_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        if partido.get("stage_id") not in nombres:
+            raise FaseDesconocida(f"partido {partido.get('id')} sin fase conocida")
+        ambito = ambito_de(nombres[partido["stage_id"]])
+        if ambito == "fuera":
+            cuenta["fuera_de_ambito"] += 1
+            continue
+        eventos = partido.get("events") or []
+        cuenta["partidos"] += 1
+        cuenta["de_grupos"] += ambito == "grupos"
+        cuenta["con_eventos"] += bool(eventos)
+        for evento in eventos:
+            categoria = EVENTOS.get(evento.get("type_id"))
+            if categoria in COLUMNAS_EUROPA:
+                cuenta[categoria] += 1
+    return {k: int(cuenta[k]) for k in COLUMNAS_EUROPA}
 
 
 def fases_temporada(eventos_json: dict, fases_json: dict) -> list[dict]:
@@ -450,6 +512,20 @@ def fases_desde_bruto() -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["liga", "temporada", "fase", "tipo", "partidos", "con_eventos"])
 
 
+def europa_desde_bruto() -> pd.DataFrame:
+    """Resumen por competición europea y temporada, desde la fase de grupos."""
+    filas = []
+    for liga in COMPETICIONES_UEFA:
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                eventos = _leer_json(_ruta_temporada(liga, temporada))
+                fases = _leer_json(_ruta_fases(liga, temporada))
+            except NoRegistrado:
+                continue
+            filas.append({"liga": liga, "temporada": temporada, **resumen_europeo(eventos, fases)})
+    return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_EUROPA])
+
+
 def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     """Penaltis por fecha y lado de una liga y temporada, con las correcciones a mano."""
     eventos = _leer_json(_ruta_temporada(liga, temporada))
@@ -491,7 +567,12 @@ def _resumen() -> int:
 
 
 def _enlace() -> int:
-    tablas = ((enlace_desde_bruto(), ENLACE_CSV), (estados_desde_bruto(), ESTADOS_CSV), (fases_desde_bruto(), FASES_CSV))
+    tablas = (
+        (enlace_desde_bruto(), ENLACE_CSV),
+        (estados_desde_bruto(), ESTADOS_CSV),
+        (fases_desde_bruto(), FASES_CSV),
+        (europa_desde_bruto(), EUROPA_CSV),
+    )
     for tabla, destino in tablas:
         tabla.to_csv(destino, index=False, lineterminator="\n")
         print(f"{len(tabla)} filas en {destino.name}")

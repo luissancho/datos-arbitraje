@@ -7,14 +7,17 @@ import pytest
 from arbitraje.fuentes import sportmonks as modulo
 from arbitraje.fuentes.sportmonks import (
     ClaveAusente,
+    FaseDesconocida,
     LigaInesperada,
     RespuestaConErrores,
+    ambito_de,
     clave,
     enlace_temporada,
     estados_temporada,
     fases_temporada,
     partidos_sin_eventos,
     penaltis_por_fecha,
+    resumen_europeo,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -314,3 +317,29 @@ def test_partidos_por_fase_de_una_competicion():
         {"fase": "Final", "tipo": 224, "partidos": 1, "con_eventos": 1},
         {"fase": "(sin fase)", "tipo": 0, "partidos": 1, "con_eventos": 1},
     ]
+
+
+def test_ambito_de_las_fases():
+    assert ambito_de("Group Stage") == ambito_de("Group stage") == ambito_de("League Stage") == "grupos"
+    assert ambito_de("8th Finals") == ambito_de("Knockout Round Play-offs") == ambito_de("Final") == "eliminatorias"
+    assert ambito_de("Play-offs") == ambito_de("3rd Qualifying Round") == ambito_de("1st Round") == "fuera"
+    with pytest.raises(FaseDesconocida):
+        ambito_de("Super Final")
+
+
+def test_resumen_europeo_solo_cuenta_desde_la_fase_de_grupos():
+    def partido(identificador, estado, fase, tipos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase,
+                "events": [{"type_id": t} for t in tipos]}
+
+    eventos = {"data": {"fixtures": [
+        partido(1, 5, 10, [16, 20]), partido(2, 5, 10, []), partido(3, 7, 20, [17, 21, 19]),
+        partido(4, 5, 30, [16, 16]), partido(5, 10, 10, [])]}}
+    fases = {"data": {"stages": [
+        {"id": 10, "name": "Group Stage"}, {"id": 20, "name": "Final"}, {"id": 30, "name": "Play-offs"}]}}
+    assert resumen_europeo(eventos, fases) == {
+        "partidos": 3, "de_grupos": 2, "fuera_de_ambito": 1, "con_eventos": 2, "goles_penalti": 1,
+        "penaltis_fallados": 1, "rojas": 1, "segundas_amarillas": 1}
+    eventos["data"]["fixtures"].append(partido(6, 5, 99, []))
+    with pytest.raises(FaseDesconocida):
+        resumen_europeo(eventos, fases)
