@@ -18,3 +18,5 @@ EN1,football_data,O Langford,EN-graham-scott,nombre con muy pocos partidos y tod
 IT1,football_data,A. Damato,IT-antonio-damato,nombre con muy pocos partidos y todos de ese árbitro
 DE1,sportmonks,Robert Schroder,DE-robert-schroder,nombre con muy pocos partidos y todos de ese árbitro
 DE1,sportmonks,Robert Schörgenhofer,DE-robert-schorgenhofer,clave propia: parece otro árbitro y una de las fuentes se equivoca en ese partido
+EN1,sportmonks,Samuel Allison,EN-samuel-allison,todos sus partidos son de ese árbitro una vez unidos sus dos nombres del volcado
+EN1,football_data,S Allison,EN-samuel-allison,todos sus partidos son de ese árbitro una vez unidos sus dos nombres del volcado
