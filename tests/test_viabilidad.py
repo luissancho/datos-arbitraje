@@ -18,6 +18,7 @@ from arbitraje.viabilidad import (
     cobertura,
     conversion_plausible,
     es_apta,
+    faltas_verosimiles,
     matriz,
 )
 
@@ -208,3 +209,28 @@ def test_los_partidos_completados_a_mano_cuentan_para_penaltis_y_no_para_expulsi
     assert int(m.loc["penaltis_favor", "partidos_con_dato"]) == 380
     assert int(m.loc["penaltis_fallados", "partidos_con_dato"]) == 380
     assert bool(m.loc["penaltis_fallados", "apta"]) is True
+
+
+def test_faltas_verosimiles_con_una_media_normal():
+    assert faltas_verosimiles(faltas=3313, con_faltas=124)
+
+
+def test_faltas_inverosimiles_si_casi_no_hay():
+    # Cobertura completa, pero el total no puede ser el de 125 partidos enteros.
+    assert not faltas_verosimiles(faltas=159, con_faltas=125)
+
+
+def test_faltas_inverosimiles_sin_partidos_con_dato():
+    assert not faltas_verosimiles(faltas=0, con_faltas=0)
+
+
+def test_el_listado_de_faltas_aptas_separa_las_inverosimiles():
+    carpeta = RAIZ / "analisis" / "001-viabilidad-fuentes"
+    salida = subprocess.run(
+        [sys.executable, str(carpeta / "faltas_aptas.py")], capture_output=True, text=True, check=True, cwd=RAIZ
+    ).stdout
+    campeones = next(linea for linea in salida.splitlines() if linea.startswith("| UCL |"))
+    aptas, descartadas = [celda.strip() for celda in campeones.split("|")[2:4]]
+    assert "2015" in descartadas
+    assert "2015" not in aptas
+    assert "2013" in aptas and "2016" in aptas

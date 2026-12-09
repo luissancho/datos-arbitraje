@@ -398,7 +398,20 @@ Son las del control de la sección 14 del protocolo v1.1. Se descargaron y midie
 
 Además de los eventos, Sportmonks da por equipo y partido faltas, tiros, tiros a puerta, tarjetas y penaltis. Se descargaron el 9 de diciembre de 2026, solo esos tipos, para las cinco ligas y las tres competiciones europeas (`sportmonks_estadisticas.csv`).
 
-- **Faltas, con el dato de los dos equipos en el 98 % de los partidos:** La Liga, la Bundesliga y la Serie A en 2014/15 y desde 2016/17; la Premier y la Ligue 1 desde 2016/17; la Liga de Campeones desde 2013/14; la Liga Europa desde 2017/18; la Liga Conferencia en sus cinco temporadas.
+- **Faltas aptas,** según `faltas_aptas.py`: el 98 % de los partidos trae el dato de los dos equipos y la media está entre 15 y 40 faltas por partido. La temporada se nombra por su año de inicio:
+
+| Competición | Temporadas aptas | Con cobertura y total inverosímil |
+|---|---|---|
+| ES1 | 2014, 2016–2025 | ninguna |
+| EN1 | 2016–2025 | ninguna |
+| DE1 | 2014, 2016–2025 | ninguna |
+| IT1 | 2014, 2016–2025 | ninguna |
+| FR1 | 2016–2025 | ninguna |
+| UCL | 2013–2014, 2016–2025 | 2015 |
+| UEL | 2017–2025 | ninguna |
+| UECL | 2021–2025 | ninguna |
+
+- **La Liga de Campeones 2015/16 queda fuera.** Trae el campo en sus 125 partidos, pero suma 159 faltas: está casi vacío. El criterio de verosimilitud se añadió el 9 de diciembre de 2026 al verlo, sin mirar nada por equipo; el intervalo de 15 a 40 es de Claude y es revisable. Una versión anterior de este informe daba esa temporada por apta.
 - **No cambian la fuente principal.** football-data.co.uk es apta en más ligas y temporadas y empieza antes. Sportmonks sirve de segunda fuente para cotejar desde 2016/17, y es la única con faltas en las competiciones europeas.
 - **Cotejo de totales por liga y temporada** con `cotejo_faltas.py`, donde las dos fuentes son aptas. La razón es el total de Sportmonks entre el de football-data.co.uk:
 

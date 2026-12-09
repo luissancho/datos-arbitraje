@@ -19,11 +19,24 @@ MUESTRA_TEMPORADAS = (2000, 2001, 2005, 2010, 2017, 2018, 2025)
 CABECERA_MATRIZ = "fuente,medida,liga,temporada,partidos_jugados,partidos_con_dato,cobertura,apta"
 BLOQUE_TEMPORADAS = 5
 ORIGENES_PREFERIDOS = ("propio", "licenciado")
+# Faltas por partido, sumando los dos equipos, entre las que un total de temporada es verosímil.
+FALTAS_POR_PARTIDO = (15.0, 40.0)
 
 
 def es_apta(con_dato: int, jugados: int) -> bool:
     """Si la medida llega a la cobertura mínima en esa liga y temporada."""
     return jugados > 0 and con_dato / jugados >= COBERTURA_MINIMA
+
+
+def faltas_verosimiles(faltas: int, con_faltas: int) -> bool:
+    """Si la media de faltas de los partidos que traen el dato cabe en un partido de fútbol.
+
+    Una fuente puede traer el campo en todos los partidos y dejarlo casi vacío.
+    """
+    if con_faltas <= 0:
+        return False
+    minimo, maximo = FALTAS_POR_PARTIDO
+    return minimo <= faltas / con_faltas <= maximo
 
 
 def conversion_plausible(goles: int, senalados: int) -> bool:
