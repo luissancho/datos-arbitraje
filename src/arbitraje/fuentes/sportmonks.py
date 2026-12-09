@@ -21,6 +21,7 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Mapping
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -28,6 +29,7 @@ import pandas as pd
 from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
 from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
+from arbitraje.equipos import cargar_equivalencias, casar_por_resultados, pendientes, propuestas
 from arbitraje.esquema import LIGAS, TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
 from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta, filas_de_eventos
@@ -235,6 +237,48 @@ def _local_y_visitante(partido: dict) -> tuple[int, int] | None:
     if len(lugares["home"]) == 1 and len(lugares["away"]) == 1:
         return lugares["home"][0], lugares["away"][0]
     return None
+
+
+COLUMNAS_PARTIDOS_FUENTE = (
+    "id_fuente", "fecha", "local", "visitante", "id_local", "id_visitante", "goles_local",
+    "goles_visitante", "estado_fuente",
+)  # fmt: skip
+
+
+def partidos_de(equipos_json: dict) -> pd.DataFrame:
+    """Partidos de una temporada con los nombres de la fuente, su marcador final y su estado.
+
+    Un partido sin local y visitante no lleva fila, salvo que esté jugado: entonces es un error.
+    """
+    filas = []
+    for partido in equipos_json["data"].get("fixtures") or []:
+        pareja = _local_y_visitante(partido)
+        if pareja is None:
+            if partido.get("state_id") in ESTADOS_TERMINADOS:
+                raise RespuestaConErrores(f"partido jugado sin local y visitante: {partido.get('id')}")
+            continue
+        nombres = {e["id"]: e.get("name") for e in partido.get("participants") or []}
+        goles = {
+            m.get("participant_id"): (m.get("score") or {}).get("goals")
+            for m in partido.get("scores") or []
+            if m.get("description") == "CURRENT"
+        }
+        filas.append(
+            (
+                int(partido["id"]),
+                date.fromisoformat(str(partido.get("starting_at"))[:10]),
+                nombres[pareja[0]],
+                nombres[pareja[1]],
+                pareja[0],
+                pareja[1],
+                goles.get(pareja[0]),
+                goles.get(pareja[1]),
+                int(partido.get("state_id") or 0),
+            )
+        )
+    tabla = pd.DataFrame(filas, columns=list(COLUMNAS_PARTIDOS_FUENTE))
+    tabla[["goles_local", "goles_visitante"]] = tabla[["goles_local", "goles_visitante"]].astype("Int64")
+    return tabla
 
 
 def partidos_sin_eventos(temporada_json: dict) -> list[int]:
@@ -566,6 +610,46 @@ def _resumen() -> int:
     return 0
 
 
+def votos_de_liga(liga: str) -> pd.DataFrame:
+    """Votos de cada nombre de Sportmonks por cada clave, sumando todas las temporadas de una liga.
+
+    La referencia son los partidos ya ingeridos de football-data.co.uk.
+    """
+    referencia = pd.read_parquet(RAIZ / "datos" / "intermedio" / "football_data" / "partidos.parquet")
+    referencia = referencia[referencia["liga"] == liga].copy()
+    referencia["fecha"] = pd.to_datetime(referencia["fecha"]).dt.date
+    partes = []
+    for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+        try:
+            de_la_fuente = partidos_de(_leer_json(_ruta_equipos(liga, temporada)))
+        except NoRegistrado:
+            continue
+        jugados = de_la_fuente[
+            de_la_fuente["estado_fuente"].isin(ESTADOS_TERMINADOS) & de_la_fuente["goles_local"].notna()
+        ]
+        partes.append(casar_por_resultados(jugados, referencia[referencia["temporada"] == temporada]))
+    if not partes:
+        return pd.DataFrame(columns=["nombre", "clave", "votos", "partidos"])
+    suma = pd.concat(partes).groupby(["nombre", "clave"], as_index=False)[["votos", "partidos"]].sum()
+    return suma.sort_values(["nombre", "votos"], ascending=[True, False]).reset_index(drop=True)
+
+
+def _nombres() -> int:
+    """Propone filas de equivalencia para los nombres de Sportmonks que aún no la tienen."""
+    tabla = cargar_equivalencias()
+    for liga in LIGAS:
+        votos = votos_de_liga(liga)
+        sin_clave = set(pendientes(votos["nombre"], FUENTE, liga, tabla))
+        seguras, dudosas = propuestas(votos[votos["nombre"].isin(sin_clave)])
+        for f in seguras.itertuples(index=False):
+            print(f"{f.clave},{liga},{FUENTE},{f.nombre}")
+        for f in dudosas.itertuples(index=False):
+            print(f"POR DECIDIR {liga}: {f.nombre} -> {f.clave} ({f.votos} votos)", file=sys.stderr)
+        resumen = f"{liga}: {len(seguras)} propuestas, {dudosas['nombre'].nunique()} nombres por decidir"
+        print(resumen, file=sys.stderr)
+    return 0
+
+
 def _enlace() -> int:
     tablas = (
         (enlace_desde_bruto(), ENLACE_CSV),
@@ -581,7 +665,7 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace"))
+    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace", "nombres"))
     analizador.add_argument("--liga", choices=(*LIGAS_API, *COMPETICIONES_UEFA))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
@@ -591,6 +675,8 @@ def main(argv: list[str] | None = None) -> int:
         return _resumen()
     if o.orden == "enlace":
         return _enlace()
+    if o.orden == "nombres":
+        return _nombres()
     if o.orden in ("temporadas", "equipos", "fases", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()

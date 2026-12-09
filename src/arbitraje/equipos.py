@@ -18,6 +18,10 @@ from arbitraje.manifiesto import RAIZ
 
 EQUIVALENCIAS = RAIZ / "datos" / "equivalencias" / "equipos.csv"
 COLUMNAS = ["clave", "liga", "fuente", "nombre"]
+# Una equivalencia se propone sola si su clave reúne esta parte de los votos del nombre,
+# con este mínimo de votos. Lo demás se decide a mano.
+UMBRAL_VOTOS = 0.9
+VOTOS_MINIMOS = 10
 
 
 class EquipoDesconocido(Exception):
@@ -61,3 +65,47 @@ def pendientes(nombres: Iterable[str], fuente: str, liga: str, tabla: pd.DataFra
     """Nombres, sin repetir y ordenados, que todavía no tienen equivalencia."""
     indice = _indice(tabla, fuente, liga)
     return sorted({n.strip() for n in nombres} - set(indice))
+
+
+def casar_por_resultados(de_la_fuente: pd.DataFrame, de_referencia: pd.DataFrame) -> pd.DataFrame:
+    """Casa los nombres de una fuente con las claves de otra por los resultados de los partidos.
+
+    Las dos tablas son de una misma liga y temporada y traen `fecha`, `local`, `visitante`,
+    `goles_local` y `goles_visitante`; la de la fuente con nombres y la de referencia con
+    claves. Un partido de la fuente vota si la referencia tiene exactamente un partido con su
+    marcador en su fecha o a un día de distancia: su local vota por la clave del local y su
+    visitante por la del visitante. No se mira ningún parecido entre nombres.
+    """
+    por_marcador: dict[tuple[int, int], list] = {}
+    for r in de_referencia.itertuples(index=False):
+        por_marcador.setdefault((int(r.goles_local), int(r.goles_visitante)), []).append(r)
+    votos: dict[tuple[str, str], int] = {}
+    jugados: dict[str, int] = {}
+    for f in de_la_fuente.itertuples(index=False):
+        for nombre in (f.local, f.visitante):
+            jugados[nombre] = jugados.get(nombre, 0) + 1
+        candidatos = [
+            r
+            for r in por_marcador.get((int(f.goles_local), int(f.goles_visitante)), [])
+            if abs((r.fecha - f.fecha).days) <= 1
+        ]
+        if len(candidatos) != 1:
+            continue
+        for nombre, clave in ((f.local, candidatos[0].local), (f.visitante, candidatos[0].visitante)):
+            votos[(nombre, clave)] = votos.get((nombre, clave), 0) + 1
+    filas = [(nombre, clave, n, jugados[nombre]) for (nombre, clave), n in votos.items()]
+    filas.sort(key=lambda fila: (fila[0], -fila[2], fila[1]))
+    return pd.DataFrame(filas, columns=["nombre", "clave", "votos", "partidos"])
+
+
+def propuestas(votos: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Separa las equivalencias que se proponen solas de las que hay que decidir a mano.
+
+    `votos` trae `nombre`, `clave`, `votos` y `partidos`, ya sumados para toda la liga.
+    """
+    totales = votos.groupby("nombre")["votos"].transform("sum")
+    primera = votos["votos"] == votos.groupby("nombre")["votos"].transform("max")
+    segura = primera & (votos["votos"] >= VOTOS_MINIMOS) & (votos["votos"] / totales >= UMBRAL_VOTOS)
+    seguras = votos[segura].reset_index(drop=True)
+    dudosas = votos[~votos["nombre"].isin(seguras["nombre"])].reset_index(drop=True)
+    return seguras, dudosas

@@ -2,6 +2,7 @@
 
 import json
 
+import pandas as pd
 import pytest
 
 from arbitraje.fuentes import sportmonks as modulo
@@ -15,6 +16,7 @@ from arbitraje.fuentes.sportmonks import (
     enlace_temporada,
     estados_temporada,
     fases_temporada,
+    partidos_de,
     partidos_sin_eventos,
     penaltis_por_fecha,
     resumen_europeo,
@@ -343,3 +345,19 @@ def test_resumen_europeo_solo_cuenta_desde_la_fase_de_grupos():
     eventos["data"]["fixtures"].append(partido(6, 5, 99, []))
     with pytest.raises(FaseDesconocida):
         resumen_europeo(eventos, fases)
+
+
+def test_partidos_de_una_temporada_con_nombres_y_marcador():
+    from datetime import date
+
+    datos = _equipos()
+    for partido, cuando in zip(datos["data"]["fixtures"], ("2021-01-01 20:00:00", "2021-01-02 15:00:00",
+                                                          "2021-01-03 15:00:00"), strict=True):
+        partido["starting_at"] = cuando
+    datos["data"]["fixtures"][1]["state_id"] = 10  # aplazado y con un solo equipo: no lleva fila
+    r = partidos_de(datos)
+    assert list(r.columns) == [
+        "id_fuente", "fecha", "local", "visitante", "id_local", "id_visitante", "goles_local",
+        "goles_visitante", "estado_fuente"]
+    assert r.iloc[0].tolist() == [1, date(2021, 1, 1), "Alfa", "Beta", 11, 12, 2, 0, 5]
+    assert list(r["id_fuente"]) == [1, 4] and pd.isna(r.iloc[1]["goles_local"])
