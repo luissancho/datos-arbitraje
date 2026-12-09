@@ -108,7 +108,8 @@ def proponer(
     for fuente, suya in tablas.items():
         suya = suya.dropna(subset=["arbitro"])
         dirigidos = suya.groupby("arbitro")["id_partido"].count()
-        sin_clave = suya[[(fuente, n) not in claves for n in suya["arbitro"]]]
+        suyos_con_clave = {n for (f, n) in claves if f == fuente}
+        sin_clave = suya[~suya["arbitro"].isin(suyos_con_clave)]
         referencia = (
             pd.concat(referencias, ignore_index=True).drop_duplicates()
             if referencias
@@ -136,7 +137,7 @@ def proponer(
                 dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada"))
             else:
                 anotar(fuente, nombre, clave, "nombre nuevo")
-        con_clave = suya[[(fuente, n) in claves for n in suya["arbitro"]]].copy()
+        con_clave = suya[suya["arbitro"].isin({n for (f, n) in claves if f == fuente})].copy()
         con_clave["arbitro"] = [claves[(fuente, n)] for n in con_clave["arbitro"]]
         referencias.append(con_clave[["id_partido", "arbitro"]])
     return (

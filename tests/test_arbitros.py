@@ -141,3 +141,9 @@ def test_lo_que_ya_esta_en_la_tabla_no_se_vuelve_a_proponer_y_sirve_de_referenci
     tablas = {"a": _tabla(_partidos("Juan García", 0, 12)), "b": _tabla(_partidos("J. Garcia", 0, 12))}
     nuevas, _ = proponer(tablas, "ES1", actual)
     assert nuevas[["clave", "fuente", "nombre"]].values.tolist() == [["ES-arbitro-antiguo", "b", "J. Garcia"]]
+
+
+def test_una_fuente_sin_ningun_arbitro_en_la_liga_no_propone_nada():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3)), "b": _tabla([("p0", None), ("p1", None)])}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA)
+    assert set(nuevas["fuente"]) == {"a"} and dudas.empty
