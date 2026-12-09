@@ -47,6 +47,8 @@ Cómo se aplicaron, donde el criterio dejaba algo por concretar:
 - Un partido completado cuenta como partido con dato.
 - Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
 - Hoy la regla tiene un solo caso: ocho partidos de la Premier 2020/21, jugados entre el 30 de diciembre de 2020 y el 4 de enero de 2021, que Sportmonks trae sin ningún evento. Pedidos uno a uno, tampoco los traen. Desde 2006/07 es la única temporada de Sportmonks a la que le faltan partidos sueltos.
+- Luis consultó el mismo 9 de diciembre la ficha oficial de cada uno en la web de la Premier League: en los ocho partidos hubo un solo penalti, marcado por el equipo local. Están en `datos/correcciones.csv`, y las tablas de este informe ya los cuentan: la columna `completados` de `sportmonks_temporadas.csv` dice cuántos partidos de cada temporada se completaron a mano.
+- Comprobación independiente con `cotejo_fechas.py`, que compara por fecha y lado los goles de penalti de Sportmonks, con las correcciones, y los del volcado de Transfermarkt: coinciden en las siete fechas del 28 de diciembre de 2020 al 4 de enero de 2021, y en 134 de las 135 fechas de la temporada. La que no coincide es de mayo de 2021 y no toca a estos ocho partidos. El volcado no anota los fallados, así que esa parte descansa solo en el documento primario.
 
 Para reproducirlo, con los datos en bruto en su sitio:
 
@@ -55,6 +57,7 @@ python -m arbitraje.fuentes.sportmonks resumen
 python -m arbitraje.fuentes.sportmonks enlace
 python analisis/001-viabilidad-fuentes/matriz.py
 python analisis/001-viabilidad-fuentes/resumen.py
+python analisis/001-viabilidad-fuentes/cotejo_fechas.py EN1 2020
 ```
 
 ## Resultado
@@ -151,12 +154,12 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | expulsiones | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | expulsiones | IT1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_fallados | DE1 | 2005 | 2025 | 21 | 0 | — |
-| sportmonks | penaltis_fallados | EN1 | 2006 | 2025 | 19 | 7 | 2020 |
+| sportmonks | penaltis_fallados | EN1 | 2006 | 2025 | 20 | 6 | — |
 | sportmonks | penaltis_fallados | ES1 | 2006 | 2025 | 20 | 1 | — |
 | sportmonks | penaltis_fallados | FR1 | 2008 | 2025 | 18 | 3 | — |
 | sportmonks | penaltis_fallados | IT1 | 2006 | 2025 | 20 | 1 | — |
 | sportmonks | penaltis_favor | DE1 | 2005 | 2025 | 21 | 0 | — |
-| sportmonks | penaltis_favor | EN1 | 2003 | 2025 | 22 | 4 | 2020 |
+| sportmonks | penaltis_favor | EN1 | 2003 | 2025 | 23 | 3 | — |
 | sportmonks | penaltis_favor | ES1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_favor | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | penaltis_favor | IT1 | 2005 | 2025 | 21 | 0 | — |
@@ -197,11 +200,11 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
-| penaltis_fallados | sportmonks | licenciado | 98 | 5 | sí |
+| penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
 | penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
 | penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_fallados | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
-| penaltis_favor | sportmonks | licenciado | 104 | 5 | sí |
+| penaltis_favor | sportmonks | licenciado | 105 | 5 | sí |
 | penaltis_favor | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | penaltis_favor | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
@@ -247,7 +250,7 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | EN1 | 2005 | 5 | 297 | 60 | 83,2 % | sí |
 | sportmonks | EN1 | 2010 | 5 | 357 | 103 | 77,6 % | sí |
 | sportmonks | EN1 | 2015 | 5 | 367 | 106 | 77,6 % | sí |
-| sportmonks | EN1 | 2020 | 5 | 404 | 94 | 81,1 % | sí |
+| sportmonks | EN1 | 2020 | 5 | 405 | 94 | 81,2 % | sí |
 | sportmonks | EN1 | 2025 | 1 | 77 | 15 | 83,7 % | sí |
 | sportmonks | ES1 | 2005 | 5 | 401 | 66 | 85,9 % | sí |
 | sportmonks | ES1 | 2010 | 5 | 430 | 120 | 78,2 % | sí |
@@ -317,7 +320,7 @@ Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sp
 ### Tramos de las hipótesis sin datos
 
 - **Hipótesis A (2001/02 a 2017/18).** En La Liga no hay penaltis con los fallados antes de 2006/07 ni expulsiones antes de 2005/06, en ninguna fuente autorizada. Faltan las cinco primeras temporadas de penaltis y las cuatro primeras de expulsiones.
-- **Hipótesis B (2018/19 a 2025/26).** Completa en La Liga. Entre los comparables, la Premier 2020/21 no llega al 98 % en Sportmonks (372 de 380 partidos con eventos) y queda fuera del saldo de penaltis mientras no se completen esos ocho partidos. Luis decidió completarlos a mano con la regla añadida el 9 de diciembre; las tablas de este informe son de antes.
+- **Hipótesis B (2018/19 a 2025/26).** Completa en La Liga. Entre los comparables, la Premier 2020/21 solo trae eventos en 372 de sus 380 partidos en Sportmonks. Los otros ocho se completaron a mano con la regla añadida el 9 de diciembre, y con ellos la temporada entra en el saldo de penaltis. Todo contraste que la use se repetirá sin ella.
 - **Hipótesis C.** El árbitro de campo de La Liga está completo desde 2012/13: basta para clasificar cada partido desde 2018/19 y para saber quién arbitraba ya antes del 1 de julio de 2018, con seis temporadas previas. Un árbitro que hubiera debutado antes de 2012 y no hubiera vuelto a pitar hasta después de 2018 se clasificaría mal; es improbable y se comprobará al construir la tabla de árbitros.
 - **Comparables.** En el saldo de penaltis, la Ligue 1 no entra hasta 2008/09 y la Premier, la Serie A y La Liga hasta 2006/07. En el de expulsiones, las cinco ligas están desde 2005/06, y la Premier y la Bundesliga desde 2000/01, esta última sin 2002/03.
 - **Árbitro de VAR.** Sin fuente: Sportmonks prevé el dato y no lo trae en ningún partido. La repetición exploratoria de la hipótesis C con el árbitro de VAR no puede hacerse.
@@ -342,5 +345,5 @@ Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alc
 ## Lo que decide Luis en la puerta
 
 1. Las fuentes principales de la tabla, en particular la combinación por liga para el árbitro.
-2. La Premier 2020/21: decidido el 9 de diciembre. Los ocho partidos sin eventos se completan a mano en `datos/correcciones.csv`.
+2. La Premier 2020/21: decidido y hecho el 9 de diciembre. Los ocho partidos sin eventos están completados a mano en `datos/correcciones.csv`.
 3. El recorte del periodo A, ya decidido, cuando lea el texto de la enmienda.
