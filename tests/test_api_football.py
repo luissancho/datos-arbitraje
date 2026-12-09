@@ -154,3 +154,94 @@ def test_partidos_sin_haber_bajado_las_ligas_no_pide_nada(tmp_path, monkeypatch)
     monkeypatch.setenv("API_FOOTBALL_KEY", "clave-de-prueba")
     assert modulo.main(["partidos", "--desde", "2022", "--hasta", "2024"]) != 0
     assert pedidos == []
+
+
+def _con_eventos(identificador, eventos):
+    return {"fixture": {"id": identificador, "status": {"short": "FT"}},
+            "league": {"round": "Regular Season - 1"}, "events": eventos}
+
+
+def _evento(tipo, detalle):
+    return {"type": tipo, "detail": detalle, "player": {"name": "Fulano"}, "team": {"name": "Alfa"}}
+
+
+def test_ids_de_partidos_de_liga_terminados():
+    from arbitraje.fuentes.api_football import ids_de_partidos
+
+    temporada = _temporada()
+    for n, partido in enumerate(temporada["response"], start=101):
+        partido["fixture"]["id"] = n
+    assert ids_de_partidos(temporada) == [101, 102, 103]
+
+
+def test_lotes_de_veinte():
+    from arbitraje.fuentes.api_football import lotes
+
+    assert [len(x) for x in lotes(list(range(45)))] == [20, 20, 5]
+    assert lotes([]) == []
+
+
+def test_clasificar_evento():
+    from arbitraje.fuentes.api_football import clasificar
+
+    assert clasificar("Goal", "Penalty") == "goles_penalti"
+    assert clasificar("Goal", "Missed Penalty") == "penaltis_fallados"
+    assert clasificar("Goal", "Normal Goal") is None
+    assert clasificar("Card", "Red Card") == "rojas"
+    assert clasificar("Card", "Second Yellow card") == "segundas_amarillas"
+    assert clasificar("Card", "Yellow Card") == "amarillas"
+    assert clasificar("Var", "Penalty confirmed") is None
+    assert clasificar(None, None) is None
+
+
+def test_resumen_de_eventos_sin_nombres():
+    from arbitraje.fuentes.api_football import resumen_de_eventos, vocabulario
+
+    lote = {"errors": [], "response": [
+        _con_eventos(1, [_evento("Goal", "Penalty"), _evento("Goal", "Missed Penalty"),
+                         _evento("Card", "Red Card"), _evento("Card", "Yellow Card")]),
+        _con_eventos(2, []),
+        _con_eventos(3, [_evento("Goal", "Normal Goal"), _evento("Var", "Penalty cancelled")]),
+    ]}
+    assert resumen_de_eventos([lote]) == {
+        "partidos": 3, "con_eventos": 2, "goles_penalti": 1, "penaltis_fallados": 1,
+        "rojas": 1, "segundas_amarillas": 0, "amarillas": 1}
+    v = vocabulario([lote])
+    assert v[("Goal", "Penalty")] == 1 and v[("Var", "Penalty cancelled")] == 1
+    assert "Fulano" not in str(v) and "Alfa" not in str(v)
+
+
+def test_la_orden_eventos_pide_lotes_de_veinte_y_respeta_el_maximo(tmp_path, monkeypatch):
+    from arbitraje.fuentes import api_football as modulo
+    from arbitraje.manifiesto import NoRegistrado
+
+    temporada = {"errors": [], "response": [
+        {"fixture": {"id": n, "referee": "X", "status": {"short": "FT"}},
+         "league": {"round": "Regular Season - 1"}} for n in range(1, 46)]}
+    bruto = tmp_path / "datos" / "raw" / "api-football"
+    bruto.mkdir(parents=True)
+    (bruto / "fixtures_ES1_2024.json").write_text(json.dumps(temporada), encoding="utf-8")
+    pedidos = []
+
+    def descargar_falso(url, destino, **opciones):
+        pedidos.append(url)
+        destino.write_text(json.dumps({"errors": [], "response": []}), encoding="utf-8")
+
+    def verificada_falsa(fichero):
+        ruta = tmp_path / fichero
+        if not ruta.is_file():
+            raise NoRegistrado(fichero)
+        return ruta
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", bruto)
+    monkeypatch.setattr(modulo, "descargar", descargar_falso)
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("API_FOOTBALL_KEY", "clave-de-prueba")
+    orden = ["eventos", "--liga", "ES1", "--desde", "2024", "--hasta", "2024"]
+    assert modulo.main([*orden, "--maximo", "2"]) == 0
+    assert len(pedidos) == 2
+    assert pedidos[0] == "https://v3.football.api-sports.io/fixtures?ids=" + "-".join(
+        str(n) for n in range(1, 21))
+    assert modulo.main([*orden, "--maximo", "5"]) == 0
+    assert len(pedidos) == 3 and pedidos[2].endswith("ids=41-42-43-44-45")

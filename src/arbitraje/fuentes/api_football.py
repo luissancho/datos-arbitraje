@@ -15,7 +15,8 @@ import csv
 import json
 import os
 import sys
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -136,6 +137,71 @@ def filas_matriz(temporadas: list[tuple[str, int, dict]]) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(","))
 
 
+EVENTOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "api_football_eventos.csv"
+CATEGORIAS = ("goles_penalti", "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas")
+TAMANO_LOTE = 20
+
+
+def ids_de_partidos(partidos: dict) -> list[int]:
+    """Identificadores de los partidos de liga regular terminados de una temporada."""
+    return [
+        int(p["fixture"]["id"])
+        for p in partidos["response"]
+        if str(p["league"]["round"]).startswith(RONDA_REGULAR)
+        and p["fixture"]["status"]["short"] == "FT"
+    ]
+
+
+def lotes(ids: list[int], tamano: int = TAMANO_LOTE) -> list[list[int]]:
+    """Parte la lista en lotes: la API admite hasta 20 partidos por petición."""
+    return [ids[i : i + tamano] for i in range(0, len(ids), tamano)]
+
+
+def clasificar(tipo: str | None, detalle: str | None) -> str | None:
+    """Categoría de un evento según su tipo y su detalle, o None si no interesa."""
+    tipo, detalle = (tipo or "").lower(), (detalle or "").lower()
+    if tipo == "goal":
+        if "missed penalty" in detalle:
+            return "penaltis_fallados"
+        return "goles_penalti" if "penalty" in detalle else None
+    if tipo == "card":
+        if "second yellow" in detalle:
+            return "segundas_amarillas"
+        if "red" in detalle:
+            return "rojas"
+        return "amarillas" if "yellow" in detalle else None
+    return None
+
+
+def vocabulario(respuestas: Iterable[dict]) -> Counter[tuple[str, str]]:
+    """Cuántos eventos hay de cada pareja de tipo y detalle. No lleva nombres."""
+    cuenta: Counter[tuple[str, str]] = Counter()
+    for respuesta in respuestas:
+        for partido in respuesta["response"]:
+            for evento in partido.get("events") or []:
+                cuenta[(str(evento.get("type")), str(evento.get("detail")))] += 1
+    return cuenta
+
+
+def resumen_de_eventos(respuestas: Iterable[dict]) -> dict[str, int]:
+    """Partidos, cuántos traen algún evento y recuentos por categoría."""
+    cuenta: Counter[str] = Counter()
+    for respuesta in respuestas:
+        for partido in respuesta["response"]:
+            eventos = partido.get("events") or []
+            cuenta["partidos"] += 1
+            cuenta["con_eventos"] += bool(eventos)
+            for evento in eventos:
+                categoria = clasificar(evento.get("type"), evento.get("detail"))
+                if categoria:
+                    cuenta[categoria] += 1
+    return {k: int(cuenta[k]) for k in ("partidos", "con_eventos", *CATEGORIAS)}
+
+
+def _ruta_eventos(liga: str, temporada: int, lote: int) -> Path:
+    return BRUTO / f"eventos_{liga}_{temporada}_{lote:02d}.json"
+
+
 def _ruta_ligas(liga: str) -> Path:
     return BRUTO / f"leagues_{liga}.json"
 
@@ -204,6 +270,50 @@ def _descargar_partidos(cabeceras: Mapping[str, str], desde: int, hasta: int) ->
     return nuevos
 
 
+def _descargar_eventos(
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int
+) -> int:
+    """Eventos de los partidos de una liga, en lotes de 20, sin pasar de `maximo` peticiones."""
+    nuevos = 0
+    for temporada in range(max(desde, TEMPORADA_MIN), min(hasta, TEMPORADA_MAX) + 1):
+        try:
+            ids = ids_de_partidos(_leer_json(_ruta_partidos(liga, temporada)))
+        except NoRegistrado:
+            continue
+        for numero, lote in enumerate(lotes(ids), start=1):
+            if nuevos >= maximo:
+                return nuevos
+            direccion = f"{BASE}/fixtures?ids={'-'.join(str(i) for i in lote)}"
+            nuevos += _bajar(direccion, _ruta_eventos(liga, temporada, numero), cabeceras)
+    return nuevos
+
+
+def _eventos_anotados(liga: str, temporada: int) -> list[dict]:
+    respuestas = []
+    for numero in range(1, 40):
+        try:
+            respuestas.append(_leer_json(_ruta_eventos(liga, temporada, numero)))
+        except NoRegistrado:
+            break
+    return respuestas
+
+
+def _resumen_eventos() -> int:
+    filas, total = [], Counter()
+    for liga in LIGAS:
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            respuestas = _eventos_anotados(liga, temporada)
+            if respuestas:
+                filas.append({"liga": liga, "temporada": temporada, **resumen_de_eventos(respuestas)})
+                total.update(vocabulario(respuestas))
+    columnas = ["liga", "temporada", "partidos", "con_eventos", *CATEGORIAS]
+    pd.DataFrame(filas, columns=columnas).to_csv(EVENTOS_CSV, index=False, lineterminator="\n")
+    print(f"{len(filas)} filas en {EVENTOS_CSV.name}")
+    for (tipo, detalle), n in sorted(total.items()):
+        print(f"{tipo} | {detalle} | {n}")
+    return 0
+
+
 def matriz_desde_bruto() -> pd.DataFrame:
     """Filas de la matriz a partir de los ficheros de partidos anotados en el manifiesto."""
     temporadas = []
@@ -235,16 +345,28 @@ def _resumen() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="API-Football")
-    analizador.add_argument("orden", choices=("ligas", "partidos", "resumen"))
+    analizador.add_argument(
+        "orden", choices=("ligas", "partidos", "eventos", "resumen", "resumen-eventos")
+    )
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
-    opciones = analizador.parse_args(argv)
-    if opciones.orden == "resumen":
+    analizador.add_argument("--liga", choices=tuple(LIGAS_API))
+    analizador.add_argument("--maximo", type=int, default=20, help="peticiones como mucho")
+    o = analizador.parse_args(argv)
+    if o.orden == "resumen":
         return _resumen()
+    if o.orden == "resumen-eventos":
+        return _resumen_eventos()
     try:
-        if opciones.orden == "ligas":
+        if o.orden == "ligas":
             return _con_clave(_descargar_ligas)
-        return _con_clave(lambda c: _descargar_partidos(c, opciones.desde, opciones.hasta))
+        if o.orden == "eventos":
+            if not o.liga:
+                analizador.error("la orden eventos exige --liga")
+            return _con_clave(
+                lambda c: _descargar_eventos(c, o.liga, o.desde, o.hasta, o.maximo)
+            )
+        return _con_clave(lambda c: _descargar_partidos(c, o.desde, o.hasta))
     except NoRegistrado as error:
         print(f"Falta descargar antes: {error}", file=sys.stderr)
         return 1
