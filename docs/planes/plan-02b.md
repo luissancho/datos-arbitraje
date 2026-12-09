@@ -100,6 +100,21 @@ Mismo contrato. Da `arbitro`, `expulsiones` y los goles de penalti, que sirven s
 
 `datos/equivalencias/arbitros.csv`, con las columnas de la de equipos y las mismas reglas. Los nombres de dos fuentes se casan por los partidos que dirigieron: mismo partido, mismo árbitro. A partir de aquí el árbitro entra en el ciego.
 
+**Empezada el 9 de diciembre de 2026.** Hecho: `arbitros.casar_por_partidos`, `arbitros.situaciones` y la orden `python -m arbitraje.arbitros medir`, que escribe `analisis/001-viabilidad-fuentes/arbitros_entre_fuentes.csv` (recuentos de nombres por liga y par de fuentes, sin nombres).
+
+Lo que enseñó la medición:
+
+- **El volcado de Transfermarkt es la fuente con los nombres más limpios.** Todos sus nombres casan con alguno de Sportmonks, y los de Sportmonks casan con los suyos sin repartirse, salvo cinco. Al revés no: en La Liga, diez nombres del volcado reparten sus partidos entre varios de Sportmonks, que escribe a un mismo árbitro de más de una forma.
+- **football-data.co.uk escribe a los árbitros de la Premier de muchas formas:** 164 nombres frente a los 49 del volcado. De ellos, 97 no coinciden en ningún partido con Sportmonks, porque son anteriores a 2009/10, y no hay otra fuente con la que casarlos.
+- **Muchos nombres casan sin llegar a diez partidos en común** («escasos» en la tabla): árbitros con pocos partidos.
+
+Diseño previsto, pendiente de dos decisiones de Luis:
+
+- La clave de un árbitro sale del nombre del volcado; donde el volcado no llega, del de Sportmonks, y en último caso del de football-data.co.uk. Las demás fuentes se casan con esas claves por partidos, con el umbral de los equipos: 90 % de los votos y 10 votos.
+- **Decisión 1:** qué hacer con los nombres que casan con menos de diez partidos en común. O se aceptan solos si el voto es unánime en los dos sentidos, o se revisan a mano.
+- **Decisión 2:** qué hacer con los nombres de la Premier anteriores a 2009/10 que no se pueden casar con otra fuente. O cada forma de escribirlo cuenta como un árbitro distinto, y se dice; o se hace a mano una lista de alias; o el análisis de árbitros de la Premier empieza en 2009/10.
+- Los nombres repartidos se deciden siempre a mano y se anotan en `docs/fuentes.md`.
+
 ### Tarea 9e: consolidar y cegar
 
 `python -m arbitraje.consolidar` reúne las fuentes en `datos/intermedio/consolidado/` con la regla de elección. `python -m arbitraje.ciego` cifra el resultado y pone al día `HUELLAS.csv`.
