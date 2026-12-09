@@ -29,8 +29,26 @@ import pandas as pd
 from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
 from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
-from arbitraje.equipos import cargar_equivalencias, casar_por_resultados, pendientes, propuestas
-from arbitraje.esquema import LIGAS, TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
+from arbitraje.equipos import (
+    cargar_equivalencias,
+    casar_por_resultados,
+    clave_de,
+    pendientes,
+    propuestas,
+)
+from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_RECUENTOS,
+    LIGAS,
+    TEMPORADA_MAX,
+    TEMPORADA_MIN,
+    TEMPORADAS_INCOMPLETAS,
+    comprobar_calendario,
+    equipos_esperados,
+    id_partido,
+    validar_partidos,
+    validar_recuentos,
+)
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
 from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta, filas_de_eventos
 
@@ -40,6 +58,7 @@ VARIABLE = "SPORTMONKS_KEY"
 FICHERO_ENV = RAIZ / ".env"
 BASE = "https://api.sportmonks.com/v3/football"
 BRUTO = RAIZ / "datos" / "raw" / "sportmonks"
+INTERMEDIO = RAIZ / "datos" / "intermedio" / FUENTE
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
 ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
@@ -82,6 +101,7 @@ INCLUDES_EQUIPOS = "fixtures.participants;fixtures.scores;fixtures.referees.refe
 # Estados que la documentación da por acabados: FT (5), AET (7) y FT_PEN (8). En liga no hay
 # prórroga, pero Sportmonks etiqueta así algunos partidos jugados (13 de La Liga 2016/17).
 ESTADOS_TERMINADOS = (5, 7, 8)
+ESTADO_ADJUDICADO = 17  # resuelto en los despachos
 ARBITRO_PRINCIPAL, ARBITRO_VAR = 6, 10
 EVENTOS = {
     16: "goles_penalti",
@@ -279,6 +299,94 @@ def partidos_de(equipos_json: dict) -> pd.DataFrame:
     tabla = pd.DataFrame(filas, columns=list(COLUMNAS_PARTIDOS_FUENTE))
     tabla[["goles_local", "goles_visitante"]] = tabla[["goles_local", "goles_visitante"]].astype("Int64")
     return tabla
+
+
+def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> int:
+    """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni, si se pide, las del banquillo."""
+    return sum(
+        1
+        for e in eventos
+        if e.get("type_id") in tipos
+        and e.get("participant_id") == equipo
+        and not e.get("rescinded")
+        and not (sobre_el_campo and e.get("on_bench"))
+    )
+
+
+def leer(
+    eventos_json: dict,
+    equipos_json: dict,
+    liga: str,
+    temporada: int,
+    tabla: pd.DataFrame,
+    correcciones=(),
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Partidos y recuentos de una liga y temporada, en el esquema común.
+
+    Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
+    también los ceros. Uno sin eventos solo lleva los penaltis si está completado a mano en
+    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento.
+    Los aplazados y cancelados no llevan fila.
+    """
+    a_mano = _a_mano(correcciones)
+    eventos_de = {p["id"]: p.get("events") or [] for p in eventos_json["data"].get("fixtures") or []}
+    arbitro_de = {}
+    for partido in equipos_json["data"].get("fixtures") or []:
+        nombres = [
+            (a.get("referee") or {}).get("name")
+            for a in partido.get("referees") or []
+            if a.get("type_id") == ARBITRO_PRINCIPAL
+        ]
+        arbitro_de[partido["id"]] = next((n for n in nombres if n), None)
+    partidos, recuentos = [], []
+    for f in partidos_de(equipos_json).itertuples(index=False):
+        if f.estado_fuente in ESTADOS_TERMINADOS:
+            estado = "jugado"
+        elif f.estado_fuente == ESTADO_ADJUDICADO:
+            estado = "despachos"
+        else:
+            continue
+        if pd.isna(f.goles_local) or pd.isna(f.goles_visitante):
+            raise RespuestaConErrores(f"partido {f.id_fuente} sin marcador final")
+        local = clave_de(f.local, FUENTE, liga, tabla)
+        visitante = clave_de(f.visitante, FUENTE, liga, tabla)
+        identificador = id_partido(liga, temporada, local, visitante)
+        partidos.append(
+            {
+                "id_partido": identificador,
+                "liga": liga,
+                "temporada": temporada,
+                "fecha": f.fecha,
+                "local": local,
+                "visitante": visitante,
+                "goles_local": int(f.goles_local),
+                "goles_visitante": int(f.goles_visitante),
+                "estado": estado,
+                "arbitro": arbitro_de.get(f.id_fuente),
+                "fuente": FUENTE,
+            }
+        )
+        if estado != "jugado":
+            continue
+        eventos = eventos_de.get(f.id_fuente, [])
+        lados = (("local", local, f.id_local), ("visitante", visitante, f.id_visitante))
+        if eventos:
+            for _lado, clave, equipo in lados:
+                recuentos += [
+                    (identificador, clave, "penaltis_favor", _cuenta(eventos, equipo, (16, 17)), FUENTE),
+                    (identificador, clave, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, clave, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
+                ]
+        elif f.id_fuente in a_mano:
+            for lado, clave, _equipo in lados:
+                valor = sum(v for (_medida, su_lado), v in a_mano[f.id_fuente].items() if su_lado == lado)
+                recuentos.append((identificador, clave, "penaltis_favor", valor, FUENTE))
+    tabla_partidos = pd.DataFrame(partidos, columns=list(COLUMNAS_PARTIDOS))
+    tabla_partidos["arbitro"] = tabla_partidos["arbitro"].astype(object)
+    tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
+    validar_partidos(tabla_partidos)
+    validar_recuentos(tabla_recuentos)
+    return tabla_partidos, tabla_recuentos
 
 
 def partidos_sin_eventos(temporada_json: dict) -> list[int]:
@@ -650,6 +758,35 @@ def _nombres() -> int:
     return 0
 
 
+def _ingerir() -> int:
+    """Lleva las cinco ligas al esquema común, las escribe y comprueba el calendario."""
+    tabla, correcciones = cargar_equivalencias(), cargar_correcciones()
+    partidos, recuentos = [], []
+    for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
+        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones)
+        partidos.append(p)
+        recuentos.append(r)
+    todos_partidos = pd.concat(partidos, ignore_index=True)
+    todos_recuentos = pd.concat(recuentos, ignore_index=True)
+    validar_partidos(todos_partidos)
+    validar_recuentos(todos_recuentos)
+    INTERMEDIO.mkdir(parents=True, exist_ok=True)
+    todos_partidos.to_parquet(INTERMEDIO / "partidos.parquet", index=False)
+    todos_recuentos.to_parquet(INTERMEDIO / "recuentos.parquet", index=False)
+    calendario = comprobar_calendario(todos_partidos)
+    print(calendario.to_string(index=False))
+    raros = [
+        (f.liga, f.temporada)
+        for f in calendario.itertuples()
+        if not f.completo and (f.liga, f.temporada) not in TEMPORADAS_INCOMPLETAS
+    ]
+    print(f"{len(todos_partidos)} partidos y {len(todos_recuentos)} recuentos en {INTERMEDIO.name}/")
+    if raros:
+        print(f"Calendarios que no cuadran: {raros}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _enlace() -> int:
     tablas = (
         (enlace_desde_bruto(), ENLACE_CSV),
@@ -665,7 +802,7 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace", "nombres"))
+    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace", "nombres", "ingerir"))
     analizador.add_argument("--liga", choices=(*LIGAS_API, *COMPETICIONES_UEFA))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
@@ -677,6 +814,8 @@ def main(argv: list[str] | None = None) -> int:
         return _enlace()
     if o.orden == "nombres":
         return _nombres()
+    if o.orden == "ingerir":
+        return _ingerir()
     if o.orden in ("temporadas", "equipos", "fases", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()

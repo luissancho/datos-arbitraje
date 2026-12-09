@@ -16,6 +16,7 @@ from arbitraje.fuentes.sportmonks import (
     enlace_temporada,
     estados_temporada,
     fases_temporada,
+    leer,
     partidos_de,
     partidos_sin_eventos,
     penaltis_por_fecha,
@@ -361,3 +362,76 @@ def test_partidos_de_una_temporada_con_nombres_y_marcador():
         "goles_visitante", "estado_fuente"]
     assert r.iloc[0].tolist() == [1, date(2021, 1, 1), "Alfa", "Beta", 11, 12, 2, 0, 5]
     assert list(r["id_fuente"]) == [1, 4] and pd.isna(r.iloc[1]["goles_local"])
+
+
+def _temporada_para_leer():
+    def evento(tipo, equipo, **mas):
+        return {"type_id": tipo, "participant_id": equipo, **mas}
+
+    def partido(identificador, estado, local, visitante, goles=None, arbitro=None):
+        nombres = {11: "Alfa", 12: "Beta", 13: "Gamma"}
+        marcador = [] if goles is None else [
+            {"participant_id": e, "description": "CURRENT", "score": {"goals": g}}
+            for e, g in zip((local, visitante), goles, strict=True)]
+        arbitros = [] if arbitro is None else [
+            {"referee_id": 7, "type_id": 6, "referee": {"id": 7, "name": arbitro}},
+            {"referee_id": 8, "type_id": 7, "referee": {"id": 8, "name": "Asistente"}}]
+        return {"id": identificador, "state_id": estado, "starting_at": f"2021-01-0{identificador} 20:00:00",
+                "participants": [{"id": local, "name": nombres[local], "meta": {"location": "home"}},
+                                 {"id": visitante, "name": nombres[visitante], "meta": {"location": "away"}}],
+                "scores": marcador, "referees": arbitros}
+
+    eventos = {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "events": [
+            evento(16, 11), evento(17, 11), evento(16, 12), evento(20, 12), evento(21, 12),
+            evento(20, 12, on_bench=True), evento(20, 11, rescinded=True), evento(19, 11),
+            evento(19, 11, rescinded=True), evento(16, 99)]},
+        {"id": 2, "state_id": 5, "events": []},
+        {"id": 3, "state_id": 5, "events": []},
+        {"id": 4, "state_id": 17, "events": [evento(16, 13)]},
+        {"id": 5, "state_id": 10, "events": []},
+    ]}}
+    equipos = {"data": {"fixtures": [
+        partido(1, 5, 11, 12, (2, 1), "Mengano"), partido(2, 5, 12, 11, (0, 0)),
+        partido(3, 5, 11, 13, (1, 0)), partido(4, 17, 13, 11, (3, 0)), partido(5, 10, 12, 13)]}}
+    tabla = pd.DataFrame(
+        [("ES-alfa", "ES1", "sportmonks", "Alfa"), ("ES-beta", "ES1", "sportmonks", "Beta"),
+         ("ES-gamma", "ES1", "sportmonks", "Gamma")],
+        columns=["clave", "liga", "fuente", "nombre"])
+    return eventos, equipos, tabla
+
+
+def test_leer_lleva_una_temporada_al_esquema_comun():
+    from datetime import date
+
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos, recuentos = leer(eventos, equipos, "ES1", 2020, tabla, _a_mano(2, goles_penalti_local=1))
+    assert list(partidos["id_partido"]) == [
+        "ES1-2020-ES-alfa-ES-beta", "ES1-2020-ES-beta-ES-alfa", "ES1-2020-ES-alfa-ES-gamma",
+        "ES1-2020-ES-gamma-ES-alfa"]
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+    primero = partidos.iloc[0]
+    assert (primero["fecha"], primero["goles_local"], primero["goles_visitante"]) == (date(2021, 1, 1), 2, 1)
+    assert primero["arbitro"] == "Mengano" and pd.isna(partidos.iloc[1]["arbitro"])
+    assert set(partidos["fuente"]) == {"sportmonks"}
+    valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in recuentos.itertuples()}
+    assert valores == {
+        # partido con eventos: las tres medidas de los dos equipos, también los ceros
+        ("ES-alfa-ES-beta", "ES-alfa", "penaltis_favor"): 2,
+        ("ES-alfa-ES-beta", "ES-beta", "penaltis_favor"): 1,
+        ("ES-alfa-ES-beta", "ES-alfa", "expulsiones"): 0,
+        ("ES-alfa-ES-beta", "ES-beta", "expulsiones"): 2,
+        ("ES-alfa-ES-beta", "ES-alfa", "amarillas"): 1,
+        ("ES-alfa-ES-beta", "ES-beta", "amarillas"): 0,
+        # partido sin eventos completado a mano: solo los penaltis
+        ("ES-beta-ES-alfa", "ES-beta", "penaltis_favor"): 1,
+        ("ES-beta-ES-alfa", "ES-alfa", "penaltis_favor"): 0,
+    }
+
+
+def test_leer_se_detiene_ante_un_equipo_sin_equivalencia():
+    from arbitraje.equipos import EquipoDesconocido
+
+    eventos, equipos, tabla = _temporada_para_leer()
+    with pytest.raises(EquipoDesconocido):
+        leer(eventos, equipos, "ES1", 2020, tabla[tabla["nombre"] != "Gamma"])
