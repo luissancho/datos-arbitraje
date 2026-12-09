@@ -1,6 +1,10 @@
 # Volcados en bruto: se registran en datos/manifest.csv, no se suben
 datos/raw/
 
+# Tablas con nombres y tablas cegadas: no se suben; del ciego se suben las huellas
+datos/intermedio/
+datos/ciego/*.parquet
+
 # Secretos (la sal del análisis a ciegas vive aquí)
 .env
 

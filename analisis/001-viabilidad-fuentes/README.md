@@ -1,0 +1,349 @@
+# 001 · Viabilidad de las fuentes
+
+## Pregunta
+
+¿Qué fuente autorizada da cada medida del protocolo, en qué ligas y desde qué temporada? ¿Queda algún tramo de las hipótesis A, B y C sin datos?
+
+## Clasificación
+
+Trabajo preparatorio de la fase 2. No es un contraste confirmatorio ni exploratorio y no añade fila a `RESULTADOS.md`: solo cuenta partidos con dato, por fuente, liga y temporada. No se ha calculado ni mirado nada por equipo ni por árbitro.
+
+## Datos
+
+Los ficheros en bruto anotados en `datos/manifest.csv`, de las fuentes con veredicto favorable en `datos/fuentes.csv`:
+
+| Fuente | Origen | Qué se midió |
+|---|---|---|
+| football-data.co.uk | propio | Las tablas ya ingeridas: resultados, tarjetas, faltas, tiros y árbitro |
+| Sportmonks, plan Starter con histórico | licenciado | Todas las temporadas que ofrece de las cinco ligas: eventos, árbitros, equipos y marcador |
+| API-Football, plan gratuito | licenciado | Árbitro de 2022/23 a 2024/25 y los eventos de una muestra de 88 partidos |
+| Volcado `transfermarkt-datasets` | volcado de terceros | Partidos y eventos desde 2012/13 |
+| Kaggle, European Soccer Database | volcado de terceros | Eventos de 2008/09 a 2015/16 |
+| Kaggle, Football Events | volcado de terceros | Eventos de 2011/12 a 2016/17 |
+
+Sin fuente autorizada quedan el xG (Understat no quedó permitido) y todo lo que dependa de las tres solicitudes de permiso de `docs/permisos/`, que no se han enviado.
+
+## Método
+
+Los criterios y la regla de elección se fijaron en el plan 2 (`docs/planes/plan-02.md`, tarea 7) antes de descargar ningún dato de partidos, y no se han retocado:
+
+- **Cobertura.** Una medida es apta en una liga y temporada si la traen el 98 % de los partidos jugados.
+- **Penaltis.** La fuente tiene que registrar los fallados: los goles de penalti deben quedar entre el 65 % y el 90 % de los señalados, por liga y bloque de cinco temporadas. Un 100 % indica que solo anota los marcados.
+- **Árbitro.** Presente en el 98 % de los partidos.
+- **Regla de elección.** Para cada medida, la fuente principal es la apta en más ligas y temporadas entre 2000/01 y 2025/26; a igualdad, antes la propia o licenciada que un volcado de terceros. Se prefiere una sola para las cinco ligas; si ninguna las cubre, se combinan por liga y se dice. Si dos fuentes discrepan en un partido, vale la principal. Una liga y temporada entra en el análisis de una medida solo si llega al 98 %.
+
+Cómo se aplicaron, donde el criterio dejaba algo por concretar:
+
+- En las fuentes de eventos, un partido sin ningún evento cuenta como partido sin dato. El denominador es el número de partidos que corresponde a la liga, salvo en la Ligue 1 2019/20, que no se completó.
+- La fila `penaltis_fallados` es la que vale para la medida del protocolo, que cuenta el penalti señalado se convierta o no. Exige además que la temporada tenga al menos un penalti fallado anotado. La fila `penaltis_favor` solo indica que hay eventos, y por eso sale apta también donde la fuente anota únicamente los marcados.
+- El bloque de cinco temporadas se nombra por la primera: 2005 es 2005/06 a 2009/10. Solo cuentan las temporadas con algún penalti anotado. Un bloque puede salir plausible aunque una de sus temporadas no tenga fallados; esa temporada la descarta el criterio anterior.
+- En Sportmonks cuentan como partido jugado los estados que su documentación da por acabados: 5, 7 y 8. En liga no hay prórroga, pero trece partidos de La Liga 2016/17 llevan el estado 7 y traen eventos y marcador. Los adjudicados, aplazados y cancelados no cuentan.
+- De API-Football solo hay eventos de una muestra, así que su conversión es orientativa.
+
+**Regla añadida el 9 de diciembre de 2026,** después de ver la cobertura y antes de ver ningún resultado. La decidió Luis:
+
+- Un partido jugado que falte en la fuente principal puede completarse a mano con un documento primario, como el acta o la crónica oficial.
+- Cada dato se anota en `datos/correcciones.csv` con la dirección del documento y la fecha de consulta, también los ceros. El partido se identifica por su identificador en la fuente y por el lado, local o visitante, sin nombres.
+- Un partido completado cuenta como partido con dato.
+- Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
+- Hoy la regla tiene un solo caso: ocho partidos de la Premier 2020/21, jugados entre el 30 de diciembre de 2020 y el 4 de enero de 2021, que Sportmonks trae sin ningún evento. Pedidos uno a uno, tampoco los traen. Desde 2006/07 es la única temporada de Sportmonks a la que le faltan partidos sueltos.
+- Luis consultó el mismo 9 de diciembre la ficha oficial de cada uno en la web de la Premier League: en los ocho partidos hubo un solo penalti, marcado por el equipo local. Están en `datos/correcciones.csv`, y las tablas de este informe ya los cuentan: la columna `completados` de `sportmonks_temporadas.csv` dice cuántos partidos de cada temporada se completaron a mano.
+- Comprobación independiente con `cotejo_fechas.py`, que compara por fecha y lado los goles de penalti de Sportmonks, con las correcciones, y los del volcado de Transfermarkt: coinciden en las siete fechas del 28 de diciembre de 2020 al 4 de enero de 2021, y en 134 de las 135 fechas de la temporada. La que no coincide es de mayo de 2021 y no toca a estos ocho partidos. El volcado no anota los fallados, así que esa parte descansa solo en el documento primario.
+
+Para reproducirlo, con los datos en bruto en su sitio:
+
+```
+python -m arbitraje.fuentes.sportmonks resumen
+python -m arbitraje.fuentes.sportmonks enlace
+python analisis/001-viabilidad-fuentes/matriz.py
+python analisis/001-viabilidad-fuentes/resumen.py
+python analisis/001-viabilidad-fuentes/cotejo_fechas.py EN1 2020
+```
+
+## Resultado
+
+Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las ligas son ES1 (La Liga), EN1 (Premier League), DE1 (Bundesliga), IT1 (Serie A) y FR1 (Ligue 1). Una prueba automática comprueba que estas cuatro tablas son exactamente las que genera `resumen.py`.
+
+### Tramo apto de cada fuente, medida y liga
+
+| Fuente | Medida | Liga | Primera apta | Última apta | Aptas | No aptas | Huecos |
+|---|---|---|---|---|---|---|---|
+| api_football | arbitro | DE1 | 2022 | 2024 | 3 | 0 | — |
+| api_football | arbitro | EN1 | 2022 | 2024 | 3 | 0 | — |
+| api_football | arbitro | ES1 | 2022 | 2024 | 3 | 0 | — |
+| api_football | arbitro | FR1 | 2022 | 2024 | 3 | 0 | — |
+| api_football | arbitro | IT1 | 2022 | 2024 | 3 | 0 | — |
+| football_data | amarillas | DE1 | 2000 | 2025 | 25 | 1 | 2002 |
+| football_data | amarillas | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | amarillas | ES1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | amarillas | FR1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | amarillas | IT1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | arbitro | DE1 | 2000 | 2001 | 2 | 24 | — |
+| football_data | arbitro | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | arbitro | ES1 | — | — | 0 | 26 | — |
+| football_data | arbitro | FR1 | — | — | 0 | 26 | — |
+| football_data | arbitro | IT1 | 2005 | 2006 | 2 | 24 | — |
+| football_data | expulsiones | DE1 | 2000 | 2025 | 25 | 1 | 2002 |
+| football_data | expulsiones | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | expulsiones | ES1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | expulsiones | FR1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | expulsiones | IT1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | faltas | DE1 | 2000 | 2025 | 25 | 1 | 2002 |
+| football_data | faltas | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | faltas | ES1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | faltas | FR1 | 2007 | 2025 | 19 | 7 | — |
+| football_data | faltas | IT1 | 2006 | 2025 | 20 | 6 | — |
+| football_data | penaltis_favor | DE1 | — | — | 0 | 26 | — |
+| football_data | penaltis_favor | EN1 | — | — | 0 | 26 | — |
+| football_data | penaltis_favor | ES1 | — | — | 0 | 26 | — |
+| football_data | penaltis_favor | FR1 | — | — | 0 | 26 | — |
+| football_data | penaltis_favor | IT1 | — | — | 0 | 26 | — |
+| football_data | tiros | DE1 | 2000 | 2025 | 25 | 1 | 2002 |
+| football_data | tiros | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | tiros | ES1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | tiros | FR1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | tiros | IT1 | 2006 | 2025 | 20 | 6 | — |
+| football_data | tiros_puerta | DE1 | 2000 | 2025 | 22 | 4 | 2002 2003 2004 2005 |
+| football_data | tiros_puerta | EN1 | 2000 | 2025 | 26 | 0 | — |
+| football_data | tiros_puerta | ES1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | tiros_puerta | FR1 | 2005 | 2025 | 21 | 5 | — |
+| football_data | tiros_puerta | IT1 | 2006 | 2025 | 20 | 6 | — |
+| kaggle_esd | expulsiones | DE1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | expulsiones | EN1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | expulsiones | ES1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | expulsiones | FR1 | 2012 | 2015 | 4 | 4 | — |
+| kaggle_esd | expulsiones | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_esd | penaltis_fallados | DE1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | penaltis_fallados | EN1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | penaltis_fallados | ES1 | 2008 | 2015 | 7 | 1 | 2012 |
+| kaggle_esd | penaltis_fallados | FR1 | 2013 | 2015 | 3 | 5 | — |
+| kaggle_esd | penaltis_fallados | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_esd | penaltis_favor | DE1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | penaltis_favor | EN1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | penaltis_favor | ES1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | penaltis_favor | FR1 | 2012 | 2015 | 4 | 4 | — |
+| kaggle_esd | penaltis_favor | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_football_events | expulsiones | DE1 | 2012 | 2015 | 3 | 3 | 2013 |
+| kaggle_football_events | expulsiones | EN1 | 2014 | 2015 | 2 | 4 | — |
+| kaggle_football_events | expulsiones | ES1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | expulsiones | FR1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | expulsiones | IT1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_fallados | DE1 | 2012 | 2015 | 3 | 3 | 2013 |
+| kaggle_football_events | penaltis_fallados | EN1 | 2014 | 2015 | 2 | 4 | — |
+| kaggle_football_events | penaltis_fallados | ES1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_fallados | FR1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_fallados | IT1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_favor | DE1 | 2012 | 2015 | 3 | 3 | 2013 |
+| kaggle_football_events | penaltis_favor | EN1 | 2014 | 2015 | 2 | 4 | — |
+| kaggle_football_events | penaltis_favor | ES1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_favor | FR1 | 2012 | 2015 | 4 | 2 | — |
+| kaggle_football_events | penaltis_favor | IT1 | 2012 | 2015 | 4 | 2 | — |
+| sportmonks | arbitro | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | arbitro | EN1 | 2009 | 2025 | 17 | 9 | — |
+| sportmonks | arbitro | ES1 | 2008 | 2025 | 12 | 9 | 2009 2011 2012 2013 2014 2015 |
+| sportmonks | arbitro | FR1 | 2009 | 2025 | 16 | 5 | 2019 |
+| sportmonks | arbitro | IT1 | 2005 | 2025 | 20 | 1 | 2009 |
+| sportmonks | arbitro_var | DE1 | — | — | 0 | 21 | — |
+| sportmonks | arbitro_var | EN1 | — | — | 0 | 26 | — |
+| sportmonks | arbitro_var | ES1 | — | — | 0 | 21 | — |
+| sportmonks | arbitro_var | FR1 | — | — | 0 | 21 | — |
+| sportmonks | arbitro_var | IT1 | — | — | 0 | 21 | — |
+| sportmonks | expulsiones | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | expulsiones | EN1 | 2003 | 2025 | 22 | 4 | 2020 |
+| sportmonks | expulsiones | ES1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | expulsiones | FR1 | 2007 | 2025 | 19 | 2 | — |
+| sportmonks | expulsiones | IT1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | penaltis_fallados | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | penaltis_fallados | EN1 | 2006 | 2025 | 20 | 6 | — |
+| sportmonks | penaltis_fallados | ES1 | 2006 | 2025 | 20 | 1 | — |
+| sportmonks | penaltis_fallados | FR1 | 2008 | 2025 | 18 | 3 | — |
+| sportmonks | penaltis_fallados | IT1 | 2006 | 2025 | 20 | 1 | — |
+| sportmonks | penaltis_favor | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | penaltis_favor | EN1 | 2003 | 2025 | 23 | 3 | — |
+| sportmonks | penaltis_favor | ES1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | penaltis_favor | FR1 | 2007 | 2025 | 19 | 2 | — |
+| sportmonks | penaltis_favor | IT1 | 2005 | 2025 | 21 | 0 | — |
+| transfermarkt_datasets | arbitro | DE1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | arbitro | EN1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | arbitro | ES1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | arbitro | FR1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | arbitro | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | expulsiones | DE1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | expulsiones | EN1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | expulsiones | ES1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | expulsiones | FR1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | expulsiones | IT1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_fallados | DE1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_fallados | EN1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_fallados | ES1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_fallados | FR1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_fallados | IT1 | — | — | 0 | 14 | — |
+| transfermarkt_datasets | penaltis_favor | DE1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | EN1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | ES1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | FR1 | 2012 | 2025 | 14 | 0 | — |
+| transfermarkt_datasets | penaltis_favor | IT1 | 2012 | 2025 | 14 | 0 | — |
+
+### Fuente principal de cada medida
+
+| Medida | Fuente | Origen | Ligas y temporadas aptas | Ligas | Principal |
+|---|---|---|---|---|---|
+| amarillas | football_data | propio | 114 | 5 | sí |
+| arbitro | sportmonks | licenciado | 86 | 5 | sí |
+| arbitro | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| arbitro | football_data | propio | 30 | 3 | no |
+| arbitro | api_football | licenciado | 15 | 5 | no |
+| arbitro_var | sportmonks | licenciado | 0 | 0 | no |
+| expulsiones | football_data | propio | 114 | 5 | sí |
+| expulsiones | sportmonks | licenciado | 104 | 5 | no |
+| expulsiones | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
+| expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
+| faltas | football_data | propio | 111 | 5 | sí |
+| penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
+| penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
+| penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
+| penaltis_fallados | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
+| penaltis_favor | sportmonks | licenciado | 105 | 5 | sí |
+| penaltis_favor | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| penaltis_favor | kaggle_esd | volcado de terceros | 35 | 5 | no |
+| penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
+| penaltis_favor | football_data | propio | 0 | 0 | no |
+| tiros | football_data | propio | 113 | 5 | sí |
+| tiros_puerta | football_data | propio | 110 | 5 | sí |
+
+### Conversión de penaltis por liga y bloque de cinco temporadas
+
+| Fuente | Liga | Bloque | Temporadas | Goles de penalti | Fallados | Marcados | Entre 65 % y 90 % |
+|---|---|---|---|---|---|---|---|
+| api_football | ES1 | 2020 | 1 | 18 | 9 | 66,7 % | sí |
+| kaggle_esd | DE1 | 2005 | 2 | 101 | 19 | 84,2 % | sí |
+| kaggle_esd | DE1 | 2010 | 5 | 304 | 81 | 79,0 % | sí |
+| kaggle_esd | DE1 | 2015 | 1 | 68 | 18 | 79,1 % | sí |
+| kaggle_esd | EN1 | 2005 | 2 | 153 | 42 | 78,5 % | sí |
+| kaggle_esd | EN1 | 2010 | 5 | 357 | 104 | 77,4 % | sí |
+| kaggle_esd | EN1 | 2015 | 1 | 74 | 17 | 81,3 % | sí |
+| kaggle_esd | ES1 | 2005 | 2 | 145 | 39 | 78,8 % | sí |
+| kaggle_esd | ES1 | 2010 | 5 | 424 | 91 | 82,3 % | sí |
+| kaggle_esd | ES1 | 2015 | 1 | 69 | 28 | 71,1 % | sí |
+| kaggle_esd | FR1 | 2010 | 5 | 335 | 46 | 87,9 % | sí |
+| kaggle_esd | FR1 | 2015 | 1 | 66 | 27 | 71,0 % | sí |
+| kaggle_esd | IT1 | 2005 | 2 | 188 | 29 | 86,6 % | sí |
+| kaggle_esd | IT1 | 2010 | 5 | 459 | 136 | 77,1 % | sí |
+| kaggle_esd | IT1 | 2015 | 1 | 93 | 28 | 76,9 % | sí |
+| kaggle_football_events | DE1 | 2010 | 4 | 231 | 60 | 79,4 % | sí |
+| kaggle_football_events | DE1 | 2015 | 2 | 94 | 33 | 74,0 % | sí |
+| kaggle_football_events | EN1 | 2010 | 2 | 126 | 30 | 80,8 % | sí |
+| kaggle_football_events | EN1 | 2015 | 2 | 133 | 30 | 81,6 % | sí |
+| kaggle_football_events | ES1 | 2010 | 4 | 325 | 94 | 77,6 % | sí |
+| kaggle_football_events | ES1 | 2015 | 2 | 109 | 45 | 70,8 % | sí |
+| kaggle_football_events | FR1 | 2010 | 4 | 325 | 98 | 76,8 % | sí |
+| kaggle_football_events | FR1 | 2015 | 2 | 119 | 43 | 73,5 % | sí |
+| kaggle_football_events | IT1 | 2010 | 4 | 382 | 125 | 75,3 % | sí |
+| kaggle_football_events | IT1 | 2015 | 2 | 145 | 49 | 74,7 % | sí |
+| sportmonks | DE1 | 2005 | 5 | 228 | 64 | 78,1 % | sí |
+| sportmonks | DE1 | 2010 | 5 | 296 | 92 | 76,3 % | sí |
+| sportmonks | DE1 | 2015 | 5 | 335 | 101 | 76,8 % | sí |
+| sportmonks | DE1 | 2020 | 5 | 360 | 114 | 75,9 % | sí |
+| sportmonks | DE1 | 2025 | 1 | 86 | 23 | 78,9 % | sí |
+| sportmonks | EN1 | 2000 | 3 | 136 | 0 | 100,0 % | no |
+| sportmonks | EN1 | 2005 | 5 | 297 | 60 | 83,2 % | sí |
+| sportmonks | EN1 | 2010 | 5 | 357 | 103 | 77,6 % | sí |
+| sportmonks | EN1 | 2015 | 5 | 367 | 106 | 77,6 % | sí |
+| sportmonks | EN1 | 2020 | 5 | 405 | 94 | 81,2 % | sí |
+| sportmonks | EN1 | 2025 | 1 | 77 | 15 | 83,7 % | sí |
+| sportmonks | ES1 | 2005 | 5 | 401 | 66 | 85,9 % | sí |
+| sportmonks | ES1 | 2010 | 5 | 430 | 120 | 78,2 % | sí |
+| sportmonks | ES1 | 2015 | 5 | 468 | 142 | 76,7 % | sí |
+| sportmonks | ES1 | 2020 | 5 | 445 | 161 | 73,4 % | sí |
+| sportmonks | ES1 | 2025 | 1 | 104 | 30 | 77,6 % | sí |
+| sportmonks | FR1 | 2005 | 4 | 242 | 31 | 88,6 % | sí |
+| sportmonks | FR1 | 2010 | 5 | 388 | 103 | 79,0 % | sí |
+| sportmonks | FR1 | 2015 | 5 | 430 | 145 | 74,8 % | sí |
+| sportmonks | FR1 | 2020 | 5 | 504 | 121 | 80,6 % | sí |
+| sportmonks | FR1 | 2025 | 1 | 78 | 33 | 70,3 % | sí |
+| sportmonks | IT1 | 2005 | 5 | 482 | 82 | 85,5 % | sí |
+| sportmonks | IT1 | 2010 | 5 | 468 | 150 | 75,7 % | sí |
+| sportmonks | IT1 | 2015 | 5 | 529 | 165 | 76,2 % | sí |
+| sportmonks | IT1 | 2020 | 5 | 482 | 138 | 77,7 % | sí |
+| sportmonks | IT1 | 2025 | 1 | 81 | 25 | 76,4 % | sí |
+| transfermarkt_datasets | DE1 | 2010 | 3 | 191 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2015 | 5 | 348 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2020 | 5 | 390 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2025 | 1 | 87 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2010 | 3 | 210 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2015 | 5 | 378 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2020 | 5 | 433 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2025 | 1 | 77 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2010 | 3 | 265 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2015 | 5 | 480 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2020 | 5 | 478 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2025 | 1 | 105 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2010 | 3 | 237 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2015 | 5 | 433 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2020 | 5 | 543 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2025 | 1 | 80 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2010 | 3 | 289 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2015 | 5 | 541 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2020 | 5 | 523 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2025 | 1 | 84 | 0 | 100,0 % | no |
+
+### Partidos de Sportmonks con un estado distinto de "acabado"
+
+| Liga | Temporada | Estado | Partidos | Con eventos | Con marcador |
+|---|---|---|---|---|---|
+| ES1 | 2016 | 7, acabado tras prórroga | 13 | 13 | 13 |
+| DE1 | 2024 | 17, adjudicado | 1 | 1 | 1 |
+| FR1 | 2019 | 10, aplazado | 21 | 0 | 0 |
+| FR1 | 2019 | 12, cancelado | 80 | 0 | 0 |
+| FR1 | 2025 | 17, adjudicado | 1 | 0 | 1 |
+
+Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sportmonks todo partido jugado trae local, visitante y marcador final, que todo evento se atribuye a uno de los dos equipos y que todo árbitro de campo viene con nombre.
+
+## Veredicto
+
+### Fuente principal de cada medida
+
+| Medida del protocolo | Fuente principal | Segunda fuente para el cotejo |
+|---|---|---|
+| Saldo de penaltis | Sportmonks | Kaggle (2008/09 a 2015/16) y, solo para los marcados, el volcado |
+| Saldo de expulsiones | football-data.co.uk | Sportmonks, el volcado y Kaggle |
+| Amarillas, faltas y tiros | football-data.co.uk | Ninguna para faltas y tiros; Sportmonks para amarillas |
+| Árbitro de campo | Combinada por liga (ver abajo) | La otra fuente, donde coinciden |
+| Árbitro de VAR | Ninguna | — |
+| xG | Ninguna | — |
+
+- **Penaltis.** Sportmonks es la única fuente que anota los fallados en casi todo el periodo, y su conversión es plausible en todos los bloques desde 2005. El volcado no anota ninguno.
+- **Expulsiones.** Por la regla sale football-data.co.uk, que es apta en más ligas y temporadas. Da el total de rojas por equipo sin distinguir la roja directa de la doble amarilla ni al expulsado del banquillo; Sportmonks sí distingue las dos cosas, y el cotejo dirá si los totales coinciden.
+- **Árbitro de campo.** Ninguna fuente cubre las cinco ligas en todo el periodo, así que se combina por liga, tomando en cada una la fuente apta en más temporadas: football-data.co.uk en la Premier, Sportmonks en la Bundesliga, la Serie A y la Ligue 1, y el volcado en La Liga, completado con las temporadas sueltas de Sportmonks. Es una propuesta: la decide Luis en la puerta.
+
+### Tramos de las hipótesis sin datos
+
+- **Hipótesis A (2001/02 a 2017/18).** En La Liga no hay penaltis con los fallados antes de 2006/07 ni expulsiones antes de 2005/06, en ninguna fuente autorizada. Faltan las cinco primeras temporadas de penaltis y las cuatro primeras de expulsiones.
+- **Hipótesis B (2018/19 a 2025/26).** Completa en La Liga. Entre los comparables, la Premier 2020/21 solo trae eventos en 372 de sus 380 partidos en Sportmonks. Los otros ocho se completaron a mano con la regla añadida el 9 de diciembre, y con ellos la temporada entra en el saldo de penaltis. Todo contraste que la use se repetirá sin ella.
+- **Hipótesis C.** El árbitro de campo de La Liga está completo desde 2012/13: basta para clasificar cada partido desde 2018/19 y para saber quién arbitraba ya antes del 1 de julio de 2018, con seis temporadas previas. Un árbitro que hubiera debutado antes de 2012 y no hubiera vuelto a pitar hasta después de 2018 se clasificaría mal; es improbable y se comprobará al construir la tabla de árbitros.
+- **Comparables.** En el saldo de penaltis, la Ligue 1 no entra hasta 2008/09 y la Premier, la Serie A y La Liga hasta 2006/07. En el de expulsiones, las cinco ligas están desde 2005/06, y la Premier y la Bundesliga desde 2000/01, esta última sin 2002/03.
+- **Árbitro de VAR.** Sin fuente: Sportmonks prevé el dato y no lo trae en ningún partido. La repetición exploratoria de la hipótesis C con el árbitro de VAR no puede hacerse.
+- **xG.** Sin fuente: la especificación de robustez que lo añade al modelo no puede hacerse.
+
+### Enmienda de datos
+
+Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alcance se recorta a lo disponible, se anota en `DESVIACIONES.md` antes del desvelado y no puede cambiar medidas, modelo ni contrastes. Luis decidió el 9 de diciembre de 2026 recortar el periodo A en lugar de esperar a los permisos, antes de ver ningún resultado. El recorte quedó recogido ese mismo día en la versión 1.1 del protocolo, anotada como Desviación 1.
+
+### Lo que depende de un permiso o de pagar
+
+- Sportmonks es de pago y ya está contratado. Según confirmó Luis el 9 de diciembre de 2026, sus condiciones permiten publicar agregados; el bruto no se redistribuye.
+- Las temporadas 2001/02 a 2005/06 de La Liga solo podrían salir de worldfootball.net, Transfermarkt o BDFutbol, con permiso. Las solicitudes están redactadas y sin enviar. Con el recorte ya no bloquean nada.
+
+### Discrepancias vistas, a resolver en el cotejo partido a partido
+
+- Los goles de penalti de La Liga no coinciden siempre entre fuentes. Entre Sportmonks y el volcado la diferencia es de tres goles como mucho por temporada, salvo en 2024/25: 78 frente a 109 (`sportmonks_temporadas.csv` y `volcado_temporadas.csv`).
+- Las rojas directas de La Liga varían mucho de una temporada a otra en Sportmonks: de 21 en 2017/18 a 95 en 2022/23. El volcado da cifras parecidas esos dos años (27 y 89). Puede ser un cambio real o un cambio en cómo se reparte entre roja directa y doble amarilla; la medida del protocolo suma las dos, y el cotejo se hará con ese total.
+- El European Soccer Database no anota fallados en La Liga 2012/13 ni en la Ligue 1 antes de 2013/14.
+- Qué cuenta football-data.co.uk como roja cuando hay doble amarilla.
+
+## Lo que decide Luis en la puerta
+
+1. Las fuentes principales de la tabla, en particular la combinación por liga para el árbitro.
+2. La Premier 2020/21: decidido y hecho el 9 de diciembre. Los ocho partidos sin eventos están completados a mano en `datos/correcciones.csv`.
+3. El recorte del periodo A, ya decidido, cuando lea el texto de la enmienda.

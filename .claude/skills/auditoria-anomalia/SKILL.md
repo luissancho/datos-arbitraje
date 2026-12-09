@@ -38,4 +38,4 @@ Cierra con uno de estos tres, y la razón en dos líneas:
 - **Publicable con salvedades,** que deben aparecer en el propio hilo.
 - **No publicable,** con lo que haría falta para que lo fuera.
 
-Si el veredicto contradice lo que Luis esperaba, dilo lo primero.
+Si el veredicto es contrario a la sospecha que motiva el trabajo, dilo lo primero.

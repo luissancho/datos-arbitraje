@@ -1,0 +1,245 @@
+"""Sportmonks: la clave va en la cabecera, los errores no se guardan y el resumen no lleva nombres."""
+
+import json
+
+import pytest
+
+from arbitraje.fuentes import sportmonks as modulo
+from arbitraje.fuentes.sportmonks import (
+    ClaveAusente,
+    LigaInesperada,
+    RespuestaConErrores,
+    clave,
+    enlace_temporada,
+    estados_temporada,
+    partidos_sin_eventos,
+    penaltis_por_fecha,
+    resumen_temporada,
+    temporadas_de,
+    validar_respuesta,
+)
+from arbitraje.manifiesto import NoRegistrado
+
+
+def _liga(pais="Spain"):
+    return {"data": {"id": 564, "name": "La Liga", "country": {"name": pais}, "seasons": [
+        {"id": 900, "name": "2015/2016"}, {"id": 700, "name": "2005/2006"},
+        {"id": 100, "name": "1999/2000"}]}}
+
+
+def _partido(estado, arbitros, eventos):
+    return {"id": 1, "name": "Alfa vs Beta", "state_id": estado,
+            "referees": [{"referee_id": 7, "type_id": t} for t in arbitros],
+            "events": [{"type_id": t, "player_name": "Fulano"} for t in eventos]}
+
+
+def _temporada():
+    return {"data": {"id": 700, "name": "2005/2006", "fixtures": [
+        _partido(5, [6, 7, 8, 10], [16, 17, 14, 19, 20, 21, 10]),
+        _partido(5, [7, 8], [14]),
+        _partido(5, [6], []),
+        _partido(1, [], []),
+    ]}}
+
+
+def test_clave(tmp_path):
+    with pytest.raises(ClaveAusente):
+        clave({}, tmp_path / "no-existe.env")
+    env = tmp_path / ".env"
+    env.write_text("API_FOOTBALL_KEY=otra\nSPORTMONKS_KEY=abc\n", encoding="utf-8")
+    assert clave({}, env) == "abc"
+
+
+def test_respuesta_sin_datos_no_vale():
+    validar_respuesta(json.dumps({"data": []}).encode())
+    with pytest.raises(RespuestaConErrores):
+        validar_respuesta(json.dumps({"message": "No result(s) found"}).encode())
+    with pytest.raises(RespuestaConErrores):
+        validar_respuesta(b"<html>")
+
+
+def test_temporadas_de_una_liga():
+    assert temporadas_de(_liga(), "ES1") == [(1999, 100), (2005, 700), (2015, 900)]
+    with pytest.raises(LigaInesperada):
+        temporadas_de(_liga(pais="Brazil"), "ES1")
+
+
+def test_resumen_de_temporada_sin_nombres():
+    r = resumen_temporada(_temporada())
+    assert r == {"partidos": 3, "otros_estados": 1, "con_arbitro": 2, "con_var": 1,
+                 "con_eventos": 2, "goles_penalti": 1, "penaltis_fallados": 1, "rojas": 1,
+                 "segundas_amarillas": 1, "amarillas": 1, "eventos_var": 1, "completados": 0}
+
+
+def test_filas_matriz_con_arbitro_de_var():
+    import pandas as pd
+
+    r = pd.DataFrame([{"liga": "ES1", "temporada": 2005, "esperados": 380, **resumen_temporada(_temporada())}])
+    m = modulo.filas_matriz(r)
+    assert set(m["medida"]) == {
+        "arbitro", "arbitro_var", "expulsiones", "penaltis_favor", "penaltis_fallados"}
+    var = m[m["medida"] == "arbitro_var"].iloc[0]
+    assert (int(var["partidos_jugados"]), int(var["partidos_con_dato"])) == (380, 1)
+    assert set(m["fuente"]) == {"sportmonks"} and "Fulano" not in m.to_csv()
+
+
+def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_path, monkeypatch, capsys):
+    pedidos = []
+
+    def descargar_falso(url, destino, **opciones):
+        pedidos.append((url, opciones["cabeceras"]["Authorization"]))
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        cuerpo = _liga() if "/leagues/" in url else _temporada()
+        opciones["validar"](json.dumps(cuerpo).encode())
+        destino.write_text(json.dumps(cuerpo), encoding="utf-8")
+
+    def verificada_falsa(fichero):
+        ruta = tmp_path / fichero
+        if not ruta.is_file():
+            raise NoRegistrado(fichero)
+        return ruta
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "sportmonks")
+    monkeypatch.setattr(modulo, "LIGAS_API", {"ES1": 564})
+    monkeypatch.setattr(modulo, "descargar", descargar_falso)
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("SPORTMONKS_KEY", "clave-de-prueba")
+    base = "https://api.sportmonks.com/v3/football"
+
+    assert modulo.main(["temporadas", "--liga", "ES1"]) != 0 and pedidos == []
+    assert modulo.main(["ligas"]) == 0
+    assert pedidos == [(f"{base}/leagues/564?include=seasons;country", "clave-de-prueba")]
+    assert modulo.main(["temporadas", "--liga", "ES1", "--maximo", "1"]) == 0
+    assert [u for u, _ in pedidos][1:] == [
+        f"{base}/seasons/700?include=fixtures.events;fixtures.referees"]
+    assert modulo.main(["temporadas", "--liga", "ES1"]) == 0
+    assert [u for u, _ in pedidos][2:] == [
+        f"{base}/seasons/900?include=fixtures.events;fixtures.referees"]
+    assert all("clave-de-prueba" not in u for u, _ in pedidos)
+    assert "clave-de-prueba" not in capsys.readouterr().out
+    r = modulo.resumen_desde_bruto()
+    assert list(r["temporada"]) == [2005, 2015] and list(r["esperados"]) == [380, 380]
+    assert modulo.main(["equipos", "--liga", "ES1", "--maximo", "1"]) == 0
+    assert [u for u, _ in pedidos][3:] == [
+        f"{base}/seasons/700?include=fixtures.participants;fixtures.scores;fixtures.referees.referee"]
+    assert (tmp_path / "datos/raw/sportmonks/equipos_ES1_2005.json").is_file()
+    assert all("clave-de-prueba" not in u for u, _ in pedidos)
+    e = modulo.enlace_desde_bruto()
+    assert list(e["temporada"]) == [2005] and list(e["partidos"]) == [3]
+    assert modulo.main(["sueltos", "--liga", "ES1", "--desde", "2005", "--hasta", "2005"]) == 0
+    assert [u for u, _ in pedidos][4:] == [f"{base}/fixtures/1?include=events"]
+    assert (tmp_path / "datos/raw/sportmonks/partido_1.json").is_file()
+    assert "1 partidos jugados sin eventos; 1 pedidos uno a uno; 0 traen eventos" in capsys.readouterr().out
+    s = modulo.estados_desde_bruto()
+    assert list(s.columns) == ["liga", "temporada", "estado", "partidos", "con_eventos", "con_marcador"]
+    assert s.values.tolist() == [["ES1", 2005, 1, 1, 0, 0], ["ES1", 2005, 5, 3, 2, 0]]
+
+
+def _eventos_con_equipo():
+    return {"data": {"id": 700, "fixtures": [
+        {"id": 1, "state_id": 5, "events": [
+            {"type_id": 16, "participant_id": 11}, {"type_id": 19, "participant_id": 12},
+            {"type_id": 19, "participant_id": 99}]},
+        {"id": 2, "state_id": 5, "events": [{"type_id": 19, "participant_id": 11}]},
+        {"id": 3, "state_id": 5, "events": []},
+        {"id": 4, "state_id": 1, "events": [{"type_id": 19, "participant_id": 11}]},
+    ]}}
+
+
+def _equipos():
+    def equipo(identificador, nombre, lugar):
+        return {"id": identificador, "name": nombre, "meta": {"location": lugar}}
+
+    def marcador(identificador, lugar, goles):
+        return {"participant_id": identificador, "description": "CURRENT",
+                "score": {"goals": goles, "participant": lugar}}
+
+    return {"data": {"id": 700, "fixtures": [
+        {"id": 1, "state_id": 5,
+         "participants": [equipo(11, "Alfa", "home"), equipo(12, "Beta", "away")],
+         "scores": [marcador(11, "home", 2), marcador(12, "away", 0),
+                    {"participant_id": 11, "description": "1ST_HALF", "score": {"goals": 1}}],
+         "referees": [{"referee_id": 7, "type_id": 6, "referee": {"id": 7, "name": "Mengano"}},
+                      {"referee_id": 9, "type_id": 7, "referee": {"id": 9, "name": "Zutano"}}]},
+        {"id": 2, "state_id": 5, "participants": [equipo(11, "Alfa", "home")], "scores": [],
+         "referees": [{"referee_id": 8, "type_id": 6}]},
+        {"id": 4, "state_id": 1,
+         "participants": [equipo(11, "Alfa", "home"), equipo(12, "Beta", "away")],
+         "scores": [], "referees": []},
+    ]}}
+
+
+def test_enlace_de_eventos_con_equipos():
+    r = enlace_temporada(_eventos_con_equipo(), _equipos())
+    assert r == {"partidos": 3, "con_equipos": 1, "con_marcador": 1, "eventos": 4,
+                 "eventos_enlazados": 2, "arbitros": 2, "arbitros_con_nombre": 1}
+    assert "Alfa" not in str(r) and "Mengano" not in str(r)
+
+
+def test_estados_de_los_partidos_de_una_temporada():
+    assert estados_temporada(_eventos_con_equipo(), _equipos()) == {
+        1: {"partidos": 1, "con_eventos": 1, "con_marcador": 0},
+        5: {"partidos": 3, "con_eventos": 2, "con_marcador": 1},
+    }
+
+
+def test_un_partido_acabado_en_la_prorroga_o_en_penaltis_cuenta_como_terminado():
+    # La documentación de Sportmonks da por acabados los estados 5 (FT), 7 (AET) y 8 (FT_PEN).
+    temporada = {"data": {"fixtures": [
+        _partido(5, [6], [16]), _partido(7, [6], [17]), _partido(8, [], []), _partido(17, [6], [16]),
+        _partido(10, [], [])]}}
+    r = resumen_temporada(temporada)
+    assert (r["partidos"], r["otros_estados"]) == (3, 2)
+    assert (r["goles_penalti"], r["penaltis_fallados"], r["con_arbitro"]) == (1, 1, 2)
+    assert enlace_temporada(temporada, {"data": {"fixtures": []}})["partidos"] == 3
+
+
+def test_partidos_jugados_sin_eventos():
+    assert partidos_sin_eventos(_eventos_con_equipo()) == [3]
+
+
+def _a_mano(identificador, **valores):
+    """Las cuatro filas de penaltis de un partido completado a mano."""
+    return [
+        {"fuente": "sportmonks", "id_partido_fuente": str(identificador), "lado": lado,
+         "medida": medida, "valor": str(valores.get(f"{medida}_{lado}", 0)),
+         "motivo": "falta en la fuente"}
+        for lado in ("local", "visitante")
+        for medida in ("goles_penalti", "penaltis_fallados")
+    ]
+
+
+def test_un_partido_completado_a_mano_cuenta_sus_penaltis():
+    # El 3 está jugado y sin eventos; el 1 ya trae eventos y su corrección no se aplica.
+    correcciones = (_a_mano(3, goles_penalti_local=1, penaltis_fallados_visitante=2)
+                    + _a_mano(1, goles_penalti_local=5)
+                    + [{**_a_mano(3)[0], "fuente": "api_football", "valor": "9"}])
+    r = resumen_temporada(_eventos_con_equipo(), correcciones)
+    assert (r["partidos"], r["con_eventos"], r["completados"]) == (3, 2, 1)
+    assert (r["goles_penalti"], r["penaltis_fallados"]) == (1 + 1, 0 + 2)
+
+
+def test_penaltis_por_fecha_y_lado():
+    eventos = {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "starting_at": "2021-01-01 20:00:00", "events": [
+            {"type_id": 16, "participant_id": 11}, {"type_id": 17, "participant_id": 12},
+            {"type_id": 19, "participant_id": 12}]},
+        {"id": 2, "state_id": 5, "starting_at": "2021-01-01 15:00:00", "events": []},
+        {"id": 3, "state_id": 5, "starting_at": "2021-01-02 15:00:00", "events": [
+            {"type_id": 16, "participant_id": 21}]},
+        {"id": 4, "state_id": 10, "starting_at": "2021-01-02 15:00:00", "events": []},
+    ]}}
+
+    def partido(identificador, local, visitante):
+        return {"id": identificador, "participants": [
+            {"id": local, "name": "Alfa", "meta": {"location": "home"}},
+            {"id": visitante, "name": "Beta", "meta": {"location": "away"}}]}
+
+    equipos = {"data": {"fixtures": [partido(1, 11, 12), partido(2, 13, 14), partido(3, 22, 21)]}}
+    r = penaltis_por_fecha(eventos, equipos, _a_mano(2, goles_penalti_visitante=1))
+    assert list(r.columns) == [
+        "fecha", "partidos", "goles_penalti_local", "goles_penalti_visitante",
+        "penaltis_fallados_local", "penaltis_fallados_visitante"]
+    assert r.values.tolist() == [["2021-01-01", 2, 1, 1, 0, 1], ["2021-01-02", 1, 0, 1, 0, 0]]
+    assert "Alfa" not in r.to_csv()

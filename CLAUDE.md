@@ -4,8 +4,12 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 
 ## Estado
 
-- **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.0 sellado el 8 de diciembre de 2026 con la etiqueta `protocolo-v1.0`.
-- **Plan vigente:** el plan 1 (`docs/planes/plan-01.md`) está completo salvo el hilo de las reglas, que publica Luis. El plan de la fase 2 está por escribir.
+- **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.1 sellado el 9 de diciembre de 2026 (Desviación 1; la versión 1.0, del día 8, lleva la etiqueta `protocolo-v1.0`). La etiqueta `protocolo-v1.1` y el push esperan el visto bueno de Luis.
+- **Plan vigente:** el plan 2 (`docs/planes/plan-02.md`), aprobado el 8 de diciembre de 2026 y en ejecución. El plan 1 está completo salvo el hilo de las reglas, que publica Luis.
+- **Plan 2, a 9 de diciembre:** tareas 1 a 7 completas. Hay datos en bruto en el Mac de Luis (football-data.co.uk, Sportmonks, API-Football, el volcado de Transfermarkt y dos conjuntos de Kaggle), todos anotados en el manifiesto, y tablas cegadas solo de football-data.co.uk. El informe de viabilidad de la tarea 8 está en `analisis/001-viabilidad-fuentes/README.md`.
+- **Decisiones de Luis ya tomadas:** lanzó él la descarga de football-data.co.uk; aceptó los volcados de terceros; contrató Sportmonks; y recorta el periodo A a lo disponible (desde 2005/06) en lugar de esperar a los permisos; y añade un control con las competiciones europeas. Las dos cosas están en el protocolo v1.1, que Luis aprobó el 9 de diciembre.
+- **Puerta de la tarea 8, pasada el 9 de diciembre:** Luis confirmó las fuentes principales y completó a mano, en `datos/correcciones.csv`, los ocho partidos que faltaban de la Premier 2020/21.
+- **Siguiente:** medir la cobertura de las competiciones europeas, `docs/planes/plan-02b.md` con los adaptadores de la tarea 9, y después el cotejo y las tasas base.
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 
@@ -28,11 +32,11 @@ Actualiza esta sección al cerrar cada sesión de trabajo.
 
 | | Hipótesis nula | Periodo |
 |---|---|---|
-| A. Época | El FC Barcelona no recibió en Liga un trato arbitral distinto del esperable para un equipo de su nivel y estilo | 2001/02–2017/18 |
+| A. Época | El FC Barcelona no recibió en Liga un trato arbitral distinto del esperable para un equipo de su nivel y estilo | Expulsiones: 2005/06–2017/18. Penaltis: 2006/07–2017/18 |
 | B. Persistencia | Lo mismo, después de los pagos | 2018/19–2025/26 |
 | C. Mecanismo | Tras 2018, el trato no difiere entre partidos con árbitros en activo antes de 2018 (campo o VAR) y partidos con árbitros llegados después | 2018/19–2025/26 |
 
-Contraste bilateral, α = 0,05. Solo liga; fuera copas, competiciones europeas y la temporada en curso.
+Contraste bilateral, α = 0,05. Solo liga; fuera las copas y la temporada en curso. Las competiciones europeas entran solo en el control secundario de la sección 14 del protocolo.
 
 **Pregunta que motiva el trabajo:** si hubo anomalías favorables al Barcelona entre 2001 y 2018, y si desde 2018 queda algún sesgo medible, concentrado o no en los árbitros que ya estaban en Primera entonces. Es una pregunta que se contrasta, no un punto de partida.
 
@@ -51,7 +55,7 @@ Contraste bilateral, α = 0,05. Solo liga; fuera copas, competiciones europeas y
 ## Estructura
 
 ```
-PROTOCOLO.md      prerregistro; sellado con la etiqueta protocolo-v1.0
+PROTOCOLO.md      prerregistro; versión 1.1 (etiquetas protocolo-v1.0 y protocolo-v1.1)
 DESVIACIONES.md   cambios posteriores al sellado
 RESULTADOS.md     tabla única; todos los contrastes, salgan como salgan
 datos/            manifest.csv y tablas agregadas; datos/raw/ no se sube
@@ -68,6 +72,11 @@ tests/            pruebas; vigilan estructura, vocabulario y sellado
 pip install -e ".[dev]"   # instalar
 pytest -v                 # pruebas
 ruff check .              # estilo
+
+python -m arbitraje.fuentes.football_data descargar   # baja los CSV y los anota en el manifiesto
+python -m arbitraje.fuentes.football_data nombres     # propone equivalencias para nombres nuevos
+python -m arbitraje.fuentes.football_data ingerir     # normaliza y muestra el calendario
+python -m arbitraje.ciego --origen datos/intermedio/football_data   # ciega; exige la sal sellada
 ```
 
 ## Convenciones

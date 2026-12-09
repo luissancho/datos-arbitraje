@@ -13,4 +13,11 @@ Todo cambio en `PROTOCOLO.md` posterior al sellado se anota aquí antes de aplic
 
 Cada desviación añade una línea a `PROTOCOLO.sha256`. Una prueba automática comprueba que ambos ficheros cuadran.
 
-Protocolo v1.0 sellado el 8 de diciembre de 2026. Todavía no hay desviaciones.
+Protocolo v1.0 sellado el 8 de diciembre de 2026.
+
+## Desviación 1 — 2026-12-09
+
+- **Qué cambia:** el protocolo pasa a la versión 1.1. El periodo A empieza en 2005/06 para el saldo de expulsiones y en 2006/07 para el de penaltis, en vez de en 2001/02. Se añade la sección 14, un control con las competiciones europeas, como contraste secundario. La sección 4 nombra las fuentes que la fase 2 dio por aptas y admite completar con un documento primario un partido que falte en la fuente principal, repitiendo sin él todo contraste que lo use. Caen el análisis de sensibilidad con 2000/01 y, mientras no haya fuente autorizada, la especificación con xG. Se actualizan las cifras de lo que puede detectarse.
+- **Por qué:** la fase 2 mostró que ninguna fuente autorizada da las expulsiones de La Liga antes de 2005/06 ni los penaltis fallados antes de 2006/07, y que a una temporada de la Premier League le faltaban ocho partidos en la fuente principal. El control europeo se añade porque compara a cada club consigo mismo en una competición cuyos árbitros no dependen del comité de su país.
+- **Se decidió antes o después de ver resultados:** antes. No se ha calculado ni mirado ningún resultado por equipo ni por árbitro: solo coberturas y recuentos por liga y temporada. El trabajo no se había anunciado.
+- **Huella nueva del protocolo:** `0618d783a6e5f6fe54d0fb94c50abab4f671f6d20509e9dc6be8356e328518b0`

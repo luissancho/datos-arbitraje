@@ -28,7 +28,7 @@ Un hilo de este proyecto se juzga por si un lector hostil puede comprobarlo, no 
 
 - El primer tuit dice el hallazgo, no lo anuncia.
 - Un gráfico por idea. El eje empieza en cero cuando se comparan cantidades. El caso destacado se ve junto a todos los comparables, no solo.
-- Los resultados nulos o contrarios a la expectativa de Luis se cuentan con el mismo cuidado y la misma extensión.
+- Los resultados nulos o contrarios a la sospecha que motiva el trabajo se cuentan con el mismo cuidado y la misma extensión.
 - Árbitros: seudónimo y la fórmula "desviación estadística en los partidos que dirigió".
 
 ## Lo que no puede aparecer
