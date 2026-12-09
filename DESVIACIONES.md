@@ -28,3 +28,10 @@ Protocolo v1.0 sellado el 8 de diciembre de 2026.
 - **Por qué:** al comprobar que la fuente europea trae las faltas por equipo y partido, el autor pidió usar en el control europeo la medida secundaria de tarjetas por falta que el protocolo ya tenía para la liga. La definición se precisa porque el estadístico resta dos anomalías y tienen que ser la misma cosa.
 - **Se decidió antes o después de ver resultados:** antes. De las faltas y las tarjetas europeas solo se han mirado coberturas y totales por competición y temporada. No se ha calculado ni mirado ningún resultado por equipo ni por árbitro. El trabajo no se había anunciado.
 - **Huella nueva del protocolo:** `5033e1be73a3b63a7ab2f2fa74186826f9f551ec6fee91b872205caedf920c6c`
+
+## Desviación 3 — 2026-12-09
+
+- **Qué cambia:** el protocolo pasa a la versión 1.3. En la Premier League, el análisis de árbitros de la sección 9 empieza en 2009/10 en lugar de en 2000/01.
+- **Por qué:** antes de 2009/10 solo una fuente da el árbitro de la Premier League, y escribe a un mismo árbitro de varias formas. Los nombres de dos fuentes se casan por los partidos que dirigieron, nunca por su parecido, y para esos años no hay una segunda fuente con la que hacerlo. Sin eso, los partidos de un mismo árbitro quedarían repartidos entre varios.
+- **Se decidió antes o después de ver resultados:** antes. Solo se ha contado cuántos nombres de árbitro casan entre fuentes, por liga. No se ha calculado ni mirado ninguna medida por árbitro ni por equipo. El trabajo no se había anunciado.
+- **Huella nueva del protocolo:** `ecae48aa696f04825f4137110e3e9893ee57dd3e3c9a203312bd4126f564cdfd`
