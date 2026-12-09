@@ -102,6 +102,7 @@ def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
     monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "sportmonks")
     monkeypatch.setattr(modulo, "LIGAS_API", {"ES1": 564})
+    monkeypatch.setattr(modulo, "COMPETICIONES_UEFA", {})
     monkeypatch.setattr(modulo, "descargar", descargar_falso)
     monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
     monkeypatch.setenv("SPORTMONKS_KEY", "clave-de-prueba")
@@ -243,3 +244,52 @@ def test_penaltis_por_fecha_y_lado():
         "penaltis_fallados_local", "penaltis_fallados_visitante"]
     assert r.values.tolist() == [["2021-01-01", 2, 1, 1, 0, 1], ["2021-01-02", 1, 0, 1, 0, 0]]
     assert "Alfa" not in r.to_csv()
+
+
+def _competicion(nombre="UEFA Champions League"):
+    return {"data": {"id": 2, "name": nombre, "country": {"name": "Europe"}, "seasons": [
+        {"id": 900, "name": "2015/2016"}, {"id": 700, "name": "2005/2006"}]}}
+
+
+def test_temporadas_de_una_competicion_europea():
+    assert temporadas_de(_competicion(), "UCL") == [(2005, 700), (2015, 900)]
+    with pytest.raises(LigaInesperada):
+        temporadas_de(_competicion("Copa del Rey"), "UCL")
+    with pytest.raises(LigaInesperada):
+        temporadas_de(_competicion("UEFA Europa League"), "UECL")
+
+
+def test_las_competiciones_europeas_se_piden_con_sus_fases(tmp_path, monkeypatch, capsys):
+    pedidos = []
+
+    def descargar_falso(url, destino, **opciones):
+        pedidos.append(url)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        cuerpo = _competicion() if "/leagues/" in url else _temporada()
+        destino.write_text(json.dumps(cuerpo), encoding="utf-8")
+
+    def verificada_falsa(fichero):
+        ruta = tmp_path / fichero
+        if not ruta.is_file():
+            raise NoRegistrado(fichero)
+        return ruta
+
+    monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "BRUTO", tmp_path / "datos" / "raw" / "sportmonks")
+    monkeypatch.setattr(modulo, "LIGAS_API", {})
+    monkeypatch.setattr(modulo, "COMPETICIONES_UEFA", {"UCL": 2})
+    monkeypatch.setattr(modulo, "descargar", descargar_falso)
+    monkeypatch.setattr(modulo, "ruta_verificada", verificada_falsa)
+    monkeypatch.setenv("SPORTMONKS_KEY", "clave-de-prueba")
+    base = "https://api.sportmonks.com/v3/football"
+
+    assert modulo.main(["ligas"]) == 0
+    assert modulo.main(["temporadas", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert modulo.main(["fases", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert pedidos == [
+        f"{base}/leagues/2?include=seasons;country",
+        f"{base}/seasons/700?include=fixtures.events;fixtures.referees",
+        f"{base}/seasons/700?include=stages",
+    ]
+    assert (tmp_path / "datos/raw/sportmonks/fases_UCL_2005.json").is_file()
+    assert "clave-de-prueba" not in capsys.readouterr().out

@@ -44,7 +44,12 @@ ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados
 
 LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
+# Competiciones europeas del control de la sección 14 del protocolo. El identificador se
+# comprueba contra el nombre que devuelve la API antes de usar sus temporadas.
+COMPETICIONES_UEFA = {"UCL": 2, "UEL": 5, "UECL": 2286}
+NOMBRES_UEFA = {"UCL": "Champions League", "UEL": "Europa League", "UECL": "Conference League"}
 INCLUDES = "fixtures.events;fixtures.referees"
+INCLUDES_FASES = "stages"
 INCLUDES_EQUIPOS = "fixtures.participants;fixtures.scores;fixtures.referees.referee"
 
 # Identificadores de la documentación de Sportmonks.
@@ -117,8 +122,11 @@ def validar_respuesta(cuerpo: bytes) -> None:
 def temporadas_de(liga_json: dict, liga: str) -> list[tuple[int, int]]:
     """Año de inicio e identificador de cada temporada de una liga, por orden."""
     datos = liga_json["data"]
-    if datos["country"]["name"] != PAISES_API[liga]:
-        raise LigaInesperada(f"{liga}: la API devuelve {datos['country']['name']}")
+    if liga in PAISES_API:
+        if datos["country"]["name"] != PAISES_API[liga]:
+            raise LigaInesperada(f"{liga}: la API devuelve {datos['country']['name']}")
+    elif NOMBRES_UEFA[liga] not in str(datos.get("name")):
+        raise LigaInesperada(f"{liga}: la API devuelve {datos.get('name')}")
     return sorted((int(str(t["name"])[:4]), int(t["id"])) for t in datos["seasons"])
 
 
@@ -291,6 +299,10 @@ def _ruta_partido(identificador: int) -> Path:
     return BRUTO / f"partido_{identificador}.json"
 
 
+def _ruta_fases(liga: str, temporada: int) -> Path:
+    return BRUTO / f"fases_{liga}_{temporada}.json"
+
+
 def _relativa(ruta: Path) -> str:
     return ruta.relative_to(RAIZ).as_posix()
 
@@ -319,15 +331,19 @@ def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str]) -> bool:
 def _descargar_ligas(cabeceras: Mapping[str, str]) -> int:
     return sum(
         _bajar(f"{BASE}/leagues/{identificador}?include=seasons;country", _ruta_liga(liga), cabeceras)
-        for liga, identificador in LIGAS_API.items()
+        for liga, identificador in {**LIGAS_API, **COMPETICIONES_UEFA}.items()
     )
 
 
 def _descargar_temporadas(
-    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, equipos: bool = False
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, que: str = "temporadas"
 ) -> int:
-    """Una petición por temporada: sus eventos y árbitros o, con `equipos`, sus equipos y marcadores."""
-    includes, ruta = (INCLUDES_EQUIPOS, _ruta_equipos) if equipos else (INCLUDES, _ruta_temporada)
+    """Una petición por temporada: sus eventos y árbitros, sus equipos y marcadores o sus fases."""
+    includes, ruta = {
+        "temporadas": (INCLUDES, _ruta_temporada),
+        "equipos": (INCLUDES_EQUIPOS, _ruta_equipos),
+        "fases": (INCLUDES_FASES, _ruta_fases),
+    }[que]
     nuevos = 0
     for temporada, identificador in temporadas_de(_leer_json(_ruta_liga(liga)), liga):
         if not max(desde, TEMPORADA_MIN) <= temporada <= min(hasta, TEMPORADA_MAX):
@@ -449,8 +465,8 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "sueltos", "resumen", "enlace"))
-    analizador.add_argument("--liga", choices=tuple(LIGAS_API))
+    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace"))
+    analizador.add_argument("--liga", choices=(*LIGAS_API, *COMPETICIONES_UEFA))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
     analizador.add_argument("--maximo", type=int, default=30, help="peticiones como mucho")
@@ -459,7 +475,7 @@ def main(argv: list[str] | None = None) -> int:
         return _resumen()
     if o.orden == "enlace":
         return _enlace()
-    if o.orden in ("temporadas", "equipos", "sueltos") and not o.liga:
+    if o.orden in ("temporadas", "equipos", "fases", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()
     cabeceras = {"Authorization": secreto}
@@ -474,9 +490,7 @@ def main(argv: list[str] | None = None) -> int:
         if o.orden == "ligas":
             nuevos = _descargar_ligas(cabeceras)
         else:
-            nuevos = _descargar_temporadas(
-                cabeceras, o.liga, o.desde, o.hasta, o.maximo, equipos=o.orden == "equipos"
-            )
+            nuevos = _descargar_temporadas(cabeceras, o.liga, o.desde, o.hasta, o.maximo, que=o.orden)
     except NoRegistrado as error:
         print(f"Falta descargar antes: {error}", file=sys.stderr)
         return 1
