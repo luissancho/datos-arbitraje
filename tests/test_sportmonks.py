@@ -12,6 +12,7 @@ from arbitraje.fuentes.sportmonks import (
     clave,
     enlace_temporada,
     estados_temporada,
+    fases_temporada,
     partidos_sin_eventos,
     penaltis_por_fecha,
     resumen_temporada,
@@ -293,3 +294,23 @@ def test_las_competiciones_europeas_se_piden_con_sus_fases(tmp_path, monkeypatch
     ]
     assert (tmp_path / "datos/raw/sportmonks/fases_UCL_2005.json").is_file()
     assert "clave-de-prueba" not in capsys.readouterr().out
+
+
+def test_partidos_por_fase_de_una_competicion():
+    def partido(identificador, estado, fase, eventos):
+        return {"id": identificador, "state_id": estado, "stage_id": fase,
+                "events": [{"type_id": 19}] * eventos}
+
+    eventos = {"data": {"fixtures": [
+        partido(1, 5, 10, 2), partido(2, 5, 10, 0), partido(3, 5, 20, 1), partido(4, 10, 20, 0),
+        partido(5, 5, 99, 1)]}}
+    fases = {"data": {"stages": [
+        {"id": 20, "name": "Final", "type_id": 224, "sort_order": 2},
+        {"id": 10, "name": "Group Stage", "type_id": 223, "sort_order": 1},
+        {"id": 30, "name": "Preliminary Round", "type_id": 225, "sort_order": 0}]}}
+    assert fases_temporada(eventos, fases) == [
+        {"fase": "Preliminary Round", "tipo": 225, "partidos": 0, "con_eventos": 0},
+        {"fase": "Group Stage", "tipo": 223, "partidos": 2, "con_eventos": 1},
+        {"fase": "Final", "tipo": 224, "partidos": 1, "con_eventos": 1},
+        {"fase": "(sin fase)", "tipo": 0, "partidos": 1, "con_eventos": 1},
+    ]

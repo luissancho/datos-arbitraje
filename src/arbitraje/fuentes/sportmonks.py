@@ -41,6 +41,7 @@ BRUTO = RAIZ / "datos" / "raw" / "sportmonks"
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
 ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
+FASES_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_fases.csv"
 
 LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
@@ -216,6 +217,25 @@ def partidos_sin_eventos(temporada_json: dict) -> list[int]:
         for p in temporada_json["data"].get("fixtures") or []
         if p.get("state_id") in ESTADOS_TERMINADOS and not p.get("events")
     ]
+
+
+def fases_temporada(eventos_json: dict, fases_json: dict) -> list[dict]:
+    """Por fase de una competición: partidos terminados y cuántos traen eventos. Sin nombres de equipo."""
+    fases = sorted(fases_json["data"].get("stages") or [], key=lambda f: f.get("sort_order") or 0)
+    cuentas: dict[int, Counter[str]] = {f["id"]: Counter() for f in fases}
+    for partido in eventos_json["data"].get("fixtures") or []:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
+            continue
+        cuenta = cuentas.setdefault(partido.get("stage_id") if partido.get("stage_id") in cuentas else 0, Counter())
+        cuenta["partidos"] += 1
+        cuenta["con_eventos"] += bool(partido.get("events"))
+    filas = [
+        {"fase": f.get("name"), "tipo": int(f.get("type_id") or 0), **{k: int(cuentas[f["id"]][k]) for k in ("partidos", "con_eventos")}}
+        for f in fases
+    ]
+    if 0 in cuentas:
+        filas.append({"fase": "(sin fase)", "tipo": 0, **{k: int(cuentas[0][k]) for k in ("partidos", "con_eventos")}})
+    return filas
 
 
 def _con_marcador(partido: dict) -> bool:
@@ -416,6 +436,20 @@ def _temporadas_con_los_dos_ficheros():
             yield liga, temporada, eventos, equipos
 
 
+def fases_desde_bruto() -> pd.DataFrame:
+    """Partidos por competición europea, temporada y fase, de los ficheros anotados."""
+    filas = []
+    for liga in COMPETICIONES_UEFA:
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                eventos = _leer_json(_ruta_temporada(liga, temporada))
+                fases = _leer_json(_ruta_fases(liga, temporada))
+            except NoRegistrado:
+                continue
+            filas += [{"liga": liga, "temporada": temporada, **f} for f in fases_temporada(eventos, fases)]
+    return pd.DataFrame(filas, columns=["liga", "temporada", "fase", "tipo", "partidos", "con_eventos"])
+
+
 def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     """Penaltis por fecha y lado de una liga y temporada, con las correcciones a mano."""
     eventos = _leer_json(_ruta_temporada(liga, temporada))
@@ -457,7 +491,8 @@ def _resumen() -> int:
 
 
 def _enlace() -> int:
-    for tabla, destino in ((enlace_desde_bruto(), ENLACE_CSV), (estados_desde_bruto(), ESTADOS_CSV)):
+    tablas = ((enlace_desde_bruto(), ENLACE_CSV), (estados_desde_bruto(), ESTADOS_CSV), (fases_desde_bruto(), FASES_CSV))
+    for tabla, destino in tablas:
         tabla.to_csv(destino, index=False, lineterminator="\n")
         print(f"{len(tabla)} filas en {destino.name}")
     return 0
