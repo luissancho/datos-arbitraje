@@ -46,7 +46,9 @@ INCLUDES = "fixtures.events;fixtures.referees"
 INCLUDES_EQUIPOS = "fixtures.participants;fixtures.scores;fixtures.referees.referee"
 
 # Identificadores de la documentación de Sportmonks.
-ESTADO_TERMINADO = 5
+# Estados que la documentación da por acabados: FT (5), AET (7) y FT_PEN (8). En liga no hay
+# prórroga, pero Sportmonks etiqueta así algunos partidos jugados (13 de La Liga 2016/17).
+ESTADOS_TERMINADOS = (5, 7, 8)
 ARBITRO_PRINCIPAL, ARBITRO_VAR = 6, 10
 EVENTOS = {
     16: "goles_penalti",
@@ -118,7 +120,7 @@ def resumen_temporada(temporada_json: dict) -> dict[str, int]:
     """Partidos terminados de una temporada y cuántos traen árbitro, VAR y eventos."""
     cuenta: Counter[str] = Counter()
     for partido in temporada_json["data"].get("fixtures") or []:
-        if partido.get("state_id") != ESTADO_TERMINADO:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
             cuenta["otros_estados"] += 1
             continue
         papeles = {a.get("type_id") for a in partido.get("referees") or []}
@@ -172,7 +174,7 @@ def enlace_temporada(eventos_json: dict, equipos_json: dict) -> dict[str, int]:
     con_equipos = {p["id"]: p for p in equipos_json["data"].get("fixtures") or []}
     cuenta: Counter[str] = Counter()
     for partido in eventos_json["data"].get("fixtures") or []:
-        if partido.get("state_id") != ESTADO_TERMINADO:
+        if partido.get("state_id") not in ESTADOS_TERMINADOS:
             continue
         cuenta["partidos"] += 1
         eventos = partido.get("events") or []

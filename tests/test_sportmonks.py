@@ -176,3 +176,14 @@ def test_estados_de_los_partidos_de_una_temporada():
         1: {"partidos": 1, "con_eventos": 1, "con_marcador": 0},
         5: {"partidos": 3, "con_eventos": 2, "con_marcador": 1},
     }
+
+
+def test_un_partido_acabado_en_la_prorroga_o_en_penaltis_cuenta_como_terminado():
+    # La documentación de Sportmonks da por acabados los estados 5 (FT), 7 (AET) y 8 (FT_PEN).
+    temporada = {"data": {"fixtures": [
+        _partido(5, [6], [16]), _partido(7, [6], [17]), _partido(8, [], []), _partido(17, [6], [16]),
+        _partido(10, [], [])]}}
+    r = resumen_temporada(temporada)
+    assert (r["partidos"], r["otros_estados"]) == (3, 2)
+    assert (r["goles_penalti"], r["penaltis_fallados"], r["con_arbitro"]) == (1, 1, 2)
+    assert enlace_temporada(temporada, {"data": {"fixtures": []}})["partidos"] == 3
