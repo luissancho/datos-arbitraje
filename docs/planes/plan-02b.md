@@ -8,7 +8,7 @@
 
 **Herramientas:** Python 3.11, pandas, pytest, ruff. Sin dependencias nuevas.
 
-**Especificación:** `PROTOCOLO.md` v1.1 (secciones 4, 5, 10 y 14), `docs/planes/plan-02.md` (parte II: tareas 9 a 12) y `analisis/001-viabilidad-fuentes/README.md`.
+**Especificación:** `PROTOCOLO.md` v1.2 (secciones 4, 5, 10 y 14), `docs/planes/plan-02.md` (parte II: tareas 9 a 12) y `analisis/001-viabilidad-fuentes/README.md`.
 
 ## Restricciones globales
 
@@ -88,6 +88,14 @@ def test_un_dia_de_diferencia_vale():
 
 Mismo contrato. Da `arbitro`, `expulsiones` y los goles de penalti, que sirven solo para el cotejo. Sus equipos se casan con `casar_por_resultados`.
 
+**Hecha el 9 de diciembre de 2026.** Lo que fijó:
+
+- `transfermarkt_datasets.partidos_de(games, competicion, temporada)`, `leer(games, events, competicion, liga, temporada, tabla)` y `votos(games, competicion, referencia)`; órdenes `nombres` e `ingerir`.
+- El nombre de un club en la tabla de equivalencias es su identificador en el volcado con el prefijo `tm-`. El nombre que trae el volcado no se usa.
+- Medidas: `expulsiones`, `amarillas` y `goles_penalti`. Esta última está en `esquema.MEDIDAS_DE_COTEJO`: vale en los recuentos y no es una medida del protocolo. No da `penaltis_favor`, porque no anota los fallados.
+- Un partido sin ningún evento lleva su fila y ningún recuento. Una tarjeta sin clasificar, un evento de un club que no juega el partido, un emparejamiento repetido o un partido sin marcador detienen la lectura.
+- **Para la tarea 10:** el adaptador de Sportmonks tiene que dar también `goles_penalti` (eventos de tipo 16) para cotejar partido a partido con el volcado.
+
 ### Tarea 9d: tabla de árbitros
 
 `datos/equivalencias/arbitros.csv`, con las columnas de la de equipos y las mismas reglas. Los nombres de dos fuentes se casan por los partidos que dirigieron: mismo partido, mismo árbitro. A partir de aquí el árbitro entra en el ciego.
@@ -98,6 +106,6 @@ Mismo contrato. Da `arbitro`, `expulsiones` y los goles de penalti, que sirven s
 
 ### Tarea 9f: competiciones europeas
 
-Adaptador con el mismo contrato para la Liga de Campeones, la Liga Europa y la Liga Conferencia, desde la fase de grupos. Los clubes de las cinco ligas conservan su clave, que se toma del identificador de equipo de Sportmonks; los demás reciben una clave nueva. Añade a `partidos` la fase y si el campo es neutral, que pide la sección 14 del protocolo. Antes de darlo por bueno: comprobar que las tandas de penaltis no entran en el recuento.
+Adaptador con el mismo contrato para la Liga de Campeones, la Liga Europa y la Liga Conferencia, desde la fase de grupos. Los clubes de las cinco ligas conservan su clave, que se toma del identificador de equipo de Sportmonks; los demás reciben una clave nueva. Añade a `partidos` la fase y si el campo es neutral, que pide la sección 14 del protocolo. Antes de darlo por bueno: comprobar que las tandas de penaltis no entran en el recuento. Desde la versión 1.2 del protocolo da también `amarillas` (eventos) y `faltas` (estadísticas de equipo), estas solo en las competiciones y temporadas que `faltas_aptas.py` da por aptas.
 
 Las tareas 9c a 9f se detallan al llegar a ellas, con lo que enseñen la 9a y la 9b. Después siguen las tareas 10 a 12 del plan 2: cotejo, tasas base y cierre de la fase.
