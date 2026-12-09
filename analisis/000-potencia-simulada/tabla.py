@@ -23,7 +23,11 @@ PARTIDOS_POR_TEMPORADA = 38
 
 ESCENARIOS = {
     "Hipótesis A, 17 temporadas": 17 * PARTIDOS_POR_TEMPORADA,
+    "Hipótesis A recortada, 13 temporadas (expulsiones)": 13 * PARTIDOS_POR_TEMPORADA,
+    "Hipótesis A recortada, 12 temporadas (penaltis)": 12 * PARTIDOS_POR_TEMPORADA,
     "Hipótesis B, 8 temporadas": 8 * PARTIDOS_POR_TEMPORADA,
+    "Control europeo, 150 partidos": 150,
+    "Control europeo, 100 partidos": 100,
     "Un árbitro con un equipo, 40 partidos": 40,
     "Un árbitro con un equipo, 20 partidos": 20,
     "Un árbitro con un equipo, 15 partidos": 15,
