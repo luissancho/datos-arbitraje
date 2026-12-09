@@ -176,3 +176,21 @@ def test_una_fuente_que_no_es_la_principal_y_no_comparte_partidos_no_entra():
     assert list(fuentes_utiles(tablas, principal="a")) == ["a", "b"]
     # La principal entra aunque no comparta ningún partido con las demás.
     assert list(fuentes_utiles(tablas, principal="c")) == ["a", "b", "c"]
+
+
+def test_lo_que_queda_por_decidir_dice_como_se_reparten_los_votos():
+    tablas = {
+        "a": _tabla(_partidos("Uno", 0, 12) + _partidos("Dos", 12, 8)),
+        "b": _tabla(_partidos("X", 0, 20)),
+    }
+    _, dudas = proponer(tablas, "ES1", VACIA)
+    assert _fila(dudas, "X")["detalle"] == "ES-uno: 12; ES-dos: 8"
+
+
+def test_un_escaso_por_decidir_dice_que_otros_nombres_usa_la_fuente_en_esos_partidos():
+    tablas = {
+        "a": _tabla(_partidos("Juan García", 0, 4)),
+        "b": _tabla(_partidos("J. Garcia", 0, 2) + _partidos("Garcia J", 2, 2)),
+    }
+    _, dudas = proponer(tablas, "ES1", VACIA)
+    assert _fila(dudas, "J. Garcia")["detalle"] == "ES-juan-garcia: 2; en esos partidos también: Garcia J"

@@ -83,7 +83,7 @@ def clave_nueva(nombre: str, liga: str) -> str:
 
 
 COLUMNAS_NUEVAS = ["clave", "liga", "fuente", "nombre", "motivo"]
-COLUMNAS_DUDAS = ["liga", "fuente", "nombre", "candidata", "votos", "partidos", "motivo"]
+COLUMNAS_DUDAS = ["liga", "fuente", "nombre", "candidata", "votos", "partidos", "motivo", "detalle"]
 
 
 def proponer(
@@ -124,7 +124,12 @@ def proponer(
             if referencias
             else pd.DataFrame(columns=["id_partido", "arbitro"])
         )
-        estado = situaciones(casar_por_partidos(sin_clave, referencia))
+        votos = casar_por_partidos(sin_clave, referencia)
+        reparto = {
+            nombre: "; ".join(f"{f.clave}: {f.votos}" for f in grupo.itertuples(index=False))
+            for nombre, grupo in votos.groupby("nombre", sort=False)
+        }
+        estado = situaciones(votos)
         for f in estado[estado["situacion"] == "seguro"].itertuples(index=False):
             anotar(fuente, f.nombre, f.clave, "seguro")
         juntos = suya.merge(referencia, on="id_partido", suffixes=("", "_ref"))
@@ -136,14 +141,17 @@ def proponer(
             if f.votos == f.partidos_con_voto and not ajenos:
                 anotar(fuente, f.nombre, f.clave, "escaso y unánime")
             else:
-                dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "escaso"))
+                detalle = reparto[f.nombre]
+                if ajenos:
+                    detalle += "; en esos partidos también: " + ", ".join(sorted(ajenos))
+                dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "escaso", detalle))
         for f in estado[estado["situacion"] == "repartido"].itertuples(index=False):
-            dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "repartido"))
+            dudas.append((liga, fuente, f.nombre, f.clave, f.votos, f.partidos, "repartido", reparto[f.nombre]))
         con_voto = set(estado["nombre"])
         for nombre in sorted(set(sin_clave["arbitro"]) - con_voto):
             clave = clave_nueva(nombre, liga)
             if clave in usadas:
-                dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada"))
+                dudas.append((liga, fuente, nombre, clave, 0, int(dirigidos[nombre]), "clave ya usada", ""))
             else:
                 anotar(fuente, nombre, clave, "nombre nuevo")
         con_clave = suya[suya["arbitro"].isin({n for (f, n) in claves if f == fuente})].copy()
@@ -204,7 +212,7 @@ def _proponer() -> int:
         for f in dudas.itertuples(index=False):
             print(
                 f"POR DECIDIR {f.liga} {f.fuente}: {f.nombre} -> {f.candidata} "
-                f"({f.votos} votos de {f.partidos} partidos; {f.motivo})",
+                f"({f.votos} votos de {f.partidos} partidos; {f.motivo}) [{f.detalle}]",
                 file=sys.stderr,
             )
         motivos = pd.concat([nuevas["motivo"], dudas["motivo"].map("por decidir, {}".format)]).value_counts()
