@@ -147,3 +147,32 @@ def test_una_fuente_sin_ningun_arbitro_en_la_liga_no_propone_nada():
     tablas = {"a": _tabla(_partidos("Juan García", 0, 3)), "b": _tabla([("p0", None), ("p1", None)])}
     nuevas, dudas = proponer(tablas, "ES1", VACIA)
     assert set(nuevas["fuente"]) == {"a"} and dudas.empty
+
+
+def test_las_filas_nuevas_se_escriben_como_csv_aunque_el_nombre_lleve_coma():
+    import csv
+    import io
+
+    from arbitraje.arbitros import escribir_filas
+
+    nuevas = pd.DataFrame(
+        [("ES-garcia-juan", "ES1", "a", "García, Juan", "nombre nuevo")],
+        columns=["clave", "liga", "fuente", "nombre", "motivo"],
+    )
+    salida = io.StringIO()
+    escribir_filas(nuevas, salida)
+    assert list(csv.reader(io.StringIO(salida.getvalue()))) == [["ES-garcia-juan", "ES1", "a", "García, Juan"]]
+
+
+def test_una_fuente_que_no_es_la_principal_y_no_comparte_partidos_no_entra():
+    from arbitraje.arbitros import fuentes_utiles
+
+    tablas = {
+        "a": _tabla(_partidos("Uno", 0, 5)),
+        "b": _tabla(_partidos("Dos", 0, 5)),
+        "c": _tabla(_partidos("Tres", 90, 5)),
+        "d": _tabla([("p0", None)]),
+    }
+    assert list(fuentes_utiles(tablas, principal="a")) == ["a", "b"]
+    # La principal entra aunque no comparta ningún partido con las demás.
+    assert list(fuentes_utiles(tablas, principal="c")) == ["a", "b", "c"]

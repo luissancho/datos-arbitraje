@@ -7,6 +7,7 @@ mismo árbitro. Nunca por el parecido del nombre.
 from __future__ import annotations
 
 import argparse
+import csv
 import re
 import sys
 import unicodedata
@@ -26,6 +27,14 @@ ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 # 2009/10 solo lo da football-data.co.uk, que escribe a un mismo árbitro de varias formas, y no
 # hay segunda fuente con la que casarlas. Decisión de Luis del 9 de diciembre de 2026.
 INICIO_ARBITRO = {"EN1": 2009}
+# Fuente principal del árbitro de campo en cada liga, según la sección 4 del protocolo.
+PRINCIPAL = {
+    "ES1": "transfermarkt_datasets",
+    "EN1": "football_data",
+    "DE1": "sportmonks",
+    "IT1": "sportmonks",
+    "FR1": "sportmonks",
+}
 
 
 def casar_por_partidos(de_la_fuente: pd.DataFrame, de_referencia: pd.DataFrame) -> pd.DataFrame:
@@ -153,6 +162,28 @@ def _arbitros_de(fuente: str, liga: str, desde: int = 0) -> pd.DataFrame:
     return partidos.loc[suyos, ["id_partido", "arbitro"]]
 
 
+def fuentes_utiles(tablas: dict[str, pd.DataFrame], principal: str) -> dict[str, pd.DataFrame]:
+    """Las fuentes que entran en la tabla de una liga, en el mismo orden.
+
+    Entra la principal y toda la que comparta con otra algún partido con árbitro en las dos:
+    una fuente sin ningún partido en común no sirve ni para cotejar.
+    """
+    con_arbitro = {fuente: set(t.dropna(subset=["arbitro"])["id_partido"]) for fuente, t in tablas.items()}
+    utiles = {}
+    for fuente, tabla in tablas.items():
+        comparte = any(con_arbitro[fuente] & otros for otra, otros in con_arbitro.items() if otra != fuente)
+        if fuente == principal or comparte:
+            utiles[fuente] = tabla
+    return utiles
+
+
+def escribir_filas(nuevas: pd.DataFrame, salida) -> None:
+    """Escribe las filas nuevas con el formato de la tabla de equivalencias."""
+    escritor = csv.writer(salida, lineterminator="\n")
+    for f in nuevas.itertuples(index=False):
+        escritor.writerow([f.clave, f.liga, f.fuente, f.nombre])
+
+
 def cargar(ruta=ARBITROS) -> pd.DataFrame:
     """La tabla de equivalencias de árbitros, o una vacía si aún no existe."""
     return cargar_equivalencias(ruta) if ruta.exists() else pd.DataFrame(columns=COLUMNAS)
@@ -166,10 +197,10 @@ def _proponer() -> int:
     tabla = cargar()
     for liga in LIGAS:
         desde = INICIO_ARBITRO.get(liga, 0)
-        tablas = {fuente: _arbitros_de(fuente, liga, desde) for fuente in FUENTES}
+        todas = {fuente: _arbitros_de(fuente, liga, desde) for fuente in FUENTES}
+        tablas = fuentes_utiles(todas, PRINCIPAL[liga])
         nuevas, dudas = proponer(tablas, liga, tabla)
-        for f in nuevas.itertuples(index=False):
-            print(f"{f.clave},{f.liga},{f.fuente},{f.nombre}")
+        escribir_filas(nuevas, sys.stdout)
         for f in dudas.itertuples(index=False):
             print(
                 f"POR DECIDIR {f.liga} {f.fuente}: {f.nombre} -> {f.candidata} "
@@ -178,7 +209,8 @@ def _proponer() -> int:
             )
         motivos = pd.concat([nuevas["motivo"], dudas["motivo"].map("por decidir, {}".format)]).value_counts()
         resumen = "; ".join(f"{n} {motivo}" for motivo, n in sorted(motivos.items()))
-        print(f"RESUMEN {liga}: {resumen or 'nada nuevo'}", file=sys.stderr)
+        fuera = ", ".join(f for f in todas if f not in tablas) or "ninguna"
+        print(f"RESUMEN {liga}: {resumen or 'nada nuevo'}. Fuentes que no entran: {fuera}", file=sys.stderr)
     return 0
 
 
