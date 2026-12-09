@@ -394,6 +394,31 @@ Son las del control de la sección 14 del protocolo v1.1. Se descargaron y midie
 - El control europeo puede hacerse en los dos periodos: en el A, con la Liga de Campeones desde el principio y la Liga Europa desde 2008/09.
 - Por comprobar al escribir el adaptador: que las tandas de penaltis no entran en el recuento, y por qué la proporción de marcados cambia tanto de una temporada a otra en la Liga de Campeones (55 marcados y 4 fallados en 2020/21; 33 y 20 en 2016/17).
 
+### Estadísticas de equipo de Sportmonks
+
+Además de los eventos, Sportmonks da por equipo y partido faltas, tiros, tiros a puerta, tarjetas y penaltis. Se descargaron el 9 de diciembre de 2026, solo esos tipos, para las cinco ligas y las tres competiciones europeas (`sportmonks_estadisticas.csv`).
+
+- **Faltas, con el dato de los dos equipos en el 98 % de los partidos:** La Liga, la Bundesliga y la Serie A en 2014/15 y desde 2016/17; la Premier y la Ligue 1 desde 2016/17; la Liga de Campeones desde 2013/14; la Liga Europa desde 2017/18; la Liga Conferencia en sus cinco temporadas.
+- **No cambian la fuente principal.** football-data.co.uk es apta en más ligas y temporadas y empieza antes. Sportmonks sirve de segunda fuente para cotejar desde 2016/17, y es la única con faltas en las competiciones europeas.
+- **Cotejo de totales por liga y temporada** con `cotejo_faltas.py`, donde las dos fuentes son aptas. La razón es el total de Sportmonks entre el de football-data.co.uk:
+
+| Medida | Liga | Temporadas comparadas | Dentro del 2 % | Razón mínima | Razón máxima |
+|---|---|---|---|---|---|
+| Faltas | DE1 | 11 | 8 | 0,988 | 1,062 |
+| Faltas | EN1 | 10 | 10 | 0,985 | 1,008 |
+| Faltas | ES1 | 11 | 10 | 0,985 | 1,026 |
+| Faltas | FR1 | 10 | 10 | 0,981 | 1,015 |
+| Faltas | IT1 | 11 | 8 | 0,971 | 1,024 |
+| Tiros | DE1 | 11 | 10 | 1,000 | 1,022 |
+| Tiros | EN1 | 11 | 11 | 1,000 | 1,005 |
+| Tiros | ES1 | 11 | 11 | 0,999 | 1,005 |
+| Tiros | FR1 | 10 | 10 | 0,998 | 1,010 |
+| Tiros | IT1 | 10 | 7 | 0,999 | 1,362 |
+
+- **Dos discrepancias que tiene que resolver el cotejo partido a partido:**
+  - Los tiros de la Serie A de 2018/19 a 2020/21: Sportmonks da entre un 14 % y un 36 % más que football-data.co.uk.
+  - Los penaltis de La Liga 2024/25: la estadística de Sportmonks suma 130, sus eventos traen 78 marcados y 26 fallados, y el volcado de Transfermarkt, 109 marcados. Todo apunta a que a los eventos de esa temporada les faltan penaltis. En 2025/26 la estadística y los eventos coinciden.
+
 ### Enmienda de datos
 
 Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alcance se recorta a lo disponible, se anota en `DESVIACIONES.md` antes del desvelado y no puede cambiar medidas, modelo ni contrastes. Luis decidió el 9 de diciembre de 2026 recortar el periodo A en lugar de esperar a los permisos, antes de ver ningún resultado. El recorte quedó recogido ese mismo día en la versión 1.1 del protocolo, anotada como Desviación 1.
