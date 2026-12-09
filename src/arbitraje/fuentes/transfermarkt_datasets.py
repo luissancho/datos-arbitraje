@@ -10,17 +10,31 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import sys
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
 from arbitraje.descarga import descargar
+from arbitraje.equipos import (
+    cargar_equivalencias,
+    casar_por_resultados,
+    clave_de,
+    pendientes,
+    propuestas,
+)
 from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_RECUENTOS,
     TEMPORADA_MAX,
     TEMPORADA_MIN,
     TEMPORADAS_INCOMPLETAS,
+    comprobar_calendario,
     equipos_esperados,
+    id_partido,
+    validar_partidos,
+    validar_recuentos,
 )
 from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
 from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta
@@ -32,6 +46,15 @@ BRUTO = RAIZ / "datos" / "raw" / "transfermarkt-datasets"
 TABLAS = ("competitions", "games", "game_events")
 PAISES = {"Spain": "ES1", "England": "EN1", "Germany": "DE1", "Italy": "IT1", "France": "FR1"}
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "volcado_temporadas.csv"
+INTERMEDIO = RAIZ / "datos" / "intermedio" / FUENTE
+COLUMNAS_PARTIDOS_FUENTE = (
+    "id_fuente", "fecha", "local", "visitante", "goles_local", "goles_visitante", "arbitro",
+)
+COLUMNAS_GAMES = [
+    "game_id", "competition_id", "season", "date", "home_club_id", "away_club_id",
+    "home_club_goals", "away_club_goals", "referee",
+]
+COLUMNAS_EVENTS = ["game_id", "type", "club_id", "description"]
 CATEGORIAS = ("goles_penalti", "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas")
 _PLURAL = {
     "gol_penalti": "goles_penalti",
@@ -177,6 +200,120 @@ def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     return penaltis_por_fecha(games, events, competiciones[liga], temporada)
 
 
+def partidos_de(games: pd.DataFrame, competicion: str, temporada: int) -> pd.DataFrame:
+    """Partidos de una competición y temporada del volcado, sin pasar aún a claves.
+
+    `local` y `visitante` son el identificador del club en el volcado, como texto: es lo que
+    se casa con las claves, porque el nombre cambia y a veces falta.
+    """
+    suyos = games[(games["competition_id"] == competicion) & (games["season"].astype(int) == temporada)]
+    filas = []
+    for g in suyos.sort_values(["date", "game_id"]).itertuples(index=False):
+        if pd.isna(g.home_club_goals) or pd.isna(g.away_club_goals):
+            raise VolcadoInesperado(f"partido {g.game_id} sin marcador")
+        arbitro = g.referee.strip() if isinstance(g.referee, str) else ""
+        filas.append(
+            (
+                int(g.game_id),
+                pd.Timestamp(g.date).date(),
+                str(int(g.home_club_id)),
+                str(int(g.away_club_id)),
+                int(g.home_club_goals),
+                int(g.away_club_goals),
+                arbitro or None,
+            )
+        )
+    tabla = pd.DataFrame(filas, columns=list(COLUMNAS_PARTIDOS_FUENTE))
+    tabla["arbitro"] = tabla["arbitro"].astype(object).where(tabla["arbitro"].notna(), None)
+    return tabla
+
+
+def leer(
+    games: pd.DataFrame,
+    events: pd.DataFrame,
+    competicion: str,
+    liga: str,
+    temporada: int,
+    tabla: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Partidos y recuentos de una liga y temporada del volcado, en el esquema común.
+
+    Un partido con algún evento lleva expulsiones, amarillas y goles de penalti de los dos
+    equipos, también los ceros. Uno sin eventos lleva su fila de partido y ningún recuento.
+    El volcado no anota penaltis fallados, así que no da `penaltis_favor`: sus goles de
+    penalti solo sirven para cotejar. Tampoco dice si el expulsado estaba en el banquillo.
+    """
+    de_la_fuente = partidos_de(games, competicion, temporada)
+    suyos = events[events["game_id"].isin(de_la_fuente["id_fuente"])]
+    por_partido: dict[int, list[tuple[str, str | None]]] = {}
+    for e in suyos.itertuples(index=False):
+        categoria = clasificar(e.type, e.description)
+        if categoria is None and e.type == "Cards":
+            raise VolcadoInesperado(f"partido {e.game_id}: tarjeta sin clasificar")
+        club = None if pd.isna(e.club_id) else str(int(e.club_id))
+        por_partido.setdefault(int(e.game_id), []).append((club, categoria))
+    medidas = {
+        "expulsiones": ("roja", "segunda_amarilla"),
+        "amarillas": ("amarilla",),
+        "goles_penalti": ("gol_penalti",),
+    }
+    partidos, recuentos = [], []
+    vistos: dict[str, int] = {}
+    for f in de_la_fuente.itertuples(index=False):
+        local = clave_de(f.local, FUENTE, liga, tabla)
+        visitante = clave_de(f.visitante, FUENTE, liga, tabla)
+        identificador = id_partido(liga, temporada, local, visitante)
+        if identificador in vistos:
+            raise VolcadoInesperado(
+                f"{liga} {temporada}: emparejamiento repetido en los partidos {vistos[identificador]} y {f.id_fuente}"
+            )
+        vistos[identificador] = f.id_fuente
+        partidos.append(
+            (identificador, liga, temporada, f.fecha, local, visitante, f.goles_local, f.goles_visitante,
+             "jugado", f.arbitro, FUENTE)
+        )
+        eventos = por_partido.get(f.id_fuente)
+        if not eventos:
+            continue
+        contados = [(club, c) for club, c in eventos if c is not None]
+        if any(club not in (f.local, f.visitante) for club, _c in contados):
+            raise VolcadoInesperado(f"partido {f.id_fuente}: evento de un club que no lo juega")
+        for club, clave in ((f.local, local), (f.visitante, visitante)):
+            for medida, categorias in medidas.items():
+                valor = sum(1 for suyo, c in contados if suyo == club and c in categorias)
+                recuentos.append((identificador, clave, medida, valor, FUENTE))
+    tabla_partidos = pd.DataFrame(partidos, columns=list(COLUMNAS_PARTIDOS))
+    tabla_partidos["arbitro"] = tabla_partidos["arbitro"].astype(object).where(
+        tabla_partidos["arbitro"].notna(), None
+    )
+    tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
+    validar_partidos(tabla_partidos)
+    validar_recuentos(tabla_recuentos)
+    return tabla_partidos, tabla_recuentos
+
+
+def temporadas_de(games: pd.DataFrame, competicion: str) -> list[int]:
+    """Temporadas de una competición que trae el volcado, dentro del alcance del proyecto."""
+    suyas = games.loc[games["competition_id"] == competicion, "season"].astype(int)
+    return sorted(t for t in set(suyas) if TEMPORADA_MIN <= t <= TEMPORADA_MAX)
+
+
+def votos(games: pd.DataFrame, competicion: str, referencia: pd.DataFrame) -> pd.DataFrame:
+    """Votos de cada club del volcado por cada clave, sumando las temporadas de una liga.
+
+    `referencia` trae los partidos de esa liga ya con claves: `temporada`, `fecha` y lo que
+    pide `casar_por_resultados`.
+    """
+    partes = [
+        casar_por_resultados(partidos_de(games, competicion, t), referencia[referencia["temporada"] == t])
+        for t in temporadas_de(games, competicion)
+    ]
+    if not partes:
+        return pd.DataFrame(columns=["nombre", "clave", "votos", "partidos"])
+    suma = pd.concat(partes).groupby(["nombre", "clave"], as_index=False)[["votos", "partidos"]].sum()
+    return suma.sort_values(["nombre", "votos"], ascending=[True, False]).reset_index(drop=True)
+
+
 def filas_matriz(resumen: pd.DataFrame) -> pd.DataFrame:
     """Filas de `matriz.csv`. Un partido sin ningún evento cuenta como sin dato de eventos."""
     filas = []
@@ -253,11 +390,79 @@ def _resumen() -> int:
     return 0
 
 
+def _tablas_en_bruto() -> tuple[pd.DataFrame, pd.DataFrame, dict[str, str]]:
+    """Partidos y eventos de las cinco ligas, y la competición del volcado de cada una."""
+    competiciones = {v: k for k, v in ligas_del_volcado(pd.read_csv(verificada("competitions"))).items()}
+    games = pd.read_csv(verificada("games"), usecols=COLUMNAS_GAMES)
+    games = games[games["competition_id"].isin(competiciones.values())]
+    events = pd.read_csv(verificada("game_events"), usecols=COLUMNAS_EVENTS)
+    return games, events[events["game_id"].isin(games["game_id"])], competiciones
+
+
+def _nombres() -> int:
+    """Propone filas de equivalencia para los clubes del volcado que aún no la tienen.
+
+    Imprime identificadores de club y claves, sin ninguna medida.
+    """
+    tabla = cargar_equivalencias()
+    games, _events, competiciones = _tablas_en_bruto()
+    referencia = pd.read_parquet(RAIZ / "datos" / "intermedio" / "football_data" / "partidos.parquet")
+    referencia["fecha"] = pd.to_datetime(referencia["fecha"]).dt.date
+    for liga, competicion in sorted(competiciones.items()):
+        de_la_liga = votos(games, competicion, referencia[referencia["liga"] == liga])
+        sin_clave = set(pendientes(de_la_liga["nombre"], FUENTE, liga, tabla))
+        seguras, dudosas = propuestas(de_la_liga[de_la_liga["nombre"].isin(sin_clave)])
+        for f in seguras.itertuples(index=False):
+            print(f"{f.clave},{liga},{FUENTE},{f.nombre}")
+        for f in dudosas.itertuples(index=False):
+            print(f"POR DECIDIR {liga}: {f.nombre} -> {f.clave} ({f.votos} votos)", file=sys.stderr)
+        resumen = f"{liga}: {len(seguras)} propuestas, {dudosas['nombre'].nunique()} clubes por decidir"
+        print(resumen, file=sys.stderr)
+    return 0
+
+
+def _ingerir() -> int:
+    """Lleva las cinco ligas del volcado al esquema común, las escribe y comprueba el calendario."""
+    tabla = cargar_equivalencias()
+    games, events, competiciones = _tablas_en_bruto()
+    partidos, recuentos = [], []
+    for liga, competicion in sorted(competiciones.items()):
+        for temporada in temporadas_de(games, competicion):
+            p, r = leer(games, events, competicion, liga, temporada, tabla)
+            partidos.append(p)
+            recuentos.append(r)
+    todos_partidos = pd.concat(partidos, ignore_index=True)
+    todos_recuentos = pd.concat(recuentos, ignore_index=True)
+    validar_partidos(todos_partidos)
+    validar_recuentos(todos_recuentos)
+    INTERMEDIO.mkdir(parents=True, exist_ok=True)
+    todos_partidos.to_parquet(INTERMEDIO / "partidos.parquet", index=False)
+    todos_recuentos.to_parquet(INTERMEDIO / "recuentos.parquet", index=False)
+    calendario = comprobar_calendario(todos_partidos)
+    print(calendario.to_string(index=False))
+    raros = [
+        (f.liga, f.temporada)
+        for f in calendario.itertuples()
+        if not f.completo and (f.liga, f.temporada) not in TEMPORADAS_INCOMPLETAS
+    ]
+    print(f"{len(todos_partidos)} partidos y {len(todos_recuentos)} recuentos en {INTERMEDIO.name}/")
+    if raros:
+        print(f"Calendarios que no cuadran: {raros}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Volcado abierto de Transfermarkt")
-    analizador.add_argument("orden", choices=("descargar", "esquema", "resumen"))
-    orden = analizador.parse_args(argv).orden
-    return {"descargar": _descargar, "esquema": _esquema, "resumen": _resumen}[orden]()
+    ordenes = {
+        "descargar": _descargar,
+        "esquema": _esquema,
+        "resumen": _resumen,
+        "nombres": _nombres,
+        "ingerir": _ingerir,
+    }
+    analizador.add_argument("orden", choices=tuple(ordenes))
+    return ordenes[analizador.parse_args(argv).orden]()
 
 
 if __name__ == "__main__":

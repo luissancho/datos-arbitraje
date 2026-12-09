@@ -28,6 +28,9 @@ MEDIDAS: tuple[str, ...] = (
     "tiros_puerta",
 )
 
+# No son medidas del protocolo: solo sirven para cotejar dos fuentes partido a partido.
+MEDIDAS_DE_COTEJO: tuple[str, ...] = ("goles_penalti",)
+
 ESTADOS: tuple[str, ...] = ("jugado", "suspendido", "despachos")
 
 # Una temporada es el año en que empieza: 2005 es la 2005/06.
@@ -111,7 +114,7 @@ def validar_partidos(df: pd.DataFrame) -> None:
 def validar_recuentos(df: pd.DataFrame) -> None:
     """Lanza EsquemaInvalido si la tabla de recuentos no cumple el esquema."""
     _exigir_columnas(df, COLUMNAS_RECUENTOS)
-    medidas = set(df["medida"]) - set(MEDIDAS)
+    medidas = set(df["medida"]) - set(MEDIDAS) - set(MEDIDAS_DE_COTEJO)
     if medidas:
         raise EsquemaInvalido(f"medidas desconocidas: {sorted(medidas)}")
     if df["valor"].isna().any():

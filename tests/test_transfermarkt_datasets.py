@@ -151,3 +151,143 @@ def test_penaltis_marcados_por_fecha_y_lado():
     r = penaltis_por_fecha(games, events, "GB1", 2020)
     assert list(r.columns) == ["fecha", "partidos", "goles_penalti_local", "goles_penalti_visitante"]
     assert r.values.tolist() == [["2021-01-01", 2, 1, 1], ["2021-01-02", 1, 0, 1]]
+
+
+# --- Adaptador al esquema común (tarea 9c) ---
+
+from datetime import date
+
+from arbitraje.equipos import EquipoDesconocido
+from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS
+from arbitraje.fuentes.transfermarkt_datasets import leer, partidos_de, votos
+
+COLUMNAS_GAMES = [
+    "game_id", "competition_id", "season", "date", "home_club_id", "away_club_id",
+    "home_club_goals", "away_club_goals", "referee",
+]
+COLUMNAS_EVENTS = ["game_id", "type", "club_id", "description"]
+TABLA = pd.DataFrame(
+    [("ES-alfa", "ES1", "transfermarkt_datasets", "10"), ("ES-beta", "ES1", "transfermarkt_datasets", "20"),
+     ("ES-gama", "ES1", "transfermarkt_datasets", "30")],
+    columns=["clave", "liga", "fuente", "nombre"],
+)
+
+
+def _liga():
+    games = pd.DataFrame(
+        [
+            (1, "ES1", 2020, "2020-09-12", 10, 20, 2, 1, "Árbitro Uno"),
+            (2, "ES1", 2020, "2020-09-19", 20, 30, 0, 0, " "),
+            (3, "ES1", 2019, "2019-09-12", 10, 20, 1, 1, "Otro"),
+            (4, "CDR", 2020, "2020-12-01", 10, 30, 3, 0, "Otro"),
+        ],
+        columns=COLUMNAS_GAMES,
+    )
+    events = pd.DataFrame(
+        [
+            (1, "Goals", 10, ", Penalty, 1. Tournament Goal"),
+            (1, "Goals", 10, ", Header, 2. Tournament Goal"),
+            (1, "Cards", 20, "1. Yellow card , Foul"),
+            (1, "Cards", 20, "1. Second yellow , Foul"),
+            (1, "Cards", 20, "1. Red card , Serious foul"),
+            (1, "Cards", 10, "2. Yellow card , Foul"),
+            (1, "Substitutions", 10, ", Tactical"),
+            (3, "Cards", 10, "1. Red card , Foul"),
+            (4, "Goals", 10, ", Penalty, 1. Tournament Goal"),
+        ],
+        columns=COLUMNAS_EVENTS,
+    )
+    return games, events
+
+
+def _valor(recuentos, equipo, medida, partido="ES1-2020-ES-alfa-ES-beta"):
+    fila = recuentos[
+        (recuentos["id_partido"] == partido) & (recuentos["equipo"] == equipo) & (recuentos["medida"] == medida)
+    ]
+    assert len(fila) == 1
+    return int(fila["valor"].iloc[0])
+
+
+def test_partidos_de_usa_el_identificador_del_club_como_nombre():
+    games, _ = _liga()
+    p = partidos_de(games, "ES1", 2020)
+    assert list(p.columns) == [
+        "id_fuente", "fecha", "local", "visitante", "goles_local", "goles_visitante", "arbitro"]
+    assert p.values.tolist() == [
+        [1, date(2020, 9, 12), "10", "20", 2, 1, "Árbitro Uno"],
+        [2, date(2020, 9, 19), "20", "30", 0, 0, None],
+    ]
+
+
+def test_leer_da_el_esquema_comun_solo_de_esa_liga_y_temporada():
+    partidos, recuentos = leer(*_liga(), "ES1", "ES1", 2020, TABLA)
+    assert list(partidos.columns) == list(COLUMNAS_PARTIDOS)
+    assert list(recuentos.columns) == list(COLUMNAS_RECUENTOS)
+    assert partidos["id_partido"].tolist() == ["ES1-2020-ES-alfa-ES-beta", "ES1-2020-ES-beta-ES-gama"]
+    assert set(partidos["estado"]) == {"jugado"} and set(partidos["fuente"]) == {"transfermarkt_datasets"}
+    assert partidos["arbitro"].tolist() == ["Árbitro Uno", None]
+    assert partidos["fecha"].tolist() == [date(2020, 9, 12), date(2020, 9, 19)]
+
+
+def test_un_partido_con_eventos_lleva_las_tres_medidas_de_los_dos_equipos_con_sus_ceros():
+    _, recuentos = leer(*_liga(), "ES1", "ES1", 2020, TABLA)
+    assert _valor(recuentos, "ES-alfa", "goles_penalti") == 1
+    assert _valor(recuentos, "ES-beta", "goles_penalti") == 0
+    assert _valor(recuentos, "ES-alfa", "expulsiones") == 0
+    assert _valor(recuentos, "ES-beta", "expulsiones") == 2  # una roja directa y una doble amarilla
+    assert _valor(recuentos, "ES-alfa", "amarillas") == 1
+    assert _valor(recuentos, "ES-beta", "amarillas") == 1
+    assert set(recuentos["medida"]) == {"goles_penalti", "expulsiones", "amarillas"}
+
+
+def test_un_partido_sin_eventos_no_lleva_recuentos():
+    _, recuentos = leer(*_liga(), "ES1", "ES1", 2020, TABLA)
+    assert "ES1-2020-ES-beta-ES-gama" not in set(recuentos["id_partido"])
+
+
+def test_un_evento_de_un_club_que_no_juega_el_partido_detiene_la_lectura():
+    games, events = _liga()
+    events.loc[len(events)] = (1, "Cards", 30, "3. Yellow card , Foul")
+    with pytest.raises(VolcadoInesperado, match="partido 1"):
+        leer(games, events, "ES1", "ES1", 2020, TABLA)
+
+
+def test_una_tarjeta_sin_clasificar_detiene_la_lectura():
+    games, events = _liga()
+    events.loc[len(events)] = (1, "Cards", 10, "Algo nuevo")
+    with pytest.raises(VolcadoInesperado, match="sin clasificar"):
+        leer(games, events, "ES1", "ES1", 2020, TABLA)
+
+
+def test_un_club_sin_equivalencia_detiene_la_lectura():
+    with pytest.raises(EquipoDesconocido):
+        leer(*_liga(), "ES1", "ES1", 2020, TABLA[TABLA["nombre"] != "30"])
+
+
+def test_un_emparejamiento_repetido_detiene_la_lectura_y_dice_cuales():
+    games, events = _liga()
+    games.loc[len(games)] = (9, "ES1", 2020, "2021-06-01", 10, 20, 0, 0, "Otro")
+    with pytest.raises(VolcadoInesperado, match="1 y 9"):
+        leer(games, events, "ES1", "ES1", 2020, TABLA)
+
+
+def test_un_partido_sin_marcador_detiene_la_lectura():
+    games, events = _liga()
+    games.loc[games["game_id"] == 2, "home_club_goals"] = None
+    with pytest.raises(VolcadoInesperado, match="sin marcador"):
+        leer(games, events, "ES1", "ES1", 2020, TABLA)
+
+
+def test_votos_casa_los_clubes_por_resultados_sumando_temporadas():
+    games, _ = _liga()
+    referencia = pd.DataFrame(
+        [
+            ("ES1", 2020, date(2020, 9, 13), "ES-alfa", "ES-beta", 2, 1),
+            ("ES1", 2020, date(2020, 9, 19), "ES-beta", "ES-gama", 0, 0),
+            ("ES1", 2019, date(2019, 9, 12), "ES-alfa", "ES-beta", 1, 1),
+        ],
+        columns=["liga", "temporada", "fecha", "local", "visitante", "goles_local", "goles_visitante"],
+    )
+    v = votos(games, "ES1", referencia)
+    assert v.values.tolist() == [
+        ["10", "ES-alfa", 2, 2], ["20", "ES-beta", 3, 3], ["30", "ES-gama", 1, 1]]
