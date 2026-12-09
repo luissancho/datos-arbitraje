@@ -244,3 +244,213 @@ FR-strasbourg,FR1,football_data,Strasbourg
 FR-toulouse,FR1,football_data,Toulouse
 FR-troyes,FR1,football_data,Troyes
 FR-valenciennes,FR1,football_data,Valenciennes
+ES-almeria,ES1,sportmonks,Almería
+ES-ath-bilbao,ES1,sportmonks,Athletic Club
+ES-ath-madrid,ES1,sportmonks,Atlético de Madrid
+ES-celta,ES1,sportmonks,Celta de Vigo
+ES-cadiz,ES1,sportmonks,Cádiz
+ES-cordoba,ES1,sportmonks,Córdoba
+ES-la-coruna,ES1,sportmonks,Deportivo A Coruña
+ES-alaves,ES1,sportmonks,Deportivo Alavés
+ES-elche,ES1,sportmonks,Elche
+ES-espanol,ES1,sportmonks,Espanyol
+ES-barcelona,ES1,sportmonks,FC Barcelona
+ES-getafe,ES1,sportmonks,Getafe
+ES-gimnastic,ES1,sportmonks,Gimnàstic Tarragona
+ES-girona,ES1,sportmonks,Girona
+ES-granada,ES1,sportmonks,Granada
+ES-huesca,ES1,sportmonks,Huesca
+ES-hercules,ES1,sportmonks,Hércules
+ES-las-palmas,ES1,sportmonks,Las Palmas
+ES-leganes,ES1,sportmonks,Leganés
+ES-levante,ES1,sportmonks,Levante
+ES-mallorca,ES1,sportmonks,Mallorca
+ES-malaga,ES1,sportmonks,Málaga
+ES-numancia,ES1,sportmonks,Numancia
+ES-osasuna,ES1,sportmonks,Osasuna
+ES-santander,ES1,sportmonks,Racing Santander
+ES-vallecano,ES1,sportmonks,Rayo Vallecano
+ES-betis,ES1,sportmonks,Real Betis
+ES-real-madrid,ES1,sportmonks,Real Madrid
+ES-murcia,ES1,sportmonks,Real Murcia
+ES-oviedo,ES1,sportmonks,Real Oviedo
+ES-sociedad,ES1,sportmonks,Real Sociedad
+ES-valladolid,ES1,sportmonks,Real Valladolid
+ES-zaragoza,ES1,sportmonks,Real Zaragoza
+ES-recreativo,ES1,sportmonks,Recreativo Huelva
+ES-eibar,ES1,sportmonks,SD Eibar
+ES-sevilla,ES1,sportmonks,Sevilla
+ES-sp-gijon,ES1,sportmonks,Sporting Gijón
+ES-tenerife,ES1,sportmonks,Tenerife
+ES-valencia,ES1,sportmonks,Valencia
+ES-villarreal,ES1,sportmonks,Villarreal
+ES-xerez,ES1,sportmonks,Xerez
+EN-bournemouth,EN1,sportmonks,AFC Bournemouth
+EN-arsenal,EN1,sportmonks,Arsenal
+EN-aston-villa,EN1,sportmonks,Aston Villa
+EN-birmingham,EN1,sportmonks,Birmingham City
+EN-blackburn,EN1,sportmonks,Blackburn Rovers
+EN-blackpool,EN1,sportmonks,Blackpool
+EN-bolton,EN1,sportmonks,Bolton Wanderers
+EN-bradford,EN1,sportmonks,Bradford City
+EN-brentford,EN1,sportmonks,Brentford
+EN-brighton,EN1,sportmonks,Brighton & Hove Albion
+EN-burnley,EN1,sportmonks,Burnley
+EN-cardiff,EN1,sportmonks,Cardiff City
+EN-charlton,EN1,sportmonks,Charlton Athletic
+EN-chelsea,EN1,sportmonks,Chelsea
+EN-coventry,EN1,sportmonks,Coventry City
+EN-crystal-palace,EN1,sportmonks,Crystal Palace
+EN-derby,EN1,sportmonks,Derby County
+EN-everton,EN1,sportmonks,Everton
+EN-fulham,EN1,sportmonks,Fulham
+EN-huddersfield,EN1,sportmonks,Huddersfield Town
+EN-hull,EN1,sportmonks,Hull City
+EN-ipswich,EN1,sportmonks,Ipswich Town
+EN-leeds,EN1,sportmonks,Leeds United
+EN-leicester,EN1,sportmonks,Leicester City
+EN-liverpool,EN1,sportmonks,Liverpool
+EN-luton,EN1,sportmonks,Luton Town
+EN-man-city,EN1,sportmonks,Manchester City
+EN-man-united,EN1,sportmonks,Manchester United
+EN-middlesbrough,EN1,sportmonks,Middlesbrough
+EN-newcastle,EN1,sportmonks,Newcastle United
+EN-norwich,EN1,sportmonks,Norwich City
+EN-nottm-forest,EN1,sportmonks,Nottingham Forest
+EN-portsmouth,EN1,sportmonks,Portsmouth
+EN-qpr,EN1,sportmonks,Queens Park Rangers
+EN-reading,EN1,sportmonks,Reading
+EN-sheffield-united,EN1,sportmonks,Sheffield United
+EN-southampton,EN1,sportmonks,Southampton
+EN-stoke,EN1,sportmonks,Stoke City
+EN-sunderland,EN1,sportmonks,Sunderland
+EN-swansea,EN1,sportmonks,Swansea City
+EN-tottenham,EN1,sportmonks,Tottenham Hotspur
+EN-watford,EN1,sportmonks,Watford
+EN-west-brom,EN1,sportmonks,West Bromwich Albion
+EN-west-ham,EN1,sportmonks,West Ham United
+EN-wigan,EN1,sportmonks,Wigan Athletic
+EN-wolves,EN1,sportmonks,Wolverhampton Wanderers
+DE-aachen,DE1,sportmonks,Alemannia Aachen
+DE-leverkusen,DE1,sportmonks,Bayer 04 Leverkusen
+DE-dortmund,DE1,sportmonks,Borussia Dortmund
+DE-mgladbach,DE1,sportmonks,Borussia Mönchengladbach
+DE-bielefeld,DE1,sportmonks,DSC Arminia Bielefeld
+DE-darmstadt,DE1,sportmonks,Darmstadt 98
+DE-braunschweig,DE1,sportmonks,Eintracht Braunschweig
+DE-ein-frankfurt,DE1,sportmonks,Eintracht Frankfurt
+DE-cottbus,DE1,sportmonks,Energie Cottbus
+DE-augsburg,DE1,sportmonks,FC Augsburg
+DE-bayern-munich,DE1,sportmonks,FC Bayern München
+DE-heidenheim,DE1,sportmonks,FC Heidenheim
+DE-fc-koln,DE1,sportmonks,FC Köln
+DE-union-berlin,DE1,sportmonks,FC Union Berlin
+DE-mainz,DE1,sportmonks,FSV Mainz 05
+DE-fortuna-dusseldorf,DE1,sportmonks,Fortuna Düsseldorf
+DE-hamburg,DE1,sportmonks,Hamburger SV
+DE-hannover,DE1,sportmonks,Hannover 96
+DE-hansa-rostock,DE1,sportmonks,Hansa Rostock
+DE-hertha,DE1,sportmonks,Hertha BSC
+DE-holstein-kiel,DE1,sportmonks,Holstein Kiel
+DE-ingolstadt,DE1,sportmonks,Ingolstadt
+DE-kaiserslautern,DE1,sportmonks,Kaiserslautern
+DE-karlsruhe,DE1,sportmonks,Karlsruher SC
+DE-duisburg,DE1,sportmonks,MSV Duisburg
+DE-nurnberg,DE1,sportmonks,Nürnberg
+DE-paderborn,DE1,sportmonks,Paderborn
+DE-rb-leipzig,DE1,sportmonks,RB Leipzig
+DE-freiburg,DE1,sportmonks,SC Freiburg
+DE-schalke-04,DE1,sportmonks,Schalke 04
+DE-greuther-furth,DE1,sportmonks,SpVgg Greuther Fürth
+DE-st-pauli,DE1,sportmonks,St. Pauli
+DE-hoffenheim,DE1,sportmonks,TSG Hoffenheim
+DE-stuttgart,DE1,sportmonks,VfB Stuttgart
+DE-bochum,DE1,sportmonks,VfL Bochum 1848
+DE-wolfsburg,DE1,sportmonks,VfL Wolfsburg
+DE-werder-bremen,DE1,sportmonks,Werder Bremen
+IT-carpi,IT1,sportmonks,AC Carpi
+IT-milan,IT1,sportmonks,AC Milan
+IT-siena,IT1,sportmonks,ACN Siena 1904
+IT-messina,IT1,sportmonks,ACR Messina
+IT-ascoli,IT1,sportmonks,Ascoli
+IT-atalanta,IT1,sportmonks,Atalanta
+IT-bari,IT1,sportmonks,Bari 1908
+IT-benevento,IT1,sportmonks,Benevento
+IT-bologna,IT1,sportmonks,Bologna
+IT-brescia,IT1,sportmonks,Brescia
+IT-cagliari,IT1,sportmonks,Cagliari
+IT-catania,IT1,sportmonks,Catania
+IT-cesena,IT1,sportmonks,Cesena
+IT-chievo,IT1,sportmonks,ChievoVerona
+IT-como,IT1,sportmonks,Como
+IT-cremonese,IT1,sportmonks,Cremonese
+IT-crotone,IT1,sportmonks,Crotone
+IT-empoli,IT1,sportmonks,Empoli
+IT-fiorentina,IT1,sportmonks,Fiorentina
+IT-frosinone,IT1,sportmonks,Frosinone
+IT-genoa,IT1,sportmonks,Genoa
+IT-verona,IT1,sportmonks,Hellas Verona
+IT-inter,IT1,sportmonks,Inter
+IT-juventus,IT1,sportmonks,Juventus
+IT-lazio,IT1,sportmonks,Lazio
+IT-lecce,IT1,sportmonks,Lecce
+IT-livorno,IT1,sportmonks,Livorno
+IT-monza,IT1,sportmonks,Monza
+IT-napoli,IT1,sportmonks,Napoli
+IT-novara,IT1,sportmonks,Novara
+IT-palermo,IT1,sportmonks,Palermo
+IT-parma,IT1,sportmonks,Parma
+IT-pescara,IT1,sportmonks,Pescara
+IT-pisa,IT1,sportmonks,Pisa
+IT-reggina,IT1,sportmonks,Reggina
+IT-roma,IT1,sportmonks,Roma
+IT-spal,IT1,sportmonks,SPAL
+IT-salernitana,IT1,sportmonks,Salernitana
+IT-sampdoria,IT1,sportmonks,Sampdoria
+IT-sassuolo,IT1,sportmonks,Sassuolo
+IT-spezia,IT1,sportmonks,Spezia
+IT-torino,IT1,sportmonks,Torino
+IT-treviso,IT1,sportmonks,Treviso
+IT-udinese,IT1,sportmonks,Udinese
+IT-venezia,IT1,sportmonks,Venezia
+FR-ajaccio,FR1,sportmonks,Ajaccio
+FR-amiens,FR1,sportmonks,Amiens SC
+FR-angers,FR1,sportmonks,Angers SCO
+FR-arles,FR1,sportmonks,Arles
+FR-auxerre,FR1,sportmonks,Auxerre
+FR-bastia,FR1,sportmonks,Bastia
+FR-bordeaux,FR1,sportmonks,Bordeaux
+FR-boulogne,FR1,sportmonks,Boulogne
+FR-brest,FR1,sportmonks,Brest
+FR-caen,FR1,sportmonks,Caen
+FR-clermont,FR1,sportmonks,Clermont
+FR-dijon,FR1,sportmonks,Dijon
+FR-evian-thonon-gaillard,FR1,sportmonks,Evian TG
+FR-ajaccio-gfco,FR1,sportmonks,Gazélec Ajaccio
+FR-grenoble,FR1,sportmonks,Grenoble Foot 38
+FR-guingamp,FR1,sportmonks,Guingamp
+FR-lille,FR1,sportmonks,LOSC Lille
+FR-le-havre,FR1,sportmonks,Le Havre
+FR-le-mans,FR1,sportmonks,Le Mans
+FR-lens,FR1,sportmonks,Lens
+FR-lorient,FR1,sportmonks,Lorient
+FR-metz,FR1,sportmonks,Metz
+FR-monaco,FR1,sportmonks,Monaco
+FR-montpellier,FR1,sportmonks,Montpellier
+FR-nancy,FR1,sportmonks,Nancy
+FR-nantes,FR1,sportmonks,Nantes
+FR-nice,FR1,sportmonks,Nice
+FR-nimes,FR1,sportmonks,Nîmes
+FR-lyon,FR1,sportmonks,Olympique Lyonnais
+FR-marseille,FR1,sportmonks,Olympique Marseille
+FR-paris-fc,FR1,sportmonks,Paris
+FR-paris-sg,FR1,sportmonks,Paris Saint Germain
+FR-reims,FR1,sportmonks,Reims
+FR-rennes,FR1,sportmonks,Rennes
+FR-st-etienne,FR1,sportmonks,Saint-Étienne
+FR-sedan,FR1,sportmonks,Sedan
+FR-sochaux,FR1,sportmonks,Sochaux
+FR-strasbourg,FR1,sportmonks,Strasbourg
+FR-toulouse,FR1,sportmonks,Toulouse
+FR-troyes,FR1,sportmonks,Troyes
+FR-valenciennes,FR1,sportmonks,Valenciennes
