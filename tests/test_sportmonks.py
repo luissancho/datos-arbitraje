@@ -299,6 +299,14 @@ def test_las_competiciones_europeas_se_piden_con_sus_fases(tmp_path, monkeypatch
         f"{base}/seasons/700?include=stages",
     ]
     assert (tmp_path / "datos/raw/sportmonks/fases_UCL_2005.json").is_file()
+    assert modulo.main(["estadisticas", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert modulo.main(["tipos", "--liga", "UCL", "--maximo", "1"]) == 0
+    assert pedidos[3:] == [
+        f"{base}/seasons/700?include=fixtures.statistics",
+        f"{base}/seasons/700?include=fixtures.statistics.type",
+    ]
+    assert (tmp_path / "datos/raw/sportmonks/estadisticas_UCL_2005.json").is_file()
+    assert (tmp_path / "datos/raw/sportmonks/tipos_UCL_2005.json").is_file()
     assert "clave-de-prueba" not in capsys.readouterr().out
 
 

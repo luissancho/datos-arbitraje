@@ -73,6 +73,10 @@ COMPETICIONES_UEFA = {"UCL": 2, "UEL": 5, "UECL": 2286}
 NOMBRES_UEFA = {"UCL": "Champions League", "UEL": "Europa League", "UECL": "Conference League"}
 INCLUDES = "fixtures.events;fixtures.referees"
 INCLUDES_FASES = "stages"
+# Estadísticas por equipo y partido (faltas, tiros...). `tipos` trae además el nombre de cada
+# tipo de estadística; pesa más y basta pedirlo para una temporada.
+INCLUDES_ESTADISTICAS = "fixtures.statistics"
+INCLUDES_TIPOS = "fixtures.statistics.type"
 
 # Ámbito del control europeo: desde la fase de grupos o de liga hasta la final. Se decide por el
 # nombre de la fase, porque el tipo que da Sportmonks no es fiable: marca como eliminatoria o como
@@ -563,6 +567,14 @@ def _ruta_fases(liga: str, temporada: int) -> Path:
     return BRUTO / f"fases_{liga}_{temporada}.json"
 
 
+def _ruta_estadisticas(liga: str, temporada: int) -> Path:
+    return BRUTO / f"estadisticas_{liga}_{temporada}.json"
+
+
+def _ruta_tipos(liga: str, temporada: int) -> Path:
+    return BRUTO / f"tipos_{liga}_{temporada}.json"
+
+
 def _relativa(ruta: Path) -> str:
     return ruta.relative_to(RAIZ).as_posix()
 
@@ -603,6 +615,8 @@ def _descargar_temporadas(
         "temporadas": (INCLUDES, _ruta_temporada),
         "equipos": (INCLUDES_EQUIPOS, _ruta_equipos),
         "fases": (INCLUDES_FASES, _ruta_fases),
+        "estadisticas": (INCLUDES_ESTADISTICAS, _ruta_estadisticas),
+        "tipos": (INCLUDES_TIPOS, _ruta_tipos),
     }[que]
     nuevos = 0
     for temporada, identificador in temporadas_de(_leer_json(_ruta_liga(liga)), liga):
@@ -829,7 +843,11 @@ def _enlace() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Sportmonks")
-    analizador.add_argument("orden", choices=("ligas", "temporadas", "equipos", "fases", "sueltos", "resumen", "enlace", "nombres", "ingerir"))
+    ordenes = (
+        "ligas", "temporadas", "equipos", "fases", "estadisticas", "tipos", "sueltos", "resumen",
+        "enlace", "nombres", "ingerir",
+    )  # fmt: skip
+    analizador.add_argument("orden", choices=ordenes)
     analizador.add_argument("--liga", choices=(*LIGAS_API, *COMPETICIONES_UEFA))
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
@@ -843,7 +861,7 @@ def main(argv: list[str] | None = None) -> int:
         return _nombres()
     if o.orden == "ingerir":
         return _ingerir()
-    if o.orden in ("temporadas", "equipos", "fases", "sueltos") and not o.liga:
+    if o.orden in ("temporadas", "equipos", "fases", "estadisticas", "tipos", "sueltos") and not o.liga:
         analizador.error(f"la orden {o.orden} exige --liga")
     secreto = clave()
     cabeceras = {"Authorization": secreto}
