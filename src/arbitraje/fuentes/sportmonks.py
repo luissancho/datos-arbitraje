@@ -1,0 +1,266 @@
+"""Sportmonks: partidos, árbitros (de campo y de VAR) y eventos por temporada.
+
+API con clave y licencia: el bruto no se redistribuye. La clave vive en la
+variable `SPORTMONKS_KEY` o en el `.env` de la raíz, fuera de git; viaja solo
+en la cabecera `Authorization` de cada petición, nunca en la dirección, y no se
+imprime ni se anota.
+
+Este módulo solo produce agregados por liga y temporada. Llevar los partidos
+al esquema común es trabajo de la tarea 9.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections import Counter
+from collections.abc import Mapping
+from pathlib import Path
+
+import pandas as pd
+
+from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
+from arbitraje.esquema import LIGAS, TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
+from arbitraje.manifiesto import RAIZ, HuellaDistinta, NoRegistrado, ruta_verificada
+from arbitraje.viabilidad import CABECERA_MATRIZ, es_apta, filas_de_eventos
+
+FUENTE = "sportmonks"
+LICENCIA = "licencia de Sportmonks; el bruto no se redistribuye"
+VARIABLE = "SPORTMONKS_KEY"
+FICHERO_ENV = RAIZ / ".env"
+BASE = "https://api.sportmonks.com/v3/football"
+BRUTO = RAIZ / "datos" / "raw" / "sportmonks"
+TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
+
+LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
+PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
+INCLUDES = "fixtures.events;fixtures.referees"
+
+# Identificadores de la documentación de Sportmonks.
+ESTADO_TERMINADO = 5
+ARBITRO_PRINCIPAL, ARBITRO_VAR = 6, 10
+EVENTOS = {
+    16: "goles_penalti",
+    17: "penaltis_fallados",
+    20: "rojas",
+    21: "segundas_amarillas",
+    19: "amarillas",
+    10: "eventos_var",
+    1697: "eventos_var",
+}
+COLUMNAS = (
+    "partidos", "otros_estados", "con_arbitro", "con_var", "con_eventos", "goles_penalti",
+    "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas", "eventos_var",
+)  # fmt: skip
+
+
+class ClaveAusente(Exception):
+    """No hay clave de la API en el entorno ni en .env."""
+
+
+class RespuestaConErrores(Exception):
+    """La API respondió con un error en lugar de datos."""
+
+
+class LigaInesperada(Exception):
+    """El identificador de liga no corresponde al país esperado."""
+
+
+def clave(entorno: Mapping[str, str] | None = None, fichero_env: Path | None = None) -> str:
+    """Clave de la API. Sin argumentos, lee el entorno del proceso y el .env de la raíz."""
+    if entorno is None:
+        entorno = os.environ
+        fichero_env = FICHERO_ENV if fichero_env is None else fichero_env
+    valor = entorno.get(VARIABLE)
+    if not valor and fichero_env is not None and fichero_env.is_file():
+        for linea in fichero_env.read_text(encoding="utf-8").splitlines():
+            nombre, separador, resto = linea.partition("=")
+            if separador and nombre.strip() == VARIABLE:
+                valor = resto.strip().strip("\"'")
+    if not valor or not valor.strip():
+        raise ClaveAusente(f"define {VARIABLE} en el entorno o en .env")
+    return valor.strip()
+
+
+def validar_respuesta(cuerpo: bytes) -> None:
+    """Lanza si la respuesta no es JSON con el campo `data`."""
+    try:
+        datos = json.loads(cuerpo)
+    except ValueError as error:
+        raise RespuestaConErrores("la respuesta no es JSON") from error
+    if not isinstance(datos, dict) or "data" not in datos:
+        raise RespuestaConErrores(str(datos)[:200])
+
+
+def temporadas_de(liga_json: dict, liga: str) -> list[tuple[int, int]]:
+    """Año de inicio e identificador de cada temporada de una liga, por orden."""
+    datos = liga_json["data"]
+    if datos["country"]["name"] != PAISES_API[liga]:
+        raise LigaInesperada(f"{liga}: la API devuelve {datos['country']['name']}")
+    return sorted((int(str(t["name"])[:4]), int(t["id"])) for t in datos["seasons"])
+
+
+def resumen_temporada(temporada_json: dict) -> dict[str, int]:
+    """Partidos terminados de una temporada y cuántos traen árbitro, VAR y eventos."""
+    cuenta: Counter[str] = Counter()
+    for partido in temporada_json["data"].get("fixtures") or []:
+        if partido.get("state_id") != ESTADO_TERMINADO:
+            cuenta["otros_estados"] += 1
+            continue
+        papeles = {a.get("type_id") for a in partido.get("referees") or []}
+        eventos = partido.get("events") or []
+        cuenta["partidos"] += 1
+        cuenta["con_arbitro"] += ARBITRO_PRINCIPAL in papeles
+        cuenta["con_var"] += ARBITRO_VAR in papeles
+        cuenta["con_eventos"] += bool(eventos)
+        for evento in eventos:
+            categoria = EVENTOS.get(evento.get("type_id"))
+            if categoria:
+                cuenta[categoria] += 1
+    return {k: int(cuenta[k]) for k in COLUMNAS}
+
+
+def filas_matriz(resumen: pd.DataFrame) -> pd.DataFrame:
+    """Filas de `matriz.csv`: árbitro, árbitro de VAR y las medidas que salen de eventos."""
+    filas = []
+    for r in resumen.itertuples(index=False):
+        for medida, con_dato in (("arbitro", r.con_arbitro), ("arbitro_var", r.con_var)):
+            filas.append(
+                {
+                    "fuente": FUENTE,
+                    "medida": medida,
+                    "liga": r.liga,
+                    "temporada": r.temporada,
+                    "partidos_jugados": r.esperados,
+                    "partidos_con_dato": con_dato,
+                    "cobertura": round(con_dato / r.esperados, 4),
+                    "apta": es_apta(con_dato, r.esperados),
+                }
+            )
+    de_arbitros = pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(","))
+    return pd.concat([de_arbitros, filas_de_eventos(resumen, FUENTE)], ignore_index=True)
+
+
+def _ruta_liga(liga: str) -> Path:
+    return BRUTO / f"league_{liga}.json"
+
+
+def _ruta_temporada(liga: str, temporada: int) -> Path:
+    return BRUTO / f"season_{liga}_{temporada}.json"
+
+
+def _relativa(ruta: Path) -> str:
+    return ruta.relative_to(RAIZ).as_posix()
+
+
+def _leer_json(ruta: Path) -> dict:
+    return json.loads(ruta_verificada(_relativa(ruta)).read_text(encoding="utf-8"))
+
+
+def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str]) -> bool:
+    try:
+        ruta_verificada(_relativa(destino))
+        return False
+    except (NoRegistrado, HuellaDistinta):
+        descargar(
+            url,
+            destino,
+            fuente=FUENTE,
+            licencia=LICENCIA,
+            tipo="json",
+            cabeceras=cabeceras,
+            validar=validar_respuesta,
+        )
+        return True
+
+
+def _descargar_ligas(cabeceras: Mapping[str, str]) -> int:
+    return sum(
+        _bajar(f"{BASE}/leagues/{identificador}?include=seasons;country", _ruta_liga(liga), cabeceras)
+        for liga, identificador in LIGAS_API.items()
+    )
+
+
+def _descargar_temporadas(
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int
+) -> int:
+    """Una petición por temporada, con sus partidos, eventos y árbitros."""
+    nuevos = 0
+    for temporada, identificador in temporadas_de(_leer_json(_ruta_liga(liga)), liga):
+        if not max(desde, TEMPORADA_MIN) <= temporada <= min(hasta, TEMPORADA_MAX):
+            continue
+        if nuevos >= maximo:
+            break
+        direccion = f"{BASE}/seasons/{identificador}?include={INCLUDES}"
+        nuevos += _bajar(direccion, _ruta_temporada(liga, temporada), cabeceras)
+    return nuevos
+
+
+def resumen_desde_bruto() -> pd.DataFrame:
+    """Resumen por liga y temporada de los ficheros de temporada anotados en el manifiesto."""
+    filas = []
+    for liga in LIGAS:
+        for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
+            try:
+                datos = _leer_json(_ruta_temporada(liga, temporada))
+            except NoRegistrado:
+                continue
+            n = equipos_esperados(liga, temporada)
+            filas.append(
+                {
+                    "liga": liga,
+                    "temporada": temporada,
+                    "esperados": n * (n - 1),
+                    **resumen_temporada(datos),
+                }
+            )
+    return pd.DataFrame(filas, columns=["liga", "temporada", "esperados", *COLUMNAS])
+
+
+def matriz_desde_bruto() -> pd.DataFrame:
+    resumen = resumen_desde_bruto()
+    if resumen.empty:
+        return pd.DataFrame(columns=CABECERA_MATRIZ.split(","))
+    return filas_matriz(resumen)
+
+
+def _resumen() -> int:
+    resumen = resumen_desde_bruto()
+    resumen.to_csv(TEMPORADAS_CSV, index=False, lineterminator="\n")
+    print(f"{len(resumen)} filas en {TEMPORADAS_CSV.name}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    analizador = argparse.ArgumentParser(description="Sportmonks")
+    analizador.add_argument("orden", choices=("ligas", "temporadas", "resumen"))
+    analizador.add_argument("--liga", choices=tuple(LIGAS_API))
+    analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
+    analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
+    analizador.add_argument("--maximo", type=int, default=30, help="peticiones como mucho")
+    o = analizador.parse_args(argv)
+    if o.orden == "resumen":
+        return _resumen()
+    if o.orden == "temporadas" and not o.liga:
+        analizador.error("la orden temporadas exige --liga")
+    secreto = clave()
+    cabeceras = {"Authorization": secreto}
+    try:
+        if o.orden == "ligas":
+            nuevos = _descargar_ligas(cabeceras)
+        else:
+            nuevos = _descargar_temporadas(cabeceras, o.liga, o.desde, o.hasta, o.maximo)
+    except NoRegistrado as error:
+        print(f"Falta descargar antes: {error}", file=sys.stderr)
+        return 1
+    except (RespuestaConErrores, BarreraDetectada, ContenidoInesperado) as error:
+        print(f"La API no dio datos: {str(error).replace(secreto, '***')}", file=sys.stderr)
+        return 1
+    print(f"{nuevos} ficheros nuevos")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
