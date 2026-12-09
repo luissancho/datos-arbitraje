@@ -66,6 +66,29 @@ Football Events no declara licencia en su ficha. Luis decidió el 8 de diciembre
 | Dusseldorf | 1995/96 y 1996/97 | `DE-fortuna-dusseldorf` | Mismo club que "Fortuna Dusseldorf" (2012/13, 2018/19, 2019/20) |
 | Leipzig | 1993/94 | `DE-vfb-leipzig` | Club distinto de "RB Leipzig", que aparece desde 2016/17 |
 
+### Equivalencias de árbitros
+
+`datos/equivalencias/arbitros.csv` dice a qué clave corresponde cada nombre de árbitro de cada fuente. La construye `python -m arbitraje.arbitros escribir`.
+
+- **Los nombres de dos fuentes se casan por los partidos que dirigieron,** nunca por su parecido. Las fuentes se recorren en este orden: volcado de Transfermarkt, Sportmonks y football-data.co.uk. La primera da una clave a cada nombre suyo; las siguientes se casan con esas claves.
+- **Un nombre toma una clave** si esa clave reúne el 90 % de los partidos que comparte con las fuentes anteriores, con 10 o más. Con menos de 10 también, si el voto es unánime en los dos sentidos: todos sus partidos van a esa clave y, en los partidos de esa clave, la fuente no usa otro nombre sin casar. Lo decidió Luis el 9 de diciembre de 2026.
+- **Un nombre sin ningún partido en común** recibe clave propia.
+- **En la Premier League el árbitro entra desde 2009/10** (Desviación 3 del protocolo). Antes solo lo da football-data.co.uk, que escribe a un mismo árbitro de varias formas.
+- football-data.co.uk no entra en la tabla de La Liga, la Bundesliga ni la Ligue 1: no comparte con las otras fuentes ningún partido con árbitro.
+
+**Decididos a mano.** Veinte nombres no cumplían esas reglas. Luis los decidió el 9 de diciembre de 2026, viendo solo con qué árbitro de la otra fuente coincidía cada nombre y en cuántos partidos. Están en `datos/equivalencias/arbitros_a_mano.csv`, con su motivo:
+
+- **Un mismo árbitro con dos nombres en el volcado.** La otra fuente usa un solo nombre en los partidos de los dos. Se unen en una clave "Nacho Iglesias Villanueva" e "Iglesias Villanueva" (La Liga), "Samuel Allison" y "Sam Allison" (Premier League), y "Andrea Colombo" y "Andrea Airaghi Colombo" (Serie A). Con eso, los nombres de Sportmonks y de football-data.co.uk que se repartían entre los dos se casan solos.
+- **Las fuentes discrepan en pocos partidos.** El nombre se asigna al árbitro con el que coincide en la mayoría: "Fernando Teixeira Vitienes" de Sportmonks, "A. Giannoccaro" y "M. Mazzoleni" de football-data.co.uk, "Lorenzo Maggioni" de Sportmonks, y "Farai Hallam" y "F Hallam".
+- **Nombres de football-data.co.uk con uno a tres partidos,** todos del mismo árbitro: "K Kavanagh", "Mn Atkinson", "O Oliver", "St Bennett", "l Mason", "S Scott", "O Langford" y "A. Damato". Lo mismo "Robert Schroder", de Sportmonks.
+- **Clave propia:** "Robert Schörgenhofer", de Sportmonks, con un solo partido que el volcado da a otro árbitro.
+
+Limitaciones que hay que decir al publicar:
+
+- Fernando y José Antonio Teixeira Vitienes son dos árbitros. Sportmonks da a Fernando algunos partidos que el volcado da a José Antonio. Donde solo hay Sportmonks, antes de 2012/13, puede haber más partidos cambiados entre los dos.
+- Si una fuente escribe a un mismo árbitro de dos formas y ninguna otra cubre esos partidos, sus partidos quedan repartidos entre dos claves sin que se note.
+- Asignar "O Langford" al árbitro que dan las otras fuentes es fiarse de ellas en ese partido.
+
 ### Lo que esto cambia
 
 - **Las comprobaciones del 7 de diciembre** se hicieron desde el entorno de Claude sin haber leído antes ningún robots.txt. No se guardó ningún dato. Desde hoy no se pide nada a football-data.co.uk ni a worldfootball.net con las herramientas de Claude.

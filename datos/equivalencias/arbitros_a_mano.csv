@@ -1,0 +1,20 @@
+liga,fuente,nombre,clave,motivo
+ES1,transfermarkt_datasets,Iglesias Villanueva,ES-nacho-iglesias-villanueva,mismo árbitro con dos nombres en el volcado
+EN1,transfermarkt_datasets,Sam Allison,EN-samuel-allison,mismo árbitro con dos nombres en el volcado
+IT1,transfermarkt_datasets,Andrea Airaghi Colombo,IT-andrea-colombo,mismo árbitro con dos nombres en el volcado
+ES1,sportmonks,Fernando Teixeira Vitienes,ES-fernando-teixeira-vitienes,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+IT1,football_data,A. Giannoccaro,IT-antonio-giannoccaro,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+IT1,sportmonks,Lorenzo Maggioni,IT-lorenzo-maggioni,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+IT1,football_data,M. Mazzoleni,IT-mario-mazzoleni,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+EN1,sportmonks,Farai Hallam,EN-farai-hallam,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+EN1,football_data,F Hallam,EN-farai-hallam,las fuentes discrepan en pocos partidos: se asigna al mayoritario
+EN1,football_data,K Kavanagh,EN-chris-kavanagh,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,Mn Atkinson,EN-martin-atkinson,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,O Oliver,EN-michael-oliver,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,St Bennett,EN-steve-bennett,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,l Mason,EN-lee-mason,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,S Scott,EN-graham-scott,nombre con muy pocos partidos y todos de ese árbitro
+EN1,football_data,O Langford,EN-graham-scott,nombre con muy pocos partidos y todos de ese árbitro
+IT1,football_data,A. Damato,IT-antonio-damato,nombre con muy pocos partidos y todos de ese árbitro
+DE1,sportmonks,Robert Schroder,DE-robert-schroder,nombre con muy pocos partidos y todos de ese árbitro
+DE1,sportmonks,Robert Schörgenhofer,DE-robert-schorgenhofer,clave propia: parece otro árbitro y una de las fuentes se equivoca en ese partido

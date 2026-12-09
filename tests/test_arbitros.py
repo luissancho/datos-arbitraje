@@ -194,3 +194,103 @@ def test_un_escaso_por_decidir_dice_que_otros_nombres_usa_la_fuente_en_esos_part
     }
     _, dudas = proponer(tablas, "ES1", VACIA)
     assert _fila(dudas, "J. Garcia")["detalle"] == "ES-juan-garcia: 2; en esos partidos también: Garcia J"
+
+
+# --- Decisiones a mano ---
+
+import pytest
+
+from arbitraje.arbitros import DecisionInvalida
+
+
+def test_una_decision_une_dos_nombres_de_la_primera_fuente_en_una_clave():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 6) + _partidos("García", 6, 3))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA, [("ES1", "a", "García", "ES-juan-garcia")])
+    assert _fila(nuevas, "García")["clave"] == _fila(nuevas, "Juan García")["clave"] == "ES-juan-garcia"
+    assert _fila(nuevas, "García")["motivo"] == "a mano"
+    assert dudas.empty
+
+
+def test_una_decision_resuelve_un_nombre_repartido_y_no_queda_por_decidir():
+    tablas = {
+        "a": _tabla(_partidos("Uno", 0, 12) + _partidos("Dos", 12, 8)),
+        "b": _tabla(_partidos("X", 0, 20)),
+    }
+    nuevas, dudas = proponer(tablas, "ES1", VACIA, [("ES1", "b", "X", "ES-uno")])
+    fila = _fila(nuevas, "X")
+    assert (fila["clave"], fila["motivo"]) == ("ES-uno", "a mano")
+    assert dudas.empty
+
+
+def test_una_decision_puede_dar_clave_propia_a_un_nombre_que_votaba_por_otra():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3)), "b": _tabla(_partidos("Otro Señor", 0, 1))}
+    nuevas, dudas = proponer(tablas, "ES1", VACIA, [("ES1", "b", "Otro Señor", "ES-otro-senor")])
+    assert _fila(nuevas, "Otro Señor")["clave"] == "ES-otro-senor"
+    assert dudas.empty
+
+
+def test_una_decision_de_otra_liga_no_cuenta():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3))}
+    nuevas, _ = proponer(tablas, "ES1", VACIA, [("IT1", "a", "Juan García", "IT-otro")])
+    assert _fila(nuevas, "Juan García")["clave"] == "ES-juan-garcia"
+
+
+def test_una_decision_con_una_clave_que_no_existe_ni_sale_del_nombre_se_rechaza():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3)), "b": _tabla(_partidos("X", 0, 3))}
+    with pytest.raises(DecisionInvalida, match="ES-inventada"):
+        proponer(tablas, "ES1", VACIA, [("ES1", "b", "X", "ES-inventada")])
+
+
+def test_una_decision_sobre_un_nombre_que_la_fuente_no_trae_se_rechaza():
+    tablas = {"a": _tabla(_partidos("Juan García", 0, 3))}
+    with pytest.raises(DecisionInvalida, match="Nadie"):
+        proponer(tablas, "ES1", VACIA, [("ES1", "a", "Nadie", "ES-juan-garcia")])
+
+
+def test_cargar_decisiones_lee_liga_fuente_nombre_y_clave(tmp_path):
+    from arbitraje.arbitros import cargar_decisiones
+
+    ruta = tmp_path / "a_mano.csv"
+    ruta.write_text(
+        'liga,fuente,nombre,clave,motivo\nES1,a,"García, Juan",ES-juan-garcia,porque sí\n', encoding="utf-8")
+    assert cargar_decisiones(ruta) == [("ES1", "a", "García, Juan", "ES-juan-garcia")]
+
+
+def test_cargar_decisiones_rechaza_un_nombre_decidido_dos_veces(tmp_path):
+    from arbitraje.arbitros import cargar_decisiones
+
+    ruta = tmp_path / "a_mano.csv"
+    ruta.write_text(
+        "liga,fuente,nombre,clave,motivo\nES1,a,X,ES-uno,m\nES1,a,X,ES-dos,m\n", encoding="utf-8")
+    with pytest.raises(DecisionInvalida, match="dos veces"):
+        cargar_decisiones(ruta)
+
+
+def test_sin_fichero_de_decisiones_no_hay_ninguna(tmp_path):
+    from arbitraje.arbitros import cargar_decisiones
+
+    assert cargar_decisiones(tmp_path / "no-existe.csv") == []
+
+
+def test_las_tablas_del_repositorio_cuadran_entre_si():
+    from arbitraje.arbitros import ARBITROS, DECISIONES, cargar, cargar_decisiones
+
+    if not ARBITROS.exists():
+        pytest.skip("la tabla de árbitros aún no está escrita")
+    tabla = cargar()
+    claves = {(f.liga, f.fuente, f.nombre): f.clave for f in tabla.itertuples(index=False)}
+    for liga, fuente, nombre, clave in cargar_decisiones(DECISIONES):
+        assert claves.get((liga, fuente, nombre)) == clave, nombre
+    assert all(f.clave.startswith(f.liga[:2] + "-") for f in tabla.itertuples(index=False))
+
+
+def test_lo_publicado_no_lleva_claves_ni_nombres_de_arbitro():
+    from arbitraje.arbitros import ARBITROS, RAIZ, cargar
+
+    if not ARBITROS.exists():
+        pytest.skip("la tabla de árbitros aún no está escrita")
+    tabla = cargar()
+    prohibido = {c.lower() for c in tabla["clave"]} | {n.lower() for n in tabla["nombre"] if " " in n}
+    for ruta in [*RAIZ.glob("analisis/00[1-9]*/*.csv"), *RAIZ.glob("datos/ciego/*.csv")]:
+        texto = ruta.read_text(encoding="utf-8").lower()
+        assert not any(p in texto for p in prohibido), ruta.name
