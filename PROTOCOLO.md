@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.1 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.2 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. Esta es la versión 1.1, del 9 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.1` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. Esta es la versión 1.2, del mismo día, sellada con la etiqueta `protocolo-v1.2` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -50,6 +50,7 @@ Tres hipótesis nulas. Todas se refieren a partidos de Liga.
 - En B, de entre +36 % y +75 %.
 - En C, efectos mayores aún, porque reparte los partidos de B en dos grupos.
 - En el control europeo de la sección 14, con 100 a 150 partidos, solo aumentos de entre +52 % y +145 %.
+- En las amarillas por falta del control europeo no se da cifra previa: se calcula con las tasas reales antes del desvelado.
 
 Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. La tabla se recalcula con las tasas reales antes del desvelado.
 
@@ -90,7 +91,7 @@ Todas por equipo y partido.
 
 **Secundarias,** donde existan los datos:
 
-- Amarillas por falta cometida, propias frente a las del rival.
+- Amarillas por falta cometida, propias frente a las del rival. El recuento es el de amarillas del equipo en el partido, y su modelo lleva como exposición las faltas que cometió ese equipo. El saldo es la anomalía de las amarillas del rival menos la de las propias: es positivo si al rival le muestran más amarillas por falta de lo esperable que al club. Un equipo sin faltas anotadas en un partido no entra en esta medida.
 - Faltas señaladas a favor menos faltas señaladas en contra.
 - Penaltis a favor por tiro propio.
 
@@ -206,7 +207,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.0 sigue en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.
@@ -220,7 +221,9 @@ Añadido en la versión 1.1, antes de ver ningún resultado. Es un contraste sec
 
 **Datos.** Partidos de la Liga de Campeones, la Liga Europa, antes Copa de la UEFA, y la Liga Conferencia, desde la fase de grupos o de liga hasta la final. Quedan fuera las rondas previas y la Supercopa de Europa. La fuente es la de los penaltis de liga, con los mismos criterios de la fase 2: una competición y temporada entra solo si el 98 % de sus partidos trae el dato y la fuente anota los penaltis fallados. En Europa las expulsiones salen de esa misma fuente, porque la de liga no cubre estas competiciones. Si no hay datos suficientes, el control no se hace y se dice.
 
-**Medidas.** Las dos principales de la sección 5.
+**Datos de las amarillas por falta.** Añadido en la versión 1.2, antes de ver ningún resultado. Las amarillas salen de los eventos de la fuente; las faltas, de sus estadísticas de equipo por partido. Una competición y temporada entra en esta medida solo si el 98 % de sus partidos trae las faltas de los dos equipos y la media está entre 15 y 40 faltas por partido. Según la fase 2, eso deja la Liga de Campeones en 2013/14, 2014/15 y desde 2016/17, la Liga Europa desde 2017/18 y la Liga Conferencia desde 2021/22. Por eso el periodo A de esta medida va de 2013/14 a 2017/18, y la anomalía de liga se calcula con esas mismas temporadas. El periodo B es el de la sección 3.
+
+**Medidas.** Las dos principales de la sección 5 y, desde la versión 1.2, una secundaria: las amarillas por falta cometida, con la definición de esa sección.
 
 **Modelo de lo esperable en Europa.** Para cada recuento, un modelo de conteo de la misma familia que el de la sección 6, ajustado con todos los partidos europeos del ámbito, de cualquier club.
 
@@ -233,15 +236,15 @@ Añadido en la versión 1.1, antes de ver ningún resultado. Es un contraste sec
 **Contraste.**
 
 - Club contrastado: FC Barcelona. Periodos: A y B, con el inicio que cada medida tiene en la sección 3.
-- Comparables: los clubes de las cinco ligas, salvo el contrastado, con al menos 30 partidos europeos del ámbito en el periodo.
+- Comparables: los clubes de las cinco ligas, salvo el contrastado, con al menos 30 partidos europeos del ámbito en el periodo. En las amarillas por falta cuentan solo los partidos de las temporadas que entran en esa medida.
 - El valor p bilateral es la proporción de comparables con una diferencia tan extrema o más que la observada, en valor absoluto, sumando uno al numerador y al denominador. Se publica el puesto del club entre los comparables.
 - Si hay menos de 20 comparables, la diferencia se publica como dato descriptivo, sin valor p.
 - Cada contraste se acompaña del efecto y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces, con semilla 2026.
-- Son cuatro contrastes, dos medidas por dos periodos, corregidos entre sí con Benjamini-Hochberg, q = 0,05.
+- Son seis contrastes, tres medidas por dos periodos, corregidos entre sí con Benjamini-Hochberg, q = 0,05. Un contraste que quede como dato descriptivo, sin valor p, no entra en la corrección.
 - Se publica, como dato descriptivo, la misma diferencia para cada club comparable.
 
-**Robustez,** nunca como sustituto: sin el Elo europeo en el modelo; y solo con los partidos de la fase de grupos o de liga, donde el rival no depende de lo lejos que llegue el club.
+**Robustez,** nunca como sustituto: sin el Elo europeo en el modelo; y solo con los partidos de la fase de grupos o de liga, donde el rival no depende de lo lejos que llegue el club. En las amarillas por falta, además, tomando también en la liga las amarillas y las faltas de la fuente europea, en las temporadas en que cumple los criterios, porque en la liga la fuente principal es otra.
 
-**Qué puede detectarse.** Poco. Según `analisis/000-potencia-simulada/`, con 100 a 150 partidos solo se detectarían aumentos de entre +52 % y +145 % sobre lo esperado. La tabla se recalcula con los partidos y las tasas reales antes del desvelado. Un resultado nulo no indica que no haya diferencia.
+**Qué puede detectarse.** Poco. Según `analisis/000-potencia-simulada/`, con 100 a 150 partidos solo se detectarían aumentos de entre +52 % y +145 % sobre lo esperado. La tabla se recalcula con los partidos y las tasas reales antes del desvelado. Para las amarillas por falta no se da cifra previa. En el periodo A es probable que no haya 20 comparables, y entonces queda como dato descriptivo. Un resultado nulo no indica que no haya diferencia.
 
 **Cómo se leerá.** Una diferencia entre liga y Europa no indica causa ni intención. Puede deberse a criterios arbitrales distintos, al tipo de rival o a la forma de competir en las eliminatorias. Se publica salga como salga, junto a los contrastes primarios.

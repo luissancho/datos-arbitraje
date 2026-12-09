@@ -1,6 +1,6 @@
 # datos-arbitraje: anomalías estadísticas en el arbitraje de las cinco grandes ligas
 
-> **Estado: protocolo v1.1 sellado el 9 de diciembre de 2026** (la versión 1.0 es del día anterior; lo que cambió está en [`DESVIACIONES.md`](DESVIACIONES.md)). Hay datos descargados y medidos por liga y temporada. Todavía no se ha calculado ningún resultado.
+> **Estado: protocolo v1.2 sellado el 9 de diciembre de 2026** (la versión 1.0 es del día anterior y la 1.1, de ese mismo día; lo que cambió está en [`DESVIACIONES.md`](DESVIACIONES.md)). Hay datos descargados y medidos por liga y temporada. Todavía no se ha calculado ningún resultado.
 
 Investigación abierta sobre si el arbitraje en España durante el siglo XXI muestra anomalías estadísticas, con el caso Negreira como motivo, y cómo se comparan con las de la Premier League, la Bundesliga, la Serie A y la Ligue 1.
 
@@ -16,9 +16,9 @@ Investigación abierta sobre si el arbitraje en España durante el siglo XXI mue
 
 | | |
 |---|---|
-| Versión | 1.1 |
-| Etiqueta de git | `protocolo-v1.1` (la versión 1.0 lleva `protocolo-v1.0`) |
-| Huella SHA-256 de `PROTOCOLO.md` | `0618d783a6e5f6fe54d0fb94c50abab4f671f6d20509e9dc6be8356e328518b0` |
+| Versión | 1.2 |
+| Etiqueta de git | `protocolo-v1.2` (las versiones anteriores llevan `protocolo-v1.0` y `protocolo-v1.1`) |
+| Huella SHA-256 de `PROTOCOLO.md` | `5033e1be73a3b63a7ab2f2fa74186826f9f551ec6fee91b872205caedf920c6c` |
 | Huella SHA-256 de la sal del análisis a ciegas | `d756c6a3f5bd5c7bfb8a17f5d2013196c9c32fbaef03acec112073caa29b3f3a` |
 
 Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella. La sal se publicará en el desvelado; su SHA-256, calculado sobre la cadena en UTF-8, debe dar la segunda.
