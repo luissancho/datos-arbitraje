@@ -62,7 +62,7 @@ python analisis/001-viabilidad-fuentes/cotejo_fechas.py EN1 2020
 
 ## Resultado
 
-Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las ligas son ES1 (La Liga), EN1 (Premier League), DE1 (Bundesliga), IT1 (Serie A) y FR1 (Ligue 1). Una prueba automática comprueba que estas cuatro tablas son exactamente las que genera `resumen.py`.
+Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las ligas son ES1 (La Liga), EN1 (Premier League), DE1 (Bundesliga), IT1 (Serie A) y FR1 (Ligue 1). UCL, UEL y UECL son la Liga de Campeones, la Liga Europa y la Liga Conferencia. Una prueba automática comprueba que estas seis tablas son exactamente las que genera `resumen.py`.
 
 ### Tramo apto de cada fuente, medida y liga
 
@@ -298,6 +298,37 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | FR1 | 2019 | 12, cancelado | 80 | 0 | 0 |
 | FR1 | 2025 | 17, adjudicado | 1 | 0 | 1 |
 
+### Competiciones europeas: tramo apto en Sportmonks
+
+| Fuente | Medida | Liga | Primera apta | Última apta | Aptas | No aptas | Huecos |
+|---|---|---|---|---|---|---|---|
+| sportmonks | expulsiones | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | expulsiones | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | expulsiones | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks | penaltis_fallados | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | penaltis_fallados | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | penaltis_fallados | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks | penaltis_favor | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks | penaltis_favor | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks | penaltis_favor | UEL | 2008 | 2025 | 18 | 8 | — |
+
+### Competiciones europeas: conversión de penaltis por bloque de cinco temporadas
+
+| Fuente | Liga | Bloque | Temporadas | Goles de penalti | Fallados | Marcados | Entre 65 % y 90 % |
+|---|---|---|---|---|---|---|---|
+| sportmonks | UCL | 2005 | 5 | 76 | 27 | 73,8 % | sí |
+| sportmonks | UCL | 2010 | 5 | 132 | 47 | 73,7 % | sí |
+| sportmonks | UCL | 2015 | 5 | 157 | 64 | 71,0 % | sí |
+| sportmonks | UCL | 2020 | 5 | 177 | 60 | 74,7 % | sí |
+| sportmonks | UCL | 2025 | 1 | 59 | 20 | 74,7 % | sí |
+| sportmonks | UECL | 2020 | 4 | 110 | 37 | 74,8 % | sí |
+| sportmonks | UECL | 2025 | 1 | 24 | 12 | 66,7 % | sí |
+| sportmonks | UEL | 2005 | 4 | 93 | 10 | 90,3 % | no |
+| sportmonks | UEL | 2010 | 5 | 196 | 59 | 76,9 % | sí |
+| sportmonks | UEL | 2015 | 5 | 199 | 54 | 78,7 % | sí |
+| sportmonks | UEL | 2020 | 5 | 215 | 56 | 79,3 % | sí |
+| sportmonks | UEL | 2025 | 1 | 41 | 19 | 68,3 % | sí |
+
 Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sportmonks todo partido jugado trae local, visitante y marcador final, que todo evento se atribuye a uno de los dos equipos y que todo árbitro de campo viene con nombre.
 
 ## Veredicto
@@ -325,6 +356,17 @@ Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sp
 - **Comparables.** En el saldo de penaltis, la Ligue 1 no entra hasta 2008/09 y la Premier, la Serie A y La Liga hasta 2006/07. En el de expulsiones, las cinco ligas están desde 2005/06, y la Premier y la Bundesliga desde 2000/01, esta última sin 2002/03.
 - **Árbitro de VAR.** Sin fuente: Sportmonks prevé el dato y no lo trae en ningún partido. La repetición exploratoria de la hipótesis C con el árbitro de VAR no puede hacerse.
 - **xG.** Sin fuente: la especificación de robustez que lo añade al modelo no puede hacerse.
+
+### Competiciones europeas
+
+Son las del control de la sección 14 del protocolo v1.1. Se descargaron y midieron el 9 de diciembre de 2026, después de publicar esa versión. Cuentan los partidos desde la fase de grupos o de liga hasta la final. El ámbito se decide por el nombre de la fase, porque el tipo de fase que da Sportmonks marca como eliminatorias o como grupos rondas previas enteras (`sportmonks_fases.csv`); un nombre sin clasificar detiene el recuento.
+
+- **Liga de Campeones:** apta de 2005/06 a 2025/26, con eventos en todos los partidos de las 21 temporadas.
+- **Liga Europa:** apta de 2008/09 a 2025/26.
+- **Liga Conferencia:** apta en sus cinco temporadas, de 2021/22 a 2025/26.
+- La conversión de penaltis es plausible en todos los bloques aptos. El bloque 2005 de la Liga Europa sale en el 90,3 % porque incluye dos temporadas sin ningún fallado anotado, que no son aptas.
+- El control europeo puede hacerse en los dos periodos: en el A, con la Liga de Campeones desde el principio y la Liga Europa desde 2008/09.
+- Por comprobar al escribir el adaptador: que las tandas de penaltis no entran en el recuento, y por qué la proporción de marcados cambia tanto de una temporada a otra en la Liga de Campeones (55 marcados y 4 fallados en 2020/21; 33 y 20 en 2016/17).
 
 ### Enmienda de datos
 
