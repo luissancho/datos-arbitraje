@@ -119,9 +119,11 @@ Cómo se construye la tabla (`arbitros.proponer`, orden `python -m arbitraje.arb
 - **Por decidir a mano:** los repartidos, los escasos que no son unánimes y los nombres nuevos cuya clave ya existe.
 - Una fuente que no es la principal de la liga y no comparte ningún partido con otra no entra: football-data.co.uk en La Liga, la Bundesliga y la Ligue 1.
 
-Resultado con los datos del 9 de diciembre: 804 filas propuestas y 20 nombres por decidir a mano. `datos/equivalencias/arbitros.csv` no se ha escrito todavía.
+**Hecha el 9 de diciembre de 2026.** Luis aceptó a las 14:36 la regla de los escasos y decidió a las 15:47 los 20 nombres dudosos. `datos/equivalencias/arbitros.csv` tiene 824 filas; 21 vienen de `datos/equivalencias/arbitros_a_mano.csv`. Las reglas, las decisiones y sus limitaciones están en `docs/fuentes.md`.
 
-Queda: que Luis confirme la regla de los escasos y decida los 20 nombres; escribir la tabla y anotar las decisiones en `docs/fuentes.md`; prueba de que la tabla del repositorio es válida; y que `consolidar` (tarea 9e) deje vacío el árbitro de la Premier antes de 2009/10.
+- `arbitros.proponer(tablas, liga, tabla, decisiones=())`; órdenes `medir`, `proponer` y `escribir`. `escribir` no escribe nada si queda algún nombre por decidir, y volver a lanzarla no añade filas.
+- El volcado escribe a algún árbitro de dos formas. Se une con una decisión a mano: el segundo nombre recibe la clave del primero.
+- **Para la tarea 9e:** `consolidar` toma el árbitro de la fuente principal de cada liga (`arbitros.PRINCIPAL`), lo pasa a clave con esta tabla y deja vacío el de la Premier antes de 2009/10 (`arbitros.INICIO_ARBITRO`). En La Liga, antes de 2012/13, completa con Sportmonks. Un nombre sin clave detiene la consolidación.
 
 ### Tarea 9e: consolidar y cegar
 
