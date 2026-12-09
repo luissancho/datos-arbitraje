@@ -138,10 +138,15 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | kaggle_football_events | penaltis_favor | ES1 | 2012 | 2015 | 4 | 2 | — |
 | kaggle_football_events | penaltis_favor | FR1 | 2012 | 2015 | 4 | 2 | — |
 | kaggle_football_events | penaltis_favor | IT1 | 2012 | 2015 | 4 | 2 | — |
+| sportmonks | amarillas | DE1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | amarillas | EN1 | 2003 | 2025 | 22 | 4 | 2020 |
+| sportmonks | amarillas | ES1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | amarillas | FR1 | 2007 | 2025 | 19 | 2 | — |
+| sportmonks | amarillas | IT1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | arbitro | DE1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | arbitro | EN1 | 2009 | 2025 | 17 | 9 | — |
 | sportmonks | arbitro | ES1 | 2008 | 2025 | 12 | 9 | 2009 2011 2012 2013 2014 2015 |
-| sportmonks | arbitro | FR1 | 2009 | 2025 | 16 | 5 | 2019 |
+| sportmonks | arbitro | FR1 | 2009 | 2025 | 17 | 4 | — |
 | sportmonks | arbitro | IT1 | 2005 | 2025 | 20 | 1 | 2009 |
 | sportmonks | arbitro_var | DE1 | — | — | 0 | 21 | — |
 | sportmonks | arbitro_var | EN1 | — | — | 0 | 26 | — |
@@ -153,6 +158,11 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | expulsiones | ES1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | expulsiones | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | expulsiones | IT1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | faltas | DE1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | EN1 | — | — | 0 | 26 | — |
+| sportmonks | faltas | ES1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | FR1 | — | — | 0 | 21 | — |
+| sportmonks | faltas | IT1 | — | — | 0 | 21 | — |
 | sportmonks | penaltis_fallados | DE1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_fallados | EN1 | 2006 | 2025 | 20 | 6 | — |
 | sportmonks | penaltis_fallados | ES1 | 2006 | 2025 | 20 | 1 | — |
@@ -163,6 +173,16 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | penaltis_favor | ES1 | 2005 | 2025 | 21 | 0 | — |
 | sportmonks | penaltis_favor | FR1 | 2007 | 2025 | 19 | 2 | — |
 | sportmonks | penaltis_favor | IT1 | 2005 | 2025 | 21 | 0 | — |
+| sportmonks | tiros | DE1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | EN1 | — | — | 0 | 26 | — |
+| sportmonks | tiros | ES1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | FR1 | — | — | 0 | 21 | — |
+| sportmonks | tiros | IT1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | DE1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | EN1 | — | — | 0 | 26 | — |
+| sportmonks | tiros_puerta | ES1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | FR1 | — | — | 0 | 21 | — |
+| sportmonks | tiros_puerta | IT1 | — | — | 0 | 21 | — |
 | transfermarkt_datasets | arbitro | DE1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | EN1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | arbitro | ES1 | 2012 | 2025 | 14 | 0 | — |
@@ -189,7 +209,8 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | Medida | Fuente | Origen | Ligas y temporadas aptas | Ligas | Principal |
 |---|---|---|---|---|---|
 | amarillas | football_data | propio | 114 | 5 | sí |
-| arbitro | sportmonks | licenciado | 86 | 5 | sí |
+| amarillas | sportmonks | licenciado | 104 | 5 | no |
+| arbitro | sportmonks | licenciado | 87 | 5 | sí |
 | arbitro | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | arbitro | football_data | propio | 30 | 3 | no |
 | arbitro | api_football | licenciado | 15 | 5 | no |
@@ -200,6 +221,7 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
+| faltas | sportmonks | licenciado | 0 | 0 | no |
 | penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
 | penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
 | penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
@@ -210,7 +232,9 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_favor | football_data | propio | 0 | 0 | no |
 | tiros | football_data | propio | 113 | 5 | sí |
+| tiros | sportmonks | licenciado | 0 | 0 | no |
 | tiros_puerta | football_data | propio | 110 | 5 | sí |
+| tiros_puerta | sportmonks | licenciado | 0 | 0 | no |
 
 ### Conversión de penaltis por liga y bloque de cinco temporadas
 
@@ -328,6 +352,8 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | UEL | 2015 | 5 | 199 | 54 | 78,7 % | sí |
 | sportmonks | UEL | 2020 | 5 | 215 | 56 | 79,3 % | sí |
 | sportmonks | UEL | 2025 | 1 | 41 | 19 | 68,3 % | sí |
+
+Desde el 9 de diciembre las medidas de Sportmonks en las cinco ligas se cuentan partido a partido, en el esquema común: solo la fase regular, sin el desempate por el descenso de la Serie A 2022/23. Sus equipos se casaron con las claves existentes por los resultados de los partidos, sin mirar el parecido de los nombres; los 210 nombres salieron por encima del 90 % de los votos.
 
 Además, `sportmonks_enlace.csv` muestra que en las 110 ligas y temporadas de Sportmonks todo partido jugado trae local, visitante y marcador final, que todo evento se atribuye a uno de los dos equipos y que todo árbitro de campo viene con nombre.
 
