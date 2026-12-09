@@ -1268,8 +1268,8 @@ sportmonks,expulsiones,EN1,2019,380,380,1.0,True
 sportmonks,penaltis_favor,EN1,2019,380,380,1.0,True
 sportmonks,penaltis_fallados,EN1,2019,380,380,1.0,True
 sportmonks,expulsiones,EN1,2020,380,372,0.9789,False
-sportmonks,penaltis_favor,EN1,2020,380,372,0.9789,False
-sportmonks,penaltis_fallados,EN1,2020,380,372,0.9789,False
+sportmonks,penaltis_favor,EN1,2020,380,380,1.0,True
+sportmonks,penaltis_fallados,EN1,2020,380,380,1.0,True
 sportmonks,expulsiones,EN1,2021,380,380,1.0,True
 sportmonks,penaltis_favor,EN1,2021,380,380,1.0,True
 sportmonks,penaltis_fallados,EN1,2021,380,380,1.0,True
