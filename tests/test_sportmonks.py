@@ -11,6 +11,7 @@ from arbitraje.fuentes.sportmonks import (
     RespuestaConErrores,
     clave,
     enlace_temporada,
+    estados_temporada,
     resumen_temporada,
     temporadas_de,
     validar_respuesta,
@@ -124,6 +125,9 @@ def test_las_ordenes_piden_con_la_clave_en_la_cabecera_y_respetan_el_maximo(tmp_
     assert all("clave-de-prueba" not in u for u, _ in pedidos)
     e = modulo.enlace_desde_bruto()
     assert list(e["temporada"]) == [2005] and list(e["partidos"]) == [3]
+    s = modulo.estados_desde_bruto()
+    assert list(s.columns) == ["liga", "temporada", "estado", "partidos", "con_eventos", "con_marcador"]
+    assert s.values.tolist() == [["ES1", 2005, 1, 1, 0, 0], ["ES1", 2005, 5, 3, 2, 0]]
 
 
 def _eventos_con_equipo():
@@ -165,3 +169,10 @@ def test_enlace_de_eventos_con_equipos():
     assert r == {"partidos": 3, "con_equipos": 1, "con_marcador": 1, "eventos": 4,
                  "eventos_enlazados": 2, "arbitros": 2, "arbitros_con_nombre": 1}
     assert "Alfa" not in str(r) and "Mengano" not in str(r)
+
+
+def test_estados_de_los_partidos_de_una_temporada():
+    assert estados_temporada(_eventos_con_equipo(), _equipos()) == {
+        1: {"partidos": 1, "con_eventos": 1, "con_marcador": 0},
+        5: {"partidos": 3, "con_eventos": 2, "con_marcador": 1},
+    }

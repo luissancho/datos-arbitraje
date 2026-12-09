@@ -7,6 +7,8 @@ equipos ni árbitros.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import pandas as pd
 
 from arbitraje.esquema import MEDIDAS, TEMPORADAS_INCOMPLETAS
@@ -15,6 +17,8 @@ COBERTURA_MINIMA = 0.98
 CONVERSION_PENALTIS = (0.65, 0.90)
 MUESTRA_TEMPORADAS = (2000, 2001, 2005, 2010, 2017, 2018, 2025)
 CABECERA_MATRIZ = "fuente,medida,liga,temporada,partidos_jugados,partidos_con_dato,cobertura,apta"
+BLOQUE_TEMPORADAS = 5
+ORIGENES_PREFERIDOS = ("propio", "licenciado")
 
 
 def es_apta(con_dato: int, jugados: int) -> bool:
@@ -144,3 +148,71 @@ def filas_de_eventos(resumen: pd.DataFrame, fuente: str) -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(","))
+
+
+def conversion_por_bloque(resumen: pd.DataFrame, fuente: str) -> pd.DataFrame:
+    """Proporción de penaltis marcados por liga y bloque de cinco temporadas.
+
+    El resumen trae `liga`, `temporada`, `goles_penalti` y `penaltis_fallados`. El bloque
+    se nombra por su primera temporada (2005 es 2005/06 a 2009/10). Las temporadas sin
+    ningún penalti anotado no cuentan, y un bloque sin ninguna no lleva fila.
+    """
+    filas = []
+    con_penaltis = resumen[(resumen["goles_penalti"] + resumen["penaltis_fallados"]) > 0]
+    bloques = con_penaltis["temporada"] // BLOQUE_TEMPORADAS * BLOQUE_TEMPORADAS
+    for (liga, bloque), grupo in con_penaltis.groupby(["liga", bloques], sort=True):
+        goles = int(grupo["goles_penalti"].sum())
+        fallados = int(grupo["penaltis_fallados"].sum())
+        filas.append(
+            {
+                "fuente": fuente,
+                "liga": liga,
+                "bloque": int(bloque),
+                "temporadas": len(grupo),
+                "goles_penalti": goles,
+                "penaltis_fallados": fallados,
+                "conversion": round(goles / (goles + fallados), 4),
+                "plausible": conversion_plausible(goles, goles + fallados),
+            }
+        )
+    return pd.DataFrame(
+        filas,
+        columns=[
+            "fuente",
+            "liga",
+            "bloque",
+            "temporadas",
+            "goles_penalti",
+            "penaltis_fallados",
+            "conversion",
+            "plausible",
+        ],
+    )
+
+
+def principal(tabla: pd.DataFrame, origenes: Mapping[str, str]) -> pd.DataFrame:
+    """Regla de elección: por medida, la fuente con más ligas y temporadas aptas.
+
+    A igualdad, antes la de origen propio o licenciado que un volcado de terceros.
+    Una medida sin ninguna liga y temporada apta no tiene fuente principal.
+    """
+    filas = []
+    for (medida, fuente), grupo in tabla.groupby(["medida", "fuente"], sort=True):
+        aptas = grupo[grupo["apta"].astype(bool)]
+        filas.append(
+            {
+                "medida": medida,
+                "fuente": fuente,
+                "origen": origenes[fuente],
+                "aptas": len(aptas),
+                "ligas": int(aptas["liga"].nunique()),
+            }
+        )
+    filas.sort(
+        key=lambda f: (f["medida"], -f["aptas"], f["origen"] not in ORIGENES_PREFERIDOS, f["fuente"])
+    )
+    vistas: set[str] = set()
+    for fila in filas:
+        fila["principal"] = fila["medida"] not in vistas and fila["aptas"] > 0
+        vistas.add(fila["medida"])
+    return pd.DataFrame(filas, columns=["medida", "fuente", "origen", "aptas", "ligas", "principal"])

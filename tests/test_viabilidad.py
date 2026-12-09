@@ -136,3 +136,43 @@ def test_resumir_da_el_tramo_apto_de_cada_fuente_medida_y_liga():
     assert uno["huecos"] == "2002"
     nada = r[(r["fuente"] == "f") & (r["medida"] == "faltas")].iloc[0]
     assert pd.isna(nada["primera_apta"]) and int(nada["aptas"]) == 0 and nada["huecos"] == ""
+
+
+def test_conversion_por_bloque_de_cinco_temporadas():
+    from arbitraje.viabilidad import conversion_por_bloque
+
+    filas = [("ES1", 2005, 70, 0), ("ES1", 2006, 80, 30), ("ES1", 2010, 90, 0), ("EN1", 2003, 0, 0)]
+    r = conversion_por_bloque(
+        pd.DataFrame(filas, columns=["liga", "temporada", "goles_penalti", "penaltis_fallados"]), "f")
+    assert list(r.columns) == [
+        "fuente", "liga", "bloque", "temporadas", "goles_penalti", "penaltis_fallados",
+        "conversion", "plausible"]
+    assert r.values.tolist() == [
+        ["f", "ES1", 2005, 2, 150, 30, 0.8333, True],
+        ["f", "ES1", 2010, 1, 90, 0, 1.0, False],
+    ]
+
+
+def test_fuente_principal_por_medida():
+    from arbitraje.viabilidad import principal
+
+    filas = [
+        ("f", "arbitro", "ES1", 2000, 380, 380, 1.0, True),
+        ("f", "arbitro", "EN1", 2000, 380, 380, 1.0, True),
+        ("g", "arbitro", "ES1", 2000, 380, 380, 1.0, True),
+        ("g", "arbitro", "ES1", 2001, 380, 380, 1.0, True),
+        ("f", "faltas", "ES1", 2000, 380, 380, 1.0, True),
+        ("g", "faltas", "ES1", 2000, 380, 0, 0.0, False),
+        ("g", "xg", "ES1", 2000, 380, 0, 0.0, False),
+    ]
+    r = principal(
+        pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(",")),
+        {"f": "volcado de terceros", "g": "licenciado"})
+    assert list(r.columns) == ["medida", "fuente", "origen", "aptas", "ligas", "principal"]
+    assert r.values.tolist() == [
+        ["arbitro", "g", "licenciado", 2, 1, True],
+        ["arbitro", "f", "volcado de terceros", 2, 2, False],
+        ["faltas", "f", "volcado de terceros", 1, 1, True],
+        ["faltas", "g", "licenciado", 0, 0, False],
+        ["xg", "g", "licenciado", 0, 0, False],
+    ]

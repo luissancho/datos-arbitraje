@@ -38,6 +38,7 @@ BASE = "https://api.sportmonks.com/v3/football"
 BRUTO = RAIZ / "datos" / "raw" / "sportmonks"
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
+ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
 
 LIGAS_API = {"ES1": 564, "EN1": 8, "DE1": 82, "IT1": 384, "FR1": 301}
 PAISES_API = {"ES1": "Spain", "EN1": "England", "DE1": "Germany", "IT1": "Italy", "FR1": "France"}
@@ -60,6 +61,7 @@ COLUMNAS = (
     "partidos", "otros_estados", "con_arbitro", "con_var", "con_eventos", "goles_penalti",
     "penaltis_fallados", "rojas", "segundas_amarillas", "amarillas", "eventos_var",
 )  # fmt: skip
+COLUMNAS_ESTADOS = ("partidos", "con_eventos", "con_marcador")
 COLUMNAS_ENLACE = (
     "partidos", "con_equipos", "con_marcador", "eventos", "eventos_enlazados", "arbitros",
     "arbitros_con_nombre",
@@ -144,6 +146,27 @@ def _local_y_visitante(partido: dict) -> tuple[int, int] | None:
     return None
 
 
+def _con_marcador(partido: dict) -> bool:
+    """Si el partido trae local, visitante y el marcador final de los dos."""
+    pareja = _local_y_visitante(partido)
+    finales = {
+        m.get("participant_id") for m in partido.get("scores") or [] if m.get("description") == "CURRENT"
+    }
+    return pareja is not None and set(pareja) <= finales
+
+
+def estados_temporada(eventos_json: dict, equipos_json: dict) -> dict[int, dict[str, int]]:
+    """Por estado del partido: cuántos hay, cuántos traen eventos y cuántos marcador final."""
+    con_equipos = {p["id"]: p for p in equipos_json["data"].get("fixtures") or []}
+    cuentas: dict[int, Counter[str]] = {}
+    for partido in eventos_json["data"].get("fixtures") or []:
+        cuenta = cuentas.setdefault(int(partido.get("state_id") or 0), Counter())
+        cuenta["partidos"] += 1
+        cuenta["con_eventos"] += bool(partido.get("events"))
+        cuenta["con_marcador"] += _con_marcador(con_equipos.get(partido["id"]) or {})
+    return {e: {k: int(c[k]) for k in COLUMNAS_ESTADOS} for e, c in sorted(cuentas.items())}
+
+
 def enlace_temporada(eventos_json: dict, equipos_json: dict) -> dict[str, int]:
     """Cuántos partidos terminados y eventos pueden atribuirse a un equipo. Sin nombres."""
     con_equipos = {p["id"]: p for p in equipos_json["data"].get("fixtures") or []}
@@ -162,10 +185,7 @@ def enlace_temporada(eventos_json: dict, equipos_json: dict) -> dict[str, int]:
         if pareja is None:
             continue
         cuenta["con_equipos"] += 1
-        finales = {
-            m.get("participant_id") for m in otro.get("scores") or [] if m.get("description") == "CURRENT"
-        }
-        cuenta["con_marcador"] += set(pareja) <= finales
+        cuenta["con_marcador"] += _con_marcador(otro)
         cuenta["eventos_enlazados"] += sum(e.get("participant_id") in pareja for e in eventos)
     return {k: int(cuenta[k]) for k in COLUMNAS_ENLACE}
 
@@ -272,9 +292,8 @@ def resumen_desde_bruto() -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["liga", "temporada", "esperados", *COLUMNAS])
 
 
-def enlace_desde_bruto() -> pd.DataFrame:
-    """Enlace por liga y temporada, donde están anotados los dos ficheros de la temporada."""
-    filas = []
+def _temporadas_con_los_dos_ficheros():
+    """Liga, temporada y los dos JSON de cada temporada que tiene anotados ambos ficheros."""
     for liga in LIGAS:
         for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
             try:
@@ -282,8 +301,26 @@ def enlace_desde_bruto() -> pd.DataFrame:
                 equipos = _leer_json(_ruta_equipos(liga, temporada))
             except NoRegistrado:
                 continue
-            filas.append({"liga": liga, "temporada": temporada, **enlace_temporada(eventos, equipos)})
+            yield liga, temporada, eventos, equipos
+
+
+def enlace_desde_bruto() -> pd.DataFrame:
+    """Enlace por liga y temporada, donde están anotados los dos ficheros de la temporada."""
+    filas = [
+        {"liga": liga, "temporada": temporada, **enlace_temporada(eventos, equipos)}
+        for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros()
+    ]
     return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_ENLACE])
+
+
+def estados_desde_bruto() -> pd.DataFrame:
+    """Partidos por liga, temporada y estado, con cuántos traen eventos y marcador."""
+    filas = [
+        {"liga": liga, "temporada": temporada, "estado": estado, **cuenta}
+        for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros()
+        for estado, cuenta in estados_temporada(eventos, equipos).items()
+    ]
+    return pd.DataFrame(filas, columns=["liga", "temporada", "estado", *COLUMNAS_ESTADOS])
 
 
 def matriz_desde_bruto() -> pd.DataFrame:
@@ -301,9 +338,9 @@ def _resumen() -> int:
 
 
 def _enlace() -> int:
-    enlace = enlace_desde_bruto()
-    enlace.to_csv(ENLACE_CSV, index=False, lineterminator="\n")
-    print(f"{len(enlace)} filas en {ENLACE_CSV.name}")
+    for tabla, destino in ((enlace_desde_bruto(), ENLACE_CSV), (estados_desde_bruto(), ESTADOS_CSV)):
+        tabla.to_csv(destino, index=False, lineterminator="\n")
+        print(f"{len(tabla)} filas en {destino.name}")
     return 0
 
 
