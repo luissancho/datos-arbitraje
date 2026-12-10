@@ -1,0 +1,84 @@
+"""Control europeo: la anomalía de un club en su liga menos la que tiene en Europa.
+
+Protocolo, sección 14; plan 3, precisión 8. Es un contraste secundario. El lado de liga usa el
+periodo entero de la medida; el europeo, los partidos de las competiciones y temporadas que entran
+en ella. Los comparables son los demás clubes con 30 partidos europeos o más en el periodo; con
+menos de 20 comparables, la diferencia queda como dato descriptivo, sin valor p.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import numpy as np
+import pandas as pd
+
+MIN_PARTIDOS = 30
+MIN_COMPARABLES = 20
+N = 10_000
+SEMILLA = 2026
+# En las amarillas por falta el periodo A es más corto, y la liga usa esas mismas temporadas.
+VENTANAS_AMARILLAS: dict[str, tuple[int, int]] = {"A": (2013, 2017), "B": (2018, 2025)}
+COLUMNAS = ("equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia")
+
+
+def _por_club(saldos: pd.DataFrame, temporadas: Sequence[int], sufijo: str) -> pd.DataFrame:
+    suyos = saldos[saldos["temporada"].isin(list(temporadas))]
+    por_club = suyos.groupby("equipo")["anomalia"].agg(["size", "mean"])
+    return por_club.rename(columns={"size": f"partidos_{sufijo}", "mean": f"anomalia_{sufijo}"})
+
+
+def diferencias(saldos_liga: pd.DataFrame, saldos_europa: pd.DataFrame, temporadas: Sequence[int]) -> pd.DataFrame:
+    """Por club con partidos en los dos sitios: anomalía media en la liga, en Europa y su diferencia."""
+    tabla = _por_club(saldos_liga, temporadas, "liga").join(_por_club(saldos_europa, temporadas, "europa"), how="inner")
+    tabla["diferencia"] = tabla["anomalia_liga"] - tabla["anomalia_europa"]
+    return tabla.reset_index()[list(COLUMNAS)]
+
+
+def contraste(dif: pd.DataFrame, club: str) -> dict:
+    """El contraste de un club frente a los demás clubes con partidos europeos suficientes.
+
+    El valor p bilateral es la proporción de comparables con una diferencia tan extrema o más,
+    sumando uno arriba y abajo. Si el club o los comparables no llegan al mínimo, no hay valor p.
+    """
+    suya = dif[dif["equipo"] == club]
+    if suya.empty:
+        raise ValueError("el club no tiene partidos en la liga y en Europa en el periodo")
+    observada, partidos = float(suya["diferencia"].iloc[0]), int(suya["partidos_europa"].iloc[0])
+    otros = dif[(dif["equipo"] != club) & (dif["partidos_europa"] >= MIN_PARTIDOS)]["diferencia"]
+    descriptivo = partidos < MIN_PARTIDOS or len(otros) < MIN_COMPARABLES
+    extremos = int((otros.abs() >= abs(observada)).sum())
+    return {
+        "partidos_europa": partidos,
+        "diferencia": observada,
+        "p": None if descriptivo else (1 + extremos) / (len(otros) + 1),
+        "puesto": int(1 + (otros > observada).sum()),
+        "comparables": len(otros),
+        "descriptivo": descriptivo,
+    }
+
+
+def intervalo(
+    saldos_liga: pd.DataFrame,
+    saldos_europa: pd.DataFrame,
+    club: str,
+    temporadas: Sequence[int],
+    *,
+    n: int = N,
+    semilla: int = SEMILLA,
+) -> tuple[float, float]:
+    """Intervalo del 95 % de la diferencia de un club, remuestreando sus temporadas."""
+    por_temporada = {}
+    for sufijo, saldos in (("liga", saldos_liga), ("europa", saldos_europa)):
+        suyos = saldos[(saldos["equipo"] == club) & saldos["temporada"].isin(list(temporadas))]
+        por_temporada[sufijo] = suyos.groupby("temporada")["anomalia"].agg(["sum", "size"])
+    indice = por_temporada["liga"].index.union(por_temporada["europa"].index)
+    elegidas = np.random.default_rng(semilla).integers(0, len(indice), size=(n, len(indice)))
+    medias = {}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for sufijo, tabla in por_temporada.items():
+            tabla = tabla.reindex(indice, fill_value=0)
+            sumas, cuantos = tabla["sum"].to_numpy(dtype=float), tabla["size"].to_numpy()
+            medias[sufijo] = sumas[elegidas].sum(axis=1) / cuantos[elegidas].sum(axis=1)
+    bajo, alto = np.nanpercentile(medias["liga"] - medias["europa"], [2.5, 97.5])
+    return float(bajo), float(alto)
