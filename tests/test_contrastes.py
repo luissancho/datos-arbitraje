@@ -6,8 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arbitraje import contrastes, europa, mecanismo, modelo, placebos
-from arbitraje import correccion
+from arbitraje import contrastes, correccion, europa, mecanismo, modelo, placebos
 from arbitraje.contrastes import (
     ALFA,
     ARCHIVO,
