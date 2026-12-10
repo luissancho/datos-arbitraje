@@ -327,13 +327,18 @@ def partidos_de(equipos_json: dict) -> pd.DataFrame:
 
 
 def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> int:
-    """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni, si se pide, las del banquillo."""
+    """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni las de un entrenador.
+
+    Si se pide, tampoco las de un jugador en el banquillo. Desde 2020/21 Sportmonks anota las
+    tarjetas a los entrenadores, y desde 2024/25 no las marca como de banquillo.
+    """
     return sum(
         1
         for e in eventos
         if e.get("type_id") in tipos
         and e.get("participant_id") == equipo
         and not e.get("rescinded")
+        and not e.get("coach_id")
         and not (sobre_el_campo and e.get("on_bench"))
     )
 
@@ -353,7 +358,8 @@ def leer(
     clasificada detiene la lectura.
 
     Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
-    también los ceros. Uno sin eventos solo lleva los penaltis si está completado a mano en
+    también los ceros, y además los goles de penalti, que solo sirven para cotejar con otra
+    fuente. Uno sin eventos solo lleva los penaltis si está completado a mano en
     `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento.
     Los aplazados y cancelados no llevan fila.
     """
@@ -423,11 +429,14 @@ def leer(
                     (identificador, clave, "penaltis_favor", _cuenta(eventos, equipo, (16, 17)), FUENTE),
                     (identificador, clave, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
                     (identificador, clave, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
+                    (identificador, clave, "goles_penalti", _cuenta(eventos, equipo, (16,)), FUENTE),
                 ]
         elif f.id_fuente in a_mano:
             for lado, clave, _equipo in lados:
-                valor = sum(v for (_medida, su_lado), v in a_mano[f.id_fuente].items() if su_lado == lado)
-                recuentos.append((identificador, clave, "penaltis_favor", valor, FUENTE))
+                suyos = {m: v for (m, su_lado), v in a_mano[f.id_fuente].items() if su_lado == lado}
+                recuentos.append((identificador, clave, "penaltis_favor", sum(suyos.values()), FUENTE))
+                if "goles_penalti" in suyos:
+                    recuentos.append((identificador, clave, "goles_penalti", suyos["goles_penalti"], FUENTE))
     tabla_partidos = pd.DataFrame(partidos, columns=list(COLUMNAS_PARTIDOS))
     tabla_partidos["arbitro"] = tabla_partidos["arbitro"].astype(object)
     tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))

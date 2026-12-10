@@ -431,7 +431,10 @@ def test_leer_lleva_una_temporada_al_esquema_comun():
     assert set(partidos["fuente"]) == {"sportmonks"}
     valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in recuentos.itertuples()}
     assert valores == {
-        # partido con eventos: las tres medidas de los dos equipos, también los ceros
+        # partido con eventos: las tres medidas de los dos equipos, también los ceros, y los
+        # goles de penalti, que solo sirven para cotejar con otra fuente
+        ("ES-alfa-ES-beta", "ES-alfa", "goles_penalti"): 1,
+        ("ES-alfa-ES-beta", "ES-beta", "goles_penalti"): 1,
         ("ES-alfa-ES-beta", "ES-alfa", "penaltis_favor"): 2,
         ("ES-alfa-ES-beta", "ES-beta", "penaltis_favor"): 1,
         ("ES-alfa-ES-beta", "ES-alfa", "expulsiones"): 0,
@@ -441,6 +444,8 @@ def test_leer_lleva_una_temporada_al_esquema_comun():
         # partido sin eventos completado a mano: solo los penaltis
         ("ES-beta-ES-alfa", "ES-beta", "penaltis_favor"): 1,
         ("ES-beta-ES-alfa", "ES-alfa", "penaltis_favor"): 0,
+        ("ES-beta-ES-alfa", "ES-beta", "goles_penalti"): 1,
+        ("ES-beta-ES-alfa", "ES-alfa", "goles_penalti"): 0,
     }
 
 
@@ -623,3 +628,15 @@ def test_identificadores_de_los_equipos_de_las_cinco_ligas():
     otra = tabla.assign(liga="EN1", clave=tabla["clave"].str.replace("ES-", "EN-"))
     with pytest.raises(ClaveRepetida):
         identificadores_de([("ES1", de_la_fuente), ("EN1", de_la_fuente)], pd.concat([tabla, otra]))
+
+
+def test_las_tarjetas_a_un_entrenador_no_cuentan():
+    eventos, equipos, tabla = _temporada_para_leer()
+    antes = leer(eventos, equipos, "ES1", 2020, tabla)[1]
+    eventos["data"]["fixtures"][0]["events"] += [
+        {"type_id": 20, "participant_id": 11, "coach_id": 77},
+        {"type_id": 21, "participant_id": 11, "coach_id": 77, "on_bench": False},
+        {"type_id": 19, "participant_id": 12, "coach_id": 78},
+    ]
+    despues = leer(eventos, equipos, "ES1", 2020, tabla)[1]
+    pd.testing.assert_frame_equal(antes, despues)

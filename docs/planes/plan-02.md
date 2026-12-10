@@ -583,6 +583,8 @@ def test_sin_columnas_de_equipo():
 
 Se coteja cada medida principal entre la fuente principal y toda otra fuente que la dé. El protocolo obliga a publicar las discrepancias: van a `analisis/002-cotejo-fuentes/`, por liga y temporada. Una concordancia inferior al 97 % en una liga y temporada se investiga antes de seguir y se informa. De paso se aclara qué cuenta football-data como roja y como amarilla cuando hay doble amarilla.
 
+**Cotejo hecho el 10 de diciembre de 2026;** el resultado y las tres decisiones que deja abiertas están en `analisis/002-cotejo-fuentes/README.md`. `cotejar` da además `suma_a` y `suma_b`, la suma de los recuentos comunes en cada fuente, porque en un suceso raro la concordancia sola no dice qué fuente cuenta más. El adaptador de Sportmonks da `goles_penalti` como medida de cotejo y ya no cuenta las tarjetas a entrenadores.
+
 ### Tarea 11: enmienda de datos, si hace falta
 
 Solo si el informe muestra que una medida no puede obtenerse para parte del periodo o de las ligas.

@@ -10,7 +10,8 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 - **Decisiones de Luis ya tomadas:** lanzó él la descarga de football-data.co.uk; aceptó los volcados de terceros; contrató Sportmonks; y recorta el periodo A a lo disponible (desde 2005/06) en lugar de esperar a los permisos; y añade un control con las competiciones europeas. Las dos cosas están en el protocolo v1.1, que Luis aprobó el 9 de diciembre.
 - **Puerta de la tarea 8, pasada el 9 de diciembre:** Luis confirmó las fuentes principales y completó a mano, en `datos/correcciones.csv`, los ocho partidos que faltaban de la Premier 2020/21.
 - **Plan 2b, a 10 de diciembre:** tareas 9a a 9f hechas: el plan 2b está completo. `datos/intermedio/sportmonks_europa/` lleva las tres competiciones europeas desde la fase de grupos (8.107 partidos y 50.032 recuentos), cifradas en `datos/ciego/partidos_europa.parquet` y `recuentos_europa.parquet` con los mismos códigos de equipo que la liga. `datos/intermedio/consolidado/` reúne las cinco ligas (59.079 partidos, 33.996 con árbitro) y `datos/ciego/` lo lleva cifrado, ya con el árbitro y con los penaltis de Sportmonks: 484.781 recuentos. **Los penaltis de La Liga 2024/25 están en cuarentena** por decisión de Luis del 10 de diciembre: entran tal cual en lo consolidado y nada los usa hasta que el cotejo de la tarea 10 les aplique una regla general y a ciegas, la misma para todas las ligas y temporadas. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; su estadística, 130 penaltis; el volcado de Transfermarkt, 109 goles; la segunda descarga, del 10 de diciembre, no cambia nada (`sportmonks temporadas --de-nuevo`).
-- **Siguiente:** el cotejo (tarea 10 del plan 2, que decide los penaltis de La Liga 2024/25), y después las tasas base y el cierre de la fase.
+- **Tarea 10 (cotejo), a 10 de diciembre:** hecho el cotejo partido a partido (`arbitraje.cotejo`, `analisis/002-cotejo-fuentes/`). En 2024/25 a los eventos de Sportmonks les faltan goles de penalti en las cinco ligas (290 frente a los 420 del volcado), y el umbral del 97 % solo detecta tres. A Sportmonks le faltan además expulsiones en 2005/06, 2006/07, 2017/18 y 2019/20, lo que toca al control europeo. football-data.co.uk y el volcado coinciden en las expulsiones. Los penaltis de 2024/25 de las cinco ligas están en cuarentena. **Pendiente de Luis:** la regla de los penaltis, qué se hace con 2024/25 y con la Bundesliga 2014/15, y qué se hace con las expulsiones europeas de esas temporadas.
+- **Siguiente:** las decisiones del cotejo y, si recortan el alcance, la enmienda de datos (tarea 11); después las tasas base y el cierre de la fase (tarea 12).
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 
@@ -81,6 +82,7 @@ python -m arbitraje.consolidar   # reúne las fuentes en datos/intermedio/consol
 python -m arbitraje.ciego         # ciega lo consolidado, ya con árbitro; exige la sal sellada
 python -m arbitraje.fuentes.sportmonks europa   # competiciones europeas al esquema común, desde la fase de grupos
 python -m arbitraje.ciego --europa               # las ciega, con los códigos de equipo de la liga
+python analisis/002-cotejo-fuentes/cotejo.py     # coteja las fuentes partido a partido y escribe sus tablas
 ```
 
 ## Convenciones
