@@ -18,7 +18,7 @@ La capa ciega, `datos/ciego/`: las cinco ligas y las tres competiciones europeas
 - en los penaltis, la fuente anota ese año los fallados;
 - la fuente de la que sale el dato, la principal o la de recambio, no falla el cotejo del análisis 002 frente a otra de un proveedor distinto. En Europa, donde no hay segunda fuente de otro proveedor, sale de la medida la temporada en que los eventos de Sportmonks fallan en tres o más de las cinco ligas (protocolo v1.4, secciones 4 y 14).
 
-Ficheros: `tasas.csv`, con todas las ligas y temporadas, entren o no, y el motivo; y `excluidos.csv`.
+Ficheros: `tasas.csv`, con todas las ligas y temporadas, entren o no, y el motivo; `excluidos.csv`; y, desde el plan 4, `tasas_misma_fuente.csv`.
 
 ## Resultado
 
@@ -64,6 +64,20 @@ Añadidas el 10 de diciembre de 2026 (plan 3, tarea 12). `tasas.csv` trae tambi�
 
 Las faltas europeas son las que fija la sección 14 del protocolo. Una medida con exposición, como las amarillas por falta o los penaltis por tiro, entra donde entran sus dos recuentos. `excluidos.csv` cuenta ahora también los partidos sin amarillas, sin faltas y sin tiros.
 
+### Misma fuente en los dos lados
+
+Añadido el 10 de diciembre de 2026 (plan 4, tarea 18). `tasas_misma_fuente.csv` da las amarillas y las faltas de liga tomadas de la fuente europea: las amarillas, de los eventos de Sportmonks; las faltas, de sus estadísticas por equipo y partido. Están en la capa ciega, en `recuentos_misma_fuente.parquet` (114.764 recuentos), y solo las usa la robustez «misma fuente» de las amarillas por falta del control europeo (protocolo, sección 14). Entran con los criterios de esa sección: el 98 % de los partidos con el dato de los dos equipos y, en las faltas, una media de entre 15 y 40 por partido. La temporada se nombra por su año de inicio:
+
+| Competición | Amarillas | Faltas | Amarillas por falta |
+|---|---|---|---|
+| Bundesliga | 2005 a 2025 | 2014 y 2016 a 2025 | 2014 y 2016 a 2025 |
+| Premier League | 2003 a 2019 y 2021 a 2025 | 2016 a 2025 | 2016 a 2019 y 2021 a 2025 |
+| La Liga | 2005 a 2025 | 2014 y 2016 a 2025 | 2014 y 2016 a 2025 |
+| Ligue 1 | 2007 a 2025 | 2016 a 2025 | 2016 a 2025 |
+| Serie A | 2005 a 2025 | 2014 y 2016 a 2025 | 2014 y 2016 a 2025 |
+
+Con esta fuente, el periodo A de las amarillas por falta de La Liga se queda en tres temporadas de cinco (2014/15, 2016/17 y 2017/18); el B conserva las ocho (`europa.periodo`).
+
 ## Lectura
 
 - Las tasas de liga son estables y verosímiles, entre 0,15 y 0,49 penaltis y entre 0,07 y 0,41 expulsiones por partido. Las diferencias entre ligas son grandes, y por eso el modelo lleva la liga y la temporada como efecto fijo.
@@ -79,4 +93,4 @@ Las faltas europeas son las que fija la sección 14 del protocolo. Una medida co
 
 ## Veredicto
 
-Tasas base recalculadas el 10 de diciembre de 2026 con las fuentes de recambio de la versión 1.4 del protocolo. La capa ciega se rehízo ese día; la huella vigente de cada tabla es su última fila en `datos/ciego/HUELLAS.csv`. La fase 2 queda cerrada.
+Tasas base recalculadas el 10 de diciembre de 2026 con las fuentes de recambio de la versión 1.4 del protocolo. La capa ciega se rehízo ese día; la huella vigente de cada tabla es su última fila en `datos/ciego/HUELLAS.csv`. La fase 2 queda cerrada. El 10 de diciembre se añadió, con el plan 4, `tasas_misma_fuente.csv`: `tasas.csv` y `excluidos.csv` no cambian.

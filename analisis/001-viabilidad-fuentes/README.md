@@ -225,11 +225,11 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks_estadisticas | expulsiones | ES1 | 2014 | 2025 | 11 | 10 | 2015 |
 | sportmonks_estadisticas | expulsiones | FR1 | 2016 | 2025 | 10 | 11 | — |
 | sportmonks_estadisticas | expulsiones | IT1 | 2014 | 2025 | 11 | 10 | 2015 |
-| sportmonks_estadisticas | faltas | DE1 | — | — | 0 | 21 | — |
-| sportmonks_estadisticas | faltas | EN1 | — | — | 0 | 26 | — |
-| sportmonks_estadisticas | faltas | ES1 | — | — | 0 | 21 | — |
-| sportmonks_estadisticas | faltas | FR1 | — | — | 0 | 21 | — |
-| sportmonks_estadisticas | faltas | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | faltas | DE1 | 2014 | 2025 | 11 | 10 | 2015 |
+| sportmonks_estadisticas | faltas | EN1 | 2016 | 2025 | 10 | 16 | — |
+| sportmonks_estadisticas | faltas | ES1 | 2014 | 2025 | 11 | 10 | 2015 |
+| sportmonks_estadisticas | faltas | FR1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | faltas | IT1 | 2014 | 2025 | 11 | 10 | 2015 |
 | sportmonks_estadisticas | penaltis_favor | DE1 | 2016 | 2025 | 10 | 11 | — |
 | sportmonks_estadisticas | penaltis_favor | EN1 | 2016 | 2025 | 10 | 16 | — |
 | sportmonks_estadisticas | penaltis_favor | ES1 | 2016 | 2025 | 10 | 11 | — |
@@ -333,9 +333,9 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
+| faltas | sportmonks_estadisticas | licenciado | 53 | 5 | no |
 | faltas | sportmonks_europa | licenciado | 26 | 3 | no |
 | faltas | sportmonks | licenciado | 0 | 0 | no |
-| faltas | sportmonks_estadisticas | licenciado | 0 | 0 | no |
 | faltas | kaggle_esd | volcado de terceros | 0 | 0 | no |
 | faltas | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |

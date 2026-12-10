@@ -31,6 +31,8 @@ import pandas as pd
 
 from arbitraje.consolidar import ELECCION, RECAMBIOS
 from arbitraje.manifiesto import RAIZ
+from arbitraje.tabla import MEDIDAS as DEL_MODELO
+from arbitraje.tabla import que_entran
 from arbitraje.viabilidad import motivo_de_exclusion, tasas
 
 AQUI = Path(__file__).resolve().parent
@@ -77,6 +79,32 @@ def de_misma_fuente(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.DataF
     ]
     tabla["entra"] = tabla["motivo"] == ""
     return tabla[COLUMNAS]
+
+
+def resumir(entran: pd.DataFrame) -> pd.DataFrame:
+    """Por medida y liga, las temporadas que entran: cuántas, de cuál a cuál, sus tasas y cuáles son."""
+    resumen = entran.groupby(["medida", "liga"], sort=False).agg(
+        temporadas=("temporada", "size"),
+        primera=("temporada", "min"),
+        ultima=("temporada", "max"),
+        partidos=("partidos_con_dato", "sum"),
+        total=("total", "sum"),
+        minima=("por_partido", "min"),
+        maxima=("por_partido", "max"),
+    )
+    resumen["por_partido"] = (resumen["total"] / resumen["partidos"]).round(4)
+    cuales = entran.groupby(["medida", "liga"], sort=False)["temporada"]
+    resumen["cuales"] = cuales.agg(lambda s: " ".join(str(int(t)) for t in sorted(s)))
+    return resumen.reset_index()
+
+
+def con_las_dos(de_la_misma: pd.DataFrame) -> pd.DataFrame:
+    """Por liga, las temporadas en que entran las amarillas y las faltas: las de las amarillas por falta."""
+    entran = sorted(que_entran(de_la_misma, DEL_MODELO["amarillas_por_falta"]))
+    pares = pd.DataFrame(entran, columns=["liga", "temporada"])
+    por_liga = pares.groupby("liga")["temporada"]
+    tabla = pd.DataFrame({"temporadas": por_liga.size(), "cuales": por_liga.agg(lambda s: " ".join(map(str, s)))})
+    return tabla.reset_index()
 
 
 def main() -> None:
@@ -132,17 +160,12 @@ def main() -> None:
     excluidos = excluidos[excluidos.drop(columns=["liga", "temporada"]).sum(axis=1) > 0]
     excluidos.to_csv(AQUI / "excluidos.csv", index=False, lineterminator="\n")
 
-    resumen = entran.groupby(["medida", "liga"], sort=False).agg(
-        temporadas=("temporada", "size"),
-        primera=("temporada", "min"),
-        ultima=("temporada", "max"),
-        partidos=("partidos_con_dato", "sum"),
-        total=("total", "sum"),
-        minima=("por_partido", "min"),
-        maxima=("por_partido", "max"),
-    )
-    resumen["por_partido"] = (resumen["total"] / resumen["partidos"]).round(4)
-    print(resumen.reset_index().to_string(index=False))
+    print(resumir(entran).to_string(index=False))
+    if aparte.exists():
+        print("Con la misma fuente que en Europa, temporadas que entran:")
+        print(resumir(de_la_misma[de_la_misma["entra"]]).to_string(index=False))
+        print("Amarillas por falta con la misma fuente, temporadas que entran:")
+        print(con_las_dos(de_la_misma).to_string(index=False))
     fuera = tabla[~tabla["entra"] & (tabla["temporada"] >= DESDE)]
     print(f"Temporadas desde {DESDE} que no entran, por motivo:")
     listas = fuera.groupby(["medida", "liga", "motivo"])["temporada"].agg(lambda s: " ".join(str(t) for t in sorted(s)))

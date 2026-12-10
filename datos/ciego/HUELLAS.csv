@@ -25,3 +25,7 @@ datos/ciego/recuentos_alternativos.parquet,05cdcb71d9851bb20753e7c8e1ce7cc0e7ea0
 datos/ciego/partidos.parquet,25cff8bfdd9db38d8a887976bb239e09f43411baf5827fecac65c2e5d3b23eb3,59079,2026-12-10T14:58:50+00:00
 datos/ciego/recuentos.parquet,ac541067f102cb84507f60cced286da2c9e43d3476f294deb0efb62407df5eac,484779,2026-12-10T14:58:50+00:00
 datos/ciego/recuentos_alternativos.parquet,05cdcb71d9851bb20753e7c8e1ce7cc0e7ea05fe0a47aa13dccd7d540f36ed1f,760,2026-12-10T14:58:50+00:00
+datos/ciego/partidos.parquet,25cff8bfdd9db38d8a887976bb239e09f43411baf5827fecac65c2e5d3b23eb3,59079,2026-12-10T21:32:27+00:00
+datos/ciego/recuentos.parquet,ac541067f102cb84507f60cced286da2c9e43d3476f294deb0efb62407df5eac,484779,2026-12-10T21:32:27+00:00
+datos/ciego/recuentos_misma_fuente.parquet,080d4e4f9e010299f78aa3b40861c6b4e134873586388fd849cfedeb74a91092,114764,2026-12-10T21:32:27+00:00
+datos/ciego/recuentos_alternativos.parquet,05cdcb71d9851bb20753e7c8e1ce7cc0e7ea05fe0a47aa13dccd7d540f36ed1f,760,2026-12-10T21:32:28+00:00
