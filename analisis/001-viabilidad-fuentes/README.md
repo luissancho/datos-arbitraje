@@ -35,6 +35,8 @@ Los criterios y la regla de elección se fijaron en el plan 2 (`docs/planes/plan
 Cómo se aplicaron, donde el criterio dejaba algo por concretar:
 
 - En las fuentes de eventos, un partido sin ningún evento cuenta como partido sin dato. El denominador es el número de partidos que corresponde a la liga, salvo en la Ligue 1 2019/20, que no se completó.
+- De una fuente ya llevada al esquema común el denominador es también el calendario de la liga, menos los partidos que la fuente da por suspendidos o resueltos en los despachos: una fuente a la que le faltan partidos no llega por eso al cien por cien. Las competiciones europeas no tienen calendario documentado y se miden contra los partidos jugados que trae la fuente.
+- `sportmonks_estadisticas` y `sportmonks_europa` son tablas de la fuente Sportmonks: las estadísticas por equipo de las ligas y los eventos de las competiciones europeas.
 - La fila `penaltis_fallados` es la que vale para la medida del protocolo, que cuenta el penalti señalado se convierta o no. Exige además que la temporada tenga al menos un penalti fallado anotado. La fila `penaltis_favor` solo indica que hay eventos, y por eso sale apta también donde la fuente anota únicamente los marcados.
 - El bloque de cinco temporadas se nombra por la primera: 2005 es 2005/06 a 2009/10. Solo cuentan las temporadas con algún penalti anotado. Un bloque puede salir plausible aunque una de sus temporadas no tenga fallados; esa temporada la descarta el criterio anterior.
 - En Sportmonks cuentan como partido jugado los estados que su documentación da por acabados: 5, 7 y 8. En liga no hay prórroga, pero trece partidos de La Liga 2016/17 llevan el estado 7 y traen eventos y marcador. Los adjudicados, aplazados y cancelados no cuentan.
@@ -108,11 +110,26 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | football_data | tiros_puerta | ES1 | 2005 | 2025 | 21 | 5 | — |
 | football_data | tiros_puerta | FR1 | 2005 | 2025 | 21 | 5 | — |
 | football_data | tiros_puerta | IT1 | 2006 | 2025 | 20 | 6 | — |
+| kaggle_esd | amarillas | DE1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | amarillas | EN1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | amarillas | ES1 | 2008 | 2015 | 8 | 0 | — |
+| kaggle_esd | amarillas | FR1 | 2012 | 2015 | 4 | 4 | — |
+| kaggle_esd | amarillas | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_esd | arbitro | DE1 | — | — | 0 | 8 | — |
+| kaggle_esd | arbitro | EN1 | — | — | 0 | 8 | — |
+| kaggle_esd | arbitro | ES1 | — | — | 0 | 8 | — |
+| kaggle_esd | arbitro | FR1 | — | — | 0 | 8 | — |
+| kaggle_esd | arbitro | IT1 | — | — | 0 | 8 | — |
 | kaggle_esd | expulsiones | DE1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | expulsiones | EN1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | expulsiones | ES1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | expulsiones | FR1 | 2012 | 2015 | 4 | 4 | — |
 | kaggle_esd | expulsiones | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_esd | faltas | DE1 | — | — | 0 | 8 | — |
+| kaggle_esd | faltas | EN1 | — | — | 0 | 8 | — |
+| kaggle_esd | faltas | ES1 | — | — | 0 | 8 | — |
+| kaggle_esd | faltas | FR1 | — | — | 0 | 8 | — |
+| kaggle_esd | faltas | IT1 | — | — | 0 | 8 | — |
 | kaggle_esd | penaltis_fallados | DE1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | penaltis_fallados | EN1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | penaltis_fallados | ES1 | 2008 | 2015 | 7 | 1 | 2012 |
@@ -123,6 +140,16 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | kaggle_esd | penaltis_favor | ES1 | 2008 | 2015 | 8 | 0 | — |
 | kaggle_esd | penaltis_favor | FR1 | 2012 | 2015 | 4 | 4 | — |
 | kaggle_esd | penaltis_favor | IT1 | 2008 | 2015 | 7 | 1 | 2011 |
+| kaggle_esd | tiros | DE1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros | EN1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros | ES1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros | FR1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros | IT1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros_puerta | DE1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros_puerta | EN1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros_puerta | ES1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros_puerta | FR1 | — | — | 0 | 8 | — |
+| kaggle_esd | tiros_puerta | IT1 | — | — | 0 | 8 | — |
 | kaggle_football_events | expulsiones | DE1 | 2012 | 2015 | 3 | 3 | 2013 |
 | kaggle_football_events | expulsiones | EN1 | 2014 | 2015 | 2 | 4 | — |
 | kaggle_football_events | expulsiones | ES1 | 2012 | 2015 | 4 | 2 | — |
@@ -183,6 +210,62 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | tiros_puerta | ES1 | — | — | 0 | 21 | — |
 | sportmonks | tiros_puerta | FR1 | — | — | 0 | 21 | — |
 | sportmonks | tiros_puerta | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | amarillas | DE1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | amarillas | EN1 | — | — | 0 | 26 | — |
+| sportmonks_estadisticas | amarillas | ES1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | amarillas | FR1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | amarillas | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | arbitro | DE1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | arbitro | EN1 | — | — | 0 | 26 | — |
+| sportmonks_estadisticas | arbitro | ES1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | arbitro | FR1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | arbitro | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | expulsiones | DE1 | 2014 | 2025 | 11 | 10 | 2015 |
+| sportmonks_estadisticas | expulsiones | EN1 | 2016 | 2025 | 10 | 16 | — |
+| sportmonks_estadisticas | expulsiones | ES1 | 2014 | 2025 | 11 | 10 | 2015 |
+| sportmonks_estadisticas | expulsiones | FR1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | expulsiones | IT1 | 2014 | 2025 | 11 | 10 | 2015 |
+| sportmonks_estadisticas | faltas | DE1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | faltas | EN1 | — | — | 0 | 26 | — |
+| sportmonks_estadisticas | faltas | ES1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | faltas | FR1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | faltas | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | penaltis_favor | DE1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | penaltis_favor | EN1 | 2016 | 2025 | 10 | 16 | — |
+| sportmonks_estadisticas | penaltis_favor | ES1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | penaltis_favor | FR1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | penaltis_favor | IT1 | 2016 | 2025 | 10 | 11 | — |
+| sportmonks_estadisticas | tiros | DE1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros | EN1 | — | — | 0 | 26 | — |
+| sportmonks_estadisticas | tiros | ES1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros | FR1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros | IT1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros_puerta | DE1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros_puerta | EN1 | — | — | 0 | 26 | — |
+| sportmonks_estadisticas | tiros_puerta | ES1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros_puerta | FR1 | — | — | 0 | 21 | — |
+| sportmonks_estadisticas | tiros_puerta | IT1 | — | — | 0 | 21 | — |
+| sportmonks_europa | amarillas | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks_europa | amarillas | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks_europa | amarillas | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks_europa | arbitro | UCL | — | — | 0 | 26 | — |
+| sportmonks_europa | arbitro | UECL | — | — | 0 | 5 | — |
+| sportmonks_europa | arbitro | UEL | — | — | 0 | 26 | — |
+| sportmonks_europa | expulsiones | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks_europa | expulsiones | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks_europa | expulsiones | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks_europa | faltas | UCL | 2013 | 2025 | 12 | 14 | 2015 |
+| sportmonks_europa | faltas | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks_europa | faltas | UEL | 2017 | 2025 | 9 | 17 | — |
+| sportmonks_europa | penaltis_favor | UCL | 2005 | 2025 | 21 | 5 | — |
+| sportmonks_europa | penaltis_favor | UECL | 2021 | 2025 | 5 | 0 | — |
+| sportmonks_europa | penaltis_favor | UEL | 2008 | 2025 | 18 | 8 | — |
+| sportmonks_europa | tiros | UCL | — | — | 0 | 26 | — |
+| sportmonks_europa | tiros | UECL | — | — | 0 | 5 | — |
+| sportmonks_europa | tiros | UEL | — | — | 0 | 26 | — |
+| sportmonks_europa | tiros_puerta | UCL | — | — | 0 | 26 | — |
+| sportmonks_europa | tiros_puerta | UECL | — | — | 0 | 5 | — |
+| sportmonks_europa | tiros_puerta | UEL | — | — | 0 | 26 | — |
 | transfermarkt_datasets | amarillas | DE1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | amarillas | EN1 | 2012 | 2025 | 14 | 0 | — |
 | transfermarkt_datasets | amarillas | ES1 | 2012 | 2025 | 14 | 0 | — |
@@ -231,33 +314,52 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | amarillas | football_data | propio | 114 | 5 | sí |
 | amarillas | sportmonks | licenciado | 104 | 5 | no |
 | amarillas | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| amarillas | sportmonks_europa | licenciado | 44 | 3 | no |
+| amarillas | kaggle_esd | volcado de terceros | 35 | 5 | no |
+| amarillas | sportmonks_estadisticas | licenciado | 0 | 0 | no |
 | arbitro | sportmonks | licenciado | 87 | 5 | sí |
 | arbitro | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
 | arbitro | football_data | propio | 30 | 3 | no |
 | arbitro | api_football | licenciado | 15 | 5 | no |
+| arbitro | sportmonks_estadisticas | licenciado | 0 | 0 | no |
+| arbitro | sportmonks_europa | licenciado | 0 | 0 | no |
+| arbitro | kaggle_esd | volcado de terceros | 0 | 0 | no |
 | arbitro_var | sportmonks | licenciado | 0 | 0 | no |
 | expulsiones | football_data | propio | 114 | 5 | sí |
 | expulsiones | sportmonks | licenciado | 104 | 5 | no |
 | expulsiones | transfermarkt_datasets | volcado de terceros | 70 | 5 | no |
+| expulsiones | sportmonks_estadisticas | licenciado | 53 | 5 | no |
+| expulsiones | sportmonks_europa | licenciado | 44 | 3 | no |
 | expulsiones | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | expulsiones | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | faltas | football_data | propio | 111 | 5 | sí |
+| faltas | sportmonks_europa | licenciado | 26 | 3 | no |
 | faltas | sportmonks | licenciado | 0 | 0 | no |
+| faltas | sportmonks_estadisticas | licenciado | 0 | 0 | no |
+| faltas | kaggle_esd | volcado de terceros | 0 | 0 | no |
 | faltas | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_fallados | sportmonks | licenciado | 99 | 5 | sí |
 | penaltis_fallados | kaggle_esd | volcado de terceros | 33 | 5 | no |
 | penaltis_fallados | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_fallados | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | penaltis_favor | sportmonks | licenciado | 105 | 5 | sí |
+| penaltis_favor | sportmonks_estadisticas | licenciado | 50 | 5 | no |
+| penaltis_favor | sportmonks_europa | licenciado | 44 | 3 | no |
 | penaltis_favor | kaggle_esd | volcado de terceros | 35 | 5 | no |
 | penaltis_favor | kaggle_football_events | volcado de terceros | 17 | 5 | no |
 | penaltis_favor | football_data | propio | 0 | 0 | no |
 | penaltis_favor | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros | football_data | propio | 113 | 5 | sí |
 | tiros | sportmonks | licenciado | 0 | 0 | no |
+| tiros | sportmonks_estadisticas | licenciado | 0 | 0 | no |
+| tiros | sportmonks_europa | licenciado | 0 | 0 | no |
+| tiros | kaggle_esd | volcado de terceros | 0 | 0 | no |
 | tiros | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 | tiros_puerta | football_data | propio | 110 | 5 | sí |
 | tiros_puerta | sportmonks | licenciado | 0 | 0 | no |
+| tiros_puerta | sportmonks_estadisticas | licenciado | 0 | 0 | no |
+| tiros_puerta | sportmonks_europa | licenciado | 0 | 0 | no |
+| tiros_puerta | kaggle_esd | volcado de terceros | 0 | 0 | no |
 | tiros_puerta | transfermarkt_datasets | volcado de terceros | 0 | 0 | no |
 
 ### Conversión de penaltis por liga y bloque de cinco temporadas
