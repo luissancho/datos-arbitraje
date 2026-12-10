@@ -14,6 +14,7 @@ Tarea 10 del plan 2. Análisis de la fase 2, a ciegas: nada va por equipo ni por
 - **Fuentes.** Principales: football-data.co.uk para expulsiones y amarillas, y los eventos de Sportmonks para los penaltis. De contraste: el volcado de Transfermarkt (desde 2012/13; goles de penalti, sin los fallados), el European Soccer Database de Kaggle (2008/09 a 2015/16; penaltis con los fallados) y las estadísticas por equipo y partido de Sportmonks (penaltis y rojas), que son otro producto del mismo proveedor y no salen de los eventos. Football Events, el otro conjunto de Kaggle, no está en el esquema común: solo se cotejan sus totales.
 - **Coherencia:** un gol de penalti es un penalti señalado, así que una fuente completa nunca da menos penaltis que goles de penalti da el volcado en el mismo equipo y partido.
 - **Goles de penalti del volcado:** se lee la forma del gol, que va antes de "Assist:". Un gol tras el rechace de un penalti ("Penalty rebound") no es un gol de penalti, ni lo es un gol cuya asistencia menciona un penalti. Hasta la revisión independiente del 10 de diciembre contaban como tales: eran 145 goles de 2012/13 a 2025/26. Sin ellos fallan las mismas ligas y temporadas.
+- **Eventos repetidos de Sportmonks:** desde esa misma revisión, un penalti anotado dos veces en el mismo minuto cuenta una, y también el penalti fallado al que sigue un gol de penalti del mismo equipo a dos minutos o menos, en el mismo periodo: es un penalti repetido. Un jugador expulsado cuenta una vez por partido. La regla es la misma para todas las ligas y temporadas y se fijó sin mirar equipos. En las cinco ligas son 28 penaltis, de 2010/11 a 2023/24, y 5 expulsiones; en las competiciones europeas, 2 penaltis y 8 expulsiones. De los 28 penaltis, 21 coinciden ahora con la segunda fuente en el mismo equipo y partido, 5 coincidían antes y 2 en ningún caso; las 5 expulsiones coinciden ahora con football-data.co.uk y con el volcado. Fallan las mismas ligas y temporadas. Los resúmenes por temporada del análisis 001 siguen contando los eventos tal como vienen.
 - Ficheros: `cotejo.csv` (por liga y temporada), `por_temporada.csv` (las cinco ligas juntas), `por_debajo.csv` (lo que no llega al 97 %), `totales.csv` (frente a Football Events), `coherencia.csv`, `no_aptas.csv` (lo que falla la regla del 10 %, y qué fuente falla) y `discrepancias_cegadas.csv` (cada recuento discrepante de las medidas principales, con el partido y el equipo en código).
 
 ## Resultado
@@ -26,8 +27,8 @@ Tarea 10 del plan 2. Análisis de la fase 2, a ciegas: nada va por equipo ni por
 | Expulsiones | football-data.co.uk y estadísticas de Sportmonks | 53 | 38.000 | 99,26 % | 92,24 % | 3 |
 | Goles de penalti | eventos de Sportmonks y volcado | 70 | 50.476 | 99,74 % | 95,42 % | 2 |
 | Goles de penalti | eventos de Sportmonks y European Soccer Database | 38 | 27.134 | 99,51 % | 91,84 % | 1 |
-| Penaltis | eventos de Sportmonks y European Soccer Database | 38 | 27.134 | 98,89 % | 89,87 % | 2 |
-| Penaltis | eventos y estadísticas de Sportmonks | 50 | 35.870 | 98,98 % | 87,63 % | 3 |
+| Penaltis | eventos de Sportmonks y European Soccer Database | 38 | 27.134 | 98,90 % | 89,87 % | 2 |
+| Penaltis | eventos y estadísticas de Sportmonks | 50 | 35.870 | 99,02 % | 87,63 % | 3 |
 | Amarillas | football-data.co.uk y eventos de Sportmonks | 107 | 76.763 | 89,52 % | 54,66 % | 101 |
 | Amarillas | football-data.co.uk y volcado | 70 | 50.473 | 93,53 % | 85,26 % | 66 |
 
@@ -45,15 +46,15 @@ Penaltis señalados, marcados más fallados, de las cinco ligas juntas, eventos 
 
 | Temporada | 16/17 | 17/18 | 18/19 | 19/20 | 20/21 | 21/22 | 22/23 | 23/24 | 24/25 | 25/26 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Recuentos discrepantes | 134 | 12 | 3 | 6 | 18 | 11 | 21 | 42 | **114** | 4 |
-| Eventos | 587 | 541 | 587 | 592 | 689 | 591 | 583 | 558 | **402** | 552 |
+| Recuentos discrepantes | 134 | 13 | 2 | 4 | 18 | 6 | 16 | 39 | **114** | 4 |
+| Eventos | 587 | 540 | 586 | 590 | 687 | 586 | 578 | 551 | **402** | 552 |
 | Estadísticas | 447 | 537 | 584 | 588 | 692 | 580 | 574 | 590 | **514** | 550 |
 
 - **En 2024/25 a los eventos de Sportmonks les faltan penaltis en las cinco ligas.** Goles de penalti frente al volcado: Bundesliga 41 y 58; Premier League 49 y 69; La Liga 78 y 106; Ligue 1 64 y 93; Serie A 58 y 80. El 97 % solo detecta dos de las cinco.
 - **Las estadísticas de Sportmonks sí los traen ese año:** Bundesliga 83, Premier League 82, La Liga 130, Ligue 1 114 y Serie A 105. Quedan por debajo de los goles del volcado en 5 de 3.502 recuentos; los eventos, en 102.
 - **De 2017/18 a 2022/23 y en 2025/26 eventos y estadísticas coinciden casi al penalti.** Es la primera comprobación de los penaltis fallados posterior a 2015/16. Las estadísticas no sirven en 2014/15, donde no traen penaltis, ni en 2016/17, donde les faltan.
 - **De 2008/09 a 2015/16 los eventos coinciden con el European Soccer Database,** salvo en la Premier League 2008/09 (4 penaltis frente a 84) y la Bundesliga 2014/15 (60 frente a 71). Donde el conjunto de Kaggle cuenta menos es porque no anota los fallados: Ligue 1 de 2010/11 a 2012/13 y La Liga 2012/13; también queda por debajo en la Bundesliga 2008/09 y la Serie A 2009/10.
-- **La Liga 2023/24:** 110 penaltis en los eventos y 123 en las estadísticas, un 10,6 % menos. Los goles coinciden con el volcado (80 y 80), así que la diferencia está en los fallados y no hay una tercera fuente que diga quién acierta. Como solo los contradice otro producto del mismo proveedor, los eventos no fallan: la temporada sigue saliendo de ellos y todo contraste que la use se repite con las estadísticas (protocolo v1.4).
+- **La Liga 2023/24:** 107 penaltis en los eventos y 123 en las estadísticas, un 13,0 % menos. Los goles coinciden con el volcado (80 y 80), así que la diferencia está en los fallados y no hay una tercera fuente que diga quién acierta. Como solo los contradice otro producto del mismo proveedor, los eventos no fallan: la temporada sigue saliendo de ellos y todo contraste que la use se repite con las estadísticas (protocolo v1.4).
 
 ### Expulsiones
 

@@ -331,21 +331,76 @@ def partidos_de(equipos_json: dict) -> pd.DataFrame:
     return tabla
 
 
-def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> int:
+def _suyos(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> list[dict]:
     """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni las de un entrenador.
 
     Si se pide, tampoco las de un jugador en el banquillo. Desde 2020/21 Sportmonks anota las
     tarjetas a los entrenadores, y desde 2024/25 no las marca como de banquillo.
     """
-    return sum(
-        1
+    return [
+        e
         for e in eventos
         if e.get("type_id") in tipos
         and e.get("participant_id") == equipo
         and not e.get("rescinded")
         and not e.get("coach_id")
         and not (sobre_el_campo and e.get("on_bench"))
+    ]
+
+
+def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...]) -> int:
+    """Cuántos eventos de esos tipos tiene un equipo, uno por evento."""
+    return len(_suyos(eventos, equipo, tipos))
+
+
+# Un penalti fallado y un gol de penalti del mismo equipo a esta distancia, en minutos, son uno repetido.
+MINUTOS_DE_REPETICION = 2
+
+
+def _instante(evento: dict) -> int | None:
+    """Minuto del evento contando el tiempo añadido, o None si la fuente no lo da."""
+    if evento.get("minute") is None:
+        return None
+    return int(evento["minute"]) + int(evento.get("extra_minute") or 0)
+
+
+def _mismo_penalti(primero: dict, segundo: dict) -> bool:
+    """Si dos eventos de penalti del mismo equipo, el primero no posterior al segundo, son un solo penalti."""
+    antes, despues = _instante(primero), _instante(segundo)
+    if antes is None or despues is None:
+        return False
+    if primero["type_id"] == segundo["type_id"]:
+        return antes == despues and primero["minute"] == segundo["minute"]
+    repetido = (primero["type_id"], segundo["type_id"]) == (17, 16) and despues - antes <= MINUTOS_DE_REPETICION
+    return repetido and primero.get("period_id") == segundo.get("period_id")
+
+
+def _penaltis(eventos: list[dict], equipo: int, tipos: tuple[int, ...]) -> int:
+    """Penaltis de un equipo en un partido, contando una sola vez el que la fuente anota dos.
+
+    Dos eventos del mismo tipo en el mismo minuto son el mismo penalti. Un penalti fallado (17)
+    seguido de un gol de penalti (16) del mismo equipo a dos minutos o menos, en el mismo
+    periodo, es un penalti repetido: se señaló uno. Un evento sin minuto cuenta siempre.
+    """
+    suyos = _suyos(eventos, equipo, tipos)
+    con_minuto = sorted(
+        (e for e in suyos if _instante(e) is not None), key=lambda e: (_instante(e), -e["type_id"])
     )
+    contados: list[dict] = []
+    for evento in con_minuto:
+        if not any(_mismo_penalti(anterior, evento) for anterior in contados):
+            contados.append(evento)
+    return len(contados) + len(suyos) - len(con_minuto)
+
+
+def _expulsiones(eventos: list[dict], equipo: int) -> int:
+    """Expulsiones de un equipo sobre el campo: roja directa (20) y doble amarilla (21).
+
+    A un jugador solo se le expulsa una vez por partido: si la fuente lo anota dos veces, cuenta
+    una. Las que no dicen de quién son cuentan todas.
+    """
+    quienes = [e.get("player_id") or e.get("player_name") for e in _suyos(eventos, equipo, (20, 21), sobre_el_campo=True)]
+    return len({q for q in quienes if q}) + sum(1 for q in quienes if not q)
 
 
 def leer(
@@ -431,10 +486,10 @@ def leer(
         if eventos:
             for _lado, clave, equipo in lados:
                 recuentos += [
-                    (identificador, clave, "penaltis_favor", _cuenta(eventos, equipo, (16, 17)), FUENTE),
-                    (identificador, clave, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, clave, "penaltis_favor", _penaltis(eventos, equipo, (16, 17)), FUENTE),
+                    (identificador, clave, "expulsiones", _expulsiones(eventos, equipo), FUENTE),
                     (identificador, clave, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
-                    (identificador, clave, "goles_penalti", _cuenta(eventos, equipo, (16,)), FUENTE),
+                    (identificador, clave, "goles_penalti", _penaltis(eventos, equipo, (16,)), FUENTE),
                 ]
         elif f.id_fuente in a_mano:
             for lado, clave, _equipo in lados:
@@ -586,8 +641,8 @@ def leer_europa(
         for lado, suya, equipo in (("home", local, f.id_local), ("away", visitante, f.id_visitante)):
             if eventos:
                 recuentos += [
-                    (identificador, suya, "penaltis_favor", _cuenta(eventos, equipo, PENALTIS_EN_JUEGO), FUENTE),
-                    (identificador, suya, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, suya, "penaltis_favor", _penaltis(eventos, equipo, PENALTIS_EN_JUEGO), FUENTE),
+                    (identificador, suya, "expulsiones", _expulsiones(eventos, equipo), FUENTE),
                     (identificador, suya, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
                 ]
             if lado in faltas:

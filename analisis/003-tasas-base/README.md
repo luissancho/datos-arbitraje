@@ -26,14 +26,14 @@ Por partido, sumando los dos equipos, en las temporadas que entran:
 
 | Competición | Penaltis: temporadas | Por partido | Mínima y máxima | Expulsiones: temporadas | Por partido | Mínima y máxima |
 |---|---|---|---|---|---|---|
-| Bundesliga | 21 | 0,27 | 0,15 a 0,37 | 25 | 0,17 | 0,08 a 0,29 |
+| Bundesliga | 21 | 0,27 | 0,15 a 0,36 | 25 | 0,17 | 0,08 a 0,29 |
 | Premier League | 20 | 0,25 | 0,21 a 0,33 | 26 | 0,15 | 0,07 a 0,20 |
 | La Liga | 20 | 0,30 | 0,21 a 0,39 | 21 | 0,30 | 0,19 a 0,41 |
 | Ligue 1 | 18 | 0,30 | 0,16 a 0,42 | 21 | 0,24 | 0,16 a 0,31 |
 | Serie A | 20 | 0,33 | 0,27 a 0,49 | 21 | 0,27 | 0,17 a 0,38 |
 | Liga de Campeones | 20 | 0,30 | 0,14 a 0,47 | 20 | 0,18 | 0,13 a 0,22 |
 | Liga Europa | 17 | 0,27 | 0,18 a 0,41 | 17 | 0,22 | 0,09 a 0,29 |
-| Liga Conferencia | 4 | 0,27 | 0,18 a 0,35 | 5 | 0,20 | 0,18 a 0,25 |
+| Liga Conferencia | 4 | 0,26 | 0,18 a 0,35 | 5 | 0,20 | 0,18 a 0,25 |
 
 Temporadas desde 2005/06 que no entran:
 
@@ -74,7 +74,7 @@ Las faltas europeas son las que fija la sección 14 del protocolo. Una medida co
 - En Europa no hay segunda fuente. La Liga Europa 2008/09 entra con 0,09 expulsiones por partido, la mitad o menos que cualquier temporada posterior: puede que a la fuente le falten sucesos y no hay con qué comprobarlo.
 - Los penaltis de 2005/06 a 2007/08 tampoco tienen segunda fuente.
 - Ocho ligas y temporadas toman el dato de una fuente de recambio: los penaltis de 2024/25 en las cinco ligas, de la Premier League 2008/09 y de la Bundesliga 2014/15, y las expulsiones de la Premier League 2025/26. Todo contraste que las use se repite sin ellas. Los penaltis fallados de 2024/25 no tienen fuente de otro proveedor, y la Premier League 2008/09 no tiene tercera fuente.
-- Los penaltis de La Liga 2023/24 salen de los eventos (110), aunque las estadísticas del mismo proveedor dan 123. Desde el plan 3 las estadísticas están en la capa ciega, en `recuentos_alternativos.parquet` (760 recuentos), para repetir con ellas todo contraste que use esa temporada.
+- Los penaltis de La Liga 2023/24 salen de los eventos (107), aunque las estadísticas del mismo proveedor dan 123. Desde el plan 3 las estadísticas están en la capa ciega, en `recuentos_alternativos.parquet` (760 recuentos), para repetir con ellas todo contraste que use esa temporada.
 - El criterio de verosimilitud de las faltas deja fuera la Bundesliga 2003/04, con 40,82 faltas por partido en sus 306 partidos, por encima del límite de 40. Es la única temporada de liga que excluye, y se queda fuera: el criterio se fijó antes de ver el dato. Afecta solo a las medidas secundarias con faltas.
 
 ## Veredicto

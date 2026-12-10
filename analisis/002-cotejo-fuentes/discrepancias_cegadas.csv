@@ -60,7 +60,6 @@ expulsiones,football_data,sportmonks,P-01aaefd24e,E-b0961d9495,2,1
 expulsiones,football_data,sportmonks,P-01c3d51aa2,E-12eaeedf29,1,0
 expulsiones,football_data,sportmonks,P-02bf05dcf3,E-a177439896,1,0
 expulsiones,football_data,sportmonks,P-03ba6b6979,E-77f7c24aec,1,2
-expulsiones,football_data,sportmonks,P-04571374f0,E-d630b400c0,1,2
 expulsiones,football_data,sportmonks,P-047b9b5994,E-9ba53a93ac,1,0
 expulsiones,football_data,sportmonks,P-048173bd10,E-798ddd5f30,1,0
 expulsiones,football_data,sportmonks,P-04e3f8788b,E-aa613d1e1f,1,0
@@ -265,7 +264,6 @@ expulsiones,football_data,sportmonks,P-6b3cb11227,E-9733cb9876,1,0
 expulsiones,football_data,sportmonks,P-6b657bcaca,E-eeb403ca4a,1,0
 expulsiones,football_data,sportmonks,P-6bc9f0dd61,E-48f03266d3,1,0
 expulsiones,football_data,sportmonks,P-6c7f0456c2,E-a29efb35e6,1,0
-expulsiones,football_data,sportmonks,P-707a816841,E-70d8f385a8,1,2
 expulsiones,football_data,sportmonks,P-72afcdb98f,E-4e221f604d,1,0
 expulsiones,football_data,sportmonks,P-72f770c92a,E-eaa1592e10,1,0
 expulsiones,football_data,sportmonks,P-7355fb6ecb,E-48f03266d3,1,0
@@ -373,7 +371,6 @@ expulsiones,football_data,sportmonks,P-a29f89b767,E-a04ec52a27,1,0
 expulsiones,football_data,sportmonks,P-a2d8d01590,E-0f3dc3fbeb,1,0
 expulsiones,football_data,sportmonks,P-a3cea14cb4,E-a8160c05d0,1,0
 expulsiones,football_data,sportmonks,P-a3e237f465,E-9343f6b581,1,0
-expulsiones,football_data,sportmonks,P-a3f33e3005,E-70d8f385a8,1,2
 expulsiones,football_data,sportmonks,P-a4e87d7837,E-cdf51cf325,1,0
 expulsiones,football_data,sportmonks,P-a4f3cc9f2a,E-f11d00d122,0,1
 expulsiones,football_data,sportmonks,P-a52128c28a,E-e0de88fe08,1,0
@@ -475,7 +472,6 @@ expulsiones,football_data,sportmonks,P-d79641b692,E-12eaeedf29,1,0
 expulsiones,football_data,sportmonks,P-d845925914,E-966b4133fa,2,0
 expulsiones,football_data,sportmonks,P-d93ef40a7d,E-5d0aa7ad68,1,0
 expulsiones,football_data,sportmonks,P-da4ac910e4,E-d6b9bc65ba,1,0
-expulsiones,football_data,sportmonks,P-daf184635b,E-2448e41325,1,2
 expulsiones,football_data,sportmonks,P-dc3facda17,E-1b79e585d8,1,0
 expulsiones,football_data,sportmonks,P-dc62a90efe,E-157e07f5f3,1,0
 expulsiones,football_data,sportmonks,P-dccd01e706,E-4e59efdb9c,1,0
@@ -486,7 +482,6 @@ expulsiones,football_data,sportmonks,P-de7cde8f8f,E-435ffe3849,1,0
 expulsiones,football_data,sportmonks,P-df4fa6638b,E-25b1a9a875,0,1
 expulsiones,football_data,sportmonks,P-df4fa6638b,E-612e6b4149,2,3
 expulsiones,football_data,sportmonks,P-df6628a6e9,E-612e6b4149,1,0
-expulsiones,football_data,sportmonks,P-df81bdeb30,E-966b4133fa,1,2
 expulsiones,football_data,sportmonks,P-e03d50e8d5,E-9343f6b581,0,1
 expulsiones,football_data,sportmonks,P-e09cfe8abe,E-56183f0da5,1,0
 expulsiones,football_data,sportmonks,P-e108055f4e,E-9ba53a93ac,1,0
@@ -1242,12 +1237,12 @@ penaltis_favor,sportmonks,kaggle_esd,P-0cbb4d2284,E-a44288bc31,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-0d280f8008,E-12b8a9e952,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-0d477bc39b,E-b478f81060,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-0e5d5eedd1,E-a56ba6c7ac,1,0
+penaltis_favor,sportmonks,kaggle_esd,P-0e96c78211,E-0d9608e053,1,2
 penaltis_favor,sportmonks,kaggle_esd,P-0fa06bd94d,E-c7d35b585f,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-1006e83779,E-7d4028a5a4,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-10307f0528,E-a9cd5cc5ff,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-1041afc282,E-eaa1592e10,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-105b1fd577,E-4e59efdb9c,0,1
-penaltis_favor,sportmonks,kaggle_esd,P-10c5cb002a,E-1b79e585d8,2,1
 penaltis_favor,sportmonks,kaggle_esd,P-116d334964,E-2840f5ba63,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-11c33d2d2d,E-74437fbdca,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-127363f911,E-48f03266d3,0,1
@@ -1323,13 +1318,11 @@ penaltis_favor,sportmonks,kaggle_esd,P-552f8cae6d,E-3f14d0edc0,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-55709c94e0,E-328d58e4f0,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-5628c8bdd9,E-0f3dc3fbeb,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-56cac76d1a,E-48f03266d3,0,1
-penaltis_favor,sportmonks,kaggle_esd,P-57b53245d5,E-5ef9037921,2,1
 penaltis_favor,sportmonks,kaggle_esd,P-58cb914da3,E-7cd17ca53a,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-59d23480c1,E-70d8f385a8,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-5bb404231b,E-d6b9bc65ba,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-5cf2cda020,E-48f03266d3,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-5d2df18115,E-369ac99db6,1,0
-penaltis_favor,sportmonks,kaggle_esd,P-5dc8c97a27,E-612e6b4149,2,1
 penaltis_favor,sportmonks,kaggle_esd,P-5f130c55bc,E-aa8872cc7b,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-5f130c55bc,E-b7418eb7e8,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-5fd60d8648,E-aa8872cc7b,0,1
@@ -1465,6 +1458,7 @@ penaltis_favor,sportmonks,kaggle_esd,P-cc59c9590f,E-86667d2362,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-cc80a63bc5,E-12eaeedf29,2,0
 penaltis_favor,sportmonks,kaggle_esd,P-cca48715bd,E-0f260d75e8,0,1
 penaltis_favor,sportmonks,kaggle_esd,P-cdb024f601,E-e324698d07,0,1
+penaltis_favor,sportmonks,kaggle_esd,P-cdcf186faa,E-66e63f3500,1,2
 penaltis_favor,sportmonks,kaggle_esd,P-cde1a1858e,E-1e89bb1816,2,1
 penaltis_favor,sportmonks,kaggle_esd,P-d00f3dcb57,E-1e89bb1816,1,0
 penaltis_favor,sportmonks,kaggle_esd,P-d03176ea5b,E-bbaa2038bf,0,1
@@ -1542,10 +1536,8 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-12b2d97d9f,E-6dc74bd7b1,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-12d32b3b83,E-d0fa70a55d,1,4
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-12f075966d,E-966b4133fa,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-131a39e97c,E-70d8f385a8,1,2
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-143ab283f3,E-1b79e585d8,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-14a818cec9,E-966b4133fa,3,4
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-16d42d43c6,E-3693f0e135,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-17a78c5b66,E-1c03aa6b3a,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-17ab2402ae,E-1e89bb1816,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-17ab2402ae,E-a177439896,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-180516c103,E-5ef9037921,1,0
@@ -1580,7 +1572,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-30da02506f,E-dca23ecc2e,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-31a29b7c5c,E-27ed301f03,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-337a6b4db7,E-c6c9ab135d,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-340410368c,E-b0961d9495,1,2
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-34e3694592,E-9d246b77a6,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3554fe6e01,E-e2b9b979fc,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3565b8465a,E-c79ea6d5e9,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-363a435485,E-d85c2a5ec3,0,1
@@ -1593,14 +1584,12 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-37f44c020e,E-0f3dc3fbeb,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-39e2dc1a0a,E-75d59b4279,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-39e2dc1a0a,E-a29efb35e6,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-39ea27f6d1,E-1e89bb1816,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-3a02e18c52,E-9d246b77a6,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3a70fa8347,E-5be0c2acfd,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3bb5ce7f8e,E-d7d620e213,0,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3c9e7454c0,E-d7d620e213,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3e251e71b3,E-0592d567d1,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3ecc392992,E-57e050cd75,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-3ee2b7b462,E-5ef9037921,0,2
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-3fd28476e0,E-1b79e585d8,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-4040b32eb9,E-5ef9037921,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-405b3730e4,E-a56ba6c7ac,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-4151645c8f,E-a177439896,1,0
@@ -1616,7 +1605,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-460213dad5,E-966b4133fa,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-460213dad5,E-af7226fff3,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-46060a6598,E-328d58e4f0,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-484f1042bf,E-5e3cb078b2,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-4a1528f0e6,E-044efe8171,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-4b996efd36,E-3a55836a51,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-4dfc19d22c,E-12eaeedf29,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-4e30090e9f,E-4a24541003,0,1
@@ -1650,7 +1638,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-5f697b3e8f,E-966b4133fa,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-606a7a46c7,E-45d00d11f4,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-606a7a46c7,E-48f03266d3,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-60cf33d324,E-baac7e93fd,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-6177e6e5e4,E-d85c2a5ec3,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6224f0fbba,E-12eaeedf29,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-627681ec66,E-2091a4877a,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-62cfcca141,E-a04ec52a27,1,2
@@ -1662,9 +1649,10 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-6315665b88,E-3f14d0edc0,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6315b190f5,E-d80e4fe8f6,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-632630d5d6,E-d630b400c0,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-63c48f560b,E-ff019a6bbf,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-63f8dfa210,E-1746d00e1a,2,3
+penaltis_favor,sportmonks,sportmonks_estadisticas,P-63f8dfa210,E-1746d00e1a,1,3
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-648b984899,E-f11d00d122,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-64984d9164,E-9cd00554bb,0,1
+penaltis_favor,sportmonks,sportmonks_estadisticas,P-65992d4781,E-9cd00554bb,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-65a88f8072,E-a9cd5cc5ff,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-65ba14c4cc,E-7cdc0a15d7,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-66564f19dd,E-6860c48fad,0,1
@@ -1675,7 +1663,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-6ad0e56445,E-d0fa70a55d,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6ad0e56445,E-eeb403ca4a,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6b4e7099c1,E-1c03aa6b3a,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6ba1f02303,E-aa8872cc7b,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-6c38bd89f5,E-75d59b4279,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6d0c3e5a15,E-d7d620e213,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6d9965366d,E-75d59b4279,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-6deb539dd4,E-6860c48fad,1,0
@@ -1686,6 +1673,7 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-6f30ea2163,E-c79ea6d5e9,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-70649f5e04,E-d01bf155bc,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7163fa89c4,E-f11d00d122,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-71ec127c51,E-612e6b4149,0,1
+penaltis_favor,sportmonks,sportmonks_estadisticas,P-72f770c92a,E-5debd66e03,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7351eaa724,E-62a2498d30,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-738c673c27,E-fb9e54eb3e,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7395b36678,E-5ef9037921,0,1
@@ -1693,7 +1681,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-73963f9f5a,E-157e07f5f3,0,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-73ba8c2af5,E-70d8f385a8,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7490c9d2ec,E-57e050cd75,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7490c9d2ec,E-d630b400c0,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-74cda85847,E-a4944d0d30,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-75bc838b44,E-366005b84b,0,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-760a136796,E-366005b84b,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-775b136967,E-1c03aa6b3a,0,1
@@ -1713,21 +1700,20 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-7d524e874d,E-7d4028a5a4,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7d75ca74b4,E-6dc74bd7b1,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7e18de69eb,E-d630b400c0,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-7e6f767d31,E-2840f5ba63,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-7f2987d0af,E-aa8872cc7b,2,3
+penaltis_favor,sportmonks,sportmonks_estadisticas,P-7f2987d0af,E-aa8872cc7b,1,3
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-82d10a5c30,E-3693f0e135,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-83ceb5074e,E-0d9608e053,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8605b45883,E-d7d620e213,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-865112d429,E-6860c48fad,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-86c760b10b,E-a56ba6c7ac,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-86d1b395e2,E-612e6b4149,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-87853fa66f,E-bd200ad06b,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-896e9d74ad,E-e962a58d2a,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8a1817e7f7,E-3f6971182d,0,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8b3a9c7802,E-1746d00e1a,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8bbf337b1d,E-6dc74bd7b1,2,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8c712f482a,E-708d0bcae9,3,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-8f11c463e6,E-12b8a9e952,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-917002f045,E-d630b400c0,1,0
+penaltis_favor,sportmonks,sportmonks_estadisticas,P-9285954b88,E-19f7f8ffa7,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-930fc38d44,E-75d59b4279,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-93dfacfb84,E-87de1616bd,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-942e22b0fe,E-7d4028a5a4,0,1
@@ -1741,7 +1727,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-98954f9ead,E-99a5fae97b,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-991cc949e5,E-eeb403ca4a,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-9a493ec4d0,E-1e89bb1816,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-9b9b4f7307,E-70d8f385a8,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-9ce71c876b,E-1b79e585d8,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-9d0c0b894c,E-5debd66e03,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-9e86fa7036,E-6860c48fad,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a03b4e646e,E-47c3eba9a5,1,2
@@ -1755,7 +1740,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-a367caa592,E-af7226fff3,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a396fedb22,E-19f7f8ffa7,2,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a4ed2ef11e,E-bd200ad06b,2,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a50afec891,E-e2b9b979fc,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-a52d7e1838,E-2d4427d8e7,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a5a5b27a37,E-c6c9ab135d,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a769060918,E-7b6ba3480b,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-a7f292ca3d,E-612e6b4149,1,2
@@ -1773,8 +1757,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-afb109c804,E-6dc74bd7b1,2,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-afe6f82eb0,E-cdf51cf325,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-b0d59be3ac,E-af7226fff3,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-b1cf1a13f3,E-cc15478a9e,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-b20d7df91b,E-044efe8171,2,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-b22b045270,E-6b222f902d,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-b6437332fb,E-d0fa70a55d,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-b64baa6d7a,E-a56ba6c7ac,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-b6f827a982,E-d95a2fc4ef,0,1
@@ -1832,7 +1814,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-d6696a9c4d,E-19f7f8ffa7,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d68bc5a7b9,E-991227a718,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d7f72942e2,E-6dc74bd7b1,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d81a18a7c9,E-b0961d9495,2,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-d90ac2fd2a,E-4e221f604d,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d93f84cddb,E-48f03266d3,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d96a57d1a8,E-4f7eb8d61f,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-d9c636777e,E-2d4427d8e7,1,0
@@ -1866,7 +1847,6 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-ec00f6c11e,E-779c254ff8,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-ecf157a6bd,E-d630b400c0,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-ed54abef3b,E-0f260d75e8,1,2
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-ef49734c45,E-779c254ff8,0,1
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-efec5a1380,E-6860c48fad,2,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-f17e665bd8,E-2d4427d8e7,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-f26ada9195,E-9cd00554bb,0,1
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-f86645282d,E-0d9608e053,1,0
@@ -1881,4 +1861,3 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,P-fe4f6d84f8,E-d6b9bc65ba,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-feba8fbb7b,E-47c3eba9a5,2,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-febd850033,E-e256a08e54,1,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,P-ffa959dba6,E-e5a686372d,1,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,P-ffeb6d48d1,E-6b222f902d,2,1

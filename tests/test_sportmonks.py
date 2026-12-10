@@ -450,6 +450,85 @@ def test_leer_lleva_una_temporada_al_esquema_comun():
     }
 
 
+def _recuentos_del_primero(eventos_del_primero):
+    """Recuentos del primer partido de la temporada de prueba (Alfa, 11, contra Beta, 12) con otros eventos."""
+    eventos, equipos, tabla = _temporada_para_leer()
+    eventos["data"]["fixtures"][0]["events"] = eventos_del_primero
+    recuentos = leer(eventos, equipos, "ES1", 2020, tabla)[1]
+    return {(r.equipo, r.medida): r.valor for r in recuentos.itertuples() if r.id_partido.endswith("ES-alfa-ES-beta")}
+
+
+def _penalti(tipo, equipo, minuto, **mas):
+    return {"type_id": tipo, "participant_id": equipo, "minute": minuto, "extra_minute": None, "period_id": 1, **mas}
+
+
+def test_un_penalti_anotado_dos_veces_cuenta_una():
+    # El mismo penalti fallado, dos veces en el mismo minuto, aunque la fuente lo atribuya a otro jugador.
+    v = _recuentos_del_primero([_penalti(17, 11, 40, player_id=1), _penalti(17, 11, 40, player_id=2)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 0)
+    v = _recuentos_del_primero([_penalti(16, 11, 40), _penalti(16, 11, 40)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 1)
+
+
+def test_un_penalti_fallado_y_repetido_cuenta_uno():
+    v = _recuentos_del_primero([_penalti(17, 11, 40), _penalti(16, 11, 41)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 1)
+    # A dos minutos y desordenados en la fuente; y en el mismo minuto.
+    assert _recuentos_del_primero([_penalti(16, 11, 42), _penalti(17, 11, 40)])[("ES-alfa", "penaltis_favor")] == 1
+    assert _recuentos_del_primero([_penalti(16, 11, 40), _penalti(17, 11, 40)])[("ES-alfa", "penaltis_favor")] == 1
+    # Anotado dos veces y además repetido: sigue siendo un penalti.
+    tres = [_penalti(17, 11, 40), _penalti(17, 11, 40), _penalti(16, 11, 41)]
+    assert _recuentos_del_primero(tres)[("ES-alfa", "penaltis_favor")] == 1
+
+
+@pytest.mark.parametrize(
+    "eventos",
+    [
+        [_penalti(17, 11, 40), _penalti(16, 11, 43)],  # a tres minutos
+        [_penalti(16, 11, 40), _penalti(16, 11, 41)],  # dos goles de penalti en minutos distintos
+        [_penalti(16, 11, 40), _penalti(17, 11, 41)],  # primero el gol y después el fallo
+        [_penalti(17, 11, 45), _penalti(16, 11, 46, period_id=2)],  # antes y después del descanso
+        [_penalti(16, 11, 45, extra_minute=1), _penalti(16, 11, 45, extra_minute=6)],  # mismo minuto, otro añadido
+        [{"type_id": 16, "participant_id": 11}, {"type_id": 16, "participant_id": 11}],  # sin minuto no se sabe
+    ],
+)
+def test_dos_penaltis_distintos_del_mismo_equipo_cuentan_dos(eventos):
+    assert _recuentos_del_primero(eventos)[("ES-alfa", "penaltis_favor")] == 2
+
+
+def test_un_penalti_de_cada_equipo_no_se_confunde_con_uno_repetido():
+    v = _recuentos_del_primero([_penalti(17, 11, 40), _penalti(16, 12, 41)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-beta", "penaltis_favor")]) == (1, 1)
+
+
+def test_un_jugador_expulsado_dos_veces_cuenta_una():
+    roja = {"type_id": 21, "participant_id": 12, "minute": 70, "player_id": 5}
+    assert _recuentos_del_primero([roja, dict(roja)])[("ES-beta", "expulsiones")] == 1
+    # A un jugador solo se le expulsa una vez: tampoco cuenta dos con otro minuto u otro tipo, ni si solo trae el nombre.
+    con_nombre = dict(roja, player_id=None, player_name="Jugador Uno")
+    otra_vez = dict(con_nombre, minute=71, type_id=20)
+    assert _recuentos_del_primero([con_nombre, otra_vez])[("ES-beta", "expulsiones")] == 1
+
+
+def test_dos_expulsados_distintos_cuentan_dos():
+    roja = {"type_id": 21, "participant_id": 12, "minute": 70, "player_id": 5}
+    assert _recuentos_del_primero([roja, dict(roja, player_id=6)])[("ES-beta", "expulsiones")] == 2
+    # Sin jugador no se sabe si es la misma: cuentan las dos.
+    sin_jugador = dict(roja, player_id=None)
+    assert _recuentos_del_primero([sin_jugador, dict(sin_jugador)])[("ES-beta", "expulsiones")] == 2
+
+
+def test_leer_europa_tampoco_cuenta_dos_veces_un_evento_repetido():
+    eventos, equipos, fases = _temporada_europea()
+    roja = {"type_id": 21, "participant_id": 21, "minute": 70, "player_id": 5}
+    # El segundo partido de la prueba es el de la fase de grupos; el primero es de una ronda previa.
+    eventos["data"]["fixtures"][1]["events"] = [roja, dict(roja), _penalti(17, 11, 40), _penalti(16, 11, 41)]
+    recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"})[1]
+    del_primero = recuentos[recuentos["id_partido"] == "UCL-2020-grupos-ES-alfa-sm-21"]
+    valores = {(f.equipo, f.medida): f.valor for f in del_primero.itertuples()}
+    assert (valores[("sm-21", "expulsiones")], valores[("ES-alfa", "penaltis_favor")]) == (1, 1)
+
+
 def test_leer_se_detiene_ante_un_equipo_sin_equivalencia():
     from arbitraje.equipos import EquipoDesconocido
 
