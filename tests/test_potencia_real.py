@@ -1,0 +1,134 @@
+"""Potencia por inyección de efecto sobre placebos."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from arbitraje.modelo import Ajuste
+from arbitraje.potencia_real import (
+    PocosClubes,
+    detectable,
+    falsos_positivos,
+    permanentes,
+    potencia,
+    potencia_c,
+    potencia_europa,
+    rango,
+    simular,
+    umbral,
+    umbral_europeo,
+)
+from arbitraje.tabla import MEDIDAS
+
+PENALTIS, EXPULSIONES, POR_TIRO = MEDIDAS["penaltis"], MEDIDAS["expulsiones"], MEDIDAS["penaltis_por_tiro"]
+TEMPORADAS = 8
+
+
+def _ajuste(alfa=0.0):
+    vacia = pd.Series(dtype=float)
+    return Ajuste("binomial negativa" if alfa else "poisson", alfa, 1.0, True, 0, vacia, vacia, ())
+
+
+def _esperados(partidos, mu=0.15):
+    return pd.DataFrame({"esperado_propio": np.full(partidos, mu), "esperado_rival": np.full(partidos, mu)})
+
+
+def _comparables(n=300, semilla=11, medida=PENALTIS):
+    """Club-temporadas de 38 partidos simuladas sin efecto, con el mismo modelo que el club."""
+    anomalias = simular(_esperados(38), 1.0, medida, _ajuste(), np.random.default_rng(semilla), n)
+    return pd.DataFrame({"partidos": 38, "suma": anomalias.sum(axis=1)})
+
+
+CLUB = _esperados(TEMPORADAS * 38)
+UMBRAL = umbral(_comparables(), TEMPORADAS, n=4000)
+
+
+def test_sin_efecto_la_potencia_ronda_alfa():
+    assert 0.02 <= potencia(CLUB, UMBRAL, 1.0, PENALTIS, _ajuste()) <= 0.10
+
+
+def test_la_potencia_crece_con_la_razon():
+    p12, p16, p25 = (potencia(CLUB, UMBRAL, r, PENALTIS, _ajuste()) for r in (1.2, 1.6, 2.5))
+    assert p12 < p16 < p25 and p25 > 0.95
+
+
+def test_el_efecto_va_al_recuento_favorable():
+    rng = np.random.default_rng(1)
+    for medida in (PENALTIS, EXPULSIONES, POR_TIRO):
+        con_efecto = simular(CLUB, 2.0, medida, _ajuste(), rng, 200)
+        sin_efecto = simular(CLUB, 1.0, medida, _ajuste(), rng, 200)
+        assert con_efecto.shape == (200, TEMPORADAS * 38)
+        assert con_efecto.mean() == pytest.approx(0.15, abs=0.02), medida.nombre   # sube el saldo, no baja
+        assert sin_efecto.mean() == pytest.approx(0.0, abs=0.02), medida.nombre
+
+
+def test_la_binomial_negativa_dispersa_mas():
+    rng = np.random.default_rng(2)
+    poisson = simular(_esperados(5000, mu=2.0), 1.0, POR_TIRO, _ajuste(), rng).var()
+    nb = simular(_esperados(5000, mu=2.0), 1.0, POR_TIRO, _ajuste(alfa=1.0), rng).var()
+    assert poisson == pytest.approx(2.0, rel=0.15) and nb == pytest.approx(6.0, rel=0.2)
+
+
+def test_detectable_es_la_menor_razon_de_la_rejilla():
+    razon = detectable(CLUB, UMBRAL, PENALTIS, _ajuste(), 0.8)
+    assert 1.2 < razon < 2.0 and round(razon * 20) == pytest.approx(razon * 20)
+    assert potencia(CLUB, UMBRAL, razon, PENALTIS, _ajuste()) >= 0.8
+    assert potencia(CLUB, UMBRAL, round(razon - 0.05, 2), PENALTIS, _ajuste()) < 0.8
+    assert detectable(CLUB, UMBRAL, PENALTIS, _ajuste(), 0.5) <= razon
+
+
+def test_detectable_devuelve_none_si_la_rejilla_no_llega():
+    assert detectable(CLUB, 50.0, PENALTIS, _ajuste(), 0.8) is None
+
+
+def test_umbral_es_el_valor_que_deja_p_por_debajo_de_alfa():
+    assert umbral_europeo([0.1, -0.5, 0.3] + [0.0] * 17) == 0.5         # 20 comparables: hay que superar a todos
+    assert umbral_europeo([0.1] * 18) == float("inf")                    # con 18 no se puede rechazar
+    assert umbral_europeo([0.4, -0.5, 0.3] + [0.0] * 37) == 0.4         # 40: puede haber uno más extremo
+
+
+def test_permanentes_excluye_al_que_falta_una_temporada():
+    filas = [("ES1", t, c) for t in (2018, 2019, 2020) for c in "abcd"] + [("EN1", t, "z") for t in (2018, 2019, 2020)]
+    tabla = pd.DataFrame(filas, columns=["liga", "temporada", "equipo"])
+    tabla = tabla[~((tabla["equipo"] == "d") & (tabla["temporada"] == 2019))]
+    assert permanentes(tabla, "ES1", (2018, 2019, 2020)) == ["a", "b", "c"]
+    with pytest.raises(PocosClubes):
+        permanentes(tabla[tabla["equipo"] != "a"], "ES1", (2018, 2019, 2020))
+
+
+def test_rango_con_dos_clubes_detiene():
+    with pytest.raises(PocosClubes):
+        rango([1.3, 1.5])
+    assert rango([1.5, 1.3, 1.4]) == (1.3, 1.5)
+    assert rango([1.5, None, 1.4]) == (1.4, None)
+    assert rango([None, None, None]) == (None, None)
+
+
+def test_falsos_positivos_cerca_de_alfa():
+    clubes = {f"c{i}": CLUB for i in range(10)}
+    tasa = falsos_positivos(clubes, dict.fromkeys(clubes, UMBRAL), PENALTIS, _ajuste())
+    assert 0.02 <= tasa <= 0.10
+
+
+def test_potencia_c_usa_solo_los_partidos_con_veterano():
+    partidos = pd.DataFrame({
+        "temporada": np.repeat(np.arange(2018, 2026), 38), "grupo": np.tile(["veterano", "nuevo"], 8 * 19),
+        "esperado_propio": 0.15, "esperado_rival": 0.15,
+    })  # fmt: skip
+    opciones = {"n_sim": 200, "n_perm": 300}
+    assert potencia_c(partidos, 1.0, PENALTIS, _ajuste(), **opciones) <= 0.12
+    assert potencia_c(partidos, 3.0, PENALTIS, _ajuste(), **opciones) > 0.8
+    # con un solo partido con veterano, el mismo efecto casi no se nota
+    casi_sin = partidos.assign(grupo=["veterano"] + ["nuevo"] * (len(partidos) - 1))
+    assert potencia_c(casi_sin, 3.0, PENALTIS, _ajuste(), **opciones) < 0.3
+
+
+def test_potencia_europa_sin_efecto_ronda_alfa():
+    liga, europa, rng = _esperados(304), _esperados(60), np.random.default_rng(4)
+    en_liga = simular(liga, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
+    en_europa = simular(europa, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
+    limite = umbral_europeo(en_liga - en_europa)
+    argumentos = (PENALTIS, _ajuste(), _ajuste())
+    assert potencia_europa(liga, europa, limite, 1.0, *argumentos) <= 0.15
+    assert potencia_europa(liga, europa, limite, 3.0, *argumentos) > potencia_europa(liga, europa, limite, 1.0, *argumentos)
+    assert potencia_europa(liga, europa, float("inf"), 3.0, *argumentos) == 0.0
