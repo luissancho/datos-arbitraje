@@ -39,6 +39,25 @@ def faltas_verosimiles(faltas: int, con_faltas: int) -> bool:
     return minimo <= faltas / con_faltas <= maximo
 
 
+def motivo_de_exclusion(
+    medida: str, apta: bool, con_fallados: bool, falla_cotejo: bool, total: int, con_dato: int
+) -> str:
+    """Por qué una liga y temporada no entra en una medida; cadena vacía si entra.
+
+    `total` es el de los dos equipos en los `con_dato` partidos que traen el dato. Las faltas de
+    una temporada solo entran si su media por partido es verosímil.
+    """
+    if not apta:
+        return "sin dato"
+    if medida == "penaltis_favor" and not con_fallados:
+        return "sin fallados"
+    if falla_cotejo:
+        return "cotejo"
+    if medida == "faltas" and not faltas_verosimiles(total, con_dato):
+        return "faltas inverosímiles"
+    return ""
+
+
 def conversion_plausible(goles: int, senalados: int) -> bool:
     """Si la proporción de penaltis marcados indica que la fuente anota los fallados."""
     if senalados <= 0:
