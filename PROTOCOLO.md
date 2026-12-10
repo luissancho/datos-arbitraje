@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.5 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.6 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. La versión 1.4, del 10 de diciembre de 2026, lleva la etiqueta `protocolo-v1.4`. Esta es la versión 1.5, del mismo día, sellada con la etiqueta `protocolo-v1.5` antes de calcular ningún resultado por equipo ni por árbitro y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. La versión 1.4, del 10 de diciembre de 2026, lleva la etiqueta `protocolo-v1.4`. La versión 1.5, del mismo día, lleva la etiqueta `protocolo-v1.5`. Esta es la versión 1.6, del mismo día, sellada con la etiqueta `protocolo-v1.6` antes de calcular ningún resultado por equipo ni por árbitro y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -217,7 +217,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. La versión 1.5 se sella con la etiqueta `protocolo-v1.5`. Las versiones anteriores siguen en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. La versión 1.5 se sella con la etiqueta `protocolo-v1.5`. La versión 1.6 se sella con la etiqueta `protocolo-v1.6`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.
@@ -241,15 +241,16 @@ Añadido en la versión 1.1, antes de ver ningún resultado. Es un contraste sec
 - **Elo europeo:** calculado solo con los resultados de esos partidos, con los parámetros de la sección 6: valor inicial 1500, K = 20 y ventaja local de 60 puntos, que no se aplica en campo neutral. Arranca en la primera temporada que dé la fuente. Un club entra con 1500 en su primer partido.
 - **Limitación:** un club juega en Europa pocos partidos por temporada, así que este Elo mide su nivel peor que el de liga.
 
-**Estadístico.** Para un club y un periodo, la anomalía media por partido del saldo en su liga, que es la del análisis principal, menos la anomalía media por partido del saldo en Europa.
+**Estadístico.** La diferencia tipificada, para un club y un periodo: la anomalía media por partido del saldo en su liga, que es la del análisis principal, menos la anomalía media por partido del saldo en Europa, dividida por la desviación típica esperada de esa diferencia. La varianza esperada de la diferencia es la suma de las de sus dos medias; la de cada media es la suma de las varianzas esperadas de las anomalías del saldo en sus partidos, con la definición de la sección 7 y el modelo de su lado, dividida por el cuadrado del número de partidos. Desde la versión 1.6, antes de ver ningún resultado por equipo ni por árbitro: hasta la 1.5 el estadístico era la diferencia sin tipificar, y la comprobación de la fase 3 mostró que la varianza esperada de la diferencia de un club va de la mitad a más del doble de la de sus comparables, según cuántos partidos europeos tenga (`analisis/005-potencia-real/`).
 
 **Contraste.**
 
 - Club contrastado: FC Barcelona. Periodos: A y B, con el inicio que cada medida tiene en la sección 3.
 - Comparables: los clubes de las cinco ligas, salvo el contrastado, con al menos 30 partidos europeos del ámbito en el periodo. En las amarillas por falta cuentan solo los partidos de las temporadas que entran en esa medida.
-- El valor p bilateral es la proporción de comparables con una diferencia tan extrema o más que la observada, en valor absoluto, sumando uno al numerador y al denominador. Se publica el puesto del club entre los comparables.
+- El valor p bilateral es la proporción de comparables con una diferencia tipificada tan extrema o más que la observada, en valor absoluto, sumando uno al numerador y al denominador. Se publica el puesto del club entre los comparables, por su diferencia tipificada.
 - Si hay menos de 20 comparables, la diferencia se publica como dato descriptivo, sin valor p.
-- Cada contraste se acompaña del efecto y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces, con semilla 2026.
+- Cada contraste se acompaña del efecto, que es la diferencia por partido, sin tipificar, y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces, con semilla 2026.
+- Como robustez, nunca como sustituto, se publican el valor p con la diferencia sin tipificar y la dispersión de las diferencias tipificadas de los comparables, que es la media de sus cuadrados.
 - Son seis contrastes, tres medidas por dos periodos, corregidos entre sí con Benjamini-Hochberg, q = 0,05. Un contraste que quede como dato descriptivo, sin valor p, no entra en la corrección.
 - Se publica, como dato descriptivo, la misma diferencia para cada club comparable.
 
