@@ -1,6 +1,7 @@
 """Desvelado: publicar la sal sin mostrarla, el club contrastado y las tablas con nombre."""
 
 import hashlib
+import re
 
 import pandas as pd
 import pytest
@@ -165,3 +166,65 @@ def test_la_orden_sal_no_escribe_si_el_codigo_no_es_el_congelado(de_prueba, monk
     assert desvelado.main(["sal"]) == 1
     assert not de_prueba.exists()
     assert "src/a.py" in capsys.readouterr().out
+
+
+def test_sin_nombre_cuenta_los_codigos_distintos_que_no_estan_en_la_tabla():
+    tabla = {"E-0000000001": "Uno", "E-0000000002": "Dos"}
+    assert desvelado.sin_nombre(["E-0000000001", "E-0000000002", "E-0000000001"], tabla) == 0
+    assert desvelado.sin_nombre(["E-0000000001", "E-0000000003", "E-0000000003", "E-0000000004"], tabla) == 2
+
+
+def _capa_de_mentira(raiz, en_la_capa, con_nombre):
+    """Equivalencias y partidos ciegos inventados bajo `raiz`, con la sal de prueba."""
+    (raiz / "datos" / "equivalencias").mkdir(parents=True, exist_ok=True)
+    (raiz / "datos" / "ciego").mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [(clave, "ES1", "football_data", f"Club {numero}") for numero, clave in enumerate(con_nombre)],
+        columns=["clave", "liga", "fuente", "nombre"],
+    ).to_csv(raiz / "datos" / "equivalencias" / "equipos.csv", index=False)
+    codigos = [ciego.codigo(clave, "equipo", SAL) for clave in en_la_capa]
+    pd.DataFrame({"local": codigos, "visitante": codigos[::-1]}).to_parquet(
+        raiz / "datos" / "ciego" / "partidos.parquet", index=False
+    )
+
+
+def _sin_identidades(texto: str) -> bool:
+    return SAL not in texto and "Club" not in texto and not re.search(r"E-[0-9a-f]{10}", texto)
+
+
+def test_la_orden_nombres_solo_dice_recuentos(de_prueba, tmp_path, capsys):
+    claves = ["ES-barcelona", "ES-uno", "EN-dos"]
+    _capa_de_mentira(tmp_path, en_la_capa=claves, con_nombre=claves)
+    assert desvelado.main(["nombres"]) == 0
+    salida = capsys.readouterr()
+    assert salida.out.splitlines() == [
+        "Equipos de la capa ciega de liga: 3; sin nombre en las equivalencias: 0",
+        "Claves de las equivalencias: 3; con un código que no está en la capa ciega: 0",
+    ]
+    assert _sin_identidades(salida.out + salida.err)
+    assert not de_prueba.exists()  # comprobar los nombres no publica la sal
+
+
+def test_la_orden_nombres_falla_si_un_equipo_de_la_capa_no_tiene_nombre(de_prueba, tmp_path, capsys):
+    _capa_de_mentira(
+        tmp_path,
+        en_la_capa=["ES-barcelona", "ES-uno", "ES-fantasma"],
+        con_nombre=["ES-barcelona", "ES-uno", "EN-sobra", "EN-sobra-tambien"],
+    )
+    assert desvelado.main(["nombres"]) == 1
+    salida = capsys.readouterr()
+    assert salida.out.splitlines() == [
+        "Equipos de la capa ciega de liga: 3; sin nombre en las equivalencias: 1",
+        "Claves de las equivalencias: 4; con un código que no está en la capa ciega: 2",
+    ]
+    assert _sin_identidades(salida.out + salida.err)
+
+
+def test_la_orden_nombres_sin_la_sal_no_comprueba_nada(de_prueba, tmp_path, monkeypatch, capsys):
+    claves = ["ES-barcelona", "ES-uno"]
+    _capa_de_mentira(tmp_path, en_la_capa=claves, con_nombre=claves)
+    monkeypatch.delenv("ARBITRAJE_SAL")
+    assert desvelado.main(["nombres"]) == 1
+    salida = capsys.readouterr().out
+    assert salida.startswith("No se comprueban los nombres: falta la sal")
+    assert "Equipos de la capa ciega" not in salida

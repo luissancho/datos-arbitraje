@@ -204,14 +204,20 @@ Se queda como límite conocido:
 
 - `ensayo.csv` va en la etiqueta y lleva `segundos_max`, que cambia de una vez a otra: el ensayo mudo no se repite después de la etiqueta.
 - Los intervalos de la hipótesis C y del control europeo descartan sin avisar los remuestreos que se quedan sin uno de los dos grupos.
-- El ensayo mudo usa nombres de mentira, así que la ejecución es la primera vez que se ponen los de verdad. Sin la sal se ha contado que los 242 equipos de liga de lo consolidado tienen fila en `datos/equivalencias/equipos.csv`, que son los mismos 242 de la capa ciega. El revisor propuso comprobarlo además con la sal, mostrando solo un recuento; no se ha hecho, porque usa la sal antes del desvelado, y lo decide Luis.
-- Las reglas de corrección de `DESVIACIONES.md` no tienen clase para un fallo que no toca ningún cálculo, como una prueba que deja de pasar por una versión nueva de una librería. `pyproject.toml` solo fija versiones mínimas y las pruebas de GitHub instalan las últimas; las del entorno de trabajo están en `entorno.txt`. Añadir esa clase es cambiar las reglas, y lo decide Luis.
+- `pyproject.toml` solo fija versiones mínimas y las pruebas de GitHub instalan las últimas; las del entorno de trabajo están en `entorno.txt`.
+
+Lo que decidió Luis en la puerta 2, el 11 de diciembre de 2026, antes de la etiqueta:
+
+- **Los nombres, comprobados con la sal.** El ensayo mudo usa nombres de mentira, así que la ejecución sería la primera vez que se ponen los de verdad. `python -m arbitraje.desvelado nombres` lee la sal del `.env` sin mostrarla y solo dice recuentos: los 242 equipos de la capa ciega de liga tienen nombre en `datos/equivalencias/equipos.csv`, y las 242 claves de las equivalencias dan un código que está en la capa ciega.
+- **Una clase más en las reglas de corrección.** `DESVIACIONES.md` no tenía clase para un fallo que no toca ningún cálculo, como una prueba que deja de pasar por una versión nueva de una librería. Ahora tiene el caso 4, mantenimiento: se arregla solo si ningún resultado cambia.
+- **Las discrepancias entre fuentes.** `analisis/002-cotejo-fuentes/discrepancias_cegadas.csv` ya es público y lleva recuentos de Sportmonks por partido, con códigos. Luis acepta que, al publicarse la sal, cualquiera pueda ponerles nombre.
 
 ## Cómo se ejecuta
 
 ```bash
 python analisis/006-contrastes/ensayo.py       # ensayo mudo, antes de la etiqueta
 python -m arbitraje.congelado anotar           # antes de la etiqueta: huellas de las entradas
+python -m arbitraje.desvelado nombres          # antes de la etiqueta: todo equipo de la capa ciega tiene nombre; solo recuentos
 python -m arbitraje.congelado comprobar        # lo que comprueba la ejecución antes de empezar
 python -m arbitraje.desvelado sal              # el desvelado: escribe datos/sal.txt
 python analisis/006-contrastes/contrastes.py   # la ejecución única; admite --fecha AAAA-MM-DD

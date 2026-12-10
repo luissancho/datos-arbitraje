@@ -7,14 +7,19 @@ repite los códigos y comprueba que el análisis anterior se hizo a ciegas. La s
 Después del desvelado hay tres tablas que llevan el nombre de los clubes. Son descriptivas, tienen
 las columnas fijadas aquí y no pueden llevar ningún código.
 
+Antes del desvelado puede comprobarse, con la sal del `.env` y sin mostrarla, que todo equipo de
+la capa ciega tendrá nombre cuando se publique: la orden `nombres` solo dice recuentos.
+
 Uso:
-    python -m arbitraje.desvelado sal   # exige el código congelado y escribe datos/sal.txt
+    python -m arbitraje.desvelado sal       # exige el código congelado y escribe datos/sal.txt
+    python -m arbitraje.desvelado nombres   # cuántos equipos de la capa ciega tienen nombre; solo recuentos
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -77,6 +82,26 @@ def nombres(equivalencias: pd.DataFrame, sal: str) -> dict[str, str]:
     return tabla
 
 
+def sin_nombre(codigos: Iterable[str], tabla: Mapping[str, str]) -> int:
+    """Cuántos códigos de equipo distintos no tienen nombre en `tabla`."""
+    return len(set(codigos) - set(tabla))
+
+
+def comprobar_nombres(raiz: Path, sal: str) -> tuple[int, int, int, int]:
+    """Recuentos de la comprobación de los nombres, sin ninguna identidad.
+
+    Son cuatro: los equipos de la capa ciega de liga, cuántos de ellos no tendrían nombre en las
+    tablas con nombre, las claves de las equivalencias y cuántas de ellas dan un código que no
+    está en la capa ciega.
+    """
+    equivalencias = pd.read_csv(raiz / "datos" / "equivalencias" / "equipos.csv")
+    partidos = pd.read_parquet(raiz / "datos" / "ciego" / "partidos.parquet", columns=["local", "visitante"])
+    equipos = set(partidos["local"]) | set(partidos["visitante"])
+    claves = set(equivalencias["clave"])
+    fuera = {ciego.codigo(clave, "equipo", sal) for clave in claves} - equipos
+    return len(equipos), sin_nombre(equipos, nombres(equivalencias, sal)), len(claves), len(fuera)
+
+
 def escribir_con_nombre(tabla: pd.DataFrame, ruta: Path, tipo: str) -> None:
     """Escribe una tabla con nombres de club, si tiene las columnas de su tipo y ningún código."""
     if list(tabla.columns) != list(TABLAS_CON_NOMBRE[tipo]):
@@ -87,10 +112,23 @@ def escribir_con_nombre(tabla: pd.DataFrame, ruta: Path, tipo: str) -> None:
     tabla.to_csv(ruta, index=False, lineterminator="\n")
 
 
+def _orden_nombres() -> int:
+    try:
+        sal = ciego.cargar_sal(huella_publicada=ciego.HUELLA_SAL)
+    except ciego.SalInvalida as error:
+        agregados.decir(f"No se comprueban los nombres: {error}")
+        return 1
+    equipos, sin, claves, fuera = comprobar_nombres(RAIZ, sal)
+    agregados.decir(f"Equipos de la capa ciega de liga: {equipos}; sin nombre en las equivalencias: {sin}")
+    agregados.decir(f"Claves de las equivalencias: {claves}; con un código que no está en la capa ciega: {fuera}")
+    return 1 if sin else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Desvelado: publica la sal del ciego.")
-    analizador.add_argument("orden", choices=("sal",))
-    analizador.parse_args(argv)
+    analizador.add_argument("orden", choices=("sal", "nombres"))
+    if analizador.parse_args(argv).orden == "nombres":
+        return _orden_nombres()
     try:
         congelado.exigir()
         ruta = publicar_sal()

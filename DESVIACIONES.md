@@ -22,8 +22,11 @@ Se para. No se mira ni se ejecuta nada más. Antes de tocar el código se escrib
 1. **Fallo de ejecución.** La ejecución se detuvo antes de escribir y no se vio ningún resultado. Se arregla con su prueba, se pone la etiqueta `metodo-v1.0.1`, con el visto bueno de Luis, y se repite la ejecución entera. Los contrastes siguen siendo confirmatorios y la corrección queda anotada.
 2. **Error de código.** Hay una frase del protocolo, de las precisiones o de las decisiones menores que el código contradice, y la prueba que lo muestra puede escribirse solo con esa frase y datos sintéticos. La clasificación la aprueba Luis y la confirma un revisor que recibe la frase y el código, no los resultados. Se arregla con esa prueba, se pone etiqueta nueva y se repite la ejecución entera. `RESULTADOS.md` conserva las dos filas: la original, marcada como sustituida por la corrección N, no se borra. Si las dos difieren en la decisión, el resumen lo dice lo primero.
 3. **Cambio de método.** Todo lo demás: el protocolo y las precisiones callan o admiten dos lecturas, o el arreglo pide una decisión. Es una desviación decidida después de ver resultados: se anota como tal, el contraste al que afecta pasa a exploratorio (sección 13 del protocolo) y se publican los dos resultados.
+4. **Mantenimiento.** El fallo no está en ningún cálculo: una prueba que deja de pasar por una versión nueva de una librería o de una herramienta, o por lo que el propio desvelado escribe en el repositorio. La clasificación la aprueba Luis. Se arregla, con su prueba si toca código, y ningún resultado puede cambiar. Si la ejecución ya se hizo, se repite entera con el código arreglado y con `--fecha` en la fecha de la original: las tres tablas con nombre tienen que salir idénticas byte a byte, y en `resultados.csv` y en `RESULTADOS.md` solo puede cambiar el commit de la etiqueta. Si cambia algo más, no era mantenimiento: se deshace el arreglo y el fallo se clasifica de nuevo como caso 2 o 3. Si la ejecución aún no se había hecho y no se había visto ningún resultado, se sigue como en el caso 1. Un cambio en la lectura fijada (`arbitraje.lectura`) o en cualquier cifra no es mantenimiento. Los contrastes siguen siendo confirmatorios y la corrección queda anotada.
 
-En los casos 1 y 2, la corrección cambia `congelado.ETIQUETA` a la etiqueta nueva. En el caso 2, antes de repetir, el `resultados.csv` original se guarda con el nombre de su etiqueta, y `RESULTADOS.md` lleva sus filas en un bloque aparte, «Sustituidos por la corrección N».
+El caso 4 se añadió el 11 de diciembre de 2026, también antes del desvelado, por decisión de Luis en la puerta 2 del plan 4. Sin él, una prueba rota por una librería nueva caía por la letra en el caso 3.
+
+En los casos 1 y 2, y en el 4 si el arreglo toca algo de lo congelado, la corrección cambia `congelado.ETIQUETA` a la etiqueta nueva, que se pone con el visto bueno de Luis. En el caso 2, antes de repetir, el `resultados.csv` original se guarda con el nombre de su etiqueta, y `RESULTADOS.md` lleva sus filas en un bloque aparte, «Sustituidos por la corrección N».
 
 Un dato de las fuentes que resulte estar mal no se corrige en esta ejecución. Se anota, y repetir el contraste con el dato corregido es un cambio decidido después de ver resultados: caso 3.
 
@@ -34,7 +37,7 @@ Cada corrección se anota al final de este registro, con este formato:
 
 - **Qué falló:**
 - **Qué se había visto cuando se decidió:**
-- **Clase:** fallo de ejecución, error de código o cambio de método
+- **Clase:** fallo de ejecución, error de código, cambio de método o mantenimiento
 - **Frase del protocolo o de las precisiones que el código contradecía:**
 - **Prueba:**
 - **Etiqueta nueva:**

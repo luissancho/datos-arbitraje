@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute con agentes:** SUB-SKILL OBLIGATORIA: superpowers:subagent-driven-development o superpowers:executing-plans, tarea a tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y el plan espera la puerta 2.
+**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y aprobó la puerta 2 a falta de mirar la lista de los tres árbitros escasos: `dev` está subida, y la fusión y la etiqueta esperan a que la mire.
 
 **Objetivo:** dejar el método congelado con la etiqueta `metodo-v1.0`, publicar la sal y calcular, en una sola ejecución de código ya congelado, los contrastes A, B y C del protocolo v1.6, sus secundarios, el control europeo y sus repeticiones de robustez, con `RESULTADOS.md` escrito por el propio código.
 
@@ -968,3 +968,16 @@ Tareas 18 a 23 hechas sobre `datos/ciego`, solo con agregados y sin push; 689 pr
 - **Tarea 22, lo demás.** `correccion.extremos_necesarios` se niega con 40 comparables o más. Las dos pruebas congeladas que habrían fallado tras el desvelado se reprodujeron en un clon con una sal inventada y resultados sintéticos. El entorno queda anotado en `analisis/006-contrastes/entorno.txt`.
 - **Tarea 22, sin hacer.** No se escribió código que lea la sal para comprobar los nombres: se contó sin ella que los 242 equipos de liga tienen fila en las equivalencias. No se añadió a `DESVIACIONES.md` una clase para fallos que no tocan ningún cálculo ni se fijaron versiones en las pruebas de GitHub. Las dos cosas las decide Luis.
 - **Tarea 23.** Antes de anotar las entradas se comprobó, con una copia de las huellas fuera del repositorio, que repetir `ajuste.py` deja los 41 ficheros idénticos byte a byte.
+
+## Adenda del 11 de diciembre: la puerta 2
+
+Luis aprobó la puerta 2 el 10 de diciembre y `dev` se subió ese día (commit `0a9d95a`; las pruebas de GitHub pasan). Al preguntarle por lo que la puerta dejaba en sus manos, respondió el 11:
+
+- **Árbitros escasos.** Aún no ha mirado la lista. La fusión en `master` y la etiqueta esperan a que la mire; el visto bueno vale para cuando diga que ninguno es un duplicado.
+- **Nombres con la sal.** Sí, solo recuentos. `desvelado.comprobar_nombres` y la orden `python -m arbitraje.desvelado nombres`, con su prueba: los 242 equipos de la capa ciega de liga tienen nombre y las 242 claves de las equivalencias dan un código que está en ella. La sal se lee del `.env`, no se imprime y `datos/sal.txt` sigue sin existir.
+- **Reglas de corrección.** Sí: `DESVIACIONES.md` gana el caso 4, mantenimiento. La redacción es de Claude y Luis la revisa antes del desvelado. El texto de las tareas de este plan que copia las reglas se queda como estaba: manda `DESVIACIONES.md`.
+- **Discrepancias entre fuentes.** Acepta que la sal ponga nombre a las filas de `analisis/002-cotejo-fuentes/discrepancias_cegadas.csv`.
+- **Lectura fijada.** Va en la etiqueta tal como quedó tras la revisión: Luis aprobó la puerta sin pedir cambios.
+- **Sin decidir todavía,** y no bloquean la etiqueta porque `docs/` no queda congelado: la lista «Lo ya visto» de `docs/hechos-verificados.md` y si el hilo de las reglas sale antes del desvelado.
+
+La etiqueta irá sobre el último commit de `dev` anterior a ella, no sobre el de la tarea 23, que es lo que decía la tarea 24.
