@@ -25,15 +25,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from arbitraje import agregados, elo, modelo, placebos, variantes
+from arbitraje import agregados, elo, europa, modelo, placebos, variantes
 from arbitraje.manifiesto import RAIZ
 from arbitraje.tabla import MEDIDAS, TASAS, equipos_con_elo, que_entran, tabla_de_equipos
 
 AQUI = Path(__file__).resolve().parent
 CIEGO = RAIZ / "datos" / "ciego"
 MODELO = RAIZ / "datos" / "modelo"
-# Medidas del control europeo (protocolo, sección 14).
-EUROPEAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 DECILES = 10
 
 
@@ -78,17 +76,17 @@ def _calibracion(tabla: pd.DataFrame, esperados: np.ndarray) -> pd.DataFrame:
 def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medidas):
     """Ajusta todas las medidas, variantes y especificaciones de un ámbito y guarda sus saldos."""
     del_modelo, excluidos, calibraciones = [], [], []
-    europa = ambito == "europa"
+    en_europa = ambito == "europa"
     for nombre in medidas:
         medida = MEDIDAS[nombre]
         entran = que_entran(tasas, medida)
-        for variante in variantes.aplican(medida, partidos, recuentos, alternativos, europa=europa):
-            suyos, sus_recuentos = variantes.aplicar(variante, medida, partidos, recuentos, alternativos, europa=europa)
+        for variante in variantes.aplican(medida, partidos, recuentos, alternativos, europa=en_europa):
+            suyos, sus_recuentos = variantes.aplicar(variante, medida, partidos, recuentos, alternativos, europa=en_europa)
             for especificacion in _especificaciones(ambito, medida, variante):
                 con_tiros = especificacion == "con_tiros"
                 tabla, fuera = tabla_de_equipos(suyos, sus_recuentos, elos, medida, entran, con_tiros=con_tiros)
                 if especificacion == "solo_grupos":
-                    tabla = tabla[tabla["fase"] == "grupos"].reset_index(drop=True)
+                    tabla = europa.solo_grupos(tabla)
                 ajuste = modelo.ajustar(tabla, con_tiros=con_tiros, sin_elo=especificacion == "sin_elo")
                 esperados = modelo.esperado(ajuste, tabla)
                 clave = {"ambito": ambito, "medida": nombre, "variante": variante, "especificacion": especificacion}
@@ -115,6 +113,7 @@ def main() -> None:
     # Las ligas y temporadas con otra fuente tienen que ser la lista cerrada del protocolo.
     variantes.comprobar_recambios(partidos, recuentos)
 
+    elo.exigir_arranque(partidos)
     elo_liga, elo_europa = elo.elo_de_liga(partidos), elo.elo_europeo(partidos_europa)
     elo_liga.to_parquet(MODELO / "elo.parquet", index=False)
     elo_europa.to_parquet(MODELO / "elo_europa.parquet", index=False)
@@ -137,7 +136,7 @@ def main() -> None:
 
     ambitos = (
         ("liga", partidos, recuentos, elo_liga, tuple(MEDIDAS)),
-        ("europa", partidos_europa, recuentos_europa, elo_europa, EUROPEAS),
+        ("europa", partidos_europa, recuentos_europa, elo_europa, europa.MEDIDAS),
     )
     del_modelo, excluidos, calibraciones = [], [], []
     for ambito, suyos, sus_recuentos, elos, medidas in ambitos:

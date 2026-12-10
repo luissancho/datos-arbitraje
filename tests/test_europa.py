@@ -4,7 +4,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arbitraje.europa import VENTANAS_AMARILLAS, contraste, diferencias, intervalo
+from arbitraje import europa
+from arbitraje.europa import (
+    VENTANAS_AMARILLAS,
+    SinPartidos,
+    contraste,
+    diferencias,
+    intervalo,
+    periodo,
+    solo_grupos,
+)
+from arbitraje.tabla import MEDIDAS
 
 PERIODO = tuple(range(2018, 2026))
 
@@ -116,3 +126,34 @@ def test_el_valor_p_y_el_puesto_salen_de_la_diferencia_tipificada():
 def test_descriptivo_tampoco_lleva_el_valor_p_sin_tipificar():
     r = contraste(_dif(19), "c")
     assert r["p"] is None and r["p_sin_tipificar"] is None
+
+
+def test_las_medidas_europeas_son_las_tres_del_protocolo():
+    assert europa.MEDIDAS == ("penaltis", "expulsiones", "amarillas_por_falta")
+
+
+def test_periodo_de_las_amarillas_es_el_recortado():
+    """Protocolo, sección 14: en las amarillas por falta el periodo A va de 2013/14 a 2017/18."""
+    entran = {("ES1", t) for t in range(2005, 2026)}
+    assert periodo("A", MEDIDAS["amarillas_por_falta"], entran) == (2013, 2014, 2015, 2016, 2017)
+    assert periodo("B", MEDIDAS["amarillas_por_falta"], entran) == tuple(range(2018, 2026))
+    assert periodo("A", MEDIDAS["expulsiones"], entran) == tuple(range(2005, 2018))
+
+
+def test_periodo_solo_lleva_las_temporadas_que_entran_en_la_liga():
+    entran = {("ES1", t) for t in range(2006, 2026)} | {("EN1", 2005)}
+    assert periodo("A", MEDIDAS["penaltis"], entran) == tuple(range(2006, 2018))
+    assert periodo("A", MEDIDAS["penaltis"], entran, liga="EN1") == (2005,)
+
+
+def test_solo_grupos_quita_las_eliminatorias_y_reinicia_el_indice():
+    tabla = pd.DataFrame({"fase": ["grupos", "eliminatorias", "grupos"], "valor": [1, 2, 3]})
+    de_grupos = solo_grupos(tabla)
+    assert list(de_grupos["valor"]) == [1, 3] and list(de_grupos.index) == [0, 1]
+
+
+def test_club_sin_partidos_europeos_lanza_sin_partidos():
+    """Un motivo previsto, con su propia excepción: la ejecución lo anota y sigue."""
+    with pytest.raises(SinPartidos):
+        contraste(_dif(25), "no-esta")
+

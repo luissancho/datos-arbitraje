@@ -38,8 +38,6 @@ CIEGO = RAIZ / "datos" / "ciego"
 MODELO = RAIZ / "datos" / "modelo"
 AJUSTES = RAIZ / "analisis" / "004-elo-y-modelo" / "modelo.csv"
 LIGA = "ES1"
-# Medidas del control europeo (protocolo, sección 14).
-EUROPEAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 HIPOTESIS = ("A", "B")
 SIMULACIONES_SIN_EFECTO = 200
 SIMULACIONES_C = 500
@@ -268,10 +266,8 @@ def main() -> None:
                         "simulaciones": len(clubes) * SIMULACIONES_C,
                     }
                 )
-            if nombre in EUROPEAS:
-                if nombre == "amarillas_por_falta":
-                    desde, hasta = europa.VENTANAS_AMARILLAS[hipotesis]
-                    del_periodo = tuple(t for t in del_periodo if desde <= t <= hasta)
+            if nombre in europa.MEDIDAS:
+                del_periodo = europa.periodo(hipotesis, medida, entran, LIGA)
                 saldos_europa = pd.read_parquet(
                     MODELO / f"saldos_europa_{nombre}_principal.parquet"
                 )

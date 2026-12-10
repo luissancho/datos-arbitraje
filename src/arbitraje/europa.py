@@ -15,6 +15,11 @@ from collections.abc import Sequence
 import numpy as np
 import pandas as pd
 
+from arbitraje.tabla import Medida
+from arbitraje.tabla import temporadas as temporadas_de_la_liga
+
+# Medidas del control (protocolo, sección 14): las dos principales y las amarillas por falta.
+MEDIDAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 MIN_PARTIDOS = 30
 MIN_COMPARABLES = 20
 N = 10_000
@@ -25,6 +30,30 @@ COLUMNAS = (
     "equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia",
     "varianza", "tipificada",
 )  # fmt: skip
+
+
+class SinPartidos(ValueError):
+    """El club no tiene partidos en la liga y en Europa en el periodo: no hay diferencia."""
+
+
+def periodo(
+    hipotesis: str, medida: Medida, entran: set[tuple[str, int]], liga: str = "ES1"
+) -> tuple[int, ...]:
+    """Temporadas de un contraste del control: las del periodo de la hipótesis que entran en la liga.
+
+    En las amarillas por falta, recortadas a `VENTANAS_AMARILLAS`: el lado de liga usa las mismas
+    temporadas que el europeo (protocolo, sección 14).
+    """
+    del_periodo = temporadas_de_la_liga(hipotesis, entran, liga)
+    if medida.nombre == "amarillas_por_falta":
+        desde, hasta = VENTANAS_AMARILLAS[hipotesis]
+        del_periodo = tuple(t for t in del_periodo if desde <= t <= hasta)
+    return del_periodo
+
+
+def solo_grupos(tabla: pd.DataFrame) -> pd.DataFrame:
+    """La tabla de equipos europea sin las eliminatorias: robustez «solo fase de grupos o de liga»."""
+    return tabla[tabla["fase"] == "grupos"].reset_index(drop=True)
 
 
 def _por_club(saldos: pd.DataFrame, temporadas: Sequence[int], sufijo: str) -> pd.DataFrame:
@@ -61,7 +90,7 @@ def contraste(dif: pd.DataFrame, club: str) -> dict:
     """
     suya = dif[dif["equipo"] == club]
     if suya.empty:
-        raise ValueError("el club no tiene partidos en la liga y en Europa en el periodo")
+        raise SinPartidos("el club no tiene partidos en la liga y en Europa en el periodo")
     observada, tipificada = float(suya["diferencia"].iloc[0]), float(suya["tipificada"].iloc[0])
     partidos = int(suya["partidos_europa"].iloc[0])
     if not np.isfinite(tipificada):
