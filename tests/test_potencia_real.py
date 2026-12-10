@@ -44,7 +44,7 @@ def _comparables(n=300, semilla=11, medida=PENALTIS, mu=0.15):
     esperados = _esperados(38, mu)
     anomalias = simular(esperados, 1.0, medida, _ajuste(), np.random.default_rng(semilla), n)
     varianza = varianza_del_saldo(
-        esperados["esperado_propio"], esperados["esperado_rival"], medida
+        esperados["esperado_propio"], esperados["esperado_rival"], medida, 0.0
     ).sum()
     return pd.DataFrame({"partidos": 38, "suma": anomalias.sum(axis=1), "varianza": varianza})
 
@@ -142,7 +142,7 @@ def test_potencia_c_usa_solo_los_partidos_con_veterano():
 def _tipo_europeo(liga, europa):
     """Desviación típica esperada de la diferencia entre las dos medias, con Poisson."""
     de_la_media = [
-        varianza_del_saldo(e["esperado_propio"], e["esperado_rival"], PENALTIS).sum() / len(e) ** 2
+        varianza_del_saldo(e["esperado_propio"], e["esperado_rival"], PENALTIS, 0.0).sum() / len(e) ** 2
         for e in (liga, europa)
     ]
     return float(np.sqrt(sum(de_la_media)))

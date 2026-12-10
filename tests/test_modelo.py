@@ -1,12 +1,21 @@
 """Modelo de conteo: elección de familia, coeficientes, lo esperado y anomalías de saldo."""
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
 from scipy import stats
 
 from arbitraje import modelo
-from arbitraje.modelo import GrupoDesconocido, SinVariacion, ajustar, esperado, saldos
+from arbitraje.modelo import (
+    GrupoDesconocido,
+    NoConverge,
+    SinVariacion,
+    ajustar,
+    esperado,
+    saldos,
+)
 from arbitraje.tabla import MEDIDAS
 
 GRUPOS = [f"ES1-{2005 + i}" for i in range(10)]
@@ -140,6 +149,21 @@ def test_si_la_binomial_negativa_no_converge_cae_a_poisson(monkeypatch):
     assert np.isfinite(esperado(a, simulada(alfa=1.0))).all()
 
 
+def test_poisson_que_no_converge_detiene(monkeypatch):
+    """Sin Poisson no hay modelo: ni coeficientes fiables ni familia con la que comparar."""
+    de_verdad = modelo.sm.GLM
+
+    class DeUnaVuelta(de_verdad):
+        def fit(self, **opciones):
+            return super().fit(**{**opciones, "maxiter": 1})
+
+    monkeypatch.setattr(modelo.sm, "GLM", DeUnaVuelta)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        with pytest.raises(NoConverge):
+            ajustar(simulada())
+
+
 def test_grupo_que_no_estaba_en_el_ajuste_detiene():
     tabla = simulada()
     a = ajustar(tabla[tabla["grupo"] != "ES1-2010"])
@@ -190,7 +214,7 @@ def _un_partido():
 
 
 def test_saldo_de_penaltis_es_propio_menos_rival():
-    s = saldos(*_un_partido(), MEDIDAS["penaltis"]).set_index("equipo")
+    s = saldos(*_un_partido(), MEDIDAS["penaltis"], alfa=0.0).set_index("equipo")
     assert list(s.columns) == [
         "id_partido",
         "liga",
@@ -210,14 +234,14 @@ def test_saldo_de_penaltis_es_propio_menos_rival():
 
 
 def test_saldo_de_expulsiones_es_rival_menos_propio():
-    s = saldos(*_un_partido(), MEDIDAS["expulsiones"]).set_index("equipo")
+    s = saldos(*_un_partido(), MEDIDAS["expulsiones"], alfa=0.0).set_index("equipo")
     assert s.loc["a", "anomalia"] == pytest.approx(-1.75) and s.loc[
         "b", "anomalia"
     ] == pytest.approx(1.75)
 
 
 def test_sin_saldo_la_anomalia_es_la_del_recuento_propio():
-    s = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"]).set_index("equipo")
+    s = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"], alfa=0.0).set_index("equipo")
     assert s.loc["a", "anomalia"] == pytest.approx(1.5) and s.loc["b", "anomalia"] == pytest.approx(
         -0.25
     )
@@ -226,16 +250,16 @@ def test_sin_saldo_la_anomalia_es_la_del_recuento_propio():
 def test_a_un_saldo_le_hacen_falta_los_dos_equipos():
     tabla, esperados = _un_partido()
     with pytest.raises(ValueError):
-        saldos(tabla.iloc[:1], esperados[:1], MEDIDAS["penaltis"])
+        saldos(tabla.iloc[:1], esperados[:1], MEDIDAS["penaltis"], alfa=0.0)
 
 
 def test_la_varianza_del_saldo_suma_la_de_sus_dos_recuentos():
     # Protocolo v1.5, sección 7: con Poisson, la varianza de un recuento es lo esperado.
-    s = saldos(*_un_partido(), MEDIDAS["expulsiones"]).set_index("equipo")
+    s = saldos(*_un_partido(), MEDIDAS["expulsiones"], alfa=0.0).set_index("equipo")
     assert s.loc["a", "varianza"] == pytest.approx(0.75) and s.loc[
         "b", "varianza"
     ] == pytest.approx(0.75)
-    sin_saldo = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"]).set_index("equipo")
+    sin_saldo = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"], alfa=0.0).set_index("equipo")
     assert sin_saldo.loc["a", "varianza"] == pytest.approx(0.5)
     assert sin_saldo.loc["b", "varianza"] == pytest.approx(0.25)
 
@@ -246,3 +270,14 @@ def test_la_binomial_negativa_anade_su_dispersion_a_la_varianza():
     assert s.loc["a", "varianza"] == pytest.approx(1.375)
     suelta = modelo.varianza_del_saldo(np.array([0.5]), np.array([0.25]), MEDIDAS["penaltis"], 2.0)
     assert suelta[0] == pytest.approx(1.375)
+
+
+def test_saldos_exige_la_dispersion():
+    """Sin valor por defecto: quien olvide la del ajuste se queda con la varianza corta."""
+    with pytest.raises(TypeError):
+        saldos(*_un_partido(), MEDIDAS["faltas"])
+
+
+def test_la_varianza_del_saldo_exige_la_dispersion():
+    with pytest.raises(TypeError):
+        modelo.varianza_del_saldo(np.array([0.5]), np.array([0.25]), MEDIDAS["faltas"])
