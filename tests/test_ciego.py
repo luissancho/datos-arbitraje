@@ -144,6 +144,42 @@ def test_el_error_no_contiene_la_sal(huella):
     assert "secreto-123" not in str(e.value)
 
 
+def test_cargar_sal_acepta_la_publicada(tmp_path, huella):
+    # Tras el desvelado, cualquiera puede repetir el análisis sin entorno ni .env.
+    publicada = tmp_path / "sal.txt"
+    publicada.write_bytes(SAL.encode("utf-8"))
+    assert cargar_sal({}, None, huella, publicada=publicada) == SAL
+    assert cargar_sal({}, tmp_path / "no-existe.env", huella, publicada=publicada) == SAL
+
+
+def test_la_sal_del_entorno_va_antes_que_la_publicada(tmp_path, huella):
+    publicada = tmp_path / "sal.txt"
+    publicada.write_text("otra", encoding="utf-8")
+    assert cargar_sal({"ARBITRAJE_SAL": SAL}, None, huella, publicada=publicada) == SAL
+
+
+def test_una_sal_publicada_que_no_es_la_sellada_no_vale(tmp_path, huella):
+    publicada = tmp_path / "sal.txt"
+    publicada.write_text("secreto-123", encoding="utf-8")
+    with pytest.raises(SalInvalida) as e:
+        cargar_sal({}, None, huella, publicada=publicada)
+    assert "secreto-123" not in str(e.value)
+
+
+def test_sin_entorno_ni_fichero_ni_publicada_falta_la_sal(tmp_path, huella):
+    with pytest.raises(SalInvalida):
+        cargar_sal({}, None, huella, publicada=tmp_path / "no-existe.txt")
+
+
+def test_sin_argumentos_cargar_sal_mira_tambien_la_publicada_del_repositorio(tmp_path, huella, monkeypatch):
+    publicada = tmp_path / "sal.txt"
+    publicada.write_bytes(SAL.encode("utf-8"))
+    monkeypatch.delenv("ARBITRAJE_SAL", raising=False)
+    monkeypatch.setattr(ciego, "FICHERO_ENV", tmp_path / "no-existe.env")
+    monkeypatch.setattr(ciego, "SAL_PUBLICADA", publicada)
+    assert cargar_sal(huella_publicada=huella) == SAL
+
+
 def test_la_sal_de_prueba_no_es_la_sellada():
     sellada = (RAIZ / "datos" / "sal.sha256").read_text(encoding="utf-8").strip()
     assert hashlib.sha256(SAL.encode("utf-8")).hexdigest() != sellada
