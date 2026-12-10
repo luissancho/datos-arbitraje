@@ -246,3 +246,11 @@ def test_el_contraste_da_el_efecto_por_partido_y_el_estadistico_tipificado():
     suyas = club_temporadas[club_temporadas["equipo"] == "c0"]
     assert resultado["efecto"] == pytest.approx(estadistico(suyas))
     assert resultado["tipificado"] == pytest.approx(tipificado(suyas))
+
+
+def test_un_estadistico_sin_valor_detiene():
+    """Un estadístico sin valor no es el más extremo: antes daba el valor p mínimo y el puesto 1."""
+    with pytest.raises(ValueError, match="finito"):
+        valor_p(float("nan"), _iguales(40), 8)
+    with pytest.raises(ValueError, match="finito"):
+        puesto(float("nan"), _iguales(40))

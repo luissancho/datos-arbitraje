@@ -85,3 +85,8 @@ def test_intervalo_contiene_la_diferencia_y_es_reproducible():
 
 def test_ventanas_de_las_amarillas_por_falta():
     assert VENTANAS_AMARILLAS == {"A": (2013, 2017), "B": (2018, 2025)}
+
+
+def test_una_diferencia_sin_valor_detiene():
+    with pytest.raises(ValueError, match="finita"):
+        contraste(_dif(20, del_club=float("nan")), "c")

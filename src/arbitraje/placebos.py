@@ -123,16 +123,25 @@ def conjuntos(
     return valores
 
 
+def _finito(observado: float) -> float:
+    """Un estadístico sin valor no puede contrastarse: no es ni el más extremo ni el menos."""
+    if not np.isfinite(observado):
+        raise ValueError("el estadístico del club no es finito: no hay contraste")
+    return float(observado)
+
+
 def valor_p(
     observado: float, comparables: pd.DataFrame, tamano: int, *, n: int = N, semilla: int = SEMILLA
 ) -> float:
     """Valor p bilateral: proporción de conjuntos tan extremos o más, sumando uno arriba y abajo."""
+    observado = _finito(observado)
     extremos = np.abs(conjuntos(comparables, tamano, n=n, semilla=semilla)) >= abs(observado)
     return float((1 + extremos.sum()) / (n + 1))
 
 
 def puesto(observado: float, comparables: pd.DataFrame) -> tuple[int, int]:
     """Puesto del club entre los clubes comparables, por el estadístico de cada uno, y cuántos son con él."""
+    observado = _finito(observado)
     por_club = comparables.groupby("equipo")[["suma", "varianza"]].sum()
     de_cada_club = por_club["suma"] / np.sqrt(por_club["varianza"])
     return int(1 + (de_cada_club > observado).sum()), len(de_cada_club) + 1

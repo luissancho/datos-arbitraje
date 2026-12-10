@@ -45,6 +45,8 @@ def contraste(dif: pd.DataFrame, club: str) -> dict:
     if suya.empty:
         raise ValueError("el club no tiene partidos en la liga y en Europa en el periodo")
     observada, partidos = float(suya["diferencia"].iloc[0]), int(suya["partidos_europa"].iloc[0])
+    if not np.isfinite(observada):
+        raise ValueError("la diferencia del club no es finita: no hay contraste")
     otros = dif[(dif["equipo"] != club) & (dif["partidos_europa"] >= MIN_PARTIDOS)]["diferencia"]
     descriptivo = partidos < MIN_PARTIDOS or len(otros) < MIN_COMPARABLES
     extremos = int((otros.abs() >= abs(observada)).sum())

@@ -159,3 +159,12 @@ def test_club_nuevo_entra_con_1500_aunque_sea_2015():
 def test_empate_resuelto_por_penaltis_es_empate():
     partidos = _europa([("UCL", 2005, "2006-05-17", "a", "b", 1, 1, True), ("UCL", 2006, "2006-09-12", "b", "a", 0, 0, False)])
     assert list(elo_europeo(partidos).iloc[1][["elo_local", "elo_visitante"]]) == [1500.0, 1500.0]
+
+
+def test_partido_jugado_sin_goles_detiene():
+    """Sin goles no hay resultado: antes contaba como victoria visitante."""
+    partidos = _liga([("ES1", 1993, "1993-09-01", "a", "b", float("nan"), float("nan"))])
+    with pytest.raises(ValueError, match="sin goles"):
+        elo_de_liga(partidos)
+    with pytest.raises(ValueError, match="sin goles"):
+        elo_final(partidos)

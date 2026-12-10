@@ -98,10 +98,16 @@ def _verosimilitud_poisson(y: np.ndarray, mu: np.ndarray) -> float:
 
 
 def _verosimilitud_nb(y: np.ndarray, mu: np.ndarray, alfa: float) -> float:
-    inverso = 1.0 / alfa
+    """Logaritmo de la verosimilitud NB2 de unos recuentos enteros.
+
+    Con r = 1/α, lnΓ(y + r) − lnΓ(r) es −y·ln α más la suma de ln(1 + jα) para j < y. Escrito
+    así no pierde precisión con α cerca de cero, donde la resta de los dos lnΓ se la come.
+    """
+    enteros = y.astype(int)
+    acumulado = np.concatenate([[0.0], np.cumsum(np.log1p(alfa * np.arange(enteros.max())))])
     terminos = (
-        special.gammaln(y + inverso) - special.gammaln(inverso) - special.gammaln(y + 1)
-        + y * np.log(alfa * mu / (1 + alfa * mu)) - inverso * np.log1p(alfa * mu)
+        acumulado[enteros] - special.gammaln(y + 1)
+        + y * np.log(mu) - (y + 1.0 / alfa) * np.log1p(alfa * mu)
     )  # fmt: skip
     return float(np.sum(terminos))
 
@@ -118,19 +124,24 @@ def _alfa_dada_la_media(y: np.ndarray, mu: np.ndarray) -> float:
 
 
 def _binomial_negativa(y: np.ndarray, matriz: np.ndarray, exposicion: np.ndarray | None, poisson):
-    """Ajuste NB2 alternando α y coeficientes, como `glm.nb`. Devuelve (α, resultado) o None."""
-    mu, alfa, inicio = poisson.mu, None, poisson.params
+    """Ajuste NB2 alternando α y coeficientes, como `glm.nb`. Devuelve (α, resultado) o None.
+
+    Para cuando la verosimilitud deja de mejorar. Parar por el cambio de α no vale: el optimizador
+    solo lo da con su propia precisión y, con α en el límite inferior, no se quedaba quieto.
+    """
+    mu, inicio, previa = poisson.mu, poisson.params, None
     for _ in range(VUELTAS):
-        nueva = _alfa_dada_la_media(y, mu)
-        familia = sm.families.NegativeBinomial(alpha=nueva)
+        alfa = _alfa_dada_la_media(y, mu)
+        familia = sm.families.NegativeBinomial(alpha=alfa)
         resultado = sm.GLM(y, matriz, family=familia, exposure=exposicion).fit(
             start_params=inicio, tol=1e-10, maxiter=100
         )
         if not resultado.converged or not np.all(np.isfinite(resultado.params)):
             return None
-        if alfa is not None and abs(nueva - alfa) <= TOLERANCIA * (1 + alfa):
-            return nueva, resultado
-        mu, alfa, inicio = resultado.mu, nueva, resultado.params
+        logaritmo = _verosimilitud_nb(y, resultado.mu, alfa)
+        if previa is not None and abs(logaritmo - previa) <= TOLERANCIA * (1 + abs(logaritmo)):
+            return alfa, resultado
+        mu, inicio, previa = resultado.mu, resultado.params, logaritmo
     return None
 
 

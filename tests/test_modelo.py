@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 
 from arbitraje import modelo
 from arbitraje.modelo import GrupoDesconocido, SinVariacion, ajustar, esperado, saldos
@@ -53,6 +54,35 @@ def simulada(alfa=0.0, local=0.30, partidos=10_000, semilla=1, con_exposicion=Fa
 def test_poisson_si_no_hay_sobredispersion():
     a = ajustar(simulada(alfa=0))
     assert a.familia == "poisson" and a.alfa == 0.0 and a.p_dispersion >= 0.05 and a.converge
+
+
+@pytest.mark.parametrize(
+    ("semilla", "con_exposicion"), [(6, False), (9, False), (9, True), (12, True)]
+)
+def test_la_binomial_negativa_converge_con_datos_de_poisson(semilla, con_exposicion):
+    """Con α en el límite la alternancia tiene que parar; antes agotaba las vueltas."""
+    a = ajustar(simulada(alfa=0, semilla=semilla, con_exposicion=con_exposicion))
+    assert a.converge and a.familia == "poisson" and a.alfa == 0.0
+    assert 0.05 <= a.p_dispersion <= 0.5
+
+
+def test_la_verosimilitud_nb_tiende_a_la_de_poisson():
+    rng = np.random.default_rng(3)
+    mu = rng.uniform(0.05, 3.0, 20_000)
+    y = rng.poisson(mu).astype(float)
+    de_poisson = modelo._verosimilitud_poisson(y, mu)
+    for alfa in (1e-8, 2e-8, 5e-8, 1e-6):
+        nb = modelo._verosimilitud_nb(y, mu, alfa)
+        assert nb == pytest.approx(de_poisson, abs=1e3 * alfa + 1e-7)
+
+
+def test_la_verosimilitud_nb_es_la_de_scipy():
+    rng = np.random.default_rng(4)
+    mu = rng.uniform(0.05, 20.0, 5_000)
+    for alfa in (0.0159, 0.3, 1.0):
+        y = rng.negative_binomial(1 / alfa, 1 / (1 + alfa * mu)).astype(float)
+        de_scipy = stats.nbinom.logpmf(y, 1 / alfa, 1 / (1 + alfa * mu)).sum()
+        assert modelo._verosimilitud_nb(y, mu, alfa) == pytest.approx(de_scipy, rel=1e-10)
 
 
 def test_binomial_negativa_si_la_hay():

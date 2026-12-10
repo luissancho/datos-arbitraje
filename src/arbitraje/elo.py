@@ -34,6 +34,8 @@ def esperado(elo_local: float, elo_visitante: float, ventaja: float = VENTAJA_LO
 
 def _jugados(partidos: pd.DataFrame) -> pd.DataFrame:
     jugados = partidos[partidos["estado"] == "jugado"]
+    if jugados[["goles_local", "goles_visitante"]].isna().any(axis=None):
+        raise ValueError("hay partidos jugados sin goles: no tienen resultado para el Elo")
     return jugados.sort_values(["fecha", "id_partido"], kind="stable")
 
 
