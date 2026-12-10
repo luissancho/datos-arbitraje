@@ -48,7 +48,7 @@ Cómo se aplicaron, donde el criterio dejaba algo por concretar:
 - Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
 - Hoy la regla tiene un solo caso: ocho partidos de la Premier 2020/21, jugados entre el 30 de diciembre de 2020 y el 4 de enero de 2021, que Sportmonks trae sin ningún evento. Pedidos uno a uno, tampoco los traen. Desde 2006/07 es la única temporada de Sportmonks a la que le faltan partidos sueltos.
 - Luis consultó el mismo 9 de diciembre la ficha oficial de cada uno en la web de la Premier League: en los ocho partidos hubo un solo penalti, marcado por el equipo local. Están en `datos/correcciones.csv`, y las tablas de este informe ya los cuentan: la columna `completados` de `sportmonks_temporadas.csv` dice cuántos partidos de cada temporada se completaron a mano.
-- Comprobación independiente con `cotejo_fechas.py`, que compara por fecha y lado los goles de penalti de Sportmonks, con las correcciones, y los del volcado de Transfermarkt: coinciden en las siete fechas del 28 de diciembre de 2020 al 4 de enero de 2021, y en 134 de las 135 fechas de la temporada. La que no coincide es de mayo de 2021 y no toca a estos ocho partidos. El volcado no anota los fallados, así que esa parte descansa solo en el documento primario.
+- Comprobación independiente con `cotejo_fechas.py`, que compara por fecha y lado los goles de penalti de Sportmonks, con las correcciones, y los del volcado de Transfermarkt: coinciden en las siete fechas del 28 de diciembre de 2020 al 4 de enero de 2021, y en las 135 fechas de la temporada. El volcado no anota los fallados, así que esa parte descansa solo en el documento primario.
 
 Para reproducirlo, con los datos en bruto en su sitio:
 
@@ -315,26 +315,26 @@ Las temporadas se nombran por el año en que empiezan: 2005 es 2005/06. Las liga
 | sportmonks | IT1 | 2015 | 5 | 529 | 165 | 76,2 % | sí |
 | sportmonks | IT1 | 2020 | 5 | 482 | 138 | 77,7 % | sí |
 | sportmonks | IT1 | 2025 | 1 | 81 | 25 | 76,4 % | sí |
-| transfermarkt_datasets | DE1 | 2010 | 3 | 191 | 0 | 100,0 % | no |
-| transfermarkt_datasets | DE1 | 2015 | 5 | 348 | 0 | 100,0 % | no |
-| transfermarkt_datasets | DE1 | 2020 | 5 | 390 | 0 | 100,0 % | no |
-| transfermarkt_datasets | DE1 | 2025 | 1 | 87 | 0 | 100,0 % | no |
-| transfermarkt_datasets | EN1 | 2010 | 3 | 210 | 0 | 100,0 % | no |
-| transfermarkt_datasets | EN1 | 2015 | 5 | 378 | 0 | 100,0 % | no |
-| transfermarkt_datasets | EN1 | 2020 | 5 | 433 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2010 | 3 | 185 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2015 | 5 | 340 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2020 | 5 | 377 | 0 | 100,0 % | no |
+| transfermarkt_datasets | DE1 | 2025 | 1 | 86 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2010 | 3 | 204 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2015 | 5 | 367 | 0 | 100,0 % | no |
+| transfermarkt_datasets | EN1 | 2020 | 5 | 425 | 0 | 100,0 % | no |
 | transfermarkt_datasets | EN1 | 2025 | 1 | 77 | 0 | 100,0 % | no |
-| transfermarkt_datasets | ES1 | 2010 | 3 | 265 | 0 | 100,0 % | no |
-| transfermarkt_datasets | ES1 | 2015 | 5 | 480 | 0 | 100,0 % | no |
-| transfermarkt_datasets | ES1 | 2020 | 5 | 478 | 0 | 100,0 % | no |
-| transfermarkt_datasets | ES1 | 2025 | 1 | 105 | 0 | 100,0 % | no |
-| transfermarkt_datasets | FR1 | 2010 | 3 | 237 | 0 | 100,0 % | no |
-| transfermarkt_datasets | FR1 | 2015 | 5 | 433 | 0 | 100,0 % | no |
-| transfermarkt_datasets | FR1 | 2020 | 5 | 543 | 0 | 100,0 % | no |
-| transfermarkt_datasets | FR1 | 2025 | 1 | 80 | 0 | 100,0 % | no |
-| transfermarkt_datasets | IT1 | 2010 | 3 | 289 | 0 | 100,0 % | no |
-| transfermarkt_datasets | IT1 | 2015 | 5 | 541 | 0 | 100,0 % | no |
-| transfermarkt_datasets | IT1 | 2020 | 5 | 523 | 0 | 100,0 % | no |
-| transfermarkt_datasets | IT1 | 2025 | 1 | 84 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2010 | 3 | 258 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2015 | 5 | 468 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2020 | 5 | 473 | 0 | 100,0 % | no |
+| transfermarkt_datasets | ES1 | 2025 | 1 | 104 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2010 | 3 | 233 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2015 | 5 | 424 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2020 | 5 | 533 | 0 | 100,0 % | no |
+| transfermarkt_datasets | FR1 | 2025 | 1 | 78 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2010 | 3 | 281 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2015 | 5 | 529 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2020 | 5 | 504 | 0 | 100,0 % | no |
+| transfermarkt_datasets | IT1 | 2025 | 1 | 81 | 0 | 100,0 % | no |
 
 ### Partidos de Sportmonks con un estado distinto de "acabado"
 
@@ -456,7 +456,7 @@ Además de los eventos, Sportmonks da por equipo y partido faltas, tiros, tiros 
 
 - **Dos discrepancias que tiene que resolver el cotejo partido a partido:**
   - Los tiros de la Serie A de 2018/19 a 2020/21: Sportmonks da entre un 14 % y un 36 % más que football-data.co.uk.
-  - Los penaltis de La Liga 2024/25: la estadística de Sportmonks suma 130, sus eventos traen 78 marcados y 26 fallados, y el volcado de Transfermarkt, 109 marcados. Todo apunta a que a los eventos de esa temporada les faltan penaltis. En 2025/26 la estadística y los eventos coinciden.
+  - Los penaltis de La Liga 2024/25: la estadística de Sportmonks suma 130, sus eventos traen 78 marcados y 26 fallados, y el volcado de Transfermarkt, 106 marcados. Todo apunta a que a los eventos de esa temporada les faltan penaltis. En 2025/26 la estadística y los eventos coinciden.
 
 ### Enmienda de datos
 
@@ -469,7 +469,7 @@ Hace falta, por la hipótesis A. El protocolo la prevé en su sección 4: el alc
 
 ### Discrepancias vistas, a resolver en el cotejo partido a partido
 
-- Los goles de penalti de La Liga no coinciden siempre entre fuentes. Entre Sportmonks y el volcado la diferencia es de tres goles como mucho por temporada, salvo en 2024/25: 78 frente a 109 (`sportmonks_temporadas.csv` y `volcado_temporadas.csv`).
+- Los goles de penalti de La Liga no coinciden siempre entre fuentes. Entre Sportmonks y el volcado la diferencia es de un gol como mucho por temporada, salvo en 2024/25: 78 frente a 106 (`sportmonks_temporadas.csv` y `volcado_temporadas.csv`). Las cifras del volcado se recalcularon el 10 de diciembre sin los goles tras el rechace de un penalti, que antes contaban como goles de penalti.
 - Las rojas directas de La Liga varían mucho de una temporada a otra en Sportmonks: de 21 en 2017/18 a 95 en 2022/23. El volcado da cifras parecidas esos dos años (27 y 89). Puede ser un cambio real o un cambio en cómo se reparte entre roja directa y doble amarilla; la medida del protocolo suma las dos, y el cotejo se hará con ese total.
 - El European Soccer Database no anota fallados en La Liga 2012/13 ni en la Ligue 1 antes de 2013/14.
 - Qué cuenta football-data.co.uk como roja cuando hay doble amarilla.
