@@ -7,11 +7,13 @@ import pytest
 
 from arbitraje.esquema import (
     COLUMNAS_PARTIDOS,
+    COLUMNAS_PARTIDOS_EUROPA,
     COLUMNAS_RECUENTOS,
     EsquemaInvalido,
     comprobar_calendario,
     equipos_esperados,
     id_partido,
+    id_partido_europeo,
     validar_partidos,
     validar_recuentos,
 )
@@ -134,3 +136,23 @@ def test_una_medida_de_cotejo_vale_en_los_recuentos():
     validar_recuentos(
         pd.DataFrame([("p", "a", "goles_penalti", 1, "f")], columns=list(COLUMNAS_RECUENTOS))
     )
+
+
+def test_los_partidos_europeos_llevan_fase_y_campo_neutral():
+    identificador = id_partido_europeo("UCL", 2020, "grupos", "ES-alfa", "sm-21")
+    assert identificador == "UCL-2020-grupos-ES-alfa-sm-21"
+    fila = {
+        "id_partido": identificador, "liga": "UCL", "temporada": 2020, "fecha": date(2020, 10, 20),
+        "local": "ES-alfa", "visitante": "sm-21", "goles_local": 1, "goles_visitante": 0,
+        "estado": "jugado", "arbitro": None, "fuente": "sportmonks", "fase": "grupos", "neutral": False,
+    }
+    tabla = pd.DataFrame([fila], columns=list(COLUMNAS_PARTIDOS_EUROPA))
+    validar_partidos(tabla, europa=True)
+    with pytest.raises(EsquemaInvalido):
+        validar_partidos(tabla)
+    with pytest.raises(EsquemaInvalido):
+        validar_partidos(tabla.assign(fase="previa"), europa=True)
+    with pytest.raises(EsquemaInvalido):
+        validar_partidos(tabla.assign(liga="ES1"), europa=True)
+    with pytest.raises(EsquemaInvalido):
+        validar_partidos(tabla.assign(neutral=None), europa=True)

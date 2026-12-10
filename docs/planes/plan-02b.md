@@ -129,8 +129,36 @@ Cómo se construye la tabla (`arbitros.proponer`, orden `python -m arbitraje.arb
 
 `python -m arbitraje.consolidar` reúne las fuentes en `datos/intermedio/consolidado/` con la regla de elección. `python -m arbitraje.ciego` cifra el resultado y pone al día `HUELLAS.csv`.
 
+**Empezada el 10 de diciembre de 2026.** Hecho: `arbitraje.consolidar` con sus pruebas (`tests/test_consolidar.py`). No se ha lanzado sobre los datos reales.
+
+- Los partidos y su resultado salen de football-data.co.uk. Un recuento elegido cuyo partido no esté ahí se descarta, y la orden dice cuántos son.
+- «Tiros» son `tiros` y `tiros_puerta`. Las medidas de cotejo no entran.
+- Un partido que otra fuente da como suspendido o resuelto en los despachos conserva ese estado.
+- En La Liga, desde 2012/13, un partido sin árbitro en el volcado queda vacío: Sportmonks solo completa antes.
+- `consolidar` no aplica el umbral del 98 % de cobertura: eso es de quien mide o analiza.
+- El error por un nombre sin clave dice la liga, la fuente y cuántos son, sin nombres.
+
+**Decisión de Luis, 10 de diciembre de 2026, entre las 10:43 y las 10:49:** se consolida tal cual y los penaltis de La Liga 2024/25 quedan en cuarentena. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; el volcado, 109 goles; la estadística de Sportmonks, 130 penaltis. En 2022/23 y 2023/24 los goles de penalti de las dos fuentes coinciden (83 y 83; 80 y 81). La temporada se volvió a bajar el 10 de diciembre con `sportmonks temporadas --de-nuevo` y los recuentos no cambian. Nada usa los penaltis de esa temporada hasta que el cotejo de la tarea 10 les aplique una regla general y a ciegas, la misma para todas las ligas y temporadas, con el umbral de concordancia del plan 2 (97 %). Si la temporada no la pasa, sale de la medida con una enmienda de datos, que sería la Desviación 4, junto con las demás que descubra el cotejo. Luis descartó las otras dos opciones: dejarla fuera ya, o esperar a bajar el resto de la temporada de API-Football.
+
+**Hecha el 10 de diciembre de 2026.** Se volvió a lanzar `sportmonks ingerir` (39.923 partidos y 230.314 recuentos; el calendario cuadra salvo la Ligue 1 2019/20) y después `consolidar` y `ciego`.
+
+- Lo consolidado: 59.079 partidos, los de football-data.co.uk, 33.996 con árbitro y 2 no jugados; 484.781 recuentos, de los que 76.782 son `penaltis_favor` de Sportmonks y el resto, de football-data.co.uk. Ningún recuento descartado por no tener partido y ningún nombre de árbitro sin clave.
+- El ciego lleva lo mismo, con equipos, árbitros y partidos cifrados. Sus huellas están en `datos/ciego/HUELLAS.csv`, que solo crece: las dos últimas filas son las vigentes.
+
 ### Tarea 9f: competiciones europeas
 
 Adaptador con el mismo contrato para la Liga de Campeones, la Liga Europa y la Liga Conferencia, desde la fase de grupos. Los clubes de las cinco ligas conservan su clave, que se toma del identificador de equipo de Sportmonks; los demás reciben una clave nueva. Añade a `partidos` la fase y si el campo es neutral, que pide la sección 14 del protocolo. Antes de darlo por bueno: comprobar que las tandas de penaltis no entran en el recuento. Desde la versión 1.2 del protocolo da también `amarillas` (eventos) y `faltas` (estadísticas de equipo), estas solo en las competiciones y temporadas que `faltas_aptas.py` da por aptas.
+
+**Hecha el 10 de diciembre de 2026.** Lo que fijó:
+
+- `sportmonks.leer_europa(eventos_json, equipos_json, fases_json, competicion, temporada, claves, estadisticas_json=None)` y la orden `python -m arbitraje.fuentes.sportmonks europa`, que escribe `datos/intermedio/sportmonks_europa/`. `python -m arbitraje.ciego --europa` lo cifra en `datos/ciego/partidos_europa.parquet` y `recuentos_europa.parquet`, con los mismos códigos de equipo que la liga.
+- **Esquema:** el común más `fase` (`grupos` o `eliminatorias`) y `neutral` (`esquema.COLUMNAS_PARTIDOS_EUROPA`, `validar_partidos(..., europa=True)`). El identificador del partido lleva la fase, porque dos equipos pueden cruzarse en la fase de grupos y otra vez en las eliminatorias con el mismo local. El árbitro no entra: el control europeo no lo usa.
+- **Claves:** `sportmonks.identificadores_de` saca de los ficheros de liga la clave de cada club por su identificador en Sportmonks; un identificador que lleve a dos claves detiene la orden. Los demás clubes reciben `sm-` y su identificador, sin fila en `equipos.csv`. Un club que no esté en los ficheros de liga de Sportmonks queda con clave `sm-` aunque tenga clave de liga por otra fuente.
+- **Campo neutral:** una eliminatoria a partido único (`leg` 1/1 en la fuente), que son las finales y las rondas de agosto de 2020. La fuente da también así dos partidos de la Liga Europa 2009/10 a los que les falta el otro partido de la eliminatoria: quedan como neutrales. Un partido que un club jugó como local fuera de su estadio, por una sede trasladada o por jugar en el exilio, cuenta como local.
+- **Penaltis:** los señalados en juego, prórroga incluida (eventos de tipo 16 y 17). La tanda viene con otros tipos (22 y 23) y no cuenta. Comprobado con la propia orden: hay 57 partidos en ámbito decididos por penaltis y el que más penaltis en juego trae tiene 2. Un partido único decidido por penaltis cuyo marcador no sea un empate detiene la lectura; en una vuelta puede no serlo, porque la tanda llega por el global.
+- Un partido con prórroga dura 120 minutos y el esquema no lo dice: el modelo de la sección 14 del protocolo no lleva esa variable.
+- `faltas`, solo en las competiciones y temporadas que cumplen los criterios de la sección 14 (`sportmonks.faltas_aptas`, los mismos de `faltas_aptas.py`) y para el equipo que trae el dato. `amarillas` y `expulsiones`, de los eventos.
+- **Resultado:** 8.107 partidos y 50.032 recuentos. Liga de Campeones: 26 temporadas, 3.468 partidos, 32 en campo neutral. Liga Europa: 26, 3.911 y 36. Liga Conferencia: 5, 728 y 5. Ninguno resuelto en los despachos. Las temporadas sin eventos llevan sus partidos y ningún recuento.
+- **Para el cotejo:** comprobar con `sportmonks_fases.csv` si a alguna competición y temporada le faltan partidos.
 
 Las tareas 9c a 9f se detallan al llegar a ellas, con lo que enseñen la 9a y la 9b. Después siguen las tareas 10 a 12 del plan 2: cotejo, tasas base y cierre de la fase.

@@ -10,17 +10,43 @@ from __future__ import annotations
 import argparse
 import re
 import sqlite3
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Iterable
 
 import pandas as pd
 
-from arbitraje.esquema import TEMPORADA_MAX, TEMPORADA_MIN, equipos_esperados
+from arbitraje.equipos import (
+    cargar_equivalencias,
+    casar_por_resultados,
+    clave_de,
+    pendientes,
+    propuestas,
+)
+from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_RECUENTOS,
+    LIGAS,
+    TEMPORADA_MAX,
+    TEMPORADA_MIN,
+    comprobar_calendario,
+    equipos_esperados,
+    id_partido,
+    validar_partidos,
+    validar_recuentos,
+)
 from arbitraje.manifiesto import RAIZ, NoRegistrado, ruta_verificada
 from arbitraje.viabilidad import CABECERA_MATRIZ, filas_de_eventos
 
 FUENTE = "kaggle_esd"
+INTERMEDIO = RAIZ / "datos" / "intermedio" / FUENTE
+# Un club se nombra en la tabla de equivalencias por su identificador en la base, con este prefijo.
+PREFIJO = "esd-"
+COLUMNAS_EN_BRUTO = (
+    "id_fuente", "temporada", "fecha", "id_local", "id_visitante", "goles_local", "goles_visitante",
+    "goal", "card",
+)  # fmt: skip
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "kaggle_esd_temporadas.csv"
 # Códigos de la etiqueta `comment` de los goles. Su significado se deduce de los
 # recuentos y está por confirmar con la documentación del conjunto.
@@ -156,6 +182,154 @@ def _resumen() -> int:
     return 0
 
 
+def partidos_en_bruto(con: sqlite3.Connection, liga: str) -> pd.DataFrame:
+    """Partidos de una liga: fecha, marcador, eventos y cada club por su identificador en la base."""
+    de_liga = {codigo: identificador for identificador, codigo in ligas(con).items()}
+    filas = con.execute(
+        "SELECT match_api_id, season, date, home_team_api_id, away_team_api_id, home_team_goal, "
+        "away_team_goal, goal, card FROM Match WHERE league_id = ? ORDER BY date, match_api_id",
+        (de_liga[liga],),
+    ).fetchall()
+    tabla = pd.DataFrame(filas, columns=list(COLUMNAS_EN_BRUTO))
+    tabla["temporada"] = tabla["temporada"].map(temporada)
+    tabla["fecha"] = pd.to_datetime(tabla["fecha"]).dt.date
+    tabla["local"] = PREFIJO + tabla["id_local"].astype(str)
+    tabla["visitante"] = PREFIJO + tabla["id_visitante"].astype(str)
+    return tabla
+
+
+def votos(en_bruto: pd.DataFrame, referencia: pd.DataFrame) -> pd.DataFrame:
+    """Votos de cada club de la base por cada clave, sumando las temporadas de una liga.
+
+    `referencia` trae los partidos de esa liga ya con claves, con `temporada` y lo que pide
+    `casar_por_resultados`.
+    """
+    partes = [
+        casar_por_resultados(en_bruto[en_bruto["temporada"] == t], referencia[referencia["temporada"] == t])
+        for t in sorted(set(en_bruto["temporada"]))
+    ]
+    if not partes:
+        return pd.DataFrame(columns=["nombre", "clave", "votos", "partidos"])
+    suma = pd.concat(partes).groupby(["nombre", "clave"], as_index=False)[["votos", "partidos"]].sum()
+    return suma.sort_values(["nombre", "votos"], ascending=[True, False]).reset_index(drop=True)
+
+
+def _por_equipo(texto: str, etiquetas: tuple[str, ...]) -> Counter[tuple[str, str]]:
+    """Eventos no borrados de un XML, por equipo y por el valor de la primera etiqueta presente."""
+    cuenta: Counter[tuple[str, str]] = Counter()
+    for evento in ET.fromstring(texto).iter("value"):
+        if (evento.findtext("del") or "").strip() == "1":
+            continue
+        equipo = (evento.findtext("team") or "").strip()
+        for etiqueta in etiquetas:
+            hallado = evento.findtext(etiqueta)
+            if hallado:
+                cuenta[(equipo, hallado.strip())] += 1
+                break
+    return cuenta
+
+
+def leer(
+    en_bruto: pd.DataFrame, liga: str, temporada: int, tabla: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Partidos y recuentos de una liga y temporada, en el esquema común.
+
+    `en_bruto` es la tabla de `partidos_en_bruto`. Un partido que trae los eventos de goles y de
+    tarjetas lleva penaltis, goles de penalti, expulsiones y amarillas de los dos equipos, también
+    los ceros; uno al que le falta alguno de los dos no lleva recuentos. Los penaltis son los
+    marcados más los fallados. Un evento borrado, sin equipo o de un equipo que no juega el
+    partido no cuenta. La base no dice si un expulsado estaba en el banquillo.
+    """
+    partidos, recuentos = [], []
+    for f in en_bruto[en_bruto["temporada"] == temporada].itertuples(index=False):
+        local = clave_de(f.local, FUENTE, liga, tabla)
+        visitante = clave_de(f.visitante, FUENTE, liga, tabla)
+        identificador = id_partido(liga, temporada, local, visitante)
+        partidos.append(
+            {
+                "id_partido": identificador,
+                "liga": liga,
+                "temporada": temporada,
+                "fecha": f.fecha,
+                "local": local,
+                "visitante": visitante,
+                "goles_local": int(f.goles_local),
+                "goles_visitante": int(f.goles_visitante),
+                "estado": "jugado",
+                "arbitro": None,
+                "fuente": FUENTE,
+            }
+        )
+        if not (isinstance(f.goal, str) and f.goal and isinstance(f.card, str) and f.card):
+            continue
+        goles = _por_equipo(f.goal, ("comment",))
+        tarjetas = _por_equipo(f.card, ("card_type", "comment"))
+        for suya, equipo in ((local, str(f.id_local)), (visitante, str(f.id_visitante))):
+            marcados = sum(goles[(equipo, codigo)] for codigo in GOL_DE_PENALTI)
+            fallados = sum(goles[(equipo, codigo)] for codigo in PENALTI_FALLADO)
+            expulsiones = tarjetas[(equipo, "r")] + tarjetas[(equipo, "y2")]
+            recuentos += [
+                (identificador, suya, "penaltis_favor", marcados + fallados, FUENTE),
+                (identificador, suya, "goles_penalti", marcados, FUENTE),
+                (identificador, suya, "expulsiones", expulsiones, FUENTE),
+                (identificador, suya, "amarillas", tarjetas[(equipo, "y")], FUENTE),
+            ]
+    tabla_partidos = pd.DataFrame(partidos, columns=list(COLUMNAS_PARTIDOS))
+    tabla_partidos["arbitro"] = tabla_partidos["arbitro"].astype(object)
+    tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
+    validar_partidos(tabla_partidos)
+    validar_recuentos(tabla_recuentos)
+    return tabla_partidos, tabla_recuentos
+
+
+def _referencia() -> pd.DataFrame:
+    referencia = pd.read_parquet(RAIZ / "datos" / "intermedio" / "football_data" / "partidos.parquet")
+    referencia["fecha"] = pd.to_datetime(referencia["fecha"]).dt.date
+    return referencia
+
+
+def _nombres() -> int:
+    """Propone filas de equivalencia para los clubes de la base que aún no la tienen.
+
+    Imprime identificadores de club y claves, sin ninguna medida.
+    """
+    tabla, con, referencia = cargar_equivalencias(), conectar(), _referencia()
+    for liga in LIGAS:
+        de_la_liga = votos(partidos_en_bruto(con, liga), referencia[referencia["liga"] == liga])
+        sin_clave = set(pendientes(de_la_liga["nombre"], FUENTE, liga, tabla))
+        seguras, dudosas = propuestas(de_la_liga[de_la_liga["nombre"].isin(sin_clave)])
+        for f in seguras.itertuples(index=False):
+            print(f"{f.clave},{liga},{FUENTE},{f.nombre}")
+        for f in dudosas.itertuples(index=False):
+            print(f"POR DECIDIR {liga}: {f.nombre} -> {f.clave} ({f.votos} votos)", file=sys.stderr)
+        print(f"{liga}: {len(seguras)} propuestas, {dudosas['nombre'].nunique()} clubes por decidir", file=sys.stderr)
+    return 0
+
+
+def _ingerir() -> int:
+    """Lleva las cinco ligas de la base al esquema común y las escribe."""
+    tabla, con = cargar_equivalencias(), conectar()
+    partidos, recuentos = [], []
+    for liga in LIGAS:
+        en_bruto = partidos_en_bruto(con, liga)
+        for t in sorted(set(en_bruto["temporada"])):
+            p, r = leer(en_bruto, liga, int(t), tabla)
+            partidos.append(p)
+            recuentos.append(r)
+    todos_partidos = pd.concat(partidos, ignore_index=True)
+    todos_recuentos = pd.concat(recuentos, ignore_index=True)
+    validar_partidos(todos_partidos)
+    validar_recuentos(todos_recuentos)
+    INTERMEDIO.mkdir(parents=True, exist_ok=True)
+    todos_partidos.to_parquet(INTERMEDIO / "partidos.parquet", index=False)
+    todos_recuentos.to_parquet(INTERMEDIO / "recuentos.parquet", index=False)
+    calendario = comprobar_calendario(todos_partidos)
+    print(calendario.to_string(index=False))
+    print(f"{len(todos_partidos)} partidos y {len(todos_recuentos)} recuentos en {INTERMEDIO.name}/")
+    print(f"Calendarios que no cuadran: {int((~calendario['completo']).sum())} de {len(calendario)}")
+    return 0
+
+
 def conectar() -> sqlite3.Connection:
     """Conexión de solo lectura a la base anotada en el manifiesto."""
     ruta = ruta_verificada(FICHERO, raiz=RAIZ)
@@ -191,9 +365,9 @@ def _esquema() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="European Soccer Database")
-    analizador.add_argument("orden", choices=("esquema", "resumen"))
-    orden = analizador.parse_args(argv).orden
-    return {"esquema": _esquema, "resumen": _resumen}[orden]()
+    ordenes = {"esquema": _esquema, "resumen": _resumen, "nombres": _nombres, "ingerir": _ingerir}
+    analizador.add_argument("orden", choices=tuple(ordenes))
+    return ordenes[analizador.parse_args(argv).orden]()
 
 
 if __name__ == "__main__":

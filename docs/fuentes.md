@@ -96,6 +96,18 @@ Limitaciones que hay que decir al publicar:
 - **Penaltis y árbitro por partido antes de 2010:** ninguna fuente gratuita queda permitida sin más. Las vías abiertas son la API de pago de BDFutbol para La Liga, un permiso de worldfootball.net o de Transfermarkt, y una API de pago general cuyo histórico hay que comprobar.
 - **Solicitudes de permiso:** los borradores están en `docs/permisos/`. Las envía Luis, si quiere.
 
+### Clubes de las competiciones europeas
+
+En el control europeo, un club de las cinco ligas conserva su clave: se toma de su identificador de equipo en Sportmonks, que es el mismo en la liga y en Europa. Los demás clubes reciben como clave `sm-` y ese identificador, sin fila en `equipos.csv`. Limitación: un club que no aparece en los ficheros de liga de Sportmonks, que empiezan en 2005/06 (en la Premier League, en 2000/01), queda con clave `sm-` aunque tenga clave de liga por otra fuente.
+
+### Clubes del European Soccer Database
+
+Los 164 clubes de las cinco ligas en el European Soccer Database están en `equipos.csv` por su identificador en la base, con el prefijo `esd-`. Se casaron por los resultados de los partidos con football-data.co.uk y ninguno quedó por decidir a mano.
+
+### Estadísticas por equipo de Sportmonks
+
+Sportmonks da, además de los eventos de cada partido, estadísticas por equipo y partido. Son otro producto del mismo proveedor y se tratan como otra fuente, `sportmonks_estadisticas`, con la misma licencia y sin descargas nuevas: de ellas se toman los penaltis y las rojas. Solo dan recuentos en las ligas y temporadas que cumplen los criterios de las faltas. Su acuerdo con los eventos no es el de dos fuentes independientes.
+
 ## Lo medido en la fase 2
 
 El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertura de cada fuente por medida, liga y temporada, la fuente principal que sale de la regla de elección y los tramos que quedan sin datos. En resumen, a 9 de diciembre de 2026:
@@ -107,3 +119,18 @@ El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertur
 - **API-Football,** en su plan gratuito, sirve de segunda fuente para 2022/23 a 2024/25. Falta confirmar que permite publicar agregados.
 - **Competiciones europeas,** para el control de la sección 14 del protocolo v1.1: Sportmonks es apta en la Liga de Campeones desde 2005/06, en la Liga Europa desde 2008/09 y en la Liga Conferencia desde 2021/22, contando desde la fase de grupos.
 - **Sin fuente autorizada:** penaltis y expulsiones de La Liga antes de 2005/06, el árbitro de VAR y el xG.
+
+## Fuentes de recambio (protocolo v1.4)
+
+Desde el 10 de diciembre de 2026 (Desviación 4), `consolidar` toma de otra fuente la medida en las ligas y temporadas en que la principal falla el cotejo frente a otro proveedor. La lista es cerrada y está en `consolidar.RECAMBIOS`:
+
+| Medida | Liga y temporada | Fuente |
+|---|---|---|
+| Penaltis | Las cinco ligas, 2024/25 | Estadísticas por equipo de Sportmonks |
+| Penaltis | Premier League 2008/09 y Bundesliga 2014/15 | European Soccer Database |
+| Expulsiones | Premier League 2025/26 | Volcado de Transfermarkt |
+
+- En lo consolidado y en la capa ciega, la columna `fuente` de cada recuento dice de dónde sale. Todo contraste que use una de esas ligas y temporadas se repite sin ella.
+- El volcado no dice si un expulsado estaba en el banquillo; la medida cuenta solo a jugadores sobre el campo.
+- Los códigos `npm` y `psm` del European Soccer Database, que se cuentan como penalti fallado, siguen sin confirmar en su documentación.
+- Los penaltis de La Liga 2023/24 siguen saliendo de los eventos de Sportmonks. Para repetir su contraste con las estadísticas hay que llevar esos recuentos a la capa ciega: queda para la fase 3.

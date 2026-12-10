@@ -583,9 +583,13 @@ def test_sin_columnas_de_equipo():
 
 Se coteja cada medida principal entre la fuente principal y toda otra fuente que la dé. El protocolo obliga a publicar las discrepancias: van a `analisis/002-cotejo-fuentes/`, por liga y temporada. Una concordancia inferior al 97 % en una liga y temporada se investiga antes de seguir y se informa. De paso se aclara qué cuenta football-data como roja y como amarilla cuando hay doble amarilla.
 
+**Cotejo hecho el 10 de diciembre de 2026;** el resultado y las tres decisiones que deja abiertas están en `analisis/002-cotejo-fuentes/README.md`. `cotejar` da además `suma_a` y `suma_b`, la suma de los recuentos comunes en cada fuente, porque en un suceso raro la concordancia sola no dice qué fuente cuenta más. El adaptador de Sportmonks da `goles_penalti` como medida de cotejo y ya no cuenta las tarjetas a entrenadores.
+
 ### Tarea 11: enmienda de datos, si hace falta
 
 Solo si el informe muestra que una medida no puede obtenerse para parte del periodo o de las ligas.
+
+**Hecha el 10 de diciembre de 2026 de otra forma:** en lugar de recortar, la Desviación 4 (protocolo v1.4) cambia la fuente donde la principal falla el cotejo. Luis aprobó la propuesta a las 12:17; está en el documento `protocolo-v1.4-propuesta.md` del proyecto.
 
 - Entrada `## Desviación 1 — AAAA-MM-DD` en `DESVIACIONES.md`: qué se recorta, por qué, y que se decidió antes de ver resultados.
 - Cambio en la sección 4 de `PROTOCOLO.md`, línea nueva en `PROTOCOLO.sha256` y huella nueva en el README. Solo recorta alcance: no toca medidas, modelo ni contrastes.
@@ -598,6 +602,8 @@ Solo si el informe muestra que una medida no puede obtenerse para parte del peri
 - Segunda fuente para las filas "(una fuente)" de `docs/hechos-verificados.md`, que sigue pendiente.
 - `python -m arbitraje.ciego` final y `HUELLAS.csv` al día.
 - Estado actualizado en `CLAUDE.md` y en `estado.md`: fase 3.
+
+**Hecha el 10 de diciembre de 2026,** salvo la segunda fuente de los hechos verificados, que sigue pendiente. La tarea 11 se hizo ese mismo día como Desviación 4 (protocolo v1.4): la fase 2 queda cerrada.
 
 ---
 

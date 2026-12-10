@@ -33,6 +33,7 @@ FICHERO_ENV = RAIZ / ".env"
 HUELLA_SAL = RAIZ / "datos" / "sal.sha256"
 ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 ORIGEN = RAIZ / "datos" / "intermedio" / "consolidado"
+ORIGEN_EUROPA = RAIZ / "datos" / "intermedio" / "sportmonks_europa"
 DESTINO = RAIZ / "datos" / "ciego"
 
 PREFIJOS = {"equipo": "E", "arbitro": "A", "partido": "P"}
@@ -134,24 +135,33 @@ def _anotar_huella(huellas: Path, ruta: Path, filas: int) -> None:
         )
 
 
-def ejecutar(origen: Path, destino: Path, sal: str, *, con_arbitro: bool) -> None:
-    """Ciega las tablas de `origen` y las escribe en `destino` con sus huellas."""
+def ejecutar(
+    origen: Path, destino: Path, sal: str, *, con_arbitro: bool, europa: bool = False
+) -> None:
+    """Ciega las tablas de `origen` y las escribe en `destino` con sus huellas.
+
+    Con `europa`, las de las competiciones europeas, que se escriben como `partidos_europa` y
+    `recuentos_europa`. Un club lleva el mismo código en su liga y en Europa.
+    """
     partidos = pd.read_parquet(origen / "partidos.parquet")
     recuentos = pd.read_parquet(origen / "recuentos.parquet")
-    validar_partidos(partidos)
+    validar_partidos(partidos, europa=europa)
     validar_recuentos(recuentos)
     if not con_arbitro:
         partidos["arbitro"] = None
     partidos, recuentos = cegar(partidos, recuentos, sal)
     destino.mkdir(parents=True, exist_ok=True)
-    for nombre, tabla in (("partidos.parquet", partidos), ("recuentos.parquet", recuentos)):
+    sufijo = "_europa" if europa else ""
+    tablas = ((f"partidos{sufijo}.parquet", partidos), (f"recuentos{sufijo}.parquet", recuentos))
+    for nombre, tabla in tablas:
         tabla.to_parquet(destino / nombre, index=False)
         _anotar_huella(destino / "HUELLAS.csv", destino / nombre, len(tabla))
 
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Ciega las tablas normalizadas.")
-    analizador.add_argument("--origen", type=Path, default=ORIGEN)
+    analizador.add_argument("--origen", type=Path)
+    analizador.add_argument("--europa", action="store_true", help="las competiciones europeas")
     analizador.add_argument("--destino", type=Path, default=DESTINO)
     opciones = analizador.parse_args(argv)
     try:
@@ -159,7 +169,8 @@ def main(argv: list[str] | None = None) -> int:
     except SalInvalida as error:
         print(f"No se ciega nada: {error}", file=sys.stderr)
         return 2
-    ejecutar(opciones.origen, opciones.destino, sal, con_arbitro=ARBITROS.exists())
+    origen = opciones.origen or (ORIGEN_EUROPA if opciones.europa else ORIGEN)
+    ejecutar(origen, opciones.destino, sal, con_arbitro=ARBITROS.exists(), europa=opciones.europa)
     print(f"Tablas cegadas en {opciones.destino}")
     return 0
 

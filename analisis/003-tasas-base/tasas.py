@@ -1,0 +1,125 @@
+"""Tasas base de penaltis y expulsiones por partido, por liga y temporada, desde la capa ciega.
+
+Uso: python analisis/003-tasas-base/tasas.py
+
+Lee las tablas cegadas de `datos/ciego/`, de las cinco ligas y de las competiciones europeas, y
+escribe aquí:
+
+- `tasas.csv`: por medida, competición y temporada, los partidos jugados, los que traen el dato de
+  los dos equipos, el total, la tasa por partido (los dos equipos juntos), si la temporada entra
+  en la medida y, si no entra, por qué;
+- `excluidos.csv`: por competición y temporada, los partidos suspendidos o resueltos en los
+  despachos y, en las temporadas que entran, los jugados que no traen el dato.
+
+Una temporada entra en una medida si el 98 % de sus partidos trae el dato, si la fuente anota ese
+año los penaltis fallados (solo para los penaltis) y si la fuente de la que sale el dato, la
+principal o la de recambio de `consolidar.RECAMBIOS`, no falla el cotejo del análisis 002 frente a
+otra de un proveedor distinto (protocolo v1.4, sección 4). En Europa, donde no hay segunda fuente de
+otro proveedor, sale de la medida la temporada en que los eventos de Sportmonks fallan en tres o
+más de las cinco ligas (sección 14).
+
+Solo agregados de liga: nada va por equipo ni por árbitro.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+
+from arbitraje.consolidar import ELECCION, RECAMBIOS
+from arbitraje.manifiesto import RAIZ
+from arbitraje.viabilidad import tasas
+
+AQUI = Path(__file__).resolve().parent
+CIEGO = RAIZ / "datos" / "ciego"
+VIABILIDAD = RAIZ / "analisis" / "001-viabilidad-fuentes"
+COTEJO = RAIZ / "analisis" / "002-cotejo-fuentes"
+# Cada medida, con las medidas por las que se coteja.
+MEDIDAS = {
+    "penaltis_favor": ("goles_penalti", "penaltis_favor"),
+    "expulsiones": ("expulsiones",),
+}
+FUENTE_EUROPEA = "sportmonks"
+LIGAS_CON_DEFECTO = 3
+DESDE = 2005
+
+
+def _pares(tabla: pd.DataFrame) -> set[tuple[str, int]]:
+    return set(zip(tabla["liga"], tabla["temporada"].astype(int), strict=True))
+
+
+def _motivo(fila, con_fallados: set, fallan: set) -> str:
+    clave = (fila.liga, fila.temporada)
+    if not fila.apta:
+        return "sin dato"
+    if fila.medida == "penaltis_favor" and clave not in con_fallados:
+        return "sin fallados"
+    if (fila.medida, *clave) in fallan:
+        return "cotejo"
+    return ""
+
+
+def main() -> None:
+    matriz = pd.read_csv(VIABILIDAD / "matriz.csv")
+    europa = pd.read_csv(VIABILIDAD / "sportmonks_europa.csv")
+    no_aptas = pd.read_csv(COTEJO / "no_aptas.csv")
+    de_liga = matriz[(matriz["fuente"] == "sportmonks") & (matriz["medida"] == "penaltis_fallados")]
+    con_fallados = _pares(de_liga[de_liga["apta"]]) | _pares(europa[europa["penaltis_fallados"] > 0])
+
+    tablas, fallan = [], set()
+    for sufijo in ("", "_europa"):
+        partidos = pd.read_parquet(CIEGO / f"partidos{sufijo}.parquet")
+        recuentos = pd.read_parquet(CIEGO / f"recuentos{sufijo}.parquet")
+        estados = partidos[partidos["estado"] != "jugado"].groupby(["liga", "temporada", "estado"]).size()
+        tablas.append((partidos, estados))
+        for medida, cotejadas in MEDIDAS.items():
+            # Una fuente solo falla frente a otra de un proveedor distinto.
+            del_cotejo = no_aptas[no_aptas["medida"].isin(cotejadas) & no_aptas["otro_proveedor"]]
+            if sufijo:
+                suyas = del_cotejo[del_cotejo["falla"] == FUENTE_EUROPEA]
+                ligas = suyas.groupby("temporada")["liga"].nunique()
+                malas = set(ligas[ligas >= LIGAS_CON_DEFECTO].index)
+                fallan |= {(medida, c, int(t)) for c in set(partidos["liga"]) for t in malas}
+            else:
+                # Falla la liga y temporada cuya fuente en uso, la principal o la de recambio, falla.
+                temporadas = del_cotejo["temporada"].astype(int).tolist()
+                fallan |= {
+                    (medida, liga, temporada)
+                    for liga, temporada, falla in zip(del_cotejo["liga"], temporadas, del_cotejo["falla"], strict=True)
+                    if falla == RECAMBIOS.get((medida, liga, temporada), ELECCION[medida])
+                }
+            tablas[-1] += (tasas(partidos, recuentos, medida).assign(medida=medida),)
+    tabla = pd.concat([t for grupo in tablas for t in grupo[2:]], ignore_index=True)
+    tabla["motivo"] = [_motivo(f, con_fallados, fallan) for f in tabla.itertuples(index=False)]
+    tabla["entra"] = tabla["motivo"] == ""
+    columnas = ["medida", "liga", "temporada", "partidos_jugados", "partidos_con_dato", "total", "por_partido", "entra", "motivo"]
+    tabla = tabla[columnas]
+    tabla.to_csv(AQUI / "tasas.csv", index=False, lineterminator="\n")
+
+    no_jugados = pd.concat([grupo[1] for grupo in tablas]).unstack(fill_value=0)
+    entran = tabla[tabla["entra"]].assign(sin_dato=lambda t: t["partidos_jugados"] - t["partidos_con_dato"])
+    sin_dato = entran.pivot(index=["liga", "temporada"], columns="medida", values="sin_dato").add_prefix("sin_")
+    excluidos = no_jugados.join(sin_dato, how="outer").fillna(0).astype(int).reset_index()
+    excluidos = excluidos[excluidos.drop(columns=["liga", "temporada"]).sum(axis=1) > 0]
+    excluidos.to_csv(AQUI / "excluidos.csv", index=False, lineterminator="\n")
+
+    resumen = entran.groupby(["medida", "liga"], sort=False).agg(
+        temporadas=("temporada", "size"),
+        primera=("temporada", "min"),
+        ultima=("temporada", "max"),
+        partidos=("partidos_con_dato", "sum"),
+        total=("total", "sum"),
+        minima=("por_partido", "min"),
+        maxima=("por_partido", "max"),
+    )
+    resumen["por_partido"] = (resumen["total"] / resumen["partidos"]).round(4)
+    print(resumen.reset_index().to_string(index=False))
+    fuera = tabla[~tabla["entra"] & (tabla["temporada"] >= DESDE)]
+    print(f"Temporadas desde {DESDE} que no entran, por motivo:")
+    listas = fuera.groupby(["medida", "liga", "motivo"])["temporada"].agg(lambda s: " ".join(str(t) for t in sorted(s)))
+    print(listas.to_string())
+    print("Partidos excluidos:")
+    print(excluidos[excluidos["temporada"] >= DESDE].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
