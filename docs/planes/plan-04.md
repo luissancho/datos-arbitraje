@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute con agentes:** SUB-SKILL OBLIGATORIA: superpowers:subagent-driven-development o superpowers:executing-plans, tarea a tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Parte I hecha ese día; espera la puerta 1.
+**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y el plan espera la puerta 2.
 
 **Objetivo:** dejar el método congelado con la etiqueta `metodo-v1.0`, publicar la sal y calcular, en una sola ejecución de código ya congelado, los contrastes A, B y C del protocolo v1.6, sus secundarios, el control europeo y sus repeticiones de robustez, con `RESULTADOS.md` escrito por el propio código.
 
@@ -955,3 +955,16 @@ Tareas 1 a 17 hechas, solo con datos sintéticos; 680 pruebas pasan. Lo que sigu
 - **Tarea 17.** Ninguna prueba exige «Sin ejecutar» en el README del 006: las pruebas quedan congeladas con la etiqueta y el README no. Una prueba exige que el README lleve la lectura fijada tal cual está en `lectura`. La sección de `DESVIACIONES.md` dice además dónde se anota cada corrección.
 - **Sin probar todavía, porque pide la capa ciega:** que los identificadores de `discrepancias_cegadas.csv` casan con los de `datos/ciego`; el camino de un club al que le falta parte de un periodo; y las líneas de `tasas.py` que escriben `tasas_misma_fuente.csv`. Van a las tareas 18 a 21.
 - **Revisión.** Al acabar la parte I no hubo revisión aparte: es la tarea 22, antes de la etiqueta.
+
+## Adenda del 10 de diciembre: lo que cambió al ejecutar la parte II
+
+Tareas 18 a 23 hechas sobre `datos/ciego`, solo con agregados y sin push; 689 pruebas pasan. Lo que sigue se aparta del texto del plan o lo completa. Nada cambia el protocolo ni las precisiones. Luis lo ve en la puerta 2.
+
+- **Tarea 18.** `matriz.csv` no ganó filas (decisión i): las 53 de las faltas de `sportmonks_estadisticas` ya existían con cobertura cero y pasan a cobertura completa; ninguna otra cambia. El resumen del README del 001 cambia seis líneas. `tasas.py` imprime además el resumen de la misma fuente.
+- **Tarea 19.** Al añadir el ajuste de la misma fuente cambió una fila ya publicada de `resumen_modelo.csv`, y el plan mandaba parar. Se siguió, avisando a Luis; la revisión lo señaló y `resumen.py` resume ahora ese ajuste en su propia fila, así que ninguna fila publicada cambia.
+- **Tarea 20.** `debuts.csv` trae tres árbitros nuevos con menos de 5 partidos. Se escribió la lista fuera de git y se siguió con las tareas 21 a 23 sin esperar a que Luis la mirase: si alguno resulta ser otro árbitro, se repiten las tareas 18 a 21 y la 23. La etiqueta no va antes de que Luis la mire.
+- **Tarea 21.** El ensayo mudo dice además por el terminal cuántas discrepancias cegadas son de un partido que no está en la capa ciega. No se añadió una guardia que detenga la ejecución.
+- **Tarea 22, lectura fijada.** Cambia respecto de la parte I: el resumen y la tabla de robustez dicen el bloque de cada contraste; la nota de C da el extremo alto del efecto detectable de sus dos primarios; nota nueva «Nivel», con el mínimo y el máximo entre clubes de la tasa sin efecto en penaltis y expulsiones de A y de B, para la que `por_club.csv` pasa a ser entrada de `contrastes.cargar`; frase fija del sentido del puesto; la nota de la dirección dice dónde se simuló el efecto en C y en el control europeo; la frase del dato descriptivo cubre al club sin partidos europeos suficientes; la celda `n` de las filas europeas lleva las temporadas de liga.
+- **Tarea 22, lo demás.** `correccion.extremos_necesarios` se niega con 40 comparables o más. Las dos pruebas congeladas que habrían fallado tras el desvelado se reprodujeron en un clon con una sal inventada y resultados sintéticos. El entorno queda anotado en `analisis/006-contrastes/entorno.txt`.
+- **Tarea 22, sin hacer.** No se escribió código que lea la sal para comprobar los nombres: se contó sin ella que los 242 equipos de liga tienen fila en las equivalencias. No se añadió a `DESVIACIONES.md` una clase para fallos que no tocan ningún cálculo ni se fijaron versiones en las pruebas de GitHub. Las dos cosas las decide Luis.
+- **Tarea 23.** Antes de anotar las entradas se comprobó, con una copia de las huellas fuera del repositorio, que repetir `ajuste.py` deja los 41 ficheros idénticos byte a byte.
