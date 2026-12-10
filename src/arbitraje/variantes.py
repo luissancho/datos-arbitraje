@@ -103,6 +103,16 @@ def aplicar(
     return quedan, recuentos[recuentos["id_partido"].isin(set(quedan["id_partido"]))]
 
 
+def con_misma_fuente(recuentos: pd.DataFrame, de_misma_fuente: pd.DataFrame) -> pd.DataFrame:
+    """Los recuentos, con las medidas de `de_misma_fuente` sustituidas enteras por las suyas.
+
+    Es la robustez «misma fuente en los dos lados» del control europeo (protocolo, sección 14): un
+    partido que no trae la medida en esa fuente se queda sin ella, no con la de la principal.
+    """
+    resto = recuentos[~recuentos["medida"].isin(set(de_misma_fuente["medida"]))]
+    return pd.concat([resto, de_misma_fuente], ignore_index=True)[list(recuentos.columns)]
+
+
 def aplican(
     medida: Medida,
     partidos: pd.DataFrame,

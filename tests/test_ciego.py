@@ -220,3 +220,9 @@ def test_sin_fichero_de_alternativos_no_falla(tmp_path):
     destino = tmp_path / "ciego"
     ejecutar(_origen(tmp_path), destino, SAL, con_arbitro=False)
     assert not (destino / ciego.ALTERNATIVOS).exists()
+
+
+def test_sin_fichero_de_misma_fuente_no_falla_ni_lo_inventa(tmp_path):
+    destino = tmp_path / "ciego"
+    ejecutar(_origen(tmp_path), destino, SAL, con_arbitro=False)
+    assert not (destino / ciego.DE_MISMA_FUENTE).exists()

@@ -37,6 +37,7 @@ ORIGEN_EUROPA = RAIZ / "datos" / "intermedio" / "sportmonks_europa"
 DESTINO = RAIZ / "datos" / "ciego"
 # Recuentos que no entran en lo consolidado (`consolidar.ALTERNATIVAS`); se ciegan aparte.
 ALTERNATIVOS = "recuentos_alternativos.parquet"
+DE_MISMA_FUENTE = "recuentos_misma_fuente.parquet"
 
 PREFIJOS = {"equipo": "E", "arbitro": "A", "partido": "P"}
 LONGITUD = 10
@@ -171,12 +172,15 @@ def ejecutar(
     for nombre, tabla in tablas:
         tabla.to_parquet(destino / nombre, index=False)
         _anotar_huella(destino / "HUELLAS.csv", destino / nombre, len(tabla))
-    if not europa and (origen / ALTERNATIVOS).exists():
-        alternativos = pd.read_parquet(origen / ALTERNATIVOS)
-        if len(alternativos):
-            validar_recuentos(alternativos)
-        cegar_recuentos(alternativos, sal).to_parquet(destino / ALTERNATIVOS, index=False)
-        _anotar_huella(destino / "HUELLAS.csv", destino / ALTERNATIVOS, len(alternativos))
+    # Los recuentos que van aparte, si están: los de la misma fuente y los alternativos.
+    for aparte in (DE_MISMA_FUENTE, ALTERNATIVOS):
+        if europa or not (origen / aparte).exists():
+            continue
+        sueltos = pd.read_parquet(origen / aparte)
+        if len(sueltos):
+            validar_recuentos(sueltos)
+        cegar_recuentos(sueltos, sal).to_parquet(destino / aparte, index=False)
+        _anotar_huella(destino / "HUELLAS.csv", destino / aparte, len(sueltos))
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -11,6 +11,7 @@ from arbitraje.variantes import (
     aplican,
     aplicar,
     comprobar_recambios,
+    con_misma_fuente,
     con_recambio,
 )
 
@@ -121,3 +122,27 @@ def test_en_europa_solo_hay_principal_y_sin_publico():
     europeos = recuentos.assign(fuente=SM)
     assert aplican(MEDIDAS["expulsiones"], partidos, europeos, alternativos, europa=True) == (
         "principal", "sin_publico")
+
+
+def test_con_misma_fuente_sustituye_enteras_sus_medidas_y_deja_las_demas():
+    """Protocolo, sección 14: en la liga, las amarillas y las faltas de la fuente europea."""
+    recuentos = pd.DataFrame(
+        [
+            ("p1", "a", "amarillas", 3, FD), ("p1", "a", "faltas", 12, FD), ("p1", "a", "penaltis_favor", 1, SM),
+            # p2 no trae amarillas ni faltas en la otra fuente: se queda sin ellas, no con las de antes.
+            ("p2", "a", "amarillas", 4, FD), ("p2", "a", "faltas", 15, FD),
+        ],
+        columns=list(COLUMNAS_RECUENTOS),
+    )  # fmt: skip
+    de_misma_fuente = pd.DataFrame(
+        [("p1", "a", "amarillas", 2, SM), ("p1", "a", "faltas", 11, EST)], columns=list(COLUMNAS_RECUENTOS)
+    )
+    r = con_misma_fuente(recuentos, de_misma_fuente)
+    assert list(r.columns) == list(COLUMNAS_RECUENTOS)
+    assert sorted(tuple(f) for f in r.itertuples(index=False)) == [
+        ("p1", "a", "amarillas", 2, SM),
+        ("p1", "a", "faltas", 11, EST),
+        ("p1", "a", "penaltis_favor", 1, SM),
+    ]
+    assert len(recuentos) == 5  # no modifica la tabla de entrada
+

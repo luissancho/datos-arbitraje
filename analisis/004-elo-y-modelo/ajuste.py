@@ -5,7 +5,9 @@ Uso: python analisis/004-elo-y-modelo/ajuste.py
 Lee `datos/ciego/` y `analisis/003-tasas-base/tasas.csv`. Calcula el Elo de liga y el europeo y,
 para cada medida, cada variante de los datos y cada ámbito (las cinco ligas y las competiciones
 europeas), monta la tabla, ajusta el modelo de conteo y calcula la anomalía del saldo de cada
-equipo en cada partido.
+equipo en cada partido. En la liga ajusta además las amarillas por falta con las amarillas y las
+faltas de la fuente europea (especificación `misma_fuente`), que es la robustez «misma fuente en
+los dos lados» del control europeo (protocolo, sección 14).
 
 Lo que va por club o por partido se escribe en `datos/modelo/`, que no se sube. Aquí solo quedan
 agregados, y todo lo que sale al terminal o a esta carpeta pasa por `arbitraje.agregados`:
@@ -33,15 +35,23 @@ AQUI = Path(__file__).resolve().parent
 CIEGO = RAIZ / "datos" / "ciego"
 MODELO = RAIZ / "datos" / "modelo"
 DECILES = 10
+# La única medida del control europeo cuyos recuentos de liga no salen de la fuente europea.
+CON_MISMA_FUENTE = "amarillas_por_falta"
 
 
-def _especificaciones(ambito: str, medida, variante: str) -> tuple[str, ...]:
-    """Además de la base, las especificaciones de robustez, solo en la variante principal."""
+def _especificaciones(ambito: str, medida, variante: str, *, misma: bool = False) -> tuple[str, ...]:
+    """Además de la base, las especificaciones de robustez, solo en la variante principal.
+
+    Con `misma`, hay recuentos de liga de la fuente europea y las amarillas por falta de liga se
+    ajustan también con ellos.
+    """
     if variante != "principal":
         return ("base",)
     if ambito == "europa":
         return ("base", "sin_elo", "solo_grupos")
-    return ("base", "con_tiros") if medida.principal else ("base",)
+    if medida.principal:
+        return ("base", "con_tiros")
+    return ("base", "misma_fuente") if misma and medida.nombre == CON_MISMA_FUENTE else ("base",)
 
 
 def _fila_del_modelo(ajuste: modelo.Ajuste) -> dict:
@@ -73,8 +83,12 @@ def _calibracion(tabla: pd.DataFrame, esperados: np.ndarray) -> pd.DataFrame:
     return resumen.assign(esperado=resumen["esperado"].round(2))
 
 
-def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medidas):
-    """Ajusta todas las medidas, variantes y especificaciones de un ámbito y guarda sus saldos."""
+def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medidas, *, misma=None, tasas_misma=None):
+    """Ajusta todas las medidas, variantes y especificaciones de un ámbito y guarda sus saldos.
+
+    `misma` son los recuentos de liga de la fuente europea y `tasas_misma`, sus tasas: con ellos
+    la especificación `misma_fuente` cambia los recuentos y las temporadas que entran.
+    """
     del_modelo, excluidos, calibraciones = [], [], []
     en_europa = ambito == "europa"
     for nombre in medidas:
@@ -82,9 +96,13 @@ def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medi
         entran = que_entran(tasas, medida)
         for variante in variantes.aplican(medida, partidos, recuentos, alternativos, europa=en_europa):
             suyos, sus_recuentos = variantes.aplicar(variante, medida, partidos, recuentos, alternativos, europa=en_europa)
-            for especificacion in _especificaciones(ambito, medida, variante):
+            for especificacion in _especificaciones(ambito, medida, variante, misma=misma is not None):
                 con_tiros = especificacion == "con_tiros"
-                tabla, fuera = tabla_de_equipos(suyos, sus_recuentos, elos, medida, entran, con_tiros=con_tiros)
+                los_recuentos, las_que_entran = sus_recuentos, entran
+                if especificacion == "misma_fuente":
+                    los_recuentos = variantes.con_misma_fuente(sus_recuentos, misma)
+                    las_que_entran = que_entran(tasas_misma, medida)
+                tabla, fuera = tabla_de_equipos(suyos, los_recuentos, elos, medida, las_que_entran, con_tiros=con_tiros)
                 if especificacion == "solo_grupos":
                     tabla = europa.solo_grupos(tabla)
                 ajuste = modelo.ajustar(tabla, con_tiros=con_tiros, sin_elo=especificacion == "sin_elo")

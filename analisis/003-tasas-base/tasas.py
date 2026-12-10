@@ -10,7 +10,10 @@ escribe aquí:
   los dos equipos, el total, la tasa por partido (los dos equipos juntos), si la temporada entra
   en la medida y, si no entra, por qué;
 - `excluidos.csv`: por competición y temporada, los partidos suspendidos o resueltos en los
-  despachos y, en las temporadas que entran, los jugados que no traen el dato.
+  despachos y, en las temporadas que entran, los jugados que no traen el dato;
+- `tasas_misma_fuente.csv`: lo mismo que `tasas.csv` para las amarillas y las faltas de liga
+  tomadas de la fuente europea (`datos/ciego/recuentos_misma_fuente.parquet`), que solo usa la
+  robustez «misma fuente» del control europeo (protocolo, sección 14).
 
 Una temporada entra en una medida si el 98 % de sus partidos trae el dato, si la fuente anota ese
 año los penaltis fallados (solo para los penaltis) y si la fuente de la que sale el dato, la
@@ -47,10 +50,33 @@ MEDIDAS = {
 FUENTE_EUROPEA = "sportmonks"
 LIGAS_CON_DEFECTO = 3
 DESDE = 2005
+COLUMNAS = [
+    "medida", "liga", "temporada", "partidos_jugados", "partidos_con_dato", "total", "por_partido",
+    "entra", "motivo",
+]  # fmt: skip
 
 
 def _pares(tabla: pd.DataFrame) -> set[tuple[str, int]]:
     return set(zip(tabla["liga"], tabla["temporada"].astype(int), strict=True))
+
+
+def de_misma_fuente(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.DataFrame:
+    """Tasas de las amarillas y las faltas de liga tomadas de la fuente europea.
+
+    Con los criterios de la sección 14 del protocolo: una liga y temporada entra con el 98 % de
+    sus partidos con el dato de los dos equipos y, las faltas, con una media verosímil por partido.
+    No hay cotejo ni penaltis fallados que mirar.
+    """
+    tabla = pd.concat(
+        [tasas(partidos, recuentos, medida).assign(medida=medida) for medida in ("amarillas", "faltas")],
+        ignore_index=True,
+    )
+    tabla["motivo"] = [
+        motivo_de_exclusion(f.medida, f.apta, True, False, f.total, f.partidos_con_dato)
+        for f in tabla.itertuples(index=False)
+    ]
+    tabla["entra"] = tabla["motivo"] == ""
+    return tabla[COLUMNAS]
 
 
 def main() -> None:
@@ -92,9 +118,12 @@ def main() -> None:
         for f in tabla.itertuples(index=False)
     ]
     tabla["entra"] = tabla["motivo"] == ""
-    columnas = ["medida", "liga", "temporada", "partidos_jugados", "partidos_con_dato", "total", "por_partido", "entra", "motivo"]
-    tabla = tabla[columnas]
+    tabla = tabla[COLUMNAS]
     tabla.to_csv(AQUI / "tasas.csv", index=False, lineterminator="\n")
+    aparte = CIEGO / "recuentos_misma_fuente.parquet"
+    if aparte.exists():
+        de_la_misma = de_misma_fuente(tablas[0][0], pd.read_parquet(aparte))
+        de_la_misma.to_csv(AQUI / "tasas_misma_fuente.csv", index=False, lineterminator="\n")
 
     no_jugados = pd.concat([grupo[1] for grupo in tablas]).unstack(fill_value=0)
     entran = tabla[tabla["entra"]].assign(sin_dato=lambda t: t["partidos_jugados"] - t["partidos_con_dato"])
