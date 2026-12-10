@@ -1,0 +1,11 @@
+contraste,medida,periodo,clubes,simulaciones,tasa_min,tasa_max
+A,penaltis,2006-2017,7,2000,0.037,0.072
+B,penaltis,2018-2025,11,2000,0.0355,0.061
+A,expulsiones,2005-2017,7,2000,0.032,0.0705
+B,expulsiones,2018-2025,11,2000,0.03,0.065
+A,amarillas_por_falta,2005-2017,7,2000,0.0185,0.039
+B,amarillas_por_falta,2018-2025,11,2000,0.0255,0.041
+A,faltas,2005-2017,7,2000,0.0,0.001
+B,faltas,2018-2025,11,2000,0.0,0.001
+A,penaltis_por_tiro,2006-2017,7,2000,0.0305,0.0875
+B,penaltis_por_tiro,2018-2025,11,2000,0.029,0.09
