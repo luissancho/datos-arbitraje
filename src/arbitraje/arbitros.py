@@ -11,12 +11,14 @@ import csv
 import re
 import sys
 import unicodedata
+from datetime import date
 
 import pandas as pd
 
 from arbitraje.equipos import COLUMNAS, UMBRAL_VOTOS, VOTOS_MINIMOS, cargar_equivalencias
 from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ
+from arbitraje.mecanismo import CORTE
 
 INTERMEDIO = RAIZ / "datos" / "intermedio"
 FUENTES = ("transfermarkt_datasets", "sportmonks", "football_data")
@@ -26,6 +28,9 @@ ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 # Lo decidido a mano con Luis: nombres repartidos entre dos árbitros o con muy pocos partidos.
 DECISIONES = RAIZ / "datos" / "equivalencias" / "arbitros_a_mano.csv"
 COLUMNAS_DECISIONES = ["liga", "fuente", "nombre", "clave", "motivo"]
+# Árbitros nuevos con muy pocos partidos, para que Luis los mire: con nombre y fuera de git.
+ESCASOS = RAIZ / ".superpowers" / "arbitros_escasos.csv"
+COLUMNAS_ESCASOS = ["clave", "primer_partido", "partidos"]
 # Primera temporada en que el árbitro de una liga entra en la tabla. En la Premier, antes de
 # 2009/10 solo lo da football-data.co.uk, que escribe a un mismo árbitro de varias formas, y no
 # hay segunda fuente con la que casarlas. Decisión de Luis del 9 de diciembre de 2026.
@@ -338,9 +343,35 @@ def _medir() -> int:
     return 0
 
 
+def escasos(partidos: pd.DataFrame, liga: str = "ES1", corte: date = CORTE, menos_de: int = 5) -> pd.DataFrame:
+    """Árbitros nuevos de una liga con muy pocos partidos: su clave, su primer partido y cuántos.
+
+    Nuevo es el de la hipótesis C: su primer partido jugado de la liga en los datos es del corte o
+    posterior. Uno con muy pocos partidos puede ser otro árbitro con el nombre escrito distinto.
+    No lleva ninguna medida.
+    """
+    suyos = partidos[(partidos["liga"] == liga) & (partidos["estado"] == "jugado") & partidos["arbitro"].notna()]
+    fechas = pd.to_datetime(suyos["fecha"])
+    por_arbitro = fechas.groupby(suyos["arbitro"]).agg(primer_partido="min", partidos="size")
+    pocos = por_arbitro[(por_arbitro["primer_partido"] >= pd.Timestamp(corte)) & (por_arbitro["partidos"] < menos_de)]
+    tabla = pocos.rename_axis("clave").reset_index().sort_values("clave", ignore_index=True)
+    tabla["primer_partido"] = tabla["primer_partido"].dt.strftime("%Y-%m-%d")
+    return tabla[COLUMNAS_ESCASOS]
+
+
+def _escasos() -> int:
+    """Escribe fuera de git los árbitros nuevos con muy pocos partidos y dice solo cuántos son."""
+    columnas = ["liga", "fecha", "estado", "arbitro"]
+    tabla = escasos(pd.read_parquet(INTERMEDIO / "consolidado" / "partidos.parquet", columns=columnas))
+    ESCASOS.parent.mkdir(parents=True, exist_ok=True)
+    tabla.to_csv(ESCASOS, index=False, lineterminator="\n")
+    print(f"{len(tabla)} árbitros nuevos de La Liga con menos de 5 partidos; la lista, sin ninguna medida, en {ESCASOS.name}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Equivalencias de árbitros")
-    ordenes = {"medir": _medir, "proponer": _proponer, "escribir": _escribir}
+    ordenes = {"medir": _medir, "proponer": _proponer, "escribir": _escribir, "escasos": _escasos}
     analizador.add_argument("orden", choices=tuple(ordenes))
     return ordenes[analizador.parse_args(argv).orden]()
 
