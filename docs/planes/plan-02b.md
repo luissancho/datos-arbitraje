@@ -138,7 +138,12 @@ Cómo se construye la tabla (`arbitros.proponer`, orden `python -m arbitraje.arb
 - `consolidar` no aplica el umbral del 98 % de cobertura: eso es de quien mide o analiza.
 - El error por un nombre sin clave dice la liga, la fuente y cuántos son, sin nombres.
 
-**Parada por decisión de Luis, 10 de diciembre de 2026:** no se consolida hasta decidir los penaltis de La Liga 2024/25. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; el volcado, 109 goles; la estadística de Sportmonks, 130 penaltis. En 2022/23 y 2023/24 los goles de penalti de las dos fuentes coinciden (83 y 83; 80 y 81). La temporada se volvió a bajar el 10 de diciembre con `sportmonks temporadas --de-nuevo` y los recuentos no cambian. Opciones sobre la mesa: dejar fuera esa temporada de la medida (sería la Desviación 4), o consolidar tal cual y fijar en el cotejo de la tarea 10 una regla general, a ciegas, para todas las ligas y temporadas. Antes de consolidar hay que volver a lanzar `sportmonks ingerir`, porque el bruto de esa temporada es el nuevo.
+**Decisión de Luis, 10 de diciembre de 2026, entre las 10:43 y las 10:49:** se consolida tal cual y los penaltis de La Liga 2024/25 quedan en cuarentena. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; el volcado, 109 goles; la estadística de Sportmonks, 130 penaltis. En 2022/23 y 2023/24 los goles de penalti de las dos fuentes coinciden (83 y 83; 80 y 81). La temporada se volvió a bajar el 10 de diciembre con `sportmonks temporadas --de-nuevo` y los recuentos no cambian. Nada usa los penaltis de esa temporada hasta que el cotejo de la tarea 10 les aplique una regla general y a ciegas, la misma para todas las ligas y temporadas, con el umbral de concordancia del plan 2 (97 %). Si la temporada no la pasa, sale de la medida con una enmienda de datos, que sería la Desviación 4, junto con las demás que descubra el cotejo. Luis descartó las otras dos opciones: dejarla fuera ya, o esperar a bajar el resto de la temporada de API-Football.
+
+**Hecha el 10 de diciembre de 2026.** Se volvió a lanzar `sportmonks ingerir` (39.923 partidos y 230.314 recuentos; el calendario cuadra salvo la Ligue 1 2019/20) y después `consolidar` y `ciego`.
+
+- Lo consolidado: 59.079 partidos, los de football-data.co.uk, 33.996 con árbitro y 2 no jugados; 484.781 recuentos, de los que 76.782 son `penaltis_favor` de Sportmonks y el resto, de football-data.co.uk. Ningún recuento descartado por no tener partido y ningún nombre de árbitro sin clave.
+- El ciego lleva lo mismo, con equipos, árbitros y partidos cifrados. Sus huellas están en `datos/ciego/HUELLAS.csv`, que solo crece: las dos últimas filas son las vigentes.
 
 ### Tarea 9f: competiciones europeas
 
