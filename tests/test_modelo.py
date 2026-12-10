@@ -66,6 +66,19 @@ def test_la_binomial_negativa_converge_con_datos_de_poisson(semilla, con_exposic
     assert 0.05 <= a.p_dispersion <= 0.5
 
 
+def test_con_alfa_en_el_limite_el_ajuste_es_el_de_poisson(monkeypatch):
+    """Con α en su límite inferior no hay binomial negativa que ajustar: su GLM es frágil ahí."""
+    de_verdad = modelo.sm.families.NegativeBinomial
+
+    def vigilada(alpha=1.0, **resto):
+        assert alpha >= 2 * modelo.LIMITES_ALFA[0], "se ajustó una binomial negativa con α en el límite"
+        return de_verdad(alpha=alpha, **resto)
+
+    monkeypatch.setattr(modelo.sm.families, "NegativeBinomial", vigilada)
+    a = ajustar(simulada(alfa=0, semilla=6))
+    assert a.converge and a.familia == "poisson" and a.p_dispersion == 0.5
+
+
 def test_la_verosimilitud_nb_tiende_a_la_de_poisson():
     rng = np.random.default_rng(3)
     mu = rng.uniform(0.05, 3.0, 20_000)

@@ -124,14 +124,18 @@ def _alfa_dada_la_media(y: np.ndarray, mu: np.ndarray) -> float:
 
 
 def _binomial_negativa(y: np.ndarray, matriz: np.ndarray, exposicion: np.ndarray | None, poisson):
-    """Ajuste NB2 alternando α y coeficientes, como `glm.nb`. Devuelve (α, resultado) o None.
+    """Ajuste NB2 alternando α y coeficientes, como `glm.nb`.
 
-    Para cuando la verosimilitud deja de mejorar. Parar por el cambio de α no vale: el optimizador
-    solo lo da con su propia precisión y, con α en el límite inferior, no se quedaba quieto.
+    Devuelve (α, resultado, logaritmo de la verosimilitud) o None si no converge. Para cuando la
+    verosimilitud deja de mejorar: parar por el cambio de α no vale, porque el optimizador solo lo
+    da con su propia precisión. Si α cae en su límite inferior no hay sobredispersión que estimar
+    y el ajuste es el de Poisson, con α = 0; el GLM binomial negativo con un α así no es fiable.
     """
     mu, inicio, previa = poisson.mu, poisson.params, None
     for _ in range(VUELTAS):
         alfa = _alfa_dada_la_media(y, mu)
+        if alfa < 2 * LIMITES_ALFA[0]:
+            return 0.0, poisson, _verosimilitud_poisson(y, poisson.mu)
         familia = sm.families.NegativeBinomial(alpha=alfa)
         resultado = sm.GLM(y, matriz, family=familia, exposure=exposicion).fit(
             start_params=inicio, tol=1e-10, maxiter=100
@@ -140,7 +144,7 @@ def _binomial_negativa(y: np.ndarray, matriz: np.ndarray, exposicion: np.ndarray
             return None
         logaritmo = _verosimilitud_nb(y, resultado.mu, alfa)
         if previa is not None and abs(logaritmo - previa) <= TOLERANCIA * (1 + abs(logaritmo)):
-            return alfa, resultado
+            return alfa, resultado, logaritmo
         mu, inicio, previa = resultado.mu, resultado.params, logaritmo
     return None
 
@@ -174,7 +178,7 @@ def ajustar(
     elegido, familia, alfa, p_dispersion = poisson, "poisson", 0.0, 1.0
     nb = _binomial_negativa(y, matriz, exposicion, poisson)
     if nb is not None:
-        razon = 2 * (_verosimilitud_nb(y, nb[1].mu, nb[0]) - _verosimilitud_poisson(y, poisson.mu))
+        razon = 2 * (nb[2] - _verosimilitud_poisson(y, poisson.mu))
         # α = 0 está en la frontera: el valor p es la mitad del de una ji cuadrado con un grado.
         p_dispersion = 0.5 * float(stats.chi2.sf(max(razon, 0.0), 1))
         if p_dispersion < ALFA_DISPERSION:
