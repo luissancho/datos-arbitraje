@@ -176,7 +176,9 @@ Las del plan 4, tal como están en él. Las tareas que citan son las de ese plan
 ## Ensayos
 
 - **De punta a punta con datos sintéticos.** `tests/test_contrastes_script.py` ejecuta el cálculo entero y el script sobre una capa ciega inventada (`tests/sintetico.py`), con una sal de prueba. Ningún número de ese ensayo significa nada.
-- **Mudo, sobre los datos reales.** `ensayo.py` hace el cálculo entero con cada club de La Liga que está en todo el periodo A o en todo el B como contrastado ficticio, sin comprobar la etiqueta ni leer la sal. Solo escribe recuentos en `ensayo.csv`: cuántos cálculos terminan, cuántos contrastes principales quedarían sin contraste o como optimistas, cuántas filas incoherentes hay y cuánto tarda el más lento. Sin ejecutar.
+- **Mudo, sobre los datos reales.** `ensayo.py` hace el cálculo entero con cada club de La Liga que está en todo el periodo A o en todo el B como contrastado ficticio, sin comprobar la etiqueta ni leer la sal. Solo escribe recuentos en `ensayo.csv`: cuántos cálculos terminan, cuántos contrastes principales quedarían sin contraste o como optimistas, cuántas filas incoherentes hay y cuánto tarda el más lento. Por el terminal dice además cuántas filas de `discrepancias_cegadas.csv` son de un partido que no está en la capa ciega.
+
+  Ejecutado el 10 de diciembre de 2026 sobre la capa ciega, con 12 clubes (`ensayo.csv`). Los 12 cálculos terminan, sin ningún error y sin ninguna fila incoherente. Sumados entre los 12 clubes: ningún contraste confirmatorio queda sin contraste ni como optimista; 17 secundarios quedan como optimistas, y en ellos decidiría el valor p por clubes; y 7 del control europeo quedan sin contraste. El cálculo del club más lento tarda 6,7 segundos y el ensayo entero, unos 80. Las 1.862 filas de `discrepancias_cegadas.csv` son de partidos que están en la capa ciega. El ensayo dice que el cálculo termina con clubes parecidos al contrastado; con él los recuentos pueden ser otros, y no dice nada de lo que saldrá.
 
 ## Cómo se ejecuta
 

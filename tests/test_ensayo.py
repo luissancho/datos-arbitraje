@@ -135,6 +135,13 @@ def test_un_vacio_o_un_valor_p_de_uno_no_son_incoherencias(script):
 # --- El ensayo ---
 
 
+def test_cuenta_las_discrepancias_cuyo_partido_no_esta_en_la_capa_ciega(script, datos):
+    assert len(datos.discrepancias) > 0 and script.discrepancias_sin_partido(datos) == 0
+    ajenas = datos.discrepancias.head(3).assign(id_partido=["x1", "x2", "x2"])
+    con_ajenas = dataclasses.replace(datos, discrepancias=pd.concat([datos.discrepancias, ajenas], ignore_index=True))
+    assert script.discrepancias_sin_partido(con_ajenas) == 3
+
+
 def test_el_ensayo_solo_escribe_recuentos(tabla):
     assert list(tabla.columns) == COLUMNAS
     exigir_agregado(tabla)
@@ -225,6 +232,8 @@ def test_el_script_escribe_el_ensayo_y_no_imprime_cifras_ni_codigos(
     assert script.main() == 0
     salida = capsys.readouterr().out
     assert "club 3 de 3" in salida
+    discrepancias = pd.read_csv(capa_ajustada / "analisis" / "002-cotejo-fuentes" / "discrepancias_cegadas.csv")
+    assert f"discrepancias cuyo partido no está en la capa ciega: 0 de {len(discrepancias)}" in salida
     assert not re.search(r"\d[.,]\d", salida) and not agregados._CODIGO.search(salida)
     assert [ruta.name for ruta in tmp_path.iterdir()] == ["ensayo.csv"]
     escrita = pd.read_csv(tmp_path / "ensayo.csv")

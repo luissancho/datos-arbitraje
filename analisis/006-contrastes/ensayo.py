@@ -17,8 +17,10 @@ escribe `ensayo.csv`, una fila por bloque de contrastes:
 - `errores`: el nombre de la excepción de cada cálculo que no acabó, con su recuento y sin mensaje;
 - `segundos_max`: lo que tardó el club más lento.
 
-Ninguna otra cosa sale: ni efecto, ni estadístico, ni valor p, ni puesto. Por el terminal solo va
-el avance. Con menos de tres clubes se detiene: un recuento entre uno o dos los señalaría.
+Ninguna otra cosa sale: ni efecto, ni estadístico, ni valor p, ni puesto. Por el terminal solo van
+el avance y cuántas filas de `discrepancias_cegadas.csv` son de un partido que no está en la capa
+ciega: el cotejo del club las busca por el identificador y, si no casaran, saldría vacío sin avisar.
+Con menos de tres clubes se detiene: un recuento entre uno o dos los señalaría.
 """
 
 import time
@@ -93,6 +95,11 @@ def _nombres_de_mentira(datos: contrastes.Datos) -> dict[str, str]:
     return {equipo: f"club de ensayo {orden}" for orden, equipo in enumerate(equipos, start=1)}
 
 
+def discrepancias_sin_partido(datos: contrastes.Datos) -> int:
+    """Cuántas filas de las discrepancias entre fuentes son de un partido que no está en la capa ciega."""
+    return int((~datos.discrepancias["id_partido"].isin(set(datos.partidos["id_partido"]))).sum())
+
+
 def ensayar(datos: contrastes.Datos, clubes: Sequence[str], n: int = N) -> pd.DataFrame:
     """El cálculo entero con cada club como contrastado; devuelve solo recuentos, una fila por bloque.
 
@@ -132,6 +139,8 @@ def ensayar(datos: contrastes.Datos, clubes: Sequence[str], n: int = N) -> pd.Da
 def main() -> int:
     agregados.decir("leer las entradas")
     datos = contrastes.cargar(RAIZ)
+    sin_partido = discrepancias_sin_partido(datos)
+    agregados.decir(f"discrepancias cuyo partido no está en la capa ciega: {sin_partido} de {len(datos.discrepancias)}")
     tabla = ensayar(datos, clubes_del_ensayo(datos), n=N)
     agregados.escribir(tabla, AQUI / "ensayo.csv")
     agregados.decir("hecho: ensayo.csv")
