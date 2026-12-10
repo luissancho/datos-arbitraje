@@ -71,8 +71,11 @@ INTERMEDIO_EUROPA = RAIZ / "datos" / "intermedio" / f"{FUENTE}_europa"
 # Las estadísticas por equipo y partido son otro producto de Sportmonks: no salen de los eventos.
 FUENTE_ESTADISTICAS = f"{FUENTE}_estadisticas"
 INTERMEDIO_ESTADISTICAS = RAIZ / "datos" / "intermedio" / FUENTE_ESTADISTICAS
-# Penaltis (47) y rojas (83), que cuentan también la doble amarilla.
-MEDIDAS_DE_ESTADISTICAS = {47: "penaltis_favor", 83: "expulsiones"}
+# Penaltis (47), rojas (83), que cuentan también la doble amarilla, y faltas (56). Las faltas son
+# para la robustez «misma fuente» del control europeo (protocolo, sección 14; plan 4, tarea 6).
+MEDIDAS_DE_ESTADISTICAS = {47: "penaltis_favor", 83: "expulsiones", 56: "faltas"}
+# Medidas en las que un equipo sin el dato no lleva fila: su ausencia no es un cero.
+SIN_CERO = frozenset({"faltas"})
 TEMPORADAS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_temporadas.csv"
 ENLACE_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_enlace.csv"
 ESTADOS_CSV = RAIZ / "analisis" / "001-viabilidad-fuentes" / "sportmonks_estados.csv"
@@ -756,6 +759,7 @@ def leer_estadisticas(
     penaltis y las rojas: un equipo que trae alguna estadística y ninguna de esas lleva un cero,
     y uno sin ninguna estadística no lleva recuentos. Ese cero solo vale si la liga y temporada
     trae algún dato con valor de esa medida; si no trae ninguno, la medida falta y no lleva filas.
+    Las faltas no llevan ese cero (`SIN_CERO`): un equipo sin el dato no tiene fila de faltas.
     """
     sin_eventos = {"data": {"fixtures": []}}
     partidos, _ = leer(
@@ -789,8 +793,10 @@ def leer_estadisticas(
         }
         for identificador, suya, suyas in de_cada_equipo:
             for tipo, medida in MEDIDAS_DE_ESTADISTICAS.items():
-                if tipo in presentes:
-                    recuentos.append((identificador, suya, medida, sum(_valores(suyas, tipo)), FUENTE_ESTADISTICAS))
+                valores = _valores(suyas, tipo)
+                if tipo not in presentes or (medida in SIN_CERO and not valores):
+                    continue
+                recuentos.append((identificador, suya, medida, sum(valores), FUENTE_ESTADISTICAS))
     tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
     validar_partidos(partidos)
     validar_recuentos(tabla_recuentos)

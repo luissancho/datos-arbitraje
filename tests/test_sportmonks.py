@@ -831,7 +831,8 @@ def test_leer_estadisticas_da_penaltis_y_rojas_por_equipo_con_los_ceros():
     partidos, recuentos = leer_estadisticas(_estadisticas_de_liga(), equipos, "ES1", 2020, tabla, fases)
     assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
     assert set(partidos["fuente"]) == set(recuentos["fuente"]) == {"sportmonks_estadisticas"}
-    valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in recuentos.itertuples()}
+    sin_faltas = recuentos[recuentos["medida"] != "faltas"]
+    valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in sin_faltas.itertuples()}
     assert valores == {
         ("ES-alfa-ES-beta", "ES-alfa", "penaltis_favor"): 2, ("ES-alfa-ES-beta", "ES-alfa", "expulsiones"): 1,
         # Los penaltis y las rojas solo traen fila si no son cero: quien trae otras estadísticas lleva un cero.
@@ -847,6 +848,45 @@ def test_leer_estadisticas_da_penaltis_y_rojas_por_equipo_con_los_ceros():
     assert leer_estadisticas(incompletas, equipos, "ES1", 2020, tabla, fases)[1].empty
 
 
+def _liga_con_fase():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    return equipos, tabla, {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+
+
+def test_las_estadisticas_dan_las_faltas_de_cada_equipo():
+    """Para la robustez «misma fuente» del control europeo (protocolo, sección 14)."""
+    equipos, tabla, fases = _liga_con_fase()
+    recuentos = leer_estadisticas(_estadisticas_de_liga(), equipos, "ES1", 2020, tabla, fases)[1]
+    faltas = recuentos[recuentos["medida"] == "faltas"]
+    valores = {(r.id_partido.split("-", 2)[2], r.equipo): r.valor for r in faltas.itertuples()}
+    assert valores == {
+        ("ES-alfa-ES-beta", "ES-alfa"): 12, ("ES-alfa-ES-beta", "ES-beta"): 14,
+        ("ES-beta-ES-alfa", "ES-beta"): 10, ("ES-beta-ES-alfa", "ES-alfa"): 11,
+        ("ES-alfa-ES-gamma", "ES-alfa"): 13, ("ES-alfa-ES-gamma", "ES-gamma"): 9,
+    }  # fmt: skip
+    assert set(faltas["fuente"]) == {"sportmonks_estadisticas"}
+
+
+def test_un_equipo_sin_el_dato_de_faltas_no_lleva_fila_de_faltas(monkeypatch):
+    """Ausente no es cero: unas faltas a cero harían de exposición nula en las amarillas por falta."""
+    equipos, tabla, fases = _liga_con_fase()
+    estadisticas = _estadisticas_de_liga()
+    primero = estadisticas["data"]["fixtures"][0]
+    primero["statistics"] = [
+        d for d in primero["statistics"] if not (d["location"] == "away" and d["type_id"] == 56)
+    ] + [{"type_id": 42, "location": "away", "data": {"value": 7}}]
+    monkeypatch.setattr(modulo, "faltas_aptas", lambda *a, **k: True)
+    recuentos = leer_estadisticas(estadisticas, equipos, "ES1", 2020, tabla, fases)[1]
+    del_partido = recuentos[recuentos["id_partido"].str.endswith("ES-alfa-ES-beta")]
+    faltas = del_partido[del_partido["medida"] == "faltas"]
+    assert list(faltas["equipo"]) == ["ES-alfa"]
+    # El visitante trae otra estadística: sus ceros de penaltis y rojas siguen.
+    suyos = del_partido[del_partido["equipo"] == "ES-beta"]
+    assert dict(zip(suyos["medida"], suyos["valor"], strict=True)) == {"penaltis_favor": 0, "expulsiones": 0}
+
+
 def test_leer_estadisticas_no_da_ceros_de_una_medida_que_la_temporada_no_trae():
     _eventos, equipos, tabla = _temporada_para_leer()
     for partido in equipos["data"]["fixtures"]:
@@ -857,9 +897,10 @@ def test_leer_estadisticas_no_da_ceros_de_una_medida_que_la_temporada_no_trae():
         partido["statistics"] = [d for d in partido["statistics"] if d["type_id"] != 47]
     recuentos = leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]
     # Las faltas están completas, pero ningún partido trae penaltis: es una ausencia, no 6 ceros.
-    assert set(recuentos["medida"]) == {"expulsiones"}
-    assert len(recuentos) == 6
+    assert set(recuentos["medida"]) == {"expulsiones", "faltas"}
+    assert (recuentos["medida"] == "expulsiones").sum() == 6
     # Un dato sin valor tampoco es un cero.
     for partido in sin_penaltis["data"]["fixtures"]:
         partido["statistics"].append({"type_id": 47, "location": "home", "data": {"value": None}})
-    assert set(leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]["medida"]) == {"expulsiones"}
+    medidas = set(leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]["medida"])
+    assert medidas == {"expulsiones", "faltas"}
