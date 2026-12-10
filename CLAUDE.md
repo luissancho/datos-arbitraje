@@ -9,8 +9,8 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 - **Plan 2, a 9 de diciembre:** tareas 1 a 7 completas. Hay datos en bruto en el Mac de Luis (football-data.co.uk, Sportmonks, API-Football, el volcado de Transfermarkt y dos conjuntos de Kaggle), todos anotados en el manifiesto, y tablas cegadas solo de football-data.co.uk. El informe de viabilidad de la tarea 8 está en `analisis/001-viabilidad-fuentes/README.md`.
 - **Decisiones de Luis ya tomadas:** lanzó él la descarga de football-data.co.uk; aceptó los volcados de terceros; contrató Sportmonks; y recorta el periodo A a lo disponible (desde 2005/06) en lugar de esperar a los permisos; y añade un control con las competiciones europeas. Las dos cosas están en el protocolo v1.1, que Luis aprobó el 9 de diciembre.
 - **Puerta de la tarea 8, pasada el 9 de diciembre:** Luis confirmó las fuentes principales y completó a mano, en `datos/correcciones.csv`, los ocho partidos que faltaban de la Premier 2020/21.
-- **Plan 2b, a 10 de diciembre:** tareas 9a a 9e hechas. `datos/intermedio/consolidado/` reúne las cinco ligas (59.079 partidos, 33.996 con árbitro) y `datos/ciego/` lo lleva cifrado, ya con el árbitro y con los penaltis de Sportmonks: 484.781 recuentos. **Los penaltis de La Liga 2024/25 están en cuarentena** por decisión de Luis del 10 de diciembre: entran tal cual en lo consolidado y nada los usa hasta que el cotejo de la tarea 10 les aplique una regla general y a ciegas, la misma para todas las ligas y temporadas. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; su estadística, 130 penaltis; el volcado de Transfermarkt, 109 goles; la segunda descarga, del 10 de diciembre, no cambia nada (`sportmonks temporadas --de-nuevo`).
-- **Siguiente:** las competiciones europeas (9f), y después el cotejo (tarea 10, que decide los penaltis de La Liga 2024/25) y las tasas base.
+- **Plan 2b, a 10 de diciembre:** tareas 9a a 9f hechas: el plan 2b está completo. `datos/intermedio/sportmonks_europa/` lleva las tres competiciones europeas desde la fase de grupos (8.107 partidos y 50.032 recuentos), cifradas en `datos/ciego/partidos_europa.parquet` y `recuentos_europa.parquet` con los mismos códigos de equipo que la liga. `datos/intermedio/consolidado/` reúne las cinco ligas (59.079 partidos, 33.996 con árbitro) y `datos/ciego/` lo lleva cifrado, ya con el árbitro y con los penaltis de Sportmonks: 484.781 recuentos. **Los penaltis de La Liga 2024/25 están en cuarentena** por decisión de Luis del 10 de diciembre: entran tal cual en lo consolidado y nada los usa hasta que el cotejo de la tarea 10 les aplique una regla general y a ciegas, la misma para todas las ligas y temporadas. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; su estadística, 130 penaltis; el volcado de Transfermarkt, 109 goles; la segunda descarga, del 10 de diciembre, no cambia nada (`sportmonks temporadas --de-nuevo`).
+- **Siguiente:** el cotejo (tarea 10 del plan 2, que decide los penaltis de La Liga 2024/25), y después las tasas base y el cierre de la fase.
 - **Diseño aprobado:** `docs/diseno.md`, versión 2.
 - **Git:** remoto público en `github.com/luissancho/datos-arbitraje`. Ramas: `master` (por defecto) y `dev`. Se trabaja en `dev`.
 
@@ -79,6 +79,8 @@ python -m arbitraje.fuentes.football_data nombres     # propone equivalencias pa
 python -m arbitraje.fuentes.football_data ingerir     # normaliza y muestra el calendario
 python -m arbitraje.consolidar   # reúne las fuentes en datos/intermedio/consolidado; se detiene si un árbitro no tiene clave
 python -m arbitraje.ciego         # ciega lo consolidado, ya con árbitro; exige la sal sellada
+python -m arbitraje.fuentes.sportmonks europa   # competiciones europeas al esquema común, desde la fase de grupos
+python -m arbitraje.ciego --europa               # las ciega, con los códigos de equipo de la liga
 ```
 
 ## Convenciones

@@ -53,6 +53,16 @@ COLUMNAS_PARTIDOS: tuple[str, ...] = (
 )
 COLUMNAS_RECUENTOS: tuple[str, ...] = ("id_partido", "equipo", "medida", "valor", "fuente")
 
+# Competiciones del control europeo (sección 14 del protocolo). Sus partidos llevan, además de las
+# columnas comunes, la fase y si el campo es neutral.
+COMPETICIONES_EUROPEAS: dict[str, str] = {
+    "UCL": "Liga de Campeones",
+    "UEL": "Liga Europa",
+    "UECL": "Liga Conferencia",
+}
+FASES_EUROPEAS: tuple[str, ...] = ("grupos", "eliminatorias")
+COLUMNAS_PARTIDOS_EUROPA: tuple[str, ...] = (*COLUMNAS_PARTIDOS, "fase", "neutral")
+
 # Temporadas que se sabe que no se completaron (docs/hechos-verificados.md, sección 5).
 TEMPORADAS_INCOMPLETAS: frozenset[tuple[str, int]] = frozenset({("FR1", 2019)})
 
@@ -68,6 +78,15 @@ def id_partido(liga: str, temporada: int, local: str, visitante: str) -> str:
     así dos fuentes que discrepen en la fecha siguen casando.
     """
     return f"{liga}-{temporada}-{local}-{visitante}"
+
+
+def id_partido_europeo(competicion: str, temporada: int, fase: str, local: str, visitante: str) -> str:
+    """Identificador de un partido europeo.
+
+    Lleva la fase: dos equipos pueden cruzarse en la fase de grupos y otra vez en las
+    eliminatorias, con el mismo local.
+    """
+    return f"{competicion}-{temporada}-{fase}-{local}-{visitante}"
 
 
 def equipos_esperados(liga: str, temporada: int) -> int | None:
@@ -93,12 +112,21 @@ def _exigir_columnas(df: pd.DataFrame, columnas: tuple[str, ...]) -> None:
         raise EsquemaInvalido(f"columnas {list(df.columns)}; se esperaban {list(columnas)}")
 
 
-def validar_partidos(df: pd.DataFrame) -> None:
-    """Lanza EsquemaInvalido si la tabla de partidos no cumple el esquema."""
-    _exigir_columnas(df, COLUMNAS_PARTIDOS)
-    ligas = set(df["liga"]) - set(LIGAS)
+def validar_partidos(df: pd.DataFrame, *, europa: bool = False) -> None:
+    """Lanza EsquemaInvalido si la tabla de partidos no cumple el esquema.
+
+    Con `europa`, el de las competiciones europeas: sus columnas y sus competiciones.
+    """
+    _exigir_columnas(df, COLUMNAS_PARTIDOS_EUROPA if europa else COLUMNAS_PARTIDOS)
+    ligas = set(df["liga"]) - set(COMPETICIONES_EUROPEAS if europa else LIGAS)
     if ligas:
         raise EsquemaInvalido(f"ligas desconocidas: {sorted(ligas)}")
+    if europa:
+        fases = set(df["fase"]) - set(FASES_EUROPEAS)
+        if fases:
+            raise EsquemaInvalido(f"fases desconocidas: {sorted(map(str, fases))}")
+        if not df["neutral"].isin([True, False]).all():
+            raise EsquemaInvalido("neutral debe ser cierto o falso")
     estados = set(df["estado"]) - set(ESTADOS)
     if estados:
         raise EsquemaInvalido(f"estados desconocidos: {sorted(estados)}")

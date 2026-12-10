@@ -96,6 +96,10 @@ Limitaciones que hay que decir al publicar:
 - **Penaltis y árbitro por partido antes de 2010:** ninguna fuente gratuita queda permitida sin más. Las vías abiertas son la API de pago de BDFutbol para La Liga, un permiso de worldfootball.net o de Transfermarkt, y una API de pago general cuyo histórico hay que comprobar.
 - **Solicitudes de permiso:** los borradores están en `docs/permisos/`. Las envía Luis, si quiere.
 
+### Clubes de las competiciones europeas
+
+En el control europeo, un club de las cinco ligas conserva su clave: se toma de su identificador de equipo en Sportmonks, que es el mismo en la liga y en Europa. Los demás clubes reciben como clave `sm-` y ese identificador, sin fila en `equipos.csv`. Limitación: un club que no aparece en los ficheros de liga de Sportmonks, que empiezan en 2005/06 (en la Premier League, en 2000/01), queda con clave `sm-` aunque tenga clave de liga por otra fuente.
+
 ## Lo medido en la fase 2
 
 El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertura de cada fuente por medida, liga y temporada, la fuente principal que sale de la regla de elección y los tramos que quedan sin datos. En resumen, a 9 de diciembre de 2026:

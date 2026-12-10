@@ -18,7 +18,12 @@ from arbitraje.ciego import (
     ejecutar,
     main,
 )
-from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS, id_partido
+from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_PARTIDOS_EUROPA,
+    COLUMNAS_RECUENTOS,
+    id_partido,
+)
 from arbitraje.manifiesto import RAIZ
 
 SAL = "sal-de-prueba"
@@ -179,3 +184,27 @@ def test_cli_con_la_sal_de_prueba_no_escribe(tmp_path, monkeypatch):
     salida = tmp_path / "ciego"
     assert main(["--origen", str(_origen(tmp_path)), "--destino", str(salida)]) != 0
     assert list(salida.glob("*.parquet")) == []
+
+
+def test_ejecutar_ciega_las_tablas_europeas_con_los_codigos_de_la_liga(tmp_path):
+    origen = tmp_path / "europa"
+    origen.mkdir()
+    fila = {
+        "id_partido": "UCL-2020-grupos-ES-alfa-sm-21", "liga": "UCL", "temporada": 2020,
+        "fecha": date(2020, 10, 20), "local": "ES-alfa", "visitante": "sm-21", "goles_local": 1,
+        "goles_visitante": 0, "estado": "jugado", "arbitro": None, "fuente": "sportmonks",
+        "fase": "grupos", "neutral": False,
+    }
+    pd.DataFrame([fila], columns=list(COLUMNAS_PARTIDOS_EUROPA)).to_parquet(origen / "partidos.parquet", index=False)
+    pd.DataFrame(
+        [(fila["id_partido"], "ES-alfa", "penaltis_favor", 1, "sportmonks")], columns=list(COLUMNAS_RECUENTOS)
+    ).to_parquet(origen / "recuentos.parquet", index=False)
+    destino = tmp_path / "ciego"
+    ejecutar(origen, destino, SAL, con_arbitro=False, europa=True)
+    cegados = pd.read_parquet(destino / "partidos_europa.parquet")
+    assert cegados.loc[0, "local"] == codigo("ES-alfa", "equipo", SAL)
+    assert list(cegados[["fase", "neutral"]].iloc[0]) == ["grupos", False]
+    assert len(pd.read_parquet(destino / "recuentos_europa.parquet")) == 1
+    assert not (destino / "partidos.parquet").exists()
+    with (destino / "HUELLAS.csv").open(encoding="utf-8", newline="") as f:
+        assert [h["fichero"] for h in csv.DictReader(f)] == ["partidos_europa.parquet", "recuentos_europa.parquet"]

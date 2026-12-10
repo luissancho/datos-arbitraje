@@ -5,9 +5,11 @@ import json
 import pandas as pd
 import pytest
 
+from arbitraje.esquema import COLUMNAS_PARTIDOS_EUROPA
 from arbitraje.fuentes import sportmonks as modulo
 from arbitraje.fuentes.sportmonks import (
     ClaveAusente,
+    ClaveRepetida,
     FaseDesconocida,
     LigaInesperada,
     RespuestaConErrores,
@@ -16,10 +18,14 @@ from arbitraje.fuentes.sportmonks import (
     enlace_temporada,
     estados_temporada,
     fases_temporada,
+    identificadores_de,
     leer,
+    leer_europa,
     partidos_de,
     partidos_sin_eventos,
+    penaltis_en_juego_con_tanda,
     penaltis_por_fecha,
+    resumen_de_europa,
     resumen_estadisticas,
     resumen_europeo,
     resumen_temporada,
@@ -499,3 +505,121 @@ def test_bajar_de_nuevo_vuelve_a_pedir_lo_ya_descargado(monkeypatch, tmp_path):
     assert pedidos == []
     assert modulo._bajar("https://x", destino, {}, de_nuevo=True) is True
     assert pedidos == ["https://x"]
+
+
+def _temporada_europea():
+    def evento(tipo, equipo, **mas):
+        return {"type_id": tipo, "participant_id": equipo, **mas}
+
+    def partido(identificador, estado, fase, local, visitante, goles=None, leg="1/2"):
+        nombres = {11: "Alfa", 21: "Omega", 22: "Sigma"}
+        marcador = [] if goles is None else [
+            {"participant_id": e, "description": "CURRENT", "score": {"goals": g}}
+            for e, g in zip((local, visitante), goles, strict=True)]
+        return {"id": identificador, "state_id": estado, "stage_id": fase, "leg": leg,
+                "starting_at": f"2021-02-0{identificador} 21:00:00",
+                "participants": [{"id": local, "name": nombres[local], "meta": {"location": "home"}},
+                                 {"id": visitante, "name": nombres[visitante], "meta": {"location": "away"}}],
+                "scores": marcador}
+
+    fases = {"data": {"stages": [
+        {"id": 1, "name": "2nd Qualifying Round"}, {"id": 2, "name": "Group Stage"},
+        {"id": 3, "name": "Quarter-finals"}, {"id": 4, "name": "Final"}]}}
+    equipos = {"data": {"fixtures": [
+        partido(1, 5, 1, 11, 21, (1, 0)),  # ronda previa: fuera de ámbito
+        partido(2, 5, 2, 11, 21, (2, 1), leg="1/1"),  # fase de grupos
+        partido(3, 8, 3, 11, 21, (1, 1)),  # cuartos, decidido por penaltis, con el mismo local
+        partido(4, 5, 4, 21, 22, (0, 1), leg="1/1"),  # final, sin eventos
+        partido(5, 17, 2, 22, 11, (0, 3), leg="1/1"),  # resuelto en los despachos
+        partido(6, 10, 2, 21, 22, leg="1/1"),  # aplazado
+    ]}}
+    eventos = {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "stage_id": 1, "events": [evento(16, 11)]},
+        {"id": 2, "state_id": 5, "stage_id": 2, "events": [
+            evento(16, 11), evento(17, 21), evento(20, 21), evento(20, 21, on_bench=True), evento(19, 11)]},
+        {"id": 3, "state_id": 8, "stage_id": 3, "events": [
+            evento(16, 21), evento(23, 11), evento(23, 21), evento(22, 11), evento(23, 21)]},
+        {"id": 4, "state_id": 5, "stage_id": 4, "events": []},
+        {"id": 5, "state_id": 17, "stage_id": 2, "events": [evento(16, 22)]},
+        {"id": 6, "state_id": 10, "stage_id": 2, "events": []},
+    ]}}
+    return eventos, equipos, fases
+
+
+def _estadisticas_europeas(faltas=12):
+    def dato(equipo, lado, valor, tipo=56):
+        return {"type_id": tipo, "participant_id": equipo, "location": lado, "data": {"value": valor}}
+
+    return {"data": {"fixtures": [
+        {"id": 2, "state_id": 5, "stage_id": 2, "statistics": [
+            dato(11, "home", faltas), dato(21, "away", faltas + 2), dato(11, "home", 9, tipo=42)]},
+        {"id": 3, "state_id": 8, "stage_id": 3, "statistics": [dato(11, "home", faltas), dato(21, "away", faltas)]},
+        {"id": 4, "state_id": 5, "stage_id": 4, "statistics": [dato(21, "home", faltas), dato(22, "away", faltas)]},
+    ]}}
+
+
+def test_leer_europa_lleva_una_temporada_al_esquema_europeo():
+    eventos, equipos, fases = _temporada_europea()
+    partidos, recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"})
+    assert list(partidos.columns) == list(COLUMNAS_PARTIDOS_EUROPA)
+    # El equipo de las cinco ligas conserva su clave; los demás la reciben de su identificador.
+    assert list(partidos["id_partido"]) == [
+        "UCL-2020-grupos-ES-alfa-sm-21", "UCL-2020-eliminatorias-ES-alfa-sm-21",
+        "UCL-2020-eliminatorias-sm-21-sm-22", "UCL-2020-grupos-sm-22-ES-alfa"]
+    assert list(partidos["fase"]) == ["grupos", "eliminatorias", "eliminatorias", "grupos"]
+    assert list(partidos["neutral"]) == [False, False, True, False]
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+    assert partidos["arbitro"].isna().all()
+    valores = {(f.id_partido.split("-")[2], f.equipo, f.medida): f.valor for f in recuentos.itertuples()}
+    assert valores == {
+        ("grupos", "ES-alfa", "penaltis_favor"): 1, ("grupos", "ES-alfa", "expulsiones"): 0,
+        ("grupos", "ES-alfa", "amarillas"): 1, ("grupos", "sm-21", "penaltis_favor"): 1,
+        ("grupos", "sm-21", "expulsiones"): 1, ("grupos", "sm-21", "amarillas"): 0,
+        # La tanda (tipos 22 y 23) no cuenta: solo el penalti en juego.
+        ("eliminatorias", "ES-alfa", "penaltis_favor"): 0, ("eliminatorias", "ES-alfa", "expulsiones"): 0,
+        ("eliminatorias", "ES-alfa", "amarillas"): 0, ("eliminatorias", "sm-21", "penaltis_favor"): 1,
+        ("eliminatorias", "sm-21", "expulsiones"): 0, ("eliminatorias", "sm-21", "amarillas"): 0,
+    }
+    fila = resumen_de_europa(partidos, recuentos).iloc[0]
+    assert (fila["liga"], fila["partidos"], fila["de_grupos"], fila["neutrales"], fila["no_jugados"]) == ("UCL", 4, 2, 1, 1)
+    assert (fila["de_las_cinco_ligas"], fila["penaltis_favor"], fila["faltas"]) == (1, 4, 0)
+
+
+def test_leer_europa_se_detiene_ante_una_fase_sin_clasificar():
+    eventos, equipos, fases = _temporada_europea()
+    fases["data"]["stages"][1]["name"] = "Super Ronda"
+    with pytest.raises(FaseDesconocida, match="UCL 2020"):
+        leer_europa(eventos, equipos, fases, "UCL", 2020, {})
+
+
+def test_leer_europa_se_detiene_si_un_partido_unico_decidido_por_penaltis_no_acaba_en_empate():
+    eventos, equipos, fases = _temporada_europea()
+    equipos["data"]["fixtures"][2]["scores"][0]["score"]["goals"] = 5
+    # En una vuelta puede pasar: la tanda llega por el global de la eliminatoria.
+    leer_europa(eventos, equipos, fases, "UCL", 2020, {})
+    equipos["data"]["fixtures"][2]["leg"] = "1/1"
+    with pytest.raises(RespuestaConErrores, match="penaltis"):
+        leer_europa(eventos, equipos, fases, "UCL", 2020, {})
+
+
+def test_leer_europa_da_las_faltas_solo_si_la_temporada_es_apta():
+    eventos, equipos, fases = _temporada_europea()
+    _, recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"}, _estadisticas_europeas())
+    # También las de la final, que no trae eventos.
+    assert sorted(recuentos.loc[recuentos["medida"] == "faltas", "valor"]) == [12, 12, 12, 12, 12, 14]
+    _, recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"}, _estadisticas_europeas(faltas=1))
+    assert "faltas" not in set(recuentos["medida"])
+
+
+def test_la_tanda_de_penaltis_no_cuenta_como_penaltis_en_juego():
+    eventos, _equipos, fases = _temporada_europea()
+    assert penaltis_en_juego_con_tanda(eventos, fases) == [1]
+
+
+def test_identificadores_de_los_equipos_de_las_cinco_ligas():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    de_la_fuente = partidos_de(equipos)
+    assert identificadores_de([("ES1", de_la_fuente)], tabla) == {11: "ES-alfa", 12: "ES-beta", 13: "ES-gamma"}
+    otra = tabla.assign(liga="EN1", clave=tabla["clave"].str.replace("ES-", "EN-"))
+    with pytest.raises(ClaveRepetida):
+        identificadores_de([("ES1", de_la_fuente), ("EN1", de_la_fuente)], pd.concat([tabla, otra]))
