@@ -139,17 +139,49 @@ def test_potencia_c_usa_solo_los_partidos_con_veterano():
     assert potencia_c(casi_sin, 3.0, PENALTIS, _ajuste(), **opciones) < 0.3
 
 
+def _tipo_europeo(liga, europa):
+    """Desviación típica esperada de la diferencia entre las dos medias, con Poisson."""
+    de_la_media = [
+        varianza_del_saldo(e["esperado_propio"], e["esperado_rival"], PENALTIS).sum() / len(e) ** 2
+        for e in (liga, europa)
+    ]
+    return float(np.sqrt(sum(de_la_media)))
+
+
 def test_potencia_europa_sin_efecto_ronda_alfa():
     liga, europa, rng = _esperados(304), _esperados(60), np.random.default_rng(4)
     en_liga = simular(liga, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
     en_europa = simular(europa, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
-    limite = umbral_europeo(en_liga - en_europa)
     argumentos = (PENALTIS, _ajuste(), _ajuste())
+    # Protocolo v1.6: el umbral y lo simulado van tipificados.
+    limite = umbral_europeo((en_liga - en_europa) / _tipo_europeo(liga, europa))
     assert potencia_europa(liga, europa, limite, 1.0, *argumentos) <= 0.15
     assert potencia_europa(liga, europa, limite, 3.0, *argumentos) > potencia_europa(
         liga, europa, limite, 1.0, *argumentos
     )
     assert potencia_europa(liga, europa, float("inf"), 3.0, *argumentos) == 0.0
+    # Con `por_partido`, el estadístico de la versión 1.5: es el mismo contraste en otra escala.
+    sin_tipificar = umbral_europeo(en_liga - en_europa)
+    assert potencia_europa(liga, europa, sin_tipificar, 1.0, *argumentos, por_partido=True) == (
+        potencia_europa(liga, europa, limite, 1.0, *argumentos)
+    )
+
+
+def test_potencia_europa_no_depende_de_los_partidos_europeos():
+    """Un club con 30 partidos europeos frente a comparables con 138: tipificado no rechaza de más."""
+    liga, pocos, muchos = _esperados(304), _esperados(30), _esperados(138)
+    rng = np.random.default_rng(6)
+    en_liga = simular(liga, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
+    en_europa = simular(muchos, 1.0, PENALTIS, _ajuste(), rng, 40).mean(axis=1)
+    de_los_comparables = en_liga - en_europa
+    argumentos = (PENALTIS, _ajuste(), _ajuste())
+    tipificado = potencia_europa(
+        liga, pocos, umbral_europeo(de_los_comparables / _tipo_europeo(liga, muchos)), 1.0, *argumentos
+    )
+    por_partido = potencia_europa(
+        liga, pocos, umbral_europeo(de_los_comparables), 1.0, *argumentos, por_partido=True
+    )
+    assert tipificado <= 0.15 and por_partido > 2 * tipificado and por_partido > 0.2
 
 
 def test_sin_efecto_la_potencia_no_depende_de_la_escala_de_los_comparables():

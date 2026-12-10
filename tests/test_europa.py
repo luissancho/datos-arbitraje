@@ -10,17 +10,22 @@ PERIODO = tuple(range(2018, 2026))
 
 
 def _saldos(filas):
-    """(equipo, temporada, anomalía, cuántos partidos)."""
-    datos = [(equipo, temporada, anomalia) for equipo, temporada, anomalia, n in filas for _ in range(n)]
-    return pd.DataFrame(datos, columns=["equipo", "temporada", "anomalia"])
+    """(equipo, temporada, anomalía, cuántos partidos). Cada partido lleva una varianza esperada de 0,25."""
+    datos = [(equipo, temporada, anomalia, 0.25) for equipo, temporada, anomalia, n in filas for _ in range(n)]
+    return pd.DataFrame(datos, columns=["equipo", "temporada", "anomalia", "varianza"])
 
 
-def _dif(comparables, del_club=1.0, partidos_del_club=40):
-    """Tabla de diferencias con un club `c` y `comparables` clubes de diferencia creciente."""
-    filas = [("c", 300, del_club, partidos_del_club, 0.0, del_club)]
-    filas += [(f"o{i}", 300, i / 100, 30, 0.0, i / 100) for i in range(comparables)]
-    columnas = ["equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia"]
-    return pd.DataFrame(filas, columns=columnas)
+def _dif(comparables, del_club=1.0, partidos_del_club=40, varianza_del_club=1.0):
+    """Tabla de diferencias con un club `c` y `comparables` clubes de diferencia creciente.
+
+    Los comparables llevan varianza uno: su diferencia tipificada es su diferencia.
+    """
+    filas = [("c", 300, del_club, partidos_del_club, 0.0, del_club, varianza_del_club)]
+    filas += [(f"o{i}", 300, i / 100, 30, 0.0, i / 100, 1.0) for i in range(comparables)]
+    columnas = [
+        "equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia", "varianza"]
+    tabla = pd.DataFrame(filas, columns=columnas)
+    return tabla.assign(tipificada=tabla["diferencia"] / np.sqrt(tabla["varianza"]))
 
 
 def test_diferencia_es_liga_menos_europa():
@@ -28,11 +33,15 @@ def test_diferencia_es_liga_menos_europa():
     europa = _saldos([("a", 2018, -0.2, 10), ("b", 2018, 0.5, 6), ("de_fuera", 2018, 1.0, 8)])
     d = diferencias(liga, europa, PERIODO)
     assert list(d.columns) == [
-        "equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia"]
+        "equipo", "partidos_liga", "anomalia_liga", "partidos_europa", "anomalia_europa", "diferencia",
+        "varianza", "tipificada"]
     assert list(d["equipo"]) == ["a", "b"]
     a = d.set_index("equipo").loc["a"]
     assert (a["partidos_liga"], a["partidos_europa"]) == (76, 10)
     assert a["anomalia_liga"] == pytest.approx(0.2) and a["diferencia"] == pytest.approx(0.4)
+    # Protocolo v1.6, sección 14: la varianza de cada media es la suma de las de sus partidos entre n².
+    assert a["varianza"] == pytest.approx(76 * 0.25 / 76**2 + 10 * 0.25 / 10**2)
+    assert a["tipificada"] == pytest.approx(0.4 / np.sqrt(0.25 / 76 + 0.25 / 10))
 
 
 def test_la_liga_usa_el_periodo_entero_aunque_falte_una_temporada_europea():
@@ -90,3 +99,20 @@ def test_ventanas_de_las_amarillas_por_falta():
 def test_una_diferencia_sin_valor_detiene():
     with pytest.raises(ValueError, match="finita"):
         contraste(_dif(20, del_club=float("nan")), "c")
+
+
+def test_el_valor_p_y_el_puesto_salen_de_la_diferencia_tipificada():
+    """Una diferencia pequeña pero muy precisa es la más extrema; sin tipificar no lo sería."""
+    r = contraste(_dif(20, del_club=0.05, varianza_del_club=0.0001), "c")
+    assert r["diferencia"] == 0.05 and r["tipificada"] == pytest.approx(5.0)
+    assert r["p"] == pytest.approx(1 / 21) and r["puesto"] == 1
+    assert r["p_sin_tipificar"] == pytest.approx(16 / 21)
+    assert r["dispersion"] == pytest.approx(np.mean([(i / 100) ** 2 for i in range(20)]))
+    # y al revés: una diferencia grande pero imprecisa no es extrema una vez tipificada
+    al_reves = contraste(_dif(20, del_club=1.0, varianza_del_club=10_000.0), "c")
+    assert al_reves["p"] == pytest.approx(20 / 21) and al_reves["p_sin_tipificar"] == pytest.approx(1 / 21)
+
+
+def test_descriptivo_tampoco_lleva_el_valor_p_sin_tipificar():
+    r = contraste(_dif(19), "c")
+    assert r["p"] is None and r["p_sin_tipificar"] is None

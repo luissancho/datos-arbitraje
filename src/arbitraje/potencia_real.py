@@ -70,7 +70,7 @@ def umbral(
 
 
 def umbral_europeo(diferencias_de_comparables: Sequence[float], *, alfa: float = ALFA) -> float:
-    """Lo mismo para el control europeo. Con menos de 19 comparables no se puede rechazar: infinito."""
+    """Lo mismo para el control europeo. Con menos de 20 comparables no se puede rechazar: infinito."""
     return _umbral(np.abs(np.asarray(diferencias_de_comparables, dtype=float)), alfa)
 
 
@@ -217,6 +217,13 @@ def detectable_c(
     )
 
 
+def _varianza_de_la_media(esperados: pd.DataFrame, medida: Medida, ajuste: Ajuste) -> float:
+    """Varianza esperada, sin efecto, de la anomalía media del saldo en unos partidos."""
+    rival = None if medida.saldo == "sin_saldo" else esperados["esperado_rival"]
+    varianza = varianza_del_saldo(esperados["esperado_propio"], rival, medida, ajuste.alfa)
+    return float(np.sum(varianza)) / len(esperados) ** 2
+
+
 def potencia_europa(
     esperados_liga: pd.DataFrame,
     esperados_europa: pd.DataFrame,
@@ -228,12 +235,23 @@ def potencia_europa(
     *,
     n_sim: int = 2000,
     semilla: int = SEMILLA,
+    por_partido: bool = False,
 ) -> float:
-    """Potencia del control europeo con el efecto solo en los partidos de liga."""
+    """Potencia del control europeo con el efecto solo en los partidos de liga.
+
+    El estadístico simulado es la diferencia tipificada: la de las dos anomalías medias entre la
+    desviación típica que el modelo le espera sin efecto. Con `por_partido`, el de la versión 1.5.
+    """
     rng = np.random.default_rng(semilla)
     en_liga = simular(esperados_liga, razon, medida, ajuste_liga, rng, n_sim).mean(axis=1)
     en_europa = simular(esperados_europa, 1.0, medida, ajuste_europa, rng, n_sim).mean(axis=1)
-    return float((np.abs(en_liga - en_europa) > umbral).mean())
+    diferencia = np.abs(en_liga - en_europa)
+    if not por_partido:
+        diferencia = diferencia / np.sqrt(
+            _varianza_de_la_media(esperados_liga, medida, ajuste_liga)
+            + _varianza_de_la_media(esperados_europa, medida, ajuste_europa)
+        )
+    return float((diferencia > umbral).mean())
 
 
 def detectable_europa(

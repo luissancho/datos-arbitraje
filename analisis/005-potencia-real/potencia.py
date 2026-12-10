@@ -200,7 +200,7 @@ def _de_europa(hipotesis, nombre, saldos, saldos_europa, ajuste, ajuste_europa, 
     aptos = diferencias[diferencias["partidos_europa"] >= europa.MIN_PARTIDOS]
     tareas, de_cada_club = [], []
     for orden, club in enumerate(aptos["equipo"]):
-        otros = aptos.loc[aptos["equipo"] != club, "diferencia"]
+        otros = aptos.loc[aptos["equipo"] != club, "tipificada"]
         en_europa = _del_club(saldos_europa, club, del_periodo)[ESPERADOS].reset_index(drop=True)
         en_liga = _del_club(saldos, club, del_periodo)[ESPERADOS].reset_index(drop=True)
         tareas.append(
