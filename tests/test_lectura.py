@@ -332,3 +332,14 @@ def test_la_robustez_lleva_la_repeticion_y_su_veredicto():
 
 def test_sin_repeticiones_el_bloque_de_robustez_lo_dice():
     assert _texto(_principales()).split("## Robustez")[1].strip().endswith("Ninguna.")
+
+
+def test_el_readme_del_analisis_lleva_la_lectura_fijada_tal_cual():
+    readme = (RAIZ / "analisis/006-contrastes/README.md").read_text(encoding="utf-8")
+    for clave, frase in lectura.FRASES.items():
+        assert frase in readme, clave
+    for clave, nota in lectura.NOTAS.items():
+        assert nota in readme, clave
+    de_un_nulo = (lectura.DETECTABLE, lectura.DETECTABLE_SIN_MAXIMO, lectura.SIN_DETECTABLE, lectura.CIFRA_OPTIMISTA)
+    for frase in (*de_un_nulo, lectura.SIN_VALOR_P_EUROPEO, *lectura.TITULOS):
+        assert frase in readme, frase

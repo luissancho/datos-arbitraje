@@ -45,7 +45,11 @@ def test_cabecera_manifiesto():
 
 
 def test_sin_vocabulario_vetado():
-    textos = [RAIZ / "RESULTADOS.md", *RAIZ.glob("publicaciones/*.md")]
+    textos = [
+        RAIZ / "RESULTADOS.md",
+        RAIZ / "analisis/006-contrastes/README.md",
+        *RAIZ.glob("publicaciones/*.md"),
+    ]
     for t in textos:
         assert contiene_vetado(t.read_text(encoding="utf-8")) == [], t.name
 
