@@ -82,7 +82,7 @@ expulsiones,football_data,sportmonks,FR1,2012,760,0,0,757,0.9961,107,111
 expulsiones,football_data,sportmonks,FR1,2013,760,0,0,758,0.9974,90,88
 expulsiones,football_data,sportmonks,FR1,2014,760,0,0,759,0.9987,78,77
 expulsiones,football_data,sportmonks,FR1,2015,760,0,0,759,0.9987,117,116
-expulsiones,football_data,sportmonks,FR1,2016,758,0,2,756,0.9974,98,96
+expulsiones,football_data,sportmonks,FR1,2016,758,0,0,756,0.9974,98,96
 expulsiones,football_data,sportmonks,FR1,2017,760,0,0,722,0.9500,88,52
 expulsiones,football_data,sportmonks,FR1,2018,760,0,0,758,0.9974,99,98
 expulsiones,football_data,sportmonks,FR1,2019,558,0,0,557,0.9982,70,69
@@ -424,7 +424,7 @@ expulsiones,football_data,sportmonks_estadisticas,FR1,2012,0,760,0,0,,0,0
 expulsiones,football_data,sportmonks_estadisticas,FR1,2013,0,760,0,0,,0,0
 expulsiones,football_data,sportmonks_estadisticas,FR1,2014,0,760,0,0,,0,0
 expulsiones,football_data,sportmonks_estadisticas,FR1,2015,0,760,0,0,,0,0
-expulsiones,football_data,sportmonks_estadisticas,FR1,2016,758,0,2,755,0.9960,98,95
+expulsiones,football_data,sportmonks_estadisticas,FR1,2016,758,0,0,755,0.9960,98,95
 expulsiones,football_data,sportmonks_estadisticas,FR1,2017,760,0,0,756,0.9947,88,86
 expulsiones,football_data,sportmonks_estadisticas,FR1,2018,760,0,0,759,0.9987,99,100
 expulsiones,football_data,sportmonks_estadisticas,FR1,2019,558,0,0,558,1.0000,70,70
@@ -531,7 +531,7 @@ goles_penalti,sportmonks,transfermarkt_datasets,FR1,2012,760,0,0,760,1.0000,64,6
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2013,760,0,0,759,0.9987,66,67
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2014,760,0,0,760,1.0000,102,102
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2015,760,0,0,760,1.0000,66,66
-goles_penalti,sportmonks,transfermarkt_datasets,FR1,2016,760,0,0,759,0.9987,98,97
+goles_penalti,sportmonks,transfermarkt_datasets,FR1,2016,758,0,2,757,0.9987,98,97
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2017,760,0,0,759,0.9987,99,98
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2018,760,0,0,755,0.9934,102,99
 goles_penalti,sportmonks,transfermarkt_datasets,FR1,2019,558,0,0,557,0.9982,65,64
@@ -638,7 +638,7 @@ goles_penalti,sportmonks,kaggle_esd,FR1,2012,760,0,0,760,1.0000,64,64
 goles_penalti,sportmonks,kaggle_esd,FR1,2013,760,0,0,758,0.9974,66,66
 goles_penalti,sportmonks,kaggle_esd,FR1,2014,760,0,0,760,1.0000,102,102
 goles_penalti,sportmonks,kaggle_esd,FR1,2015,760,0,0,760,1.0000,66,66
-goles_penalti,sportmonks,kaggle_esd,FR1,2016,0,760,0,0,,0,0
+goles_penalti,sportmonks,kaggle_esd,FR1,2016,0,758,0,0,,0,0
 goles_penalti,sportmonks,kaggle_esd,FR1,2017,0,760,0,0,,0,0
 goles_penalti,sportmonks,kaggle_esd,FR1,2018,0,760,0,0,,0,0
 goles_penalti,sportmonks,kaggle_esd,FR1,2019,0,558,0,0,,0,0
@@ -745,7 +745,7 @@ penaltis_favor,sportmonks,kaggle_esd,FR1,2012,760,0,0,742,0.9763,82,64
 penaltis_favor,sportmonks,kaggle_esd,FR1,2013,760,0,0,752,0.9895,91,85
 penaltis_favor,sportmonks,kaggle_esd,FR1,2014,760,0,0,760,1.0000,129,129
 penaltis_favor,sportmonks,kaggle_esd,FR1,2015,760,0,0,760,1.0000,93,93
-penaltis_favor,sportmonks,kaggle_esd,FR1,2016,0,760,0,0,,0,0
+penaltis_favor,sportmonks,kaggle_esd,FR1,2016,0,758,0,0,,0,0
 penaltis_favor,sportmonks,kaggle_esd,FR1,2017,0,760,0,0,,0,0
 penaltis_favor,sportmonks,kaggle_esd,FR1,2018,0,760,0,0,,0,0
 penaltis_favor,sportmonks,kaggle_esd,FR1,2019,0,558,0,0,,0,0
@@ -852,7 +852,7 @@ penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2012,0,760,0,0,,0,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2013,0,760,0,0,,0,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2014,0,760,0,0,,0,0
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2015,0,760,0,0,,0,0
-penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2016,760,0,0,750,0.9868,125,113
+penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2016,758,0,0,748,0.9868,125,113
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2017,760,0,0,758,0.9974,128,128
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2018,760,0,0,760,1.0000,139,139
 penaltis_favor,sportmonks,sportmonks_estadisticas,FR1,2019,558,0,0,558,1.0000,89,89
@@ -966,7 +966,7 @@ amarillas,football_data,sportmonks,FR1,2012,760,0,0,639,0.8408,1240,1366
 amarillas,football_data,sportmonks,FR1,2013,760,0,0,650,0.8553,1191,1306
 amarillas,football_data,sportmonks,FR1,2014,760,0,0,676,0.8895,1275,1360
 amarillas,football_data,sportmonks,FR1,2015,760,0,0,667,0.8776,1428,1529
-amarillas,football_data,sportmonks,FR1,2016,758,0,2,677,0.8931,1251,1340
+amarillas,football_data,sportmonks,FR1,2016,758,0,0,677,0.8931,1251,1340
 amarillas,football_data,sportmonks,FR1,2017,760,0,0,696,0.9158,1457,1465
 amarillas,football_data,sportmonks,FR1,2018,760,0,0,711,0.9355,1396,1369
 amarillas,football_data,sportmonks,FR1,2019,558,0,0,510,0.9140,1061,1023

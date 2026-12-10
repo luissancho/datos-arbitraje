@@ -45,7 +45,7 @@ Temporadas desde 2005/06 que no entran:
 | Expulsiones | Sin dato en el 98 % de los partidos | Liga Europa 2005/06 a 2007/08 |
 | Expulsiones | Falla el cotejo | Liga de Campeones y Liga Europa 2017/18 |
 
-Partidos excluidos en las temporadas que entran (`excluidos.csv`): uno resuelto en los despachos en la Bundesliga 2024/25 y otro en la Ligue 1 2025/26; uno sin el dato de las expulsiones en la Ligue 1 2016/17, y uno sin ninguno de los dos datos en la Serie A 2012/13. La Ligue 1 2019/20 no se completó: tiene 279 partidos.
+Partidos excluidos en las temporadas que entran (`excluidos.csv`): cuatro resueltos en los despachos, en la Bundesliga 2024/25, la Ligue 1 2016/17 y 2025/26 y la Serie A 2012/13. Los de 2016/17 y 2012/13 los da la fuente por jugados y están en `datos/despachos.csv`. La Ligue 1 2019/20 no se completó: tiene 279 partidos.
 
 ### Medidas secundarias
 

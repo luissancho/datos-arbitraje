@@ -26,7 +26,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
+from arbitraje.correcciones import (
+    FALTA,
+    LADOS,
+    MEDIDAS_PENALTIS,
+    cargar_despachos,
+    resueltos_en_despachos,
+)
 from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
 from arbitraje.equipos import (
@@ -438,6 +444,7 @@ def leer(
     tabla: pd.DataFrame,
     correcciones=(),
     fases_json: dict | None = None,
+    despachos=(),
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Partidos y recuentos de una liga y temporada, en el esquema común.
 
@@ -447,10 +454,12 @@ def leer(
     Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
     también los ceros, y además los goles de penalti, que solo sirven para cotejar con otra
     fuente. Uno sin eventos solo lleva los penaltis si está completado a mano en
-    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento.
-    Los aplazados y cancelados no llevan fila.
+    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento:
+    lo es el que la fuente marca así y el que da por terminado y está en la lista de `despachos`
+    (`datos/despachos.csv`). Los aplazados y cancelados no llevan fila.
     """
     a_mano = _a_mano(correcciones)
+    resueltos = resueltos_en_despachos(despachos, FUENTE)
     eventos_de = {p["id"]: p.get("events") or [] for p in eventos_json["data"].get("fixtures") or []}
     arbitro_de = {}
     for partido in equipos_json["data"].get("fixtures") or []:
@@ -474,10 +483,10 @@ def leer(
     for f in partidos_de(equipos_json).itertuples(index=False):
         if f.id_fuente in fuera_de_liga:
             continue
-        if f.estado_fuente in ESTADOS_TERMINADOS:
-            estado = "jugado"
-        elif f.estado_fuente == ESTADO_ADJUDICADO:
+        if f.estado_fuente == ESTADO_ADJUDICADO:
             estado = "despachos"
+        elif f.estado_fuente in ESTADOS_TERMINADOS:
+            estado = "despachos" if f.id_fuente in resueltos else "jugado"
         else:
             continue
         if pd.isna(f.goles_local) or pd.isna(f.goles_visitante):
@@ -738,6 +747,7 @@ def leer_estadisticas(
     temporada: int,
     tabla: pd.DataFrame,
     fases_json: dict,
+    despachos=(),
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Partidos y recuentos de una liga y temporada según las estadísticas por equipo.
 
@@ -748,7 +758,9 @@ def leer_estadisticas(
     trae algún dato con valor de esa medida; si no trae ninguno, la medida falta y no lleva filas.
     """
     sin_eventos = {"data": {"fixtures": []}}
-    partidos, _ = leer(sin_eventos, equipos_json, liga, temporada, tabla, fases_json=fases_json)
+    partidos, _ = leer(
+        sin_eventos, equipos_json, liga, temporada, tabla, fases_json=fases_json, despachos=despachos
+    )
     partidos = partidos.assign(arbitro=None, fuente=FUENTE_ESTADISTICAS)
     partidos["arbitro"] = partidos["arbitro"].astype(object)
     recuentos = []
@@ -1240,11 +1252,11 @@ def _nombres() -> int:
 
 def _ingerir() -> int:
     """Lleva las cinco ligas al esquema común, las escribe y comprueba el calendario."""
-    tabla, correcciones = cargar_equivalencias(), cargar_correcciones()
+    tabla, correcciones, despachos = cargar_equivalencias(), cargar_correcciones(), cargar_despachos()
     partidos, recuentos = [], []
     for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
         fases = _leer_json(_ruta_fases(liga, temporada))
-        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases)
+        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases, despachos=despachos)
         partidos.append(p)
         recuentos.append(r)
     todos_partidos = pd.concat(partidos, ignore_index=True)
@@ -1314,7 +1326,7 @@ def _europa() -> int:
 
 def _ingerir_estadisticas() -> int:
     """Lleva al esquema común los penaltis y las rojas de las estadísticas por equipo de las ligas."""
-    tabla = cargar_equivalencias()
+    tabla, despachos = cargar_equivalencias(), cargar_despachos()
     partidos, recuentos = [], []
     for liga in LIGAS:
         for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
@@ -1324,7 +1336,7 @@ def _ingerir_estadisticas() -> int:
                 fases = _leer_json(_ruta_fases(liga, temporada))
             except NoRegistrado:
                 continue
-            p, r = leer_estadisticas(estadisticas, equipos, liga, temporada, tabla, fases)
+            p, r = leer_estadisticas(estadisticas, equipos, liga, temporada, tabla, fases, despachos)
             partidos.append(p)
             recuentos.append(r)
     todos_partidos = pd.concat(partidos, ignore_index=True)

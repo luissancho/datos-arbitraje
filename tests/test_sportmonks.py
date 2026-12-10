@@ -450,6 +450,51 @@ def test_leer_lleva_una_temporada_al_esquema_comun():
     }
 
 
+def _en_la_lista_de_despachos(identificador, fuente="sportmonks"):
+    return [{"fuente": fuente, "id_partido_fuente": str(identificador),
+             "documento": "https://example.org/resolucion", "fecha_consulta": "2026-12-10", "nota": ""}]
+
+
+def test_un_partido_de_la_lista_de_despachos_no_cuenta_como_jugado_ni_lleva_recuentos():
+    # El primero trae eventos y la fuente lo da por terminado, pero se resolvió en los despachos.
+    eventos, equipos, tabla = _temporada_para_leer()
+    a_mano = _a_mano(2, goles_penalti_local=1)
+    antes_partidos, antes = leer(eventos, equipos, "ES1", 2020, tabla, a_mano)
+    partidos, recuentos = leer(eventos, equipos, "ES1", 2020, tabla, a_mano, despachos=_en_la_lista_de_despachos(1))
+    assert list(partidos["estado"]) == ["despachos", "jugado", "jugado", "despachos"]
+    assert list(partidos["id_partido"]) == list(antes_partidos["id_partido"])
+    suyo = "ES1-2020-ES-alfa-ES-beta"
+    assert (antes["id_partido"] == suyo).any() and not (recuentos["id_partido"] == suyo).any()
+    pd.testing.assert_frame_equal(recuentos, antes[antes["id_partido"] != suyo].reset_index(drop=True))
+
+
+def test_la_lista_de_despachos_de_otra_fuente_no_toca_a_sportmonks():
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos, recuentos = leer(
+        eventos, equipos, "ES1", 2020, tabla, despachos=_en_la_lista_de_despachos(1, "api_football"))
+    antes_partidos, antes = leer(eventos, equipos, "ES1", 2020, tabla)
+    pd.testing.assert_frame_equal(partidos, antes_partidos)
+    pd.testing.assert_frame_equal(recuentos, antes)
+
+
+def test_un_aplazado_de_la_lista_de_despachos_sigue_sin_fila():
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos = leer(eventos, equipos, "ES1", 2020, tabla, despachos=_en_la_lista_de_despachos(5))[0]
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+
+
+def test_leer_estadisticas_no_da_recuentos_de_un_partido_de_la_lista_de_despachos():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+    partidos, recuentos = leer_estadisticas(
+        _estadisticas_de_liga(), equipos, "ES1", 2020, tabla, fases, despachos=_en_la_lista_de_despachos(1))
+    assert list(partidos["estado"]) == ["despachos", "jugado", "jugado", "despachos"]
+    # Quedan los otros dos partidos jugados; el de la lista no lleva recuentos.
+    assert {i.split("-", 2)[2] for i in recuentos["id_partido"]} == {"ES-beta-ES-alfa", "ES-alfa-ES-gamma"}
+
+
 def _recuentos_del_primero(eventos_del_primero):
     """Recuentos del primer partido de la temporada de prueba (Alfa, 11, contra Beta, 12) con otros eventos."""
     eventos, equipos, tabla = _temporada_para_leer()
