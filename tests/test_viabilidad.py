@@ -8,6 +8,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
+from arbitraje import desvelado
 from arbitraje.equipos import cargar_equivalencias
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS
 from arbitraje.manifiesto import RAIZ, fuente_autorizada
@@ -165,12 +166,41 @@ def test_toda_fuente_de_la_matriz_esta_autorizada():
         assert fuente_autorizada(fuente_de(f)), f
 
 
+def _tablas_sin_nombre(raiz):
+    """Las tablas versionadas que no pueden llevar nombres: todas menos las que el desvelado escribe con el club."""
+    con_club = {f"{tabla}.csv" for tabla, columnas in desvelado.TABLAS_CON_NOMBRE.items() if "club" in columnas}
+    de_los_analisis = [
+        ruta
+        for ruta in raiz.glob("analisis/00[1-9]*/*.csv")
+        if not (ruta.parent.name == "006-contrastes" and ruta.name in con_club)
+    ]
+    return [*de_los_analisis, *raiz.glob("datos/ciego/*.csv")]
+
+
+def test_las_tablas_con_el_club_del_desvelado_no_se_vigilan_y_las_demas_si(tmp_path):
+    # Tras la ejecución única, `descriptivo_c.csv` y `descriptivo_europa.csv` llevan nombres de club a propósito.
+    rutas = (
+        "analisis/005-potencia-real/potencia.csv",
+        "analisis/006-contrastes/resultados.csv",
+        "analisis/006-contrastes/cotejo_del_club.csv",
+        "analisis/006-contrastes/descriptivo_c.csv",
+        "analisis/006-contrastes/descriptivo_europa.csv",
+        "analisis/007-otro/descriptivo_c.csv",
+        "datos/ciego/HUELLAS.csv",
+    )
+    for ruta in rutas:
+        (tmp_path / ruta).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / ruta).write_text("x\n", encoding="utf-8")
+    vigiladas = sorted(ruta.relative_to(tmp_path).as_posix() for ruta in _tablas_sin_nombre(tmp_path))
+    assert vigiladas == sorted(ruta for ruta in rutas if not ruta.startswith("analisis/006-contrastes/descriptivo_"))
+
+
 def test_tablas_publicadas_sin_nombres():
     equivalencias = cargar_equivalencias()
     nombres = {n.lower() for n in equivalencias["nombre"]} | {
         c.lower() for c in equivalencias["clave"]
     }
-    rutas = [*RAIZ.glob("analisis/00[1-9]*/*.csv"), *RAIZ.glob("datos/ciego/*.csv")]
+    rutas = _tablas_sin_nombre(RAIZ)
     assert MATRIZ in rutas
     for ruta in rutas:
         texto = ruta.read_text(encoding="utf-8").lower()

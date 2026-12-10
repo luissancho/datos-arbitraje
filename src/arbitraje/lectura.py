@@ -25,9 +25,17 @@ CABECERA = (
     "| puesto entre placebos | detectable al 80 % | veredicto | commit | publicado |"
 )
 CABECERA_ROBUSTEZ = (
-    "| id | repetición | fecha | hipótesis | medida | periodo | n | comparables | efecto | IC 95 % | p "
+    "| id | repetición | bloque | fecha | hipótesis | medida | periodo | n | comparables | efecto | IC 95 % | p "
     "| p corregida | puesto entre placebos | veredicto | robustez | commit | publicado |"
 )
+# Cómo se nombra el bloque de un contraste allí donde van juntos los de varios: en el resumen y en
+# la tabla de robustez. El protocolo no deja mezclar confirmatorio y secundario sin decirlo
+# (secciones 5 y 11), ni presentar el control europeo en lugar de los confirmatorios (sección 14).
+DE_CADA_BLOQUE: dict[str, str] = {
+    "confirmatorio": "confirmatorio",
+    "secundario": "secundario",
+    "europeo": "secundario, control europeo",
+}
 TITULO = "# Tabla única de resultados"
 ENTRADA = (
     "Aquí figura cada contraste, salga como salga. Los confirmatorios son los prerregistrados en `PROTOCOLO.md`; "
@@ -37,6 +45,10 @@ SIN_RESULTADOS = "Todavía no hay resultados: el desvelado no se ha hecho."
 SIGNO = (
     "El efecto se da por partido y su signo positivo es el favorable al club: en A y B, frente a lo esperable; "
     "en C, con árbitros veteranos frente a nuevos; en el control europeo, en la liga frente a Europa."
+)
+PUESTO = (
+    "El puesto se cuenta desde el más favorable: el puesto 1 es el del estadístico más alto entre el club y "
+    "sus comparables."
 )
 
 # La potencia con que se lee un resultado nulo y el mayor efecto que simuló el análisis 005.
@@ -82,7 +94,9 @@ FRASES: dict[tuple[str, str], str] = {
         f"Se rechaza: el trato es menos favorable en la liga que en Europa. {_LIGA_Y_EUROPA}"
     ),
     ("europa", "no se rechaza"): "No se rechaza. Un resultado nulo no indica que no haya diferencia.",
-    ("todos", "descriptivo"): "Dato descriptivo, sin valor p: no hay comparables suficientes.",
+    ("todos", "descriptivo"): (
+        "Dato descriptivo, sin valor p: no hay comparables suficientes o el club no tiene partidos europeos suficientes."
+    ),
     ("todos", "sin contraste"): "Sin contraste: no pudo calcularse, por el motivo que se indica.",
 }
 
@@ -106,14 +120,22 @@ NOTAS: dict[str, str] = {
         "Quedan sin analizar los primeros años de los pagos: ninguna fuente autorizada da las expulsiones de "
         "La Liga antes de 2005/06 ni los penaltis, con los fallados, antes de 2006/07."
     ),
-    "direccion": "El efecto detectable se simuló solo a favor del club y en un solo recuento.",
+    "direccion": (
+        "El efecto detectable se simuló solo a favor del club y en un solo recuento; en C, solo en los partidos "
+        "con árbitro veterano, y en el control europeo, solo en los de liga."
+    ),
+    "nivel": (
+        "Nivel. Sin ningún efecto, los contrastes de penaltis y expulsiones de A y B rechazaron entre {tasa_min} "
+        "y {tasa_max} de las veces en la simulación, según el club: el nivel del contraste de un club concreto "
+        "puede no ser 0,05, y un valor p cercano a 0,05 se lee con ese margen."
+    ),
     "rival": (
         "Los partidos del club entran en sus comparables por la fila del rival: el protocolo solo excluye sus "
         "club-temporadas."
     ),
     "c": (
-        "Hipótesis C. Solo detectaría que los sucesos se multiplican por {minimo} o más. Un resultado nulo dice "
-        "muy poco."
+        "Hipótesis C. Solo detectaría que los penaltis a favor se multiplican por {penaltis} o más y las "
+        "expulsiones del rival por {expulsiones} o más. Un resultado nulo dice muy poco."
     ),
     "faltas": (
         "Faltas. Sin ningún efecto, su contraste rechazó {tasa_a} de las veces en A y {tasa_b} en B en la "
@@ -167,10 +189,10 @@ PERMUTACIONES = "permutaciones dentro de cada temporada"
 VACIO, NO_PUBLICADO = "—", "no"
 # Lo que se escribe tal cual además de las frases y las notas; lo vigila la prueba del vocabulario.
 TEXTOS_FIJOS: tuple[str, ...] = (
-    TITULO, ENTRADA, SIN_RESULTADOS, SIGNO, DETECTABLE_SIN_MAXIMO, SIN_DETECTABLE, CIFRA_OPTIMISTA,
+    TITULO, ENTRADA, SIN_RESULTADOS, SIGNO, PUESTO, DETECTABLE_SIN_MAXIMO, SIN_DETECTABLE, CIFRA_OPTIMISTA,
     NINGUN_RECHAZO_EUROPEO, SIN_VALOR_P_EUROPEO, *TITULOS, TITULO_CAMBIAN, NINGUNO, NINGUNA,
     *INTRODUCCIONES.values(), *SUBTITULOS, LECTURA, SIN_TIPIFICAR, OPTIMISTA, PERMUTACIONES,
-    *RECUENTO_FAVORABLE.values(),
+    *RECUENTO_FAVORABLE.values(), *DE_CADA_BLOQUE.values(),
 )  # fmt: skip
 
 _BLOQUES = tuple(contrastes.FAMILIAS)
@@ -245,10 +267,22 @@ def _tasa(falsos: pd.DataFrame, contraste: str, medida: str) -> float:
 
 
 def _nota_c(potencia: pd.DataFrame) -> str:
-    minimos = [detectable(potencia, "C", medida)[0] for medida, suya in MEDIDAS.items() if suya.principal]
-    if any(minimo is None for minimo in minimos):
+    """La nota de C, con el efecto detectable de sus dos primarios por su extremo alto (precisión 15)."""
+    maximos = {medida: detectable(potencia, "C", medida)[1] for medida, suya in MEDIDAS.items() if suya.principal}
+    if any(maximo is None for maximo in maximos.values()):
         raise ValueError("sin efecto detectable para los contrastes primarios de la hipótesis C")
-    return NOTAS["c"].format(minimo=_decimal(min(minimos), 2))
+    return NOTAS["c"].format(**{medida: _decimal(maximo, 2) for medida, maximo in maximos.items()})
+
+
+def _nota_nivel(por_club: pd.DataFrame) -> str:
+    """La nota del nivel: el rango entre clubes de la tasa sin efecto en los cuatro primarios de A y de B."""
+    primarias = [medida for medida, suya in MEDIDAS.items() if suya.principal]
+    suyas = por_club[por_club["contraste"].isin(["A", "B"]) & por_club["medida"].isin(primarias)]
+    if len(suyas) != 2 * len(primarias) or suyas[["tasa_min", "tasa_max"]].isna().any().any():
+        raise ValueError("sin la tasa por club de los cuatro contrastes primarios de A y de B")
+    return NOTAS["nivel"].format(
+        tasa_min=_decimal(suyas["tasa_min"].min(), 4), tasa_max=_decimal(suyas["tasa_max"].max(), 4)
+    )
 
 
 def _nota_faltas(falsos: pd.DataFrame, causa: pd.DataFrame) -> str:
@@ -292,7 +326,7 @@ def _celda_n(fila: dict) -> str:
     de_cada = {
         "AB": ("{} partidos en {} temporadas", ("partidos", "temporadas")),
         "C": ("{} con veteranos, {} con nuevos, {} sin árbitro", ("veteranos", "nuevos", "sin_arbitro")),
-        "europa": ("{} de liga y {} europeos", ("partidos", "partidos_europa")),
+        "europa": ("{} de liga en {} temporadas y {} europeos", ("partidos", "temporadas", "partidos_europa")),
     }
     texto, columnas = de_cada[_ambito(fila)]
     if any(_falta(fila[columna]) for columna in columnas):
@@ -360,6 +394,7 @@ def _celdas(fila: dict, potencia: pd.DataFrame) -> dict[str, str]:
     return {
         "id": fila["id"],
         "repetición": fila["repeticion"],
+        "bloque": DE_CADA_BLOQUE[fila["bloque"]],
         "fecha": o_vacio("fecha"),
         "tipo": fila["tipo"],
         "hipótesis": fila["hipotesis"] + (" (control europeo)" if fila["bloque"] == "europeo" else ""),
@@ -424,13 +459,14 @@ def resumen(filas: pd.DataFrame) -> str:
     Primero los contrastes principales que no rechazan o que rechazan con efecto desfavorable;
     después los que rechazan con efecto favorable; al final, lo que no se puede concluir: los datos
     descriptivos, lo que no pudo calcularse y los nulos de la hipótesis C y del control europeo. Un
-    nulo de C o del control europeo va en la primera lista y en la tercera.
+    nulo de C o del control europeo va en la primera lista y en la tercera. Cada elemento dice de
+    qué bloque es: las listas reúnen confirmatorios, secundarios y control europeo.
     """
     todas = _ordenadas(filas)
     principales = [fila for fila in todas if fila["repeticion"] == "principal"]
 
     def elemento(fila: dict) -> str:
-        return f"- `{fila['id']}`: {_celda_veredicto(fila)}"
+        return f"- `{fila['id']}` ({DE_CADA_BLOQUE[fila['bloque']]}): {_celda_veredicto(fila)}"
 
     def sin_conclusion(fila: dict) -> bool:
         poco_potente = _ambito(fila) in ("C", "europa") and fila["veredicto"] == "no se rechaza"
@@ -458,18 +494,22 @@ def sin_resultados() -> str:
     return "\n\n".join([TITULO, ENTRADA, f"{CABECERA}\n{_separador(CABECERA)}", SIN_RESULTADOS]) + "\n"
 
 
-def resultados_md(filas: pd.DataFrame, potencia: pd.DataFrame, falsos: pd.DataFrame, causa: pd.DataFrame) -> str:
+def resultados_md(
+    filas: pd.DataFrame, potencia: pd.DataFrame, falsos: pd.DataFrame, causa: pd.DataFrame, por_club: pd.DataFrame
+) -> str:
     """El texto de `RESULTADOS.md`: resumen, confirmatorio, secundario y robustez, sin mezclarse.
 
-    `filas` son las de `contrastes.veredictos`; `potencia`, `falsos` y `causa`, las tablas
-    `potencia.csv`, `falsos_positivos.csv` y `causa.csv` del análisis 005.
+    `filas` son las de `contrastes.veredictos`; `potencia`, `falsos`, `causa` y `por_club`, las
+    tablas `potencia.csv`, `falsos_positivos.csv`, `causa.csv` y `por_club.csv` del análisis 005.
     """
     todas = _ordenadas(filas)
     principales = [fila for fila in todas if fila["repeticion"] == "principal"]
     confirmatorias, secundarias, europeas = ([f for f in principales if f["bloque"] == b] for b in _BLOQUES)
     repeticiones = [fila for fila in todas if fila["repeticion"] != "principal"]
 
-    notas_confirmatorias = [NOTAS["periodo_a"], NOTAS["direccion"], NOTAS["rival"], _nota_c(potencia)]
+    notas_confirmatorias = [
+        NOTAS["periodo_a"], NOTAS["direccion"], NOTAS["rival"], _nota_nivel(por_club), _nota_c(potencia),
+    ]  # fmt: skip
     if _ni_b_ni_c(confirmatorias):
         notas_confirmatorias.append(NOTAS["persistencia"])
     sin_tipificar = [
@@ -486,6 +526,7 @@ def resultados_md(filas: pd.DataFrame, potencia: pd.DataFrame, falsos: pd.DataFr
         "## Confirmatorio",
         INTRODUCCIONES["confirmatorio"],
         SIGNO,
+        PUESTO,
         _notas(notas_confirmatorias),
         *_con_lectura(confirmatorias, potencia),
         "## Secundario",

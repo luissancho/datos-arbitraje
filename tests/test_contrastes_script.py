@@ -48,7 +48,7 @@ def test_cargar_lee_lo_que_usa_la_ejecucion(raiz):
     datos = contrastes.cargar(raiz)
     assert datos.modelo == raiz / "datos" / "modelo"
     for campo in ("partidos", "recuentos", "elo", "dominios", "tasas", "tasas_misma_fuente", "ajustes", "potencia",
-                  "falsos", "causa", "discrepancias", "equivalencias"):  # fmt: skip
+                  "falsos", "causa", "por_club", "discrepancias", "equivalencias"):  # fmt: skip
         assert len(getattr(datos, campo)) > 0, campo
     with pytest.raises(dataclasses.FrozenInstanceError):
         datos.modelo = raiz

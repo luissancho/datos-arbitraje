@@ -37,6 +37,7 @@ def test_resumen_del_modelo_cuenta_familias_y_signos(resumen):
     modelo = pd.DataFrame({
         "ambito": ["liga"] * 5,
         "medida": ["penaltis", "penaltis", "penaltis", "expulsiones", "faltas"],
+        "especificacion": ["base", "con_tiros", "base", "base", "base"],
         "familia": ["poisson", "poisson", "binomial negativa", "poisson", "binomial negativa"],
         "converge": [True, False, True, True, True],
         "coef_local": [0.37, 0.28, -0.01, -0.27, -0.03],
@@ -53,6 +54,24 @@ def test_resumen_del_modelo_cuenta_familias_y_signos(resumen):
     assert salida.loc[("liga", "expulsiones"), "con_signo_esperado"] == 1
     # Donde el plan no espera un signo, no se cuenta.
     assert pd.isna(salida.loc[("liga", "faltas"), "con_signo_esperado"])
+
+
+def test_el_ajuste_de_la_misma_fuente_se_resume_aparte(resumen):
+    # Añadir ese ajuste no puede cambiar la fila que ya resumía los demás de su medida.
+    modelo = pd.DataFrame({
+        "ambito": ["liga"] * 4,
+        "medida": ["amarillas_por_falta", "amarillas_por_falta", "amarillas_por_falta", "faltas"],
+        "especificacion": ["base", "misma_fuente", "base", "base"],
+        "familia": ["poisson"] * 4,
+        "converge": [True] * 4,
+        "coef_local": [-0.12, -0.10, -0.13, -0.03],
+    })  # fmt: skip
+    salida = resumen.del_modelo(modelo)
+    assert list(salida["medida"]) == ["amarillas_por_falta", "amarillas_por_falta_misma_fuente", "faltas"]
+    de = salida.set_index("medida")
+    assert de.loc["amarillas_por_falta", "ajustes"] == 2 and de.loc["amarillas_por_falta", "coef_local_max"] == -0.12
+    assert de.loc["amarillas_por_falta_misma_fuente", "ajustes"] == 1
+    assert de.loc["amarillas_por_falta_misma_fuente", "coef_local_min"] == -0.10
 
 
 def test_resumen_de_la_calibracion(resumen):

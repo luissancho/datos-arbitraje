@@ -207,7 +207,7 @@ Desde 2000/01, todas las ligas y temporadas tienen el número de clubes document
 - **Hipótesis C.** Solo vería que los sucesos se duplican o más con los árbitros veteranos. Un resultado nulo en C dice muy poco.
 - **Control europeo.** Según el club, hace falta que los sucesos se multipliquen por 1,75 o más, y para algunos no basta ni con 3. Las cifras del protocolo, sacadas del análisis 000, eran optimistas; el protocolo ya avisaba de que la tabla se recalcula antes del desvelado, y es esta.
 - **Correlación intraclase.** Con todas las club-temporadas ninguna supera 0,2. La que decide en la fase 4 es la de cada contraste, calculada con sus comparables, y puede ser otra: si supera 0,2, la conclusión sale del puesto entre clubes. En faltas queda en 0,1896, cerca del límite.
-- **Por club.** El nivel del contraste del club contrastado no es exactamente 0,05: en penaltis y expulsiones de A y B queda, según el club, entre 0,03 y 0,072. Un valor p pegado a 0,05, por cualquiera de los dos lados, se lee con ese margen.
+- **Por club.** El nivel del contraste del club contrastado no es exactamente 0,05: en penaltis y expulsiones de A y B queda, según el club, entre 0,03 y 0,072. Un valor p pegado a 0,05, por cualquiera de los dos lados, se lee con ese margen. `RESULTADOS.md` lo dice en su nota «Nivel», con las dos cifras de `por_club.csv`.
 - **Amarillas por falta.** Detectan efectos mucho menores, porque reúnen muchos más sucesos por partido, pero su contraste es algo conservador: la dispersión es 1,107 y la tasa sin efecto queda en 0,0357 en A y en 0,0427 en B.
 
 ## Limitaciones

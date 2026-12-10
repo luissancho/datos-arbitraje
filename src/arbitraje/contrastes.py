@@ -378,6 +378,7 @@ class Datos:
     potencia: pd.DataFrame
     falsos: pd.DataFrame
     causa: pd.DataFrame
+    por_club: pd.DataFrame
     discrepancias: pd.DataFrame
     equivalencias: pd.DataFrame
     modelo: Path
@@ -397,6 +398,7 @@ def cargar(raiz: Path = RAIZ) -> Datos:
         potencia=pd.read_csv(analisis / "005-potencia-real" / "potencia.csv"),
         falsos=pd.read_csv(analisis / "005-potencia-real" / "falsos_positivos.csv"),
         causa=pd.read_csv(analisis / "005-potencia-real" / "causa.csv"),
+        por_club=pd.read_csv(analisis / "005-potencia-real" / "por_club.csv"),
         discrepancias=pd.read_csv(analisis / "002-cotejo-fuentes" / "discrepancias_cegadas.csv"),
         equivalencias=pd.read_csv(raiz / "datos" / "equivalencias" / "equipos.csv"),
         modelo=del_modelo,
@@ -594,7 +596,9 @@ def calcular(
         "descriptivo_c": _descriptivo_c(datos, saldos, nombres),
         "descriptivo_europa": _descriptivo_europa(datos, saldos, nombres),
         "cotejo_del_club": cotejo_del_club(datos.discrepancias, datos.partidos, club),
-        "resultados_md": lectura.resultados_md(resultados, datos.potencia, datos.falsos, datos.causa),
+        "resultados_md": lectura.resultados_md(
+            resultados, datos.potencia, datos.falsos, datos.causa, datos.por_club
+        ),
     }
 
 

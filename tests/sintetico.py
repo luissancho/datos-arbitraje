@@ -179,13 +179,14 @@ def _contrastes_del_005() -> list[tuple[str, str]]:
 
 def _del_005() -> dict[str, pd.DataFrame]:
     """Las tablas del análisis 005 que lee la ejecución, con valores de prueba."""
-    de_potencia, de_falsos, de_causa = [], [], []
+    de_potencia, de_falsos, de_causa, de_por_club = [], [], [], []
     for contraste, medida in _contrastes_del_005():
         for potencia, minimo, maximo in ((0.5, 1.2, 1.3), (0.8, 1.3, 1.5)):
             de_potencia.append((contraste, medida, "2005-2025", 3, 100, 100, 100, 100, 0.5, potencia, minimo, maximo))
         de_falsos.append((contraste, medida, "2005-2025", 3, 600, 0.001 if medida == "faltas" else 0.05))
         if contraste in ("A", "B"):
             de_causa.append((contraste, medida, "2005-2025", 3, 600, 3.5 if medida == "faltas" else 1.0))
+            de_por_club.append((contraste, medida, "2005-2025", 3, 200, 0.03, 0.07))
     return {
         "potencia.csv": pd.DataFrame(
             de_potencia,
@@ -199,6 +200,9 @@ def _del_005() -> dict[str, pd.DataFrame]:
         ),
         "causa.csv": pd.DataFrame(
             de_causa, columns=["contraste", "medida", "periodo", "clubes", "simulaciones", "dispersion"]
+        ),
+        "por_club.csv": pd.DataFrame(
+            de_por_club, columns=["contraste", "medida", "periodo", "clubes", "simulaciones", "tasa_min", "tasa_max"]
         ),
     }  # fmt: skip
 

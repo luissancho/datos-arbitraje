@@ -45,3 +45,10 @@ def test_extremos_necesarios_si_no_se_puede_rechazar():
 
 def test_con_un_solo_contraste_y_comparables_de_sobra_basta_uno():
     assert extremos_necesarios([35]) == 1
+
+
+def test_extremos_necesarios_se_niega_si_ser_el_segundo_ya_basta():
+    # Con 39 comparables el segundo más extremo tiene 2/40, que no baja de 0,05; con 40, 2/41 sí.
+    assert extremos_necesarios([39]) == 1
+    with pytest.raises(ValueError, match="segundo"):
+        extremos_necesarios([35, 40])

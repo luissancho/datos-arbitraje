@@ -4,6 +4,7 @@ import io
 import re
 
 import pandas as pd
+import pytest
 
 from arbitraje import agregados, contiene_vetado, contrastes, correccion, europa, lectura
 from arbitraje.contrastes import COLUMNAS, base
@@ -49,6 +50,14 @@ A,penaltis,0.997
 A,faltas,3.495
 B,faltas,3.495
 """))
+POR_CLUB = pd.read_csv(io.StringIO("""contraste,medida,periodo,clubes,simulaciones,tasa_min,tasa_max
+A,penaltis,2006-2017,7,2000,0.037,0.072
+B,penaltis,2018-2025,11,2000,0.0355,0.061
+A,expulsiones,2005-2017,7,2000,0.032,0.0705
+B,expulsiones,2018-2025,11,2000,0.03,0.065
+A,faltas,2005-2017,7,2000,0.0,0.001
+B,penaltis_por_tiro,2018-2025,11,2000,0.029,0.09
+"""))
 
 
 def _fila(hipotesis, medida, veredicto="no se rechaza", repeticion="principal", europeo=False, **mas):
@@ -87,7 +96,7 @@ def _tabla(filas):
 
 
 def _texto(filas):
-    return resultados_md(_tabla(filas), POTENCIA, FALSOS, CAUSA)
+    return resultados_md(_tabla(filas), POTENCIA, FALSOS, CAUSA, POR_CLUB)
 
 
 A_FAVOR = {"A-penaltis-principal": {"veredicto": "se rechaza, favorable"}}
@@ -117,7 +126,9 @@ def test_las_frases_cubren_todos_los_veredictos_en_los_tres_ambitos():
         "No se rechaza: los datos son compatibles con un trato normal y también con un efecto menor que el detectable."
     )
     assert FRASES[("C", "no se rechaza")].endswith("Un resultado nulo en C dice muy poco.")
-    assert FRASES[("todos", "descriptivo")] == "Dato descriptivo, sin valor p: no hay comparables suficientes."
+    assert FRASES[("todos", "descriptivo")] == (
+        "Dato descriptivo, sin valor p: no hay comparables suficientes o el club no tiene partidos europeos suficientes."
+    )
 
 
 def test_ningun_texto_fijado_usa_vocabulario_vetado():
@@ -189,7 +200,22 @@ def test_el_resumen_acaba_con_las_repeticiones_que_cambian():
     filas.append(_fila("A", "penaltis", repeticion="con_tiros"))
     texto = resumen(_tabla(filas))
     final = texto.split("Lo que no se puede concluir")[1]
-    assert "`A-penaltis-sin_publico`: se rechaza, favorable" in final and "A-penaltis-con_tiros" not in texto
+    assert "`A-penaltis-sin_publico` (confirmatorio): se rechaza, favorable" in final and "A-penaltis-con_tiros" not in texto
+
+
+def test_el_resumen_dice_de_que_bloque_es_cada_contraste():
+    # El protocolo no deja mezclar confirmatorio y secundario, ni presentar el control europeo en su lugar.
+    favorable = {"veredicto": "se rechaza, favorable"}
+    filas = _principales(**{"A-amarillas_por_falta-principal": favorable, "europa-B-penaltis-principal": favorable})
+    filas.append(_fila("B", "faltas", repeticion="sin_publico", robustez="cambia"))
+    texto = resumen(_tabla(filas))
+    assert "- `A-penaltis-principal` (confirmatorio): no se rechaza" in texto
+    assert "- `A-amarillas_por_falta-principal` (secundario): se rechaza, favorable" in texto
+    assert "- `europa-B-penaltis-principal` (secundario, control europeo): se rechaza, favorable" in texto
+    assert "- `B-faltas-sin_publico` (secundario): no se rechaza" in texto
+    elementos = [linea for linea in texto.splitlines() if linea.startswith("- `")]
+    de_bloque = r"^- `[^`]+` \((confirmatorio|secundario|secundario, control europeo)\): "
+    assert len(elementos) > 21 and all(re.search(de_bloque, elemento) for elemento in elementos)
 
 
 def test_los_bloques_no_se_mezclan():
@@ -225,7 +251,7 @@ def test_las_celdas_de_cada_ambito_llevan_denominador_y_comparables():
     assert "| 150 con veteranos, 140 con nuevos, 14 sin árbitro | permutaciones dentro de cada temporada |" in mecanismo
     europea = de["europa-B-amarillas_por_falta-principal"]
     assert "| secundario | B (control europeo) | amarillas por falta |" in europea
-    assert "| 304 de liga y 80 europeos | 35 clubes |" in europea and "| 12 de 36 |" in europea
+    assert "| 304 de liga en 8 temporadas y 80 europeos | 35 clubes |" in europea and "| 12 de 36 |" in europea
 
 
 def test_el_optimista_se_dice_en_la_celda_del_valor_p():
@@ -245,7 +271,10 @@ def test_un_sin_contraste_lleva_su_motivo_y_un_descriptivo_no_lleva_valor_p():
     texto = _texto(_principales(**cambios))
     assert "sin contraste (SinComparables)" in texto
     assert "Sin contraste: no pudo calcularse, por el motivo que se indica." in texto
-    assert "Dato descriptivo, sin valor p: no hay comparables suficientes." in texto
+    assert (
+        "Dato descriptivo, sin valor p: no hay comparables suficientes o el club no tiene partidos europeos suficientes."
+        in texto
+    )
     assert "nan" not in texto.lower() and "None" not in texto
 
 
@@ -270,8 +299,16 @@ def test_la_nota_de_persistencia_solo_sale_si_b_y_c_no_rechazan():
 def test_las_notas_fijas_del_bloque_confirmatorio():
     confirmatorio = _texto(_principales()).split("## Confirmatorio")[1].split("## Secundario")[0]
     assert NOTAS["periodo_a"] in confirmatorio and NOTAS["direccion"] in confirmatorio and NOTAS["rival"] in confirmatorio
-    # El menor efecto detectable de los dos contrastes primarios de C.
-    assert "Hipótesis C. Solo detectaría que los sucesos se multiplican por 2,05 o más." in confirmatorio
+    # El efecto detectable de los dos contrastes primarios de C, por su extremo alto (precisión 15).
+    assert (
+        "Hipótesis C. Solo detectaría que los penaltis a favor se multiplican por 2,50 o más y las expulsiones "
+        "del rival por 2,80 o más. Un resultado nulo dice muy poco."
+    ) in confirmatorio
+    # El nivel del contraste, club a club, en los cuatro primarios de A y de B.
+    assert "rechazaron entre 0,0300 y 0,0720 de las veces en la simulación, según el club" in confirmatorio
+    assert NOTAS["direccion"].endswith("en C, solo en los partidos con árbitro veterano, y en el control europeo, solo en los de liga.")
+    # Hacia dónde cuenta el puesto.
+    assert lectura.PUESTO in confirmatorio and "el puesto 1 es el del estadístico más alto" in lectura.PUESTO
     # Las notas van antes de las cifras.
     assert confirmatorio.index(NOTAS["periodo_a"]) < confirmatorio.index(CABECERA)
 
@@ -330,6 +367,24 @@ def test_la_robustez_lleva_la_repeticion_y_su_veredicto():
     assert "| B-expulsiones-con_tiros | con_tiros |" in robustez and "| no se rechaza | se mantiene |" in robustez
 
 
+def test_la_tabla_de_robustez_dice_el_bloque_de_cada_repeticion():
+    filas = _principales()
+    filas.append(_fila("A", "penaltis", repeticion="sin_publico"))
+    filas.append(_fila("A", "faltas", repeticion="sin_publico"))
+    filas.append(_fila("B", "penaltis", repeticion="solo_grupos", europeo=True))
+    robustez = _texto(filas).split("## Robustez")[1]
+    assert "| id | repetición | bloque | fecha |" in robustez
+    assert "| A-penaltis-sin_publico | sin_publico | confirmatorio |" in robustez
+    assert "| A-faltas-sin_publico | sin_publico | secundario |" in robustez
+    assert "| europa-B-penaltis-solo_grupos | solo_grupos | secundario, control europeo |" in robustez
+
+
+def test_sin_la_tasa_por_club_de_un_primario_no_hay_nota_de_nivel():
+    sin_una = POR_CLUB[~((POR_CLUB["contraste"] == "B") & (POR_CLUB["medida"] == "expulsiones"))]
+    with pytest.raises(ValueError, match="tasa por club"):
+        resultados_md(_tabla(_principales()), POTENCIA, FALSOS, CAUSA, sin_una)
+
+
 def test_sin_repeticiones_el_bloque_de_robustez_lo_dice():
     assert _texto(_principales()).split("## Robustez")[1].strip().endswith("Ninguna.")
 
@@ -341,5 +396,5 @@ def test_el_readme_del_analisis_lleva_la_lectura_fijada_tal_cual():
     for clave, nota in lectura.NOTAS.items():
         assert nota in readme, clave
     de_un_nulo = (lectura.DETECTABLE, lectura.DETECTABLE_SIN_MAXIMO, lectura.SIN_DETECTABLE, lectura.CIFRA_OPTIMISTA)
-    for frase in (*de_un_nulo, lectura.SIN_VALOR_P_EUROPEO, *lectura.TITULOS):
+    for frase in (*de_un_nulo, lectura.SIN_VALOR_P_EUROPEO, *lectura.TITULOS, lectura.PUESTO):
         assert frase in readme, frase

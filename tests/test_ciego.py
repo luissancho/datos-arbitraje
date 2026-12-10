@@ -209,6 +209,8 @@ def test_ejecutar_escribe_las_tablas_y_sus_huellas(tmp_path):
 def test_cli_sin_sal_no_escribe(tmp_path, monkeypatch):
     monkeypatch.delenv("ARBITRAJE_SAL", raising=False)
     monkeypatch.setattr(ciego, "FICHERO_ENV", tmp_path / "no-existe.env")
+    # Tras el desvelado la sal está publicada en el repositorio, y `cargar_sal` la leería.
+    monkeypatch.setattr(ciego, "SAL_PUBLICADA", tmp_path / "no-existe.txt")
     salida = tmp_path / "ciego"
     assert main(["--origen", str(_origen(tmp_path)), "--destino", str(salida)]) != 0
     assert list(salida.glob("*.parquet")) == []

@@ -42,7 +42,13 @@ def extremos_necesarios(comparables: Sequence[int], q: float = 0.05) -> int | No
     de una familia de Benjamini-Hochberg que, con ese valor p mínimo y los demás en 1, deja algún
     valor p corregido por debajo de `q`. Se prueban primero los de más comparables. None si no se
     puede rechazar ninguno.
+
+    Solo vale si ser el segundo más extremo no basta en ningún contraste, es decir, si 2/(c + 1)
+    no baja de `q`: con `q` = 0,05, hasta 39 comparables. Con más se niega, porque la cuenta de
+    contrastes en que el club es el más extremo ya no diría cuándo se rechaza.
     """
+    if any(2.0 / (c + 1) < q for c in comparables):
+        raise ValueError("con tantos comparables ser el segundo más extremo ya basta: la cuenta no vale")
     minimos = sorted(1.0 / (c + 1) for c in comparables)
     for cuantos in range(1, len(minimos) + 1):
         valores = minimos[:cuantos] + [1.0] * (len(minimos) - cuantos)

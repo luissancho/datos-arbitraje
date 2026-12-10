@@ -32,7 +32,7 @@ Todas las entradas son anteriores al desvelado:
 | `datos/modelo/` | El Elo, el dominio y, por medida y repetición, la anomalía del saldo de cada partido y su varianza esperada (`analisis/004-elo-y-modelo/ajuste.py`) |
 | `analisis/003-tasas-base/tasas.csv` y `tasas_misma_fuente.csv` | Qué ligas, competiciones y temporadas entran en cada medida |
 | `analisis/004-elo-y-modelo/modelo.csv` | Qué repeticiones existen para cada medida |
-| `analisis/005-potencia-real/potencia.csv`, `falsos_positivos.csv` y `causa.csv` | El efecto detectable y las tasas de rechazo sin efecto con que se lee cada resultado |
+| `analisis/005-potencia-real/potencia.csv`, `falsos_positivos.csv`, `causa.csv` y `por_club.csv` | El efecto detectable y las tasas de rechazo sin efecto, en media y club a club, con que se lee cada resultado |
 | `analisis/002-cotejo-fuentes/discrepancias_cegadas.csv` | Las discrepancias entre fuentes, para el cotejo en los partidos del club |
 | `datos/equivalencias/equipos.csv` | El nombre de cada club, para las tablas que lo llevan |
 
@@ -105,6 +105,10 @@ Lo que `RESULTADOS.md` dice de cada contraste está escrito en `src/arbitraje/le
 
 En la tercera van los datos descriptivos, lo que no pudo calcularse y los resultados nulos de la hipótesis C y del control europeo, que figuran también en la primera.
 
+Cada elemento del resumen dice entre paréntesis de qué bloque es: «confirmatorio», «secundario» o «secundario, control europeo». La tabla de robustez lo lleva en su columna `bloque`. Así las listas, que reúnen los tres bloques, no los mezclan sin decirlo (protocolo, secciones 5, 11 y 14).
+
+Bajo la línea del signo del efecto va la del puesto: «El puesto se cuenta desde el más favorable: el puesto 1 es el del estadístico más alto entre el club y sus comparables.»
+
 **Frase de cada veredicto.**
 
 | Ámbito | Veredicto | Frase |
@@ -118,7 +122,7 @@ En la tercera van los datos descriptivos, lo que no pudo calcularse y los result
 | Control europeo | se rechaza, favorable | Se rechaza: el trato es más favorable en la liga que en Europa. Una diferencia entre liga y Europa no indica causa ni intención: puede deberse a criterios arbitrales distintos, al tipo de rival o a la forma de competir en las eliminatorias. |
 | Control europeo | se rechaza, desfavorable | Se rechaza: el trato es menos favorable en la liga que en Europa. Una diferencia entre liga y Europa no indica causa ni intención: puede deberse a criterios arbitrales distintos, al tipo de rival o a la forma de competir en las eliminatorias. |
 | Control europeo | no se rechaza | No se rechaza. Un resultado nulo no indica que no haya diferencia. |
-| Cualquiera | descriptivo | Dato descriptivo, sin valor p: no hay comparables suficientes. |
+| Cualquiera | descriptivo | Dato descriptivo, sin valor p: no hay comparables suficientes o el club no tiene partidos europeos suficientes. |
 | Cualquiera | sin contraste | Sin contraste: no pudo calcularse, por el motivo que se indica. |
 
 **Un resultado nulo** lleva además el efecto detectable del análisis 005, leído por su extremo alto, el del club al que más le cuesta:
@@ -135,9 +139,10 @@ El hueco `{recuento}` es el recuento que favorece al club en cada medida: `penal
 En el confirmatorio, siempre:
 
 - «Quedan sin analizar los primeros años de los pagos: ninguna fuente autorizada da las expulsiones de La Liga antes de 2005/06 ni los penaltis, con los fallados, antes de 2006/07.»
-- «El efecto detectable se simuló solo a favor del club y en un solo recuento.»
+- «El efecto detectable se simuló solo a favor del club y en un solo recuento; en C, solo en los partidos con árbitro veterano, y en el control europeo, solo en los de liga.»
 - «Los partidos del club entran en sus comparables por la fila del rival: el protocolo solo excluye sus club-temporadas.»
-- «Hipótesis C. Solo detectaría que los sucesos se multiplican por {minimo} o más. Un resultado nulo dice muy poco.»
+- «Nivel. Sin ningún efecto, los contrastes de penaltis y expulsiones de A y B rechazaron entre {tasa_min} y {tasa_max} de las veces en la simulación, según el club: el nivel del contraste de un club concreto puede no ser 0,05, y un valor p cercano a 0,05 se lee con ese margen.» Las dos tasas son el mínimo y el máximo entre clubes de `analisis/005-potencia-real/por_club.csv` en los cuatro contrastes de penaltis y expulsiones de A y de B.
+- «Hipótesis C. Solo detectaría que los penaltis a favor se multiplican por {penaltis} o más y las expulsiones del rival por {expulsiones} o más. Un resultado nulo dice muy poco.» Las dos cifras son el extremo alto del efecto detectable de cada contraste primario de C.
 
 Y solo si los cuatro contrastes primarios de B y de C se calculan y ninguno rechaza:
 
@@ -179,6 +184,28 @@ Las del plan 4, tal como están en él. Las tareas que citan son las de ese plan
 - **Mudo, sobre los datos reales.** `ensayo.py` hace el cálculo entero con cada club de La Liga que está en todo el periodo A o en todo el B como contrastado ficticio, sin comprobar la etiqueta ni leer la sal. Solo escribe recuentos en `ensayo.csv`: cuántos cálculos terminan, cuántos contrastes principales quedarían sin contraste o como optimistas, cuántas filas incoherentes hay y cuánto tarda el más lento. Por el terminal dice además cuántas filas de `discrepancias_cegadas.csv` son de un partido que no está en la capa ciega.
 
   Ejecutado el 10 de diciembre de 2026 sobre la capa ciega, con 12 clubes (`ensayo.csv`). Los 12 cálculos terminan, sin ningún error y sin ninguna fila incoherente. Sumados entre los 12 clubes: ningún contraste confirmatorio queda sin contraste ni como optimista; 17 secundarios quedan como optimistas, y en ellos decidiría el valor p por clubes; y 7 del control europeo quedan sin contraste. El cálculo del club más lento tarda 6,7 segundos y el ensayo entero, unos 80. Las 1.862 filas de `discrepancias_cegadas.csv` son de partidos que están en la capa ciega. El ensayo dice que el cálculo termina con clubes parecidos al contrastado; con él los recuentos pueden ser otros, y no dice nada de lo que saldrá.
+
+## Revisión independiente
+
+Tarea 22 del plan 4, el 10 de diciembre de 2026. Un revisor aparte, que no escribió el código, repasó todo lo cambiado desde el commit `72efac5` contra el protocolo v1.6, las precisiones y las decisiones menores, sin ejecutar nada sobre los datos. Veredicto: **con arreglos, ningún hallazgo crítico.** El cálculo hace lo que dice el protocolo.
+
+Arreglado con su prueba, antes de la etiqueta:
+
+1. Dos pruebas que quedan congeladas habrían fallado después del desvelado: una al publicarse `datos/sal.txt` y otra al escribirse las tablas con el nombre de los clubes. Se reprodujo en un clon del repositorio con una sal inventada y resultados sintéticos, y allí pasa ya toda la batería.
+2. El resumen de `RESULTADOS.md` reunía confirmatorios, secundarios y control europeo sin decir cuál era cuál. Ahora cada elemento lleva su bloque, y la tabla de robustez también.
+3. La nota de la hipótesis C daba el extremo bajo del efecto detectable. Ahora da el alto de cada contraste primario, como la frase de cada fila.
+4. La frase del dato descriptivo no cubría al club sin partidos europeos suficientes.
+5. `RESULTADOS.md` no decía hacia dónde cuenta el puesto, ni dónde se simuló el efecto detectable en C y en el control europeo, ni en cuántas temporadas de liga se apoya cada fila europea.
+6. La tasa sin efecto club a club no llegaba a `RESULTADOS.md`: va en la nota «Nivel».
+7. La cuenta de la nota europea solo vale con 39 comparables o menos; con más, se detiene en lugar de escribir una frase falsa. Con las entradas congeladas son 35 como mucho.
+8. Añadir el ajuste de la misma fuente había cambiado una fila ya publicada de `analisis/004-elo-y-modelo/resumen_modelo.csv`. Ese ajuste se resume ahora en su propia fila y la otra vuelve a ser la que era.
+
+Se queda como límite conocido:
+
+- `ensayo.csv` va en la etiqueta y lleva `segundos_max`, que cambia de una vez a otra: el ensayo mudo no se repite después de la etiqueta.
+- Los intervalos de la hipótesis C y del control europeo descartan sin avisar los remuestreos que se quedan sin uno de los dos grupos.
+- El ensayo mudo usa nombres de mentira, así que la ejecución es la primera vez que se ponen los de verdad. Sin la sal se ha contado que los 242 equipos de liga de lo consolidado tienen fila en `datos/equivalencias/equipos.csv`, que son los mismos 242 de la capa ciega. El revisor propuso comprobarlo además con la sal, mostrando solo un recuento; no se ha hecho, porque usa la sal antes del desvelado, y lo decide Luis.
+- Las reglas de corrección de `DESVIACIONES.md` no tienen clase para un fallo que no toca ningún cálculo, como una prueba que deja de pasar por una versión nueva de una librería. `pyproject.toml` solo fija versiones mínimas y las pruebas de GitHub instalan las últimas; las del entorno de trabajo están en `entorno.txt`. Añadir esa clase es cambiar las reglas, y lo decide Luis.
 
 ## Cómo se ejecuta
 
