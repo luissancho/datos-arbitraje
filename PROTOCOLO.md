@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.4 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.5 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. Esta es la versión 1.4, del 10 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.4` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. La versión 1.4, del 10 de diciembre de 2026, lleva la etiqueta `protocolo-v1.4`. Esta es la versión 1.5, del mismo día, sellada con la etiqueta `protocolo-v1.5` antes de calcular ningún resultado por equipo ni por árbitro y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -130,16 +130,16 @@ Para cada recuento (penaltis a favor de un equipo en un partido, expulsiones de 
 
 ## 7. Comparables y placebos
 
-**Estadístico.** La anomalía media por partido del saldo, para el club y el periodo contrastados.
+**Estadístico.** La anomalía tipificada del saldo, para el club y el periodo contrastados: la suma de las anomalías del saldo en sus partidos, dividida por la raíz cuadrada de la suma de sus varianzas esperadas. La varianza esperada de la anomalía de un saldo en un partido es la suma de las varianzas de sus dos recuentos según el modelo de la sección 6, tomados como independientes: lo esperado, con Poisson; lo esperado más la sobredispersión por su cuadrado, con la binomial negativa. En una medida sin saldo es la de su recuento. Desde la versión 1.5, antes de ver ningún resultado por equipo ni por árbitro: hasta la 1.4 el estadístico era la anomalía media por partido, y la comprobación de la fase 3 mostró que, con comparables de ligas y temporadas con más o menos sucesos que las del club, el contraste no rechazaba el 5 % de las veces sin ningún efecto (`analisis/005-potencia-real/`).
 
 **Club-temporadas comparables.** Las de cualquier club de las cinco ligas, salvo el contrastado, cuyo dominio esté a menos de 0,5 desviaciones típicas del dominio medio del club contrastado en su periodo. La desviación típica es la del dominio de todas las club-temporadas. Si hay menos de 100 comparables, la banda se ensancha en pasos de 0,1 hasta alcanzarlas.
 
-**Hipótesis A y B.** Se extraen 10.000 conjuntos de club-temporadas comparables, sin reemplazo, del mismo tamaño que el periodo: en A, 13 para el saldo de expulsiones y 12 para el de penaltis; en B, 8. La semilla es 2026. El valor p bilateral es la proporción de conjuntos con un estadístico tan extremo o más que el observado, en valor absoluto, sumando uno al numerador y al denominador.
+**Hipótesis A y B.** Se extraen 10.000 conjuntos de club-temporadas comparables, sin reemplazo, del mismo tamaño que el periodo: en A, 13 para el saldo de expulsiones y 12 para el de penaltis; en B, 8. La semilla es 2026. El valor p bilateral es la proporción de conjuntos con un estadístico tan extremo o más que el observado, en valor absoluto, sumando uno al numerador y al denominador. El estadístico de cada conjunto se calcula igual, con todos los partidos de sus club-temporadas.
 
 **Salvaguarda de dependencia.** Las temporadas de un mismo club se parecen entre sí, y eso hace optimista el valor p anterior. Por eso:
 
-- Se publica siempre el puesto del club contrastado entre los clubes comparables, tomando la media de cada club.
-- Se calcula la correlación intraclase de las anomalías de temporada dentro de cada club. Si supera 0,2, la conclusión se toma del puesto entre clubes y el valor p por club-temporadas se presenta como optimista.
+- Se publica siempre el puesto del club contrastado entre los clubes comparables, tomando el estadístico de cada club con sus club-temporadas comparables.
+- Se calcula la correlación intraclase de las anomalías tipificadas de temporada dentro de cada club. Si supera 0,2, la conclusión se toma del puesto entre clubes y el valor p por club-temporadas se presenta como optimista.
 
 **Hipótesis C.** Con los partidos del FC Barcelona en La Liga desde 2018/19:
 
@@ -149,7 +149,7 @@ Para cada recuento (penaltis a favor de un equipo en un partido, expulsiones de 
 - Se publica, como dato descriptivo, la misma diferencia para cada club de La Liga con al menos 30 partidos en cada grupo.
 - Si se localiza una fuente completa del árbitro de VAR de cada partido, el contraste se repite con esa clasificación y se presenta como exploratorio.
 
-**Tamaño del efecto.** Cada contraste se acompaña del efecto y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces.
+**Tamaño del efecto.** Cada contraste se acompaña del efecto, que es la anomalía media por partido del saldo, y de su intervalo de confianza del 95 %, por remuestreo de las temporadas del club, 10.000 veces.
 
 ## 8. Barrido ciego
 
@@ -217,7 +217,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. Las versiones anteriores siguen en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. La versión 1.5 se sella con la etiqueta `protocolo-v1.5`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.
