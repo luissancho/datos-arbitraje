@@ -119,3 +119,18 @@ El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertur
 - **API-Football,** en su plan gratuito, sirve de segunda fuente para 2022/23 a 2024/25. Falta confirmar que permite publicar agregados.
 - **Competiciones europeas,** para el control de la sección 14 del protocolo v1.1: Sportmonks es apta en la Liga de Campeones desde 2005/06, en la Liga Europa desde 2008/09 y en la Liga Conferencia desde 2021/22, contando desde la fase de grupos.
 - **Sin fuente autorizada:** penaltis y expulsiones de La Liga antes de 2005/06, el árbitro de VAR y el xG.
+
+## Fuentes de recambio (protocolo v1.4)
+
+Desde el 10 de diciembre de 2026 (Desviación 4), `consolidar` toma de otra fuente la medida en las ligas y temporadas en que la principal falla el cotejo frente a otro proveedor. La lista es cerrada y está en `consolidar.RECAMBIOS`:
+
+| Medida | Liga y temporada | Fuente |
+|---|---|---|
+| Penaltis | Las cinco ligas, 2024/25 | Estadísticas por equipo de Sportmonks |
+| Penaltis | Premier League 2008/09 y Bundesliga 2014/15 | European Soccer Database |
+| Expulsiones | Premier League 2025/26 | Volcado de Transfermarkt |
+
+- En lo consolidado y en la capa ciega, la columna `fuente` de cada recuento dice de dónde sale. Todo contraste que use una de esas ligas y temporadas se repite sin ella.
+- El volcado no dice si un expulsado estaba en el banquillo; la medida cuenta solo a jugadores sobre el campo.
+- Los códigos `npm` y `psm` del European Soccer Database, que se cuentan como penalti fallado, siguen sin confirmar en su documentación.
+- Los penaltis de La Liga 2023/24 siguen saliendo de los eventos de Sportmonks. Para repetir su contraste con las estadísticas hay que llevar esos recuentos a la capa ciega: queda para la fase 3.

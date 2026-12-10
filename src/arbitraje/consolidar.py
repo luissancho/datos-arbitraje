@@ -4,6 +4,8 @@ Regla de elección, según la sección 4 del protocolo:
 
 - los partidos y su resultado salen de football-data.co.uk;
 - los penaltis, de Sportmonks; expulsiones, amarillas, faltas y tiros, de football-data.co.uk;
+- donde la fuente principal falla el cotejo, la medida sale de la fuente de recambio de
+  `RECAMBIOS`: la lista cerrada de la sección 4 del protocolo, versión 1.4;
 - el árbitro sale de la fuente principal de cada liga (`arbitros.PRINCIPAL`) y pasa a su clave
   con la tabla de equivalencias. Un nombre sin clave detiene la consolidación.
 
@@ -41,6 +43,17 @@ ELECCION = {
     "tiros": "football_data",
     "tiros_puerta": "football_data",
 }
+# Fuente de recambio de una medida en las ligas y temporadas en que la principal falla el cotejo.
+# Es la lista cerrada de la sección 4 del protocolo, versión 1.4 (Desviación 4): cualquier otro
+# cambio de fuente exige una desviación nueva.
+RECAMBIOS: dict[tuple[str, str, int], str] = {
+    ("penaltis_favor", "EN1", 2008): "kaggle_esd",
+    ("penaltis_favor", "DE1", 2014): "kaggle_esd",
+    **{("penaltis_favor", liga, 2024): "sportmonks_estadisticas" for liga in LIGAS},
+    ("expulsiones", "EN1", 2025): "transfermarkt_datasets",
+}
+# Fuentes de las que se leen recuentos: las principales y las de recambio.
+CON_RECUENTOS = tuple(sorted({*ELECCION.values(), *RECAMBIOS.values()}))
 # Fuente que completa el árbitro de una liga, y la primera temporada que ya no completa. En La
 # Liga el volcado de Transfermarkt empieza en 2012/13: antes, el árbitro sale de Sportmonks.
 COMPLEMENTO = {"ES1": ("sportmonks", 2012)}
@@ -83,15 +96,36 @@ def arbitro_por_partido(partidos: dict[str, pd.DataFrame], equivalencias: pd.Dat
     return juntos.drop_duplicates("id_partido", keep="first").set_index("id_partido")["arbitro"]
 
 
-def _elegidos(recuentos: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """Los recuentos de cada medida, tomados de su fuente."""
-    trozos = [recuentos[f].loc[recuentos[f]["medida"] == medida] for medida, f in ELECCION.items()]
+def _fuente_de(partidos: pd.DataFrame, medida: str) -> pd.Series:
+    """La fuente de la que sale la medida en cada partido, con `id_partido` como índice."""
+    claves = zip(partidos["liga"], partidos["temporada"], strict=True)
+    fuentes = [RECAMBIOS.get((medida, liga, int(temporada)), ELECCION[medida]) for liga, temporada in claves]
+    return pd.Series(fuentes, index=partidos["id_partido"].to_numpy(), dtype=object)
+
+
+def _elegidos(recuentos: dict[str, pd.DataFrame], partidos: pd.DataFrame) -> pd.DataFrame:
+    """Los recuentos de cada medida, tomados de la fuente que le toca en cada partido.
+
+    Un recuento de la fuente principal cuyo partido no está en `partidos` se conserva, para que
+    `sin_partido` lo cuente; uno de una fuente de recambio, no.
+    """
+    trozos = []
+    for medida, principal in ELECCION.items():
+        fuente_de = _fuente_de(partidos, medida)
+        for fuente in sorted({principal, *fuente_de.unique()}):
+            suyos = recuentos[fuente]
+            suyos = suyos[suyos["medida"] == medida]
+            elegida = suyos["id_partido"].map(fuente_de)
+            entra = elegida == fuente
+            if fuente == principal:
+                entra |= elegida.isna()
+            trozos.append(suyos[entra])
     return pd.concat([t for t in trozos if len(t)] or trozos[:1], ignore_index=True)
 
 
 def sin_partido(recuentos: dict[str, pd.DataFrame], partidos: pd.DataFrame) -> int:
     """Cuántos recuentos elegidos se quedan fuera porque su partido no está en lo consolidado."""
-    elegidos = _elegidos(recuentos)
+    elegidos = _elegidos(recuentos, partidos)
     return int((~elegidos["id_partido"].isin(set(partidos["id_partido"]))).sum())
 
 
@@ -116,7 +150,7 @@ def consolidar(
     base = base.sort_values(["liga", "temporada", "fecha", "id_partido"], ignore_index=True)
     base = base[list(COLUMNAS_PARTIDOS)]
 
-    elegidos = _elegidos(recuentos)
+    elegidos = _elegidos(recuentos, base)
     elegidos = elegidos[elegidos["id_partido"].isin(set(base["id_partido"]))]
     elegidos = elegidos.sort_values(["id_partido", "medida", "equipo"], ignore_index=True)
     elegidos = elegidos[list(COLUMNAS_RECUENTOS)]
@@ -142,8 +176,8 @@ def resumen(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.DataFrame:
     return tabla.reset_index()
 
 
-def _leer(intermedio: Path, tabla: str) -> dict[str, pd.DataFrame]:
-    return {f: pd.read_parquet(intermedio / f / f"{tabla}.parquet") for f in arbitros.FUENTES}
+def _leer(intermedio: Path, tabla: str, fuentes: tuple[str, ...]) -> dict[str, pd.DataFrame]:
+    return {f: pd.read_parquet(intermedio / f / f"{tabla}.parquet") for f in fuentes}
 
 
 def ejecutar(
@@ -154,8 +188,9 @@ def ejecutar(
     Devuelve las dos tablas y cuántos recuentos quedaron fuera por no tener partido. Si falta
     una clave de árbitro no escribe nada.
     """
-    de_las_fuentes = _leer(intermedio, "recuentos")
-    partidos, recuentos = consolidar(_leer(intermedio, "partidos"), de_las_fuentes, equivalencias)
+    de_las_fuentes = _leer(intermedio, "recuentos", CON_RECUENTOS)
+    de_partidos = _leer(intermedio, "partidos", arbitros.FUENTES)
+    partidos, recuentos = consolidar(de_partidos, de_las_fuentes, equivalencias)
     destino.mkdir(parents=True, exist_ok=True)
     partidos.to_parquet(destino / "partidos.parquet", index=False)
     recuentos.to_parquet(destino / "recuentos.parquet", index=False)
@@ -176,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No se consolida nada: {error}", file=sys.stderr)
         return 1
     print(resumen(partidos, recuentos).to_string(index=False))
+    print("Filas por medida y fuente:")
+    print(recuentos.groupby(["medida", "fuente"]).size().to_string())
     print(f"Recuentos descartados por no tener partido: {fuera}")
     print(f"Tablas consolidadas en {opciones.destino}")
     return 0

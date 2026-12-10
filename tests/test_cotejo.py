@@ -7,6 +7,7 @@ from arbitraje.cotejo import (
     CONCORDANCIA_MINIMA,
     DIFERENCIA_MAXIMA,
     cotejar,
+    de_otro_proveedor,
     diferencia,
     discrepancias,
     fallan,
@@ -92,3 +93,13 @@ def test_falla_la_liga_y_temporada_en_que_una_fuente_cuenta_un_diez_por_ciento_m
     assert list(falla["cuenta_menos"]) == ["a"]
     otra = tabla.assign(suma_a=[100, 100, 100, 0], suma_b=[95, 80, 100, 0])
     assert list(fallan(otra)["cuenta_menos"]) == ["b"]
+
+
+def test_una_fuente_solo_falla_frente_a_otra_de_un_proveedor_distinto():
+    # Protocolo v1.4: los eventos y las estadísticas de Sportmonks no son fuentes independientes.
+    tabla = pd.DataFrame({
+        "fuente_a": ["sportmonks", "sportmonks", "football_data"],
+        "fuente_b": ["sportmonks_estadisticas", "transfermarkt_datasets", "sportmonks"]})
+    assert list(de_otro_proveedor(tabla)) == [False, True, True]
+    with pytest.raises(KeyError):
+        de_otro_proveedor(tabla.assign(fuente_b="desconocida"))

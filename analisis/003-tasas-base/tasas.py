@@ -12,9 +12,11 @@ escribe aquí:
   despachos y, en las temporadas que entran, los jugados que no traen el dato.
 
 Una temporada entra en una medida si el 98 % de sus partidos trae el dato, si la fuente anota ese
-año los penaltis fallados (solo para los penaltis) y si la fuente principal no falla el cotejo del
-análisis 002. En Europa, donde no hay segunda fuente, falla el cotejo la temporada en que
-Sportmonks falla en tres o más de las cinco ligas.
+año los penaltis fallados (solo para los penaltis) y si la fuente de la que sale el dato, la
+principal o la de recambio de `consolidar.RECAMBIOS`, no falla el cotejo del análisis 002 frente a
+otra de un proveedor distinto (protocolo v1.4, sección 4). En Europa, donde no hay segunda fuente de
+otro proveedor, sale de la medida la temporada en que los eventos de Sportmonks fallan en tres o
+más de las cinco ligas (sección 14).
 
 Solo agregados de liga: nada va por equipo ni por árbitro.
 """
@@ -23,6 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from arbitraje.consolidar import ELECCION, RECAMBIOS
 from arbitraje.manifiesto import RAIZ
 from arbitraje.viabilidad import tasas
 
@@ -30,10 +33,10 @@ AQUI = Path(__file__).resolve().parent
 CIEGO = RAIZ / "datos" / "ciego"
 VIABILIDAD = RAIZ / "analisis" / "001-viabilidad-fuentes"
 COTEJO = RAIZ / "analisis" / "002-cotejo-fuentes"
-# Cada medida, con las medidas por las que se coteja y su fuente principal en las ligas.
+# Cada medida, con las medidas por las que se coteja.
 MEDIDAS = {
-    "penaltis_favor": (("goles_penalti", "penaltis_favor"), "sportmonks"),
-    "expulsiones": (("expulsiones",), "football_data"),
+    "penaltis_favor": ("goles_penalti", "penaltis_favor"),
+    "expulsiones": ("expulsiones",),
 }
 FUENTE_EUROPEA = "sportmonks"
 LIGAS_CON_DEFECTO = 3
@@ -68,15 +71,22 @@ def main() -> None:
         recuentos = pd.read_parquet(CIEGO / f"recuentos{sufijo}.parquet")
         estados = partidos[partidos["estado"] != "jugado"].groupby(["liga", "temporada", "estado"]).size()
         tablas.append((partidos, estados))
-        for medida, (cotejadas, principal) in MEDIDAS.items():
-            del_cotejo = no_aptas[no_aptas["medida"].isin(cotejadas)]
+        for medida, cotejadas in MEDIDAS.items():
+            # Una fuente solo falla frente a otra de un proveedor distinto.
+            del_cotejo = no_aptas[no_aptas["medida"].isin(cotejadas) & no_aptas["otro_proveedor"]]
             if sufijo:
                 suyas = del_cotejo[del_cotejo["falla"] == FUENTE_EUROPEA]
                 ligas = suyas.groupby("temporada")["liga"].nunique()
                 malas = set(ligas[ligas >= LIGAS_CON_DEFECTO].index)
                 fallan |= {(medida, c, int(t)) for c in set(partidos["liga"]) for t in malas}
             else:
-                fallan |= {(medida, *par) for par in _pares(del_cotejo[del_cotejo["falla"] == principal])}
+                # Falla la liga y temporada cuya fuente en uso, la principal o la de recambio, falla.
+                temporadas = del_cotejo["temporada"].astype(int).tolist()
+                fallan |= {
+                    (medida, liga, temporada)
+                    for liga, temporada, falla in zip(del_cotejo["liga"], temporadas, del_cotejo["falla"], strict=True)
+                    if falla == RECAMBIOS.get((medida, liga, temporada), ELECCION[medida])
+                }
             tablas[-1] += (tasas(partidos, recuentos, medida).assign(medida=medida),)
     tabla = pd.concat([t for grupo in tablas for t in grupo[2:]], ignore_index=True)
     tabla["motivo"] = [_motivo(f, con_fallados, fallan) for f in tabla.itertuples(index=False)]

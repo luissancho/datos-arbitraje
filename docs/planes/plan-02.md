@@ -589,6 +589,8 @@ Se coteja cada medida principal entre la fuente principal y toda otra fuente que
 
 Solo si el informe muestra que una medida no puede obtenerse para parte del periodo o de las ligas.
 
+**Hecha el 10 de diciembre de 2026 de otra forma:** en lugar de recortar, la Desviación 4 (protocolo v1.4) cambia la fuente donde la principal falla el cotejo. Luis aprobó la propuesta a las 12:17; está en el documento `protocolo-v1.4-propuesta.md` del proyecto.
+
 - Entrada `## Desviación 1 — AAAA-MM-DD` en `DESVIACIONES.md`: qué se recorta, por qué, y que se decidió antes de ver resultados.
 - Cambio en la sección 4 de `PROTOCOLO.md`, línea nueva en `PROTOCOLO.sha256` y huella nueva en el README. Solo recorta alcance: no toca medidas, modelo ni contrastes.
 - `pytest tests/test_sellado.py -v` pasa. Luis lee y aprueba la enmienda antes del commit, y el push espera su visto bueno.
@@ -601,7 +603,7 @@ Solo si el informe muestra que una medida no puede obtenerse para parte del peri
 - `python -m arbitraje.ciego` final y `HUELLAS.csv` al día.
 - Estado actualizado en `CLAUDE.md` y en `estado.md`: fase 3.
 
-**Hecha el 10 de diciembre de 2026,** salvo la segunda fuente de los hechos verificados, que sigue pendiente. La tarea 11 se deja para cuando Sportmonks conteste a la reclamación de los penaltis de 2024/25, y en todo caso antes del desvelado: la fase 2 queda cerrada salvo esa enmienda.
+**Hecha el 10 de diciembre de 2026,** salvo la segunda fuente de los hechos verificados, que sigue pendiente. La tarea 11 se hizo ese mismo día como Desviación 4 (protocolo v1.4): la fase 2 queda cerrada.
 
 ---
 

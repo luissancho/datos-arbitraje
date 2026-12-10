@@ -12,6 +12,7 @@ from arbitraje.equipos import COLUMNAS
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS, id_partido
 
 FD, SM, TM = "football_data", "sportmonks", "transfermarkt_datasets"
+ESD, EST = "kaggle_esd", "sportmonks_estadisticas"
 
 
 def _partido(fuente, liga, temporada, arbitro=None, local="alfa", visitante="beta", estado="jugado"):
@@ -48,7 +49,7 @@ def _por_fuente(**tablas):
 
 
 def _sin_recuentos():
-    return {FD: _recuentos(), SM: _recuentos()}
+    return {fuente: _recuentos() for fuente in (FD, SM, TM, ESD, EST)}
 
 
 def _arbitro_por_temporada(partidos):
@@ -83,6 +84,41 @@ def test_cada_medida_sale_de_su_fuente():
         ("tiros_puerta", FD, 4),
     }
     assert list(r.columns) == list(COLUMNAS_RECUENTOS)
+
+
+def test_donde_falla_la_principal_la_medida_sale_de_la_fuente_de_recambio():
+    # Sección 4 del protocolo, versión 1.4: la lista de cambios de fuente es cerrada.
+    assert consolidar.RECAMBIOS == {
+        ("penaltis_favor", "EN1", 2008): ESD,
+        ("penaltis_favor", "DE1", 2014): ESD,
+        **{("penaltis_favor", liga, 2024): EST for liga in ("DE1", "EN1", "ES1", "FR1", "IT1")},
+        ("expulsiones", "EN1", 2025): TM,
+    }
+    casos = (("EN1", 2007), ("EN1", 2008), ("EN1", 2025), ("ES1", 2023), ("ES1", 2024))
+    filas = [_partido(FD, liga, temporada) for liga, temporada in casos]
+    en07, en08, en25, es23, es24 = (fila["id_partido"] for fila in filas)
+    recuentos = {
+        FD: _recuentos((en08, "EN-alfa", "expulsiones", 1, FD), (en25, "EN-alfa", "expulsiones", 0, FD)),
+        SM: _recuentos(
+            (en07, "EN-alfa", "penaltis_favor", 1, SM),
+            (en08, "EN-alfa", "penaltis_favor", 0, SM),
+            (es23, "ES-alfa", "penaltis_favor", 2, SM),
+            (es24, "ES-alfa", "penaltis_favor", 1, SM),
+        ),
+        ESD: _recuentos((en07, "EN-alfa", "penaltis_favor", 5, ESD), (en08, "EN-alfa", "penaltis_favor", 3, ESD)),
+        EST: _recuentos((es23, "ES-alfa", "penaltis_favor", 9, EST), (es24, "ES-alfa", "penaltis_favor", 4, EST)),
+        TM: _recuentos((en08, "EN-alfa", "expulsiones", 7, TM), (en25, "EN-alfa", "expulsiones", 2, TM)),
+    }
+    _, r = consolidar.consolidar(_por_fuente(football_data=_partidos(*filas)), recuentos, _equivalencias())
+    assert {(f.id_partido, f.medida, f.valor, f.fuente) for f in r.itertuples()} == {
+        (en07, "penaltis_favor", 1, SM),
+        (en08, "penaltis_favor", 3, ESD),
+        # La Liga 2023/24 sigue en los eventos: solo los contradicen las estadísticas del mismo proveedor.
+        (es23, "penaltis_favor", 2, SM),
+        (es24, "penaltis_favor", 4, EST),
+        (en08, "expulsiones", 1, FD),
+        (en25, "expulsiones", 2, TM),
+    }
 
 
 def test_los_partidos_salen_de_la_fuente_de_resultados():
@@ -185,6 +221,9 @@ def _intermedio(tmp_path, arbitro="Fulano Uno"):
         (intermedio / fuente).mkdir(parents=True)
         partidos.to_parquet(intermedio / fuente / "partidos.parquet", index=False)
         recuentos.to_parquet(intermedio / fuente / "recuentos.parquet", index=False)
+    for fuente in (ESD, EST):
+        (intermedio / fuente).mkdir(parents=True)
+        _recuentos().to_parquet(intermedio / fuente / "recuentos.parquet", index=False)
     return intermedio
 
 

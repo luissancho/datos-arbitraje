@@ -16,6 +16,16 @@ CONCORDANCIA_MINIMA = 0.97
 # diciembre de 2026, vistas las tablas del cotejo por liga y temporada y antes de ver ningún
 # resultado: falla la fuente que cuenta al menos un 10 % menos que la otra.
 DIFERENCIA_MAXIMA = 0.10
+# Proveedor de cada fuente. Desde la versión 1.4 del protocolo una fuente solo falla frente a otra
+# de un proveedor distinto: los eventos y las estadísticas de Sportmonks no son independientes.
+PROVEEDOR = {
+    "football_data": "football-data.co.uk",
+    "sportmonks": "Sportmonks",
+    "sportmonks_estadisticas": "Sportmonks",
+    "transfermarkt_datasets": "Transfermarkt",
+    "kaggle_esd": "European Soccer Database",
+    "kaggle_football_events": "Football Events",
+}
 CUENTAS = ("comunes", "solo_a", "solo_b", "iguales", "suma_a", "suma_b")
 COLUMNAS = ("liga", "temporada", "comunes", "solo_a", "solo_b", "iguales", "concordancia", "suma_a", "suma_b")
 COLUMNAS_DISCREPANCIAS = ("id_partido", "equipo", "valor_a", "valor_b")
@@ -92,3 +102,14 @@ def fallan(tabla: pd.DataFrame, umbral: float = DIFERENCIA_MAXIMA) -> pd.DataFra
     con = tabla.assign(diferencia=diferencia(tabla))
     con["cuenta_menos"] = (con["suma_a"] < con["suma_b"]).map({True: "a", False: "b"})
     return con[con["diferencia"] >= umbral].reset_index(drop=True)
+
+
+def de_otro_proveedor(tabla: pd.DataFrame) -> pd.Series:
+    """Si las dos fuentes de cada fila, `fuente_a` y `fuente_b`, son de proveedores distintos.
+
+    Una fuente que no esté en `PROVEEDOR` detiene el cotejo.
+    """
+    a, b = tabla["fuente_a"].map(PROVEEDOR), tabla["fuente_b"].map(PROVEEDOR)
+    if a.isna().any() or b.isna().any():
+        raise KeyError("hay una fuente sin proveedor en `cotejo.PROVEEDOR`")
+    return a != b

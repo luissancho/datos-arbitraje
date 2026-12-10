@@ -13,7 +13,9 @@ Lee las tablas de `datos/intermedio/` y escribe aquí:
 - `coherencia.csv`: cuántas veces cada fuente de penaltis da menos penaltis que goles de penalti
   da el volcado en el mismo equipo y partido;
 - `no_aptas.csv`: de las medidas principales, las ligas y temporadas en que una fuente cuenta al
-  menos un 10 % menos que la otra, partido a partido o en los totales, y cuál de las dos es;
+  menos un 10 % menos que la otra, partido a partido o en los totales, y cuál de las dos es.
+  `otro_proveedor` dice si las dos fuentes son de proveedores distintos: desde la versión 1.4 del
+  protocolo, solo entonces la fuente falla;
 - `discrepancias_cegadas.csv`: de las medidas principales, cada recuento en que las dos fuentes
   difieren, con el partido y el equipo en código. Exige la sal sellada.
 
@@ -26,7 +28,15 @@ from pathlib import Path
 import pandas as pd
 
 from arbitraje import ciego
-from arbitraje.cotejo import COLUMNAS, cotejar, diferencia, discrepancias, fallan, por_debajo
+from arbitraje.cotejo import (
+    COLUMNAS,
+    cotejar,
+    de_otro_proveedor,
+    diferencia,
+    discrepancias,
+    fallan,
+    por_debajo,
+)
 from arbitraje.manifiesto import RAIZ
 from arbitraje.viabilidad import es_apta
 
@@ -129,6 +139,7 @@ def main() -> None:
     de_totales = fallan(totales)
     de_totales["falla"] = de_totales["fuente_a"].where(de_totales["cuenta_menos"] == "a", de_totales["fuente_b"])
     no_aptas = pd.concat([no_aptas, de_totales.reindex(columns=no_aptas.columns)], ignore_index=True)
+    no_aptas["otro_proveedor"] = de_otro_proveedor(no_aptas)
     no_aptas.to_csv(AQUI / "no_aptas.csv", index=False, lineterminator="\n", float_format="%.4f")
     coherencia = pd.concat(
         [
