@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute con agentes:** SUB-SKILL OBLIGATORIA: superpowers:subagent-driven-development o superpowers:executing-plans, tarea a tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Parte I en ejecución.
+**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Parte I hecha ese día; espera la puerta 1.
 
 **Objetivo:** dejar el método congelado con la etiqueta `metodo-v1.0`, publicar la sal y calcular, en una sola ejecución de código ya congelado, los contrastes A, B y C del protocolo v1.6, sus secundarios, el control europeo y sus repeticiones de robustez, con `RESULTADOS.md` escrito por el propio código.
 
@@ -938,3 +938,20 @@ Un dato de las fuentes que resulte estar mal no se corrige en esta ejecución. S
 ## Después de este plan
 
 Con plan propio: los árbitros (fase 5), el barrido y las publicaciones (fase 6).
+
+## Adenda del 10 de diciembre: lo que cambió al ejecutar la parte I
+
+Tareas 1 a 17 hechas, solo con datos sintéticos; 680 pruebas pasan. Lo que sigue se aparta del texto del plan o lo completa. Nada cambia el protocolo ni las precisiones. Luis lo ve en la puerta 1.
+
+- **Tarea 1.** No se añadió `test_converge_solo_habla_de_la_binomial_negativa`: ya había una prueba que afirma lo mismo. En su lugar, `test_la_varianza_del_saldo_exige_la_dispersion`.
+- **Tarea 2.** La guardia rechaza además un nivel de cabecera que se llame como una columna vetada y un código en una cabecera de varios niveles.
+- **Tarea 7.** La prueba va en un fichero nuevo, `tests/test_ajuste_script.py`. `ajuste.py` no leyó los recuentos de la misma fuente hasta la tarea 15, cuando hubo una capa sintética con la que probarlo.
+- **Tarea 8.** `por_tercios` se niega si un tercio tiene menos de tres clubes. La prueba de dispersión usa 3.000 club-temporadas, no 600: con 600 fallaba por azar.
+- **Tarea 10.** `congelado.anotar` y `congelado.cambiadas` buscan `entradas.csv` dentro de la raíz que reciben, no en la del repositorio.
+- **Tarea 12.** «Misma fuente» es repetición solo del control europeo, no de los contrastes de liga de amarillas por falta. En «solo fase de grupos» los clubes con partidos suficientes son los del contraste principal (`europa.aptos`), y no se vuelven a exigir 30 partidos de esa fase. `fila_de_mecanismo` recibe el periodo. Un club sin ninguna temporada en un periodo detiene con un error: no queda como «sin contraste».
+- **Tarea 14.** `lectura.resultados_md` no recibe `causa_europa`, porque ninguna nota lo usa. Un nulo de faltas en A o en B añade «Esa cifra es optimista: véase la nota de faltas.». La nota de persistencia sale solo si los cuatro primarios de B y de C llevan «no se rechaza». La nota europea toma sus cifras de los contrastes principales con valor p, y tiene una frase fija si ninguno lo tiene. El mínimo de la nota de C es el menor de sus dos primarios. Textos fijos que el plan no enumeraba: el signo del efecto, la introducción de cada bloque, los títulos de las listas y la cabecera de la tabla de robustez. El `RESULTADOS.md` de antes del desvelado lo escribe `lectura.sin_resultados()`.
+- **Tarea 15.** La capa sintética lleva semifinales a ida y vuelta: sin ellas el modelo europeo no converge. `contrastes.Datos` lleva las equivalencias y no `causa_europa`. «Misma fuente» se calcula con sus temporadas (decisión m) y lleva en `periodo` el del principal (decisión o). `descriptivo_europa.csv` lleva a todos los clubes con 30 partidos europeos o más, el contrastado entre ellos. `escribir_todo` deshace también un renombrado a medias. Los recuentos de `resultados.csv` van como enteros.
+- **Tarea 16.** El ensayo se detiene si en alguno de los dos periodos hay menos de tres clubes con todas las temporadas. Un valor «no finito» es un infinito: un vacío no cuenta. Las incoherencias se cuentan también en las repeticiones. Por el terminal va «club i de n». La capa sintética ajustada se comparte entre pruebas (`tests/conftest.py`).
+- **Tarea 17.** Ninguna prueba exige «Sin ejecutar» en el README del 006: las pruebas quedan congeladas con la etiqueta y el README no. Una prueba exige que el README lleve la lectura fijada tal cual está en `lectura`. La sección de `DESVIACIONES.md` dice además dónde se anota cada corrección.
+- **Sin probar todavía, porque pide la capa ciega:** que los identificadores de `discrepancias_cegadas.csv` casan con los de `datos/ciego`; el camino de un club al que le falta parte de un periodo; y las líneas de `tasas.py` que escriben `tasas_misma_fuente.csv`. Van a las tareas 18 a 21.
+- **Revisión.** Al acabar la parte I no hubo revisión aparte: es la tarea 22, antes de la etiqueta.
