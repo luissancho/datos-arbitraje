@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from arbitraje import contiene_vetado
+from arbitraje.lectura import CABECERA as COLUMNAS
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -23,12 +24,6 @@ REQUERIDOS = [
     ".claude/skills/auditoria-anomalia/SKILL.md",
     ".claude/skills/hilo-arbitraje/SKILL.md",
 ]
-
-COLUMNAS = (
-    "| id | fecha | tipo | hipótesis | medida | periodo | n | efecto "
-    "| IC 95 % | p | p corregida | puesto entre placebos | veredicto "
-    "| commit | publicado |"
-)
 
 CABECERA = "fuente,url,fichero,fecha_descarga_utc,sha256,bytes,licencia,notas"
 
