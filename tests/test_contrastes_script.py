@@ -1,7 +1,6 @@
 """La ejecución única de los contrastes, de punta a punta con datos sintéticos (plan 4, tarea 15)."""
 
 import dataclasses
-import importlib.util
 import os
 import re
 
@@ -20,25 +19,10 @@ CON_NOMBRE = ("descriptivo_c", "descriptivo_europa", "cotejo_del_club")
 DE_LOS_DATOS = ("sin_recambio", "sin_publico", "sin_completadas", "con_estadisticas")
 
 
-def _script(carpeta: str, nombre: str):
-    ruta = RAIZ / "analisis" / carpeta / f"{nombre}.py"
-    espec = importlib.util.spec_from_file_location(f"{nombre}_{carpeta[:3]}", ruta)
-    modulo = importlib.util.module_from_spec(espec)
-    espec.loader.exec_module(modulo)
-    return modulo
-
-
 @pytest.fixture(scope="module")
-def raiz(tmp_path_factory):
+def raiz(capa_ajustada):
     """La capa sintética, con el Elo y el modelo del análisis 004 ajustados sobre ella."""
-    raiz = sintetico.capa(tmp_path_factory.mktemp("capa"))
-    ajuste = _script("004-elo-y-modelo", "ajuste")
-    ajuste.AQUI = raiz / "analisis" / "004-elo-y-modelo"
-    ajuste.CIEGO = raiz / "datos" / "ciego"
-    ajuste.MODELO = raiz / "datos" / "modelo"
-    ajuste.TASAS = raiz / "analisis" / "003-tasas-base" / "tasas.csv"
-    ajuste.main()
-    return raiz
+    return capa_ajustada
 
 
 @pytest.fixture(scope="module")
@@ -320,7 +304,7 @@ def test_si_falla_un_renombrado_vuelve_lo_que_habia(tmp_path, monkeypatch):
 
 @pytest.fixture
 def script(raiz, monkeypatch):
-    modulo = _script("006-contrastes", "contrastes")
+    modulo = sintetico.script("006-contrastes", "contrastes")
     monkeypatch.setattr(modulo, "RAIZ", raiz)
     monkeypatch.setattr(modulo, "AQUI", raiz / "analisis" / "006-contrastes")
     monkeypatch.setattr(modulo, "N", N)
@@ -362,7 +346,7 @@ def test_el_script_se_detiene_si_el_codigo_no_es_el_congelado(script, monkeypatc
 def test_el_script_exige_el_congelado_antes_de_leer_la_sal_y_usa_los_conjuntos_del_protocolo(script):
     texto = (RAIZ / "analisis" / "006-contrastes" / "contrastes.py").read_text(encoding="utf-8")
     assert 0 < texto.index("congelado.exigir()") < texto.index("ciego.cargar_sal()")
-    assert _script("006-contrastes", "contrastes").N == 10_000
+    assert sintetico.script("006-contrastes", "contrastes").N == 10_000
 
 
 def test_la_fecha_tiene_que_ser_una_fecha(script, monkeypatch):

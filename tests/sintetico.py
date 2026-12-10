@@ -15,6 +15,7 @@ modelo no podría separar una cosa de la otra. Un club de `ES1` lleva la clave d
 
 from __future__ import annotations
 
+import importlib.util
 import itertools
 from datetime import date, timedelta
 from pathlib import Path
@@ -34,6 +35,7 @@ from arbitraje.esquema import (
     validar_partidos,
     validar_recuentos,
 )
+from arbitraje.manifiesto import RAIZ
 from arbitraje.tabla import MEDIDAS
 
 SAL = "sal-de-prueba"
@@ -264,3 +266,24 @@ def capa(destino: Path, sal: str = SAL, semilla: int = 1) -> Path:
     _discrepancias(rng, recuentos).to_csv(carpetas["002-cotejo-fuentes"] / "discrepancias_cegadas.csv", index=False)
     _equivalencias().to_csv(destino / "datos" / "equivalencias" / "equipos.csv", index=False)
     return destino
+
+
+def script(carpeta: str, nombre: str):
+    """Un script de `analisis/`, cargado como módulo."""
+    ruta = RAIZ / "analisis" / carpeta / f"{nombre}.py"
+    espec = importlib.util.spec_from_file_location(f"{nombre}_{carpeta[:3]}", ruta)
+    modulo = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(modulo)
+    return modulo
+
+
+def capa_ajustada(destino: Path) -> Path:
+    """La capa sintética, con el Elo y el modelo del análisis 004 ajustados sobre ella."""
+    raiz = capa(destino)
+    ajuste = script("004-elo-y-modelo", "ajuste")
+    ajuste.AQUI = raiz / "analisis" / "004-elo-y-modelo"
+    ajuste.CIEGO = raiz / "datos" / "ciego"
+    ajuste.MODELO = raiz / "datos" / "modelo"
+    ajuste.TASAS = raiz / "analisis" / "003-tasas-base" / "tasas.csv"
+    ajuste.main()
+    return raiz
