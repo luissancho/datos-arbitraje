@@ -1,0 +1,185 @@
+"""Consolidación: de las tablas de cada fuente, una de partidos y otra de recuentos.
+
+Regla de elección, según la sección 4 del protocolo:
+
+- los partidos y su resultado salen de football-data.co.uk;
+- los penaltis, de Sportmonks; expulsiones, amarillas, faltas y tiros, de football-data.co.uk;
+- el árbitro sale de la fuente principal de cada liga (`arbitros.PRINCIPAL`) y pasa a su clave
+  con la tabla de equivalencias. Un nombre sin clave detiene la consolidación.
+
+La salida de la orden no lleva nombres: solo recuentos de filas por liga.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+from arbitraje import arbitros
+from arbitraje.esquema import (
+    COLUMNAS_PARTIDOS,
+    COLUMNAS_RECUENTOS,
+    LIGAS,
+    validar_partidos,
+    validar_recuentos,
+)
+
+INTERMEDIO = arbitros.INTERMEDIO
+DESTINO = INTERMEDIO / "consolidado"
+
+# Fuente de los partidos y de su resultado.
+RESULTADOS = "football_data"
+# Fuente de cada medida.
+ELECCION = {
+    "penaltis_favor": "sportmonks",
+    "expulsiones": "football_data",
+    "amarillas": "football_data",
+    "faltas": "football_data",
+    "tiros": "football_data",
+    "tiros_puerta": "football_data",
+}
+# Fuente que completa el árbitro de una liga, y la primera temporada que ya no completa. En La
+# Liga el volcado de Transfermarkt empieza en 2012/13: antes, el árbitro sale de Sportmonks.
+COMPLEMENTO = {"ES1": ("sportmonks", 2012)}
+
+
+class ArbitroSinClave(Exception):
+    """Un nombre de árbitro de la fuente no está en la tabla de equivalencias."""
+
+
+def arbitro_por_partido(partidos: dict[str, pd.DataFrame], equivalencias: pd.DataFrame) -> pd.Series:
+    """La clave del árbitro de cada partido que lo tiene, con `id_partido` como índice.
+
+    `partidos` da la tabla de partidos de cada fuente, con el nombre que esa fuente da al
+    árbitro. Antes de `arbitros.INICIO_ARBITRO` la liga no lleva árbitro.
+    """
+    trozos = []
+    for liga in LIGAS:
+        desde = arbitros.INICIO_ARBITRO.get(liga, 0)
+        origenes: list[tuple[str, int | None]] = [(arbitros.PRINCIPAL[liga], None)]
+        if liga in COMPLEMENTO:
+            origenes.append(COMPLEMENTO[liga])
+        de_la_liga = equivalencias[equivalencias["liga"] == liga]
+        for fuente, antes_de in origenes:
+            suya = partidos[fuente]
+            entra = (suya["liga"] == liga) & (suya["temporada"] >= desde) & suya["arbitro"].notna()
+            if antes_de is not None:
+                entra &= suya["temporada"] < antes_de
+            nombres = suya.loc[entra, ["id_partido", "arbitro"]]
+            suyas = de_la_liga[de_la_liga["fuente"] == fuente]
+            claves = dict(zip(suyas["nombre"], suyas["clave"], strict=True))
+            sin_clave = set(nombres["arbitro"]) - set(claves)
+            if sin_clave:
+                raise ArbitroSinClave(
+                    f"{liga} {fuente}: {len(sin_clave)} nombres de árbitro sin clave; "
+                    "se ven con `python -m arbitraje.arbitros proponer`"
+                )
+            trozos.append(nombres.assign(arbitro=nombres["arbitro"].map(claves).astype(object)))
+    juntos = pd.concat([t for t in trozos if len(t)] or trozos[:1])
+    # La principal va delante: si las dos fuentes dan el partido, vale la suya.
+    return juntos.drop_duplicates("id_partido", keep="first").set_index("id_partido")["arbitro"]
+
+
+def _elegidos(recuentos: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Los recuentos de cada medida, tomados de su fuente."""
+    trozos = [recuentos[f].loc[recuentos[f]["medida"] == medida] for medida, f in ELECCION.items()]
+    return pd.concat([t for t in trozos if len(t)] or trozos[:1], ignore_index=True)
+
+
+def sin_partido(recuentos: dict[str, pd.DataFrame], partidos: pd.DataFrame) -> int:
+    """Cuántos recuentos elegidos se quedan fuera porque su partido no está en lo consolidado."""
+    elegidos = _elegidos(recuentos)
+    return int((~elegidos["id_partido"].isin(set(partidos["id_partido"]))).sum())
+
+
+def consolidar(
+    partidos: dict[str, pd.DataFrame], recuentos: dict[str, pd.DataFrame], equivalencias: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Las tablas consolidadas de partidos y de recuentos, con el esquema común.
+
+    `partidos` y `recuentos` dan las tablas de cada fuente; `equivalencias`, la tabla de árbitros.
+    """
+    base = partidos[RESULTADOS].copy()
+    claves = arbitro_por_partido(partidos, equivalencias)
+    base["arbitro"] = base["id_partido"].map(claves).astype(object)
+    base["arbitro"] = base["arbitro"].where(base["arbitro"].notna(), None)
+    # Un partido que otra fuente da como suspendido o resuelto en los despachos lo sigue siendo.
+    for fuente, suya in partidos.items():
+        if fuente == RESULTADOS:
+            continue
+        otros = suya.loc[suya["estado"] != "jugado"].set_index("id_partido")["estado"]
+        toca = base["id_partido"].isin(otros.index) & (base["estado"] == "jugado")
+        base.loc[toca, "estado"] = base.loc[toca, "id_partido"].map(otros)
+    base = base.sort_values(["liga", "temporada", "fecha", "id_partido"], ignore_index=True)
+    base = base[list(COLUMNAS_PARTIDOS)]
+
+    elegidos = _elegidos(recuentos)
+    elegidos = elegidos[elegidos["id_partido"].isin(set(base["id_partido"]))]
+    elegidos = elegidos.sort_values(["id_partido", "medida", "equipo"], ignore_index=True)
+    elegidos = elegidos[list(COLUMNAS_RECUENTOS)]
+
+    validar_partidos(base)
+    validar_recuentos(elegidos)
+    return base, elegidos
+
+
+def resumen(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.DataFrame:
+    """Por liga: partidos, cuántos llevan árbitro, cuántos no se jugaron y filas de cada medida.
+
+    Solo cuenta filas: no lleva nombres ni suma ninguna medida.
+    """
+    por_liga = partidos.groupby("liga").agg(
+        partidos=("id_partido", "count"),
+        con_arbitro=("arbitro", lambda s: int(s.notna().sum())),
+        no_jugados=("estado", lambda s: int((s != "jugado").sum())),
+    )
+    con_liga = recuentos.merge(partidos[["id_partido", "liga"]], on="id_partido")
+    filas = con_liga.groupby(["liga", "medida"]).size().unstack(fill_value=0)
+    tabla = por_liga.join(filas.reindex(columns=list(ELECCION), fill_value=0)).fillna(0).astype(int)
+    return tabla.reset_index()
+
+
+def _leer(intermedio: Path, tabla: str) -> dict[str, pd.DataFrame]:
+    return {f: pd.read_parquet(intermedio / f / f"{tabla}.parquet") for f in arbitros.FUENTES}
+
+
+def ejecutar(
+    intermedio: Path, destino: Path, equivalencias: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame, int]:
+    """Consolida las tablas de `intermedio` y las escribe en `destino`.
+
+    Devuelve las dos tablas y cuántos recuentos quedaron fuera por no tener partido. Si falta
+    una clave de árbitro no escribe nada.
+    """
+    de_las_fuentes = _leer(intermedio, "recuentos")
+    partidos, recuentos = consolidar(_leer(intermedio, "partidos"), de_las_fuentes, equivalencias)
+    destino.mkdir(parents=True, exist_ok=True)
+    partidos.to_parquet(destino / "partidos.parquet", index=False)
+    recuentos.to_parquet(destino / "recuentos.parquet", index=False)
+    return partidos, recuentos, sin_partido(de_las_fuentes, partidos)
+
+
+def main(argv: list[str] | None = None) -> int:
+    analizador = argparse.ArgumentParser(description="Reúne las fuentes con la regla de elección.")
+    analizador.add_argument("--intermedio", type=Path, default=INTERMEDIO)
+    analizador.add_argument("--destino", type=Path, default=DESTINO)
+    analizador.add_argument("--arbitros", type=Path, default=arbitros.ARBITROS)
+    opciones = analizador.parse_args(argv)
+    try:
+        partidos, recuentos, fuera = ejecutar(
+            opciones.intermedio, opciones.destino, arbitros.cargar(opciones.arbitros)
+        )
+    except ArbitroSinClave as error:
+        print(f"No se consolida nada: {error}", file=sys.stderr)
+        return 1
+    print(resumen(partidos, recuentos).to_string(index=False))
+    print(f"Recuentos descartados por no tener partido: {fuera}")
+    print(f"Tablas consolidadas en {opciones.destino}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
