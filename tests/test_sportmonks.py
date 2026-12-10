@@ -488,3 +488,14 @@ def test_resumen_de_las_estadisticas_por_equipo():
     assert resumen_estadisticas(temporada, fases) == {
         "partidos": 3, "con_faltas": 1, "con_tiros": 1, "faltas": 31, "tiros": 13, "tiros_puerta": 3,
         "amarillas": 2, "rojas": 0, "segundas_amarillas": 0, "penaltis": 1}
+
+
+def test_bajar_de_nuevo_vuelve_a_pedir_lo_ya_descargado(monkeypatch, tmp_path):
+    pedidos = []
+    monkeypatch.setattr(modulo, "ruta_verificada", lambda fichero: tmp_path)
+    monkeypatch.setattr(modulo, "descargar", lambda url, destino, **_: pedidos.append(url))
+    destino = modulo.BRUTO / "season_ES1_2024.json"
+    assert modulo._bajar("https://x", destino, {}) is False
+    assert pedidos == []
+    assert modulo._bajar("https://x", destino, {}, de_nuevo=True) is True
+    assert pedidos == ["https://x"]

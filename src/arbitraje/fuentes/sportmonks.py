@@ -630,8 +630,12 @@ def _leer_json(ruta: Path) -> dict:
     return json.loads(ruta_verificada(_relativa(ruta)).read_text(encoding="utf-8"))
 
 
-def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str]) -> bool:
+def _bajar(url: str, destino: Path, cabeceras: Mapping[str, str], *, de_nuevo: bool = False) -> bool:
+    """Baja el fichero si no está ya anotado y verificado. Con `de_nuevo` lo vuelve a pedir:
+    si el contenido cambió, `descargar` conserva el anterior con su huella en el nombre."""
     try:
+        if de_nuevo:
+            raise NoRegistrado(_relativa(destino))
         ruta_verificada(_relativa(destino))
         return False
     except (NoRegistrado, HuellaDistinta):
@@ -655,7 +659,8 @@ def _descargar_ligas(cabeceras: Mapping[str, str]) -> int:
 
 
 def _descargar_temporadas(
-    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, que: str = "temporadas"
+    cabeceras: Mapping[str, str], liga: str, desde: int, hasta: int, maximo: int, *, que: str = "temporadas",
+    de_nuevo: bool = False,
 ) -> int:
     """Una petición por temporada: sus eventos y árbitros, sus equipos y marcadores o sus fases."""
     includes, ruta = {
@@ -672,7 +677,7 @@ def _descargar_temporadas(
         if nuevos >= maximo:
             break
         direccion = f"{BASE}/seasons/{identificador}?include={includes}"
-        nuevos += _bajar(direccion, ruta(liga, temporada), cabeceras)
+        nuevos += _bajar(direccion, ruta(liga, temporada), cabeceras, de_nuevo=de_nuevo)
     return nuevos
 
 
@@ -914,6 +919,9 @@ def main(argv: list[str] | None = None) -> int:
     analizador.add_argument("--desde", type=int, default=TEMPORADA_MIN)
     analizador.add_argument("--hasta", type=int, default=TEMPORADA_MAX)
     analizador.add_argument("--maximo", type=int, default=30, help="peticiones como mucho")
+    analizador.add_argument(
+        "--de-nuevo", action="store_true", help="vuelve a pedir lo ya descargado; lo anterior se conserva"
+    )
     o = analizador.parse_args(argv)
     if o.orden == "resumen":
         return _resumen()
@@ -938,7 +946,9 @@ def main(argv: list[str] | None = None) -> int:
         if o.orden == "ligas":
             nuevos = _descargar_ligas(cabeceras)
         else:
-            nuevos = _descargar_temporadas(cabeceras, o.liga, o.desde, o.hasta, o.maximo, que=o.orden)
+            nuevos = _descargar_temporadas(
+                cabeceras, o.liga, o.desde, o.hasta, o.maximo, que=o.orden, de_nuevo=o.de_nuevo
+            )
     except NoRegistrado as error:
         print(f"Falta descargar antes: {error}", file=sys.stderr)
         return 1
