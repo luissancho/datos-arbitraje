@@ -5,8 +5,15 @@ from itertools import combinations
 import pandas as pd
 import pytest
 
-from arbitraje.elo import TemporadaSinAnterior, clasificacion, elo_de_liga, elo_final, esperado
-from arbitraje.esquema import COLUMNAS_PARTIDOS
+from arbitraje.elo import (
+    TemporadaSinAnterior,
+    clasificacion,
+    elo_de_liga,
+    elo_europeo,
+    elo_final,
+    esperado,
+)
+from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_PARTIDOS_EUROPA
 
 
 def _liga(filas):
@@ -113,3 +120,42 @@ def test_salto_de_temporadas_detiene():
     partidos = _liga(_vuelta("ES1", 1993, "abcd") + _vuelta("ES1", 1995, "abcd"))
     with pytest.raises(TemporadaSinAnterior):
         elo_de_liga(partidos)
+
+
+def _europa(filas):
+    """Partidos europeos a partir de (competición, temporada, fecha, local, visitante, goles, goles, neutral)."""
+    datos = []
+    for competicion, temporada, fecha, local, visitante, gl, gv, neutral in filas:
+        ident = f"{competicion}-{temporada}-{fecha}-{local}-{visitante}"
+        fase = "eliminatorias" if neutral else "grupos"
+        datos.append((ident, competicion, temporada, fecha, local, visitante, gl, gv, "jugado", None, "f", fase, neutral))
+    return pd.DataFrame(datos, columns=list(COLUMNAS_PARTIDOS_EUROPA))
+
+
+def test_campo_neutral_sin_ventaja():
+    partidos = _europa([("UCL", 2005, "2006-05-17", "a", "b", 2, 1, True), ("UCL", 2006, "2006-09-12", "a", "b", 0, 0, False)])
+    e = elo_europeo(partidos)
+    assert list(e.iloc[0][["elo_local", "elo_visitante"]]) == [1500.0, 1500.0]
+    assert list(e.iloc[1][["elo_local", "elo_visitante"]]) == [1510.0, 1490.0]
+
+
+def test_en_casa_si_hay_ventaja_local():
+    partidos = _europa([("UCL", 2005, "2005-09-13", "a", "b", 1, 0, False), ("UCL", 2005, "2005-09-27", "b", "a", 0, 0, False)])
+    e = elo_europeo(partidos)
+    assert e.iloc[1]["elo_visitante"] == pytest.approx(1508.29, abs=0.01)
+
+
+def test_el_elo_pasa_de_una_competicion_y_temporada_a_otra():
+    partidos = _europa([("UCL", 2005, "2006-05-17", "a", "b", 2, 1, True), ("UEL", 2009, "2009-09-17", "c", "a", 0, 0, False)])
+    e = elo_europeo(partidos)
+    assert list(e.iloc[1][["elo_local", "elo_visitante"]]) == [1500.0, 1510.0]
+
+
+def test_club_nuevo_entra_con_1500_aunque_sea_2015():
+    partidos = _europa([("UCL", 2005, "2006-05-17", "a", "b", 2, 1, True), ("UECL", 2015, "2015-09-17", "z", "y", 1, 0, False)])
+    assert list(elo_europeo(partidos).iloc[1][["elo_local", "elo_visitante"]]) == [1500.0, 1500.0]
+
+
+def test_empate_resuelto_por_penaltis_es_empate():
+    partidos = _europa([("UCL", 2005, "2006-05-17", "a", "b", 1, 1, True), ("UCL", 2006, "2006-09-12", "b", "a", 0, 0, False)])
+    assert list(elo_europeo(partidos).iloc[1][["elo_local", "elo_visitante"]]) == [1500.0, 1500.0]

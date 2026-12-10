@@ -1,4 +1,4 @@
-"""Elo propio, calculado solo con resultados (protocolo, sección 6; plan 3, precisión 4).
+"""Elo propio, calculado solo con resultados (protocolo, secciones 6 y 14; plan 3, precisiones 4 y 8).
 
 Valor inicial 1500, K = 20 y ventaja local de 60 puntos. Solo cuenta si se gana, se empata o se
 pierde: no hay margen de goles ni regresión entre temporadas. Los partidos se recorren por fecha
@@ -6,6 +6,8 @@ y, a igual fecha, por `id_partido`. Solo entran los jugados.
 """
 
 from __future__ import annotations
+
+from collections import defaultdict
 
 import numpy as np
 import pandas as pd
@@ -106,3 +108,18 @@ def elo_de_liga(partidos: pd.DataFrame) -> pd.DataFrame:
 def elo_final(partidos: pd.DataFrame) -> pd.DataFrame:
     """Elo de cada equipo tras su último partido de cada liga y temporada."""
     return pd.DataFrame(_recorrer(partidos)[1], columns=list(COLUMNAS_FINAL))
+
+
+def elo_europeo(partidos_europa: pd.DataFrame) -> pd.DataFrame:
+    """Elo europeo de los dos equipos antes de cada partido jugado.
+
+    Un solo Elo para las tres competiciones, en orden de fecha. Un club entra con 1500 en su primer
+    partido y en campo neutral no hay ventaja local. El resultado es el marcador de la fuente: un
+    empate que se resolvió por penaltis cuenta como empate.
+    """
+    elo: defaultdict[str, float] = defaultdict(lambda: INICIAL)
+    previos = [
+        _jugar(elo, fila, 0.0 if fila.neutral else VENTAJA_LOCAL)
+        for fila in _jugados(partidos_europa).itertuples(index=False)
+    ]
+    return pd.DataFrame(previos, columns=list(COLUMNAS_ELO))
