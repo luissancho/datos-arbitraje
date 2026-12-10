@@ -99,12 +99,12 @@ def test_resolver_no_necesita_el_codigo_del_club(script):
     esperados = pd.DataFrame(
         {"esperado_propio": np.full(400, 0.15), "esperado_rival": np.full(400, 0.12)}
     )
-    tarea = script.Tarea("A", "penaltis", 0, esperados, umbral=0.03, ajuste=("poisson", 0.0))
+    tarea = script.Tarea("A", "penaltis", 0, esperados, umbral=1.96, ajuste=("poisson", 0.0))
     assert "equipo" not in esperados.columns
     resultado = script.resolver(tarea)
     assert set(resultado["detectable"]) == set(potencia_real.POTENCIAS)
     # Con más potencia pedida, el efecto detectable no baja.
     assert resultado["detectable"][0.5] <= resultado["detectable"][0.8]
     # Sin efecto, un umbral muy alto no se supera nunca.
-    alto = script.Tarea("A", "penaltis", 0, esperados, umbral=10.0, ajuste=("poisson", 0.0))
+    alto = script.Tarea("A", "penaltis", 0, esperados, umbral=1000.0, ajuste=("poisson", 0.0))
     assert script.resolver(alto)["detectable"] == {0.5: None, 0.8: None}

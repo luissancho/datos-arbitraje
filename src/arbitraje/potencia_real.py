@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from arbitraje import mecanismo, placebos
-from arbitraje.modelo import Ajuste
+from arbitraje.modelo import Ajuste, varianza_del_saldo
 from arbitraje.tabla import Medida
 
 POTENCIAS = (0.5, 0.8)
@@ -32,7 +32,9 @@ class PocosClubes(Exception):
 
 def permanentes(club_temporadas: pd.DataFrame, liga: str, temporadas: Sequence[int]) -> list[str]:
     """Clubes de la liga con todas las temporadas del periodo."""
-    suyas = club_temporadas[(club_temporadas["liga"] == liga) & club_temporadas["temporada"].isin(list(temporadas))]
+    suyas = club_temporadas[
+        (club_temporadas["liga"] == liga) & club_temporadas["temporada"].isin(list(temporadas))
+    ]
     cuantas = suyas.groupby("equipo")["temporada"].nunique()
     clubes = sorted(cuantas[cuantas == len(set(temporadas))].index)
     if len(clubes) < MIN_CLUBES:
@@ -49,10 +51,22 @@ def _umbral(absolutos: np.ndarray, alfa: float) -> float:
 
 
 def umbral(
-    comparables: pd.DataFrame, tamano: int, *, alfa: float = ALFA, n: int = placebos.N, semilla: int = SEMILLA
+    comparables: pd.DataFrame,
+    tamano: int,
+    *,
+    alfa: float = ALFA,
+    n: int = placebos.N,
+    semilla: int = SEMILLA,
+    por_partido: bool = False,
 ) -> float:
-    """Valor absoluto del estadístico a partir del cual el contraste por placebos rechaza."""
-    return _umbral(np.abs(placebos.conjuntos(comparables, tamano, n=n, semilla=semilla)), alfa)
+    """Valor absoluto del estadístico a partir del cual el contraste por placebos rechaza.
+
+    El estadístico es el tipificado; con `por_partido`, el de la versión 1.4 del protocolo.
+    """
+    de_los_conjuntos = placebos.conjuntos(
+        comparables, tamano, n=n, semilla=semilla, por_partido=por_partido
+    )
+    return _umbral(np.abs(de_los_conjuntos), alfa)
 
 
 def umbral_europeo(diferencias_de_comparables: Sequence[float], *, alfa: float = ALFA) -> float:
@@ -67,7 +81,12 @@ def _recuentos(mu: np.ndarray, ajuste: Ajuste, rng: np.random.Generator, n_sim: 
 
 
 def simular(
-    esperados: pd.DataFrame, razon: float, medida: Medida, ajuste: Ajuste, rng: np.random.Generator, n_sim: int = 1
+    esperados: pd.DataFrame,
+    razon: float,
+    medida: Medida,
+    ajuste: Ajuste,
+    rng: np.random.Generator,
+    n_sim: int = 1,
 ) -> np.ndarray:
     """Anomalías de saldo simuladas de los partidos de un club: una fila por simulación.
 
@@ -80,8 +99,12 @@ def simular(
         return _recuentos(propio * razon, ajuste, rng, n_sim) - propio
     rival = esperados["esperado_rival"].to_numpy(dtype=float)
     if medida.saldo == "propio_menos_rival":
-        return (_recuentos(propio * razon, ajuste, rng, n_sim) - propio) - (_recuentos(rival, ajuste, rng, n_sim) - rival)
-    return (_recuentos(rival * razon, ajuste, rng, n_sim) - rival) - (_recuentos(propio, ajuste, rng, n_sim) - propio)
+        return (_recuentos(propio * razon, ajuste, rng, n_sim) - propio) - (
+            _recuentos(rival, ajuste, rng, n_sim) - rival
+        )
+    return (_recuentos(rival * razon, ajuste, rng, n_sim) - rival) - (
+        _recuentos(propio, ajuste, rng, n_sim) - propio
+    )
 
 
 def potencia(
@@ -94,9 +117,15 @@ def potencia(
     n_sim: int = 2000,
     semilla: int = SEMILLA,
 ) -> float:
-    """Proporción de simulaciones en que el contraste por placebos rechazaría."""
+    """Proporción de simulaciones en que el contraste por placebos rechazaría.
+
+    El estadístico simulado es el tipificado: la suma de las anomalías entre la raíz de la suma de
+    las varianzas que el modelo espera, sin efecto, en los partidos del club.
+    """
     simuladas = simular(esperados, razon, medida, ajuste, np.random.default_rng(semilla), n_sim)
-    return float((np.abs(simuladas.mean(axis=1)) > umbral).mean())
+    rival = None if medida.saldo == "sin_saldo" else esperados["esperado_rival"]
+    varianza = varianza_del_saldo(esperados["esperado_propio"], rival, medida, ajuste.alfa).sum()
+    return float((np.abs(simuladas.sum(axis=1)) / np.sqrt(varianza) > umbral).mean())
 
 
 def _primera(potencia_de, pedida: float) -> float | None:
@@ -125,7 +154,10 @@ def detectable(
 ) -> float | None:
     """La menor razón que el contraste por placebos detecta con la potencia pedida."""
     return _primera(
-        lambda razon: potencia(esperados, umbral, razon, medida, ajuste, n_sim=n_sim, semilla=semilla), potencia_pedida
+        lambda razon: potencia(
+            esperados, umbral, razon, medida, ajuste, n_sim=n_sim, semilla=semilla
+        ),
+        potencia_pedida,
     )
 
 
@@ -180,7 +212,9 @@ def detectable_c(
     clasificados: pd.DataFrame, medida: Medida, ajuste: Ajuste, potencia_pedida: float, **opciones
 ) -> float | None:
     """La menor razón que el contraste de mecanismo detecta con la potencia pedida."""
-    return _primera(lambda razon: potencia_c(clasificados, razon, medida, ajuste, **opciones), potencia_pedida)
+    return _primera(
+        lambda razon: potencia_c(clasificados, razon, medida, ajuste, **opciones), potencia_pedida
+    )
 
 
 def potencia_europa(
@@ -215,7 +249,14 @@ def detectable_europa(
     """La menor razón que el control europeo detecta con la potencia pedida."""
     return _primera(
         lambda razon: potencia_europa(
-            esperados_liga, esperados_europa, umbral, razon, medida, ajuste_liga, ajuste_europa, **opciones
+            esperados_liga,
+            esperados_europa,
+            umbral,
+            razon,
+            medida,
+            ajuste_liga,
+            ajuste_europa,
+            **opciones,
         ),
         potencia_pedida,
     )

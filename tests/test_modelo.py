@@ -21,14 +21,21 @@ def simulada(alfa=0.0, local=0.30, partidos=10_000, semilla=1, con_exposicion=Fa
     neutral = rng.random(partidos) < 0.05 if europa else np.zeros(partidos, dtype=bool)
     eliminatoria = rng.random(partidos) < 0.3 if europa else np.zeros(partidos, dtype=bool)
     filas = []
-    lados = ((casa, fuera, elo_casa, elo_fuera, "local"), (fuera, casa, elo_fuera, elo_casa, "visitante"))
+    lados = (
+        (casa, fuera, elo_casa, elo_fuera, "local"),
+        (fuera, casa, elo_fuera, elo_casa, "visitante"),
+    )
     for propio, rival, elo, elo_rival, campo in lados:
         en_casa = (campo == "local") & ~neutral
-        lineal = efecto + local * en_casa + 0.2 * (elo - 1500) / 100 - 0.1 * (elo_rival - 1500) / 100
+        lineal = (
+            efecto + local * en_casa + 0.2 * (elo - 1500) / 100 - 0.1 * (elo_rival - 1500) / 100
+        )
         lineal = lineal + 0.15 * eliminatoria
         exposicion = rng.uniform(5, 25, partidos) if con_exposicion else np.full(partidos, np.nan)
         mu = np.exp(lineal) * (exposicion / 10 if con_exposicion else 1.0)
-        valor = rng.poisson(mu) if alfa == 0 else rng.negative_binomial(1 / alfa, 1 / (1 + alfa * mu))
+        valor = (
+            rng.poisson(mu) if alfa == 0 else rng.negative_binomial(1 / alfa, 1 / (1 + alfa * mu))
+        )
         trozo = pd.DataFrame({
             "id_partido": [f"p{i}" for i in range(partidos)], "liga": "ES1", "temporada": 2005 + grupo,
             "grupo": np.array(GRUPOS)[grupo], "fecha": "2010-01-01",
@@ -106,15 +113,27 @@ def test_sin_club_no_usa_sus_partidos_pero_predice_para_todos():
 
 def test_especificaciones_alternativas():
     tabla = simulada()
-    variables = lambda a: list(a.coeficientes.index[len(a.grupos):])
+    variables = lambda a: list(a.coeficientes.index[len(a.grupos) :])
     assert variables(ajustar(tabla)) == ["local", "elo", "elo_rival"]
-    assert variables(ajustar(tabla, con_tiros=True)) == ["local", "elo", "elo_rival", "tiros", "tiros_rival"]
+    assert variables(ajustar(tabla, con_tiros=True)) == [
+        "local",
+        "elo",
+        "elo_rival",
+        "tiros",
+        "tiros_rival",
+    ]
     assert variables(ajustar(tabla, sin_elo=True)) == ["local"]
 
 
 def test_en_europa_entran_la_fase_y_el_campo_neutral():
     a = ajustar(simulada(europa=True))
-    assert list(a.coeficientes.index[len(a.grupos):]) == ["local", "neutral", "eliminatorias", "elo", "elo_rival"]
+    assert list(a.coeficientes.index[len(a.grupos) :]) == [
+        "local",
+        "neutral",
+        "eliminatorias",
+        "elo",
+        "elo_rival",
+    ]
     assert a.coeficientes["eliminatorias"] == pytest.approx(0.15, abs=0.05)
     assert a.coeficientes["neutral"] == pytest.approx(0.0, abs=0.08)
 
@@ -130,22 +149,57 @@ def _un_partido():
 def test_saldo_de_penaltis_es_propio_menos_rival():
     s = saldos(*_un_partido(), MEDIDAS["penaltis"]).set_index("equipo")
     assert list(s.columns) == [
-        "id_partido", "liga", "temporada", "fecha", "rival", "arbitro", "anomalia", "esperado_propio", "esperado_rival"]
-    assert s.loc["a", "anomalia"] == pytest.approx(1.75) and s.loc["b", "anomalia"] == pytest.approx(-1.75)
+        "id_partido",
+        "liga",
+        "temporada",
+        "fecha",
+        "rival",
+        "arbitro",
+        "anomalia",
+        "esperado_propio",
+        "esperado_rival",
+        "varianza",
+    ]
+    assert s.loc["a", "anomalia"] == pytest.approx(1.75) and s.loc[
+        "b", "anomalia"
+    ] == pytest.approx(-1.75)
     assert tuple(s.loc["a", ["esperado_propio", "esperado_rival"]]) == (0.5, 0.25)
 
 
 def test_saldo_de_expulsiones_es_rival_menos_propio():
     s = saldos(*_un_partido(), MEDIDAS["expulsiones"]).set_index("equipo")
-    assert s.loc["a", "anomalia"] == pytest.approx(-1.75) and s.loc["b", "anomalia"] == pytest.approx(1.75)
+    assert s.loc["a", "anomalia"] == pytest.approx(-1.75) and s.loc[
+        "b", "anomalia"
+    ] == pytest.approx(1.75)
 
 
 def test_sin_saldo_la_anomalia_es_la_del_recuento_propio():
     s = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"]).set_index("equipo")
-    assert s.loc["a", "anomalia"] == pytest.approx(1.5) and s.loc["b", "anomalia"] == pytest.approx(-0.25)
+    assert s.loc["a", "anomalia"] == pytest.approx(1.5) and s.loc["b", "anomalia"] == pytest.approx(
+        -0.25
+    )
 
 
 def test_a_un_saldo_le_hacen_falta_los_dos_equipos():
     tabla, esperados = _un_partido()
     with pytest.raises(ValueError):
         saldos(tabla.iloc[:1], esperados[:1], MEDIDAS["penaltis"])
+
+
+def test_la_varianza_del_saldo_suma_la_de_sus_dos_recuentos():
+    # Protocolo v1.5, sección 7: con Poisson, la varianza de un recuento es lo esperado.
+    s = saldos(*_un_partido(), MEDIDAS["expulsiones"]).set_index("equipo")
+    assert s.loc["a", "varianza"] == pytest.approx(0.75) and s.loc[
+        "b", "varianza"
+    ] == pytest.approx(0.75)
+    sin_saldo = saldos(*_un_partido(), MEDIDAS["penaltis_por_tiro"]).set_index("equipo")
+    assert sin_saldo.loc["a", "varianza"] == pytest.approx(0.5)
+    assert sin_saldo.loc["b", "varianza"] == pytest.approx(0.25)
+
+
+def test_la_binomial_negativa_anade_su_dispersion_a_la_varianza():
+    # 0,5 + 2·0,5² más 0,25 + 2·0,25².
+    s = saldos(*_un_partido(), MEDIDAS["penaltis"], alfa=2.0).set_index("equipo")
+    assert s.loc["a", "varianza"] == pytest.approx(1.375)
+    suelta = modelo.varianza_del_saldo(np.array([0.5]), np.array([0.25]), MEDIDAS["penaltis"], 2.0)
+    assert suelta[0] == pytest.approx(1.375)

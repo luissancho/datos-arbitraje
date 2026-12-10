@@ -93,7 +93,7 @@ def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medi
                 esperados = modelo.esperado(ajuste, tabla)
                 clave = {"ambito": ambito, "medida": nombre, "variante": variante, "especificacion": especificacion}
                 sufijo = "" if especificacion == "base" else f"_{especificacion}"
-                saldos = modelo.saldos(tabla, esperados, medida)
+                saldos = modelo.saldos(tabla, esperados, medida, alfa=ajuste.alfa)
                 saldos.to_parquet(MODELO / f"saldos_{ambito}_{nombre}_{variante}{sufijo}.parquet", index=False)
                 del_modelo.append({**clave, **_fila_del_modelo(ajuste)})
                 excluidos.append({**clave, **fuera})

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arbitraje.modelo import Ajuste
+from arbitraje.modelo import Ajuste, varianza_del_saldo
 from arbitraje.potencia_real import (
     PocosClubes,
     detectable,
@@ -20,7 +20,11 @@ from arbitraje.potencia_real import (
 )
 from arbitraje.tabla import MEDIDAS
 
-PENALTIS, EXPULSIONES, POR_TIRO = MEDIDAS["penaltis"], MEDIDAS["expulsiones"], MEDIDAS["penaltis_por_tiro"]
+PENALTIS, EXPULSIONES, POR_TIRO = (
+    MEDIDAS["penaltis"],
+    MEDIDAS["expulsiones"],
+    MEDIDAS["penaltis_por_tiro"],
+)
 TEMPORADAS = 8
 
 
@@ -30,13 +34,19 @@ def _ajuste(alfa=0.0):
 
 
 def _esperados(partidos, mu=0.15):
-    return pd.DataFrame({"esperado_propio": np.full(partidos, mu), "esperado_rival": np.full(partidos, mu)})
+    return pd.DataFrame(
+        {"esperado_propio": np.full(partidos, mu), "esperado_rival": np.full(partidos, mu)}
+    )
 
 
-def _comparables(n=300, semilla=11, medida=PENALTIS):
-    """Club-temporadas de 38 partidos simuladas sin efecto, con el mismo modelo que el club."""
-    anomalias = simular(_esperados(38), 1.0, medida, _ajuste(), np.random.default_rng(semilla), n)
-    return pd.DataFrame({"partidos": 38, "suma": anomalias.sum(axis=1)})
+def _comparables(n=300, semilla=11, medida=PENALTIS, mu=0.15):
+    """Club-temporadas de 38 partidos simuladas sin efecto, con su varianza esperada."""
+    esperados = _esperados(38, mu)
+    anomalias = simular(esperados, 1.0, medida, _ajuste(), np.random.default_rng(semilla), n)
+    varianza = varianza_del_saldo(
+        esperados["esperado_propio"], esperados["esperado_rival"], medida
+    ).sum()
+    return pd.DataFrame({"partidos": 38, "suma": anomalias.sum(axis=1), "varianza": varianza})
 
 
 CLUB = _esperados(TEMPORADAS * 38)
@@ -58,7 +68,9 @@ def test_el_efecto_va_al_recuento_favorable():
         con_efecto = simular(CLUB, 2.0, medida, _ajuste(), rng, 200)
         sin_efecto = simular(CLUB, 1.0, medida, _ajuste(), rng, 200)
         assert con_efecto.shape == (200, TEMPORADAS * 38)
-        assert con_efecto.mean() == pytest.approx(0.15, abs=0.02), medida.nombre   # sube el saldo, no baja
+        assert con_efecto.mean() == pytest.approx(0.15, abs=0.02), (
+            medida.nombre
+        )  # sube el saldo, no baja
         assert sin_efecto.mean() == pytest.approx(0.0, abs=0.02), medida.nombre
 
 
@@ -82,13 +94,17 @@ def test_detectable_devuelve_none_si_la_rejilla_no_llega():
 
 
 def test_umbral_es_el_valor_que_deja_p_por_debajo_de_alfa():
-    assert umbral_europeo([0.1, -0.5, 0.3] + [0.0] * 17) == 0.5         # 20 comparables: hay que superar a todos
-    assert umbral_europeo([0.1] * 18) == float("inf")                    # con 18 no se puede rechazar
-    assert umbral_europeo([0.4, -0.5, 0.3] + [0.0] * 37) == 0.4         # 40: puede haber uno más extremo
+    assert (
+        umbral_europeo([0.1, -0.5, 0.3] + [0.0] * 17) == 0.5
+    )  # 20 comparables: hay que superar a todos
+    assert umbral_europeo([0.1] * 18) == float("inf")  # con 18 no se puede rechazar
+    assert umbral_europeo([0.4, -0.5, 0.3] + [0.0] * 37) == 0.4  # 40: puede haber uno más extremo
 
 
 def test_permanentes_excluye_al_que_falta_una_temporada():
-    filas = [("ES1", t, c) for t in (2018, 2019, 2020) for c in "abcd"] + [("EN1", t, "z") for t in (2018, 2019, 2020)]
+    filas = [("ES1", t, c) for t in (2018, 2019, 2020) for c in "abcd"] + [
+        ("EN1", t, "z") for t in (2018, 2019, 2020)
+    ]
     tabla = pd.DataFrame(filas, columns=["liga", "temporada", "equipo"])
     tabla = tabla[~((tabla["equipo"] == "d") & (tabla["temporada"] == 2019))]
     assert permanentes(tabla, "ES1", (2018, 2019, 2020)) == ["a", "b", "c"]
@@ -130,5 +146,24 @@ def test_potencia_europa_sin_efecto_ronda_alfa():
     limite = umbral_europeo(en_liga - en_europa)
     argumentos = (PENALTIS, _ajuste(), _ajuste())
     assert potencia_europa(liga, europa, limite, 1.0, *argumentos) <= 0.15
-    assert potencia_europa(liga, europa, limite, 3.0, *argumentos) > potencia_europa(liga, europa, limite, 1.0, *argumentos)
+    assert potencia_europa(liga, europa, limite, 3.0, *argumentos) > potencia_europa(
+        liga, europa, limite, 1.0, *argumentos
+    )
     assert potencia_europa(liga, europa, float("inf"), 3.0, *argumentos) == 0.0
+
+
+def test_sin_efecto_la_potencia_no_depende_de_la_escala_de_los_comparables():
+    # Protocolo v1.5: comparables de una liga con la tercera parte de sucesos que la del club.
+    escasos = _comparables(mu=0.05)
+    assert (
+        0.02
+        <= potencia(CLUB, umbral(escasos, TEMPORADAS, n=4000), 1.0, PENALTIS, _ajuste())
+        <= 0.10
+    )
+
+
+def test_el_umbral_por_partido_es_el_de_la_version_1_4():
+    por_partido = umbral(_comparables(), TEMPORADAS, n=4000, por_partido=True)
+    # Con club-temporadas iguales en partidos y varianza, los dos umbrales son proporcionales.
+    varianza, partidos = TEMPORADAS * 38 * 0.30, TEMPORADAS * 38
+    assert por_partido == pytest.approx(UMBRAL * np.sqrt(varianza) / partidos)

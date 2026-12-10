@@ -25,7 +25,7 @@ VUELTAS = 50
 TOLERANCIA = 1e-8
 COLUMNAS_SALDOS = (
     "id_partido", "liga", "temporada", "fecha", "equipo", "rival", "arbitro",
-    "anomalia", "esperado_propio", "esperado_rival",
+    "anomalia", "esperado_propio", "esperado_rival", "varianza",
 )  # fmt: skip
 
 
@@ -110,7 +110,9 @@ def _alfa_dada_la_media(y: np.ndarray, mu: np.ndarray) -> float:
     """El α de máxima verosimilitud con la media fija."""
     limites = tuple(np.log(LIMITES_ALFA))
     optimo = optimize.minimize_scalar(
-        lambda log_alfa: -_verosimilitud_nb(y, mu, float(np.exp(log_alfa))), bounds=limites, method="bounded"
+        lambda log_alfa: -_verosimilitud_nb(y, mu, float(np.exp(log_alfa))),
+        bounds=limites,
+        method="bounded",
     )
     return float(np.exp(optimo.x))
 
@@ -133,7 +135,11 @@ def _binomial_negativa(y: np.ndarray, matriz: np.ndarray, exposicion: np.ndarray
 
 
 def ajustar(
-    tabla: pd.DataFrame, *, con_tiros: bool = False, sin_elo: bool = False, sin_club: str | None = None
+    tabla: pd.DataFrame,
+    *,
+    con_tiros: bool = False,
+    sin_elo: bool = False,
+    sin_club: str | None = None,
 ) -> Ajuste:
     """Ajusta el modelo de un recuento sobre la tabla de `tabla.tabla_de_equipos`.
 
@@ -151,7 +157,9 @@ def ajustar(
     y = tabla["valor"].to_numpy(dtype=float)
     exposicion = _exposicion(tabla)
 
-    poisson = sm.GLM(y, matriz, family=sm.families.Poisson(), exposure=exposicion).fit(tol=1e-10, maxiter=100)
+    poisson = sm.GLM(y, matriz, family=sm.families.Poisson(), exposure=exposicion).fit(
+        tol=1e-10, maxiter=100
+    )
     elegido, familia, alfa, p_dispersion = poisson, "poisson", 0.0, 1.0
     nb = _binomial_negativa(y, matriz, exposicion, poisson)
     if nb is not None:
@@ -181,12 +189,31 @@ def esperado(ajuste: Ajuste, tabla: pd.DataFrame) -> np.ndarray:
     return np.exp(lineal) * (1.0 if exposicion is None else exposicion)
 
 
-def saldos(tabla: pd.DataFrame, esperados: np.ndarray, medida: Medida) -> pd.DataFrame:
-    """La anomalía del saldo de cada equipo en cada partido.
+def varianza_del_saldo(propio, rival, medida: Medida, alfa: float = 0.0) -> np.ndarray:
+    """Varianza que el modelo espera de la anomalía del saldo en cada partido.
+
+    Protocolo, sección 7, desde la versión 1.5. La de un recuento es lo esperado, con Poisson, y
+    lo esperado más `alfa` por su cuadrado, con la binomial negativa. La del saldo es la suma de
+    las de sus dos recuentos, tomados como independientes; en una medida sin saldo, la del propio.
+    """
+
+    def de_un_recuento(esperado) -> np.ndarray:
+        esperado = np.asarray(esperado, dtype=float)
+        return esperado + alfa * esperado**2
+
+    if medida.saldo == "sin_saldo":
+        return de_un_recuento(propio)
+    return de_un_recuento(propio) + de_un_recuento(rival)
+
+
+def saldos(
+    tabla: pd.DataFrame, esperados: np.ndarray, medida: Medida, alfa: float = 0.0
+) -> pd.DataFrame:
+    """La anomalía del saldo de cada equipo en cada partido, con su varianza esperada.
 
     La anomalía de un recuento es lo observado menos lo esperado; la del saldo, la diferencia de
     las de sus dos recuentos, en el sentido de `medida.saldo`. En una medida sin saldo es la del
-    recuento propio.
+    recuento propio. `alfa` es la dispersión del ajuste: cero si es de Poisson.
     """
     base = tabla[["id_partido", "liga", "temporada", "fecha", "equipo", "rival", "arbitro"]].copy()
     base["propia"] = tabla["valor"].to_numpy() - esperados
@@ -202,4 +229,7 @@ def saldos(tabla: pd.DataFrame, esperados: np.ndarray, medida: Medida) -> pd.Dat
             raise ValueError("a un partido le falta la fila del rival")
         signo = 1.0 if medida.saldo == "propio_menos_rival" else -1.0
         base["anomalia"] = signo * (base["propia"] - base["ajena"])
+    base["varianza"] = varianza_del_saldo(
+        base["esperado_propio"], base["esperado_rival"], medida, alfa
+    )
     return base[list(COLUMNAS_SALDOS)]
