@@ -13,7 +13,7 @@ protocolo, nunca por resultado.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import pandas as pd
 
@@ -173,8 +173,7 @@ TEXTOS_FIJOS: tuple[str, ...] = (
     *RECUENTO_FAVORABLE.values(),
 )  # fmt: skip
 
-_BLOQUES = ("confirmatorio", "secundario", "europeo")
-_REPETICIONES = (*contrastes.ARCHIVO, contrastes.SIN_CLUB)
+_BLOQUES = tuple(contrastes.FAMILIAS)
 
 
 def _falta(valor: object) -> bool:
@@ -191,17 +190,8 @@ def _entero(valor: float) -> str:
 
 
 def _ordenadas(filas: pd.DataFrame) -> list[dict]:
-    """Las filas en el orden del protocolo: bloque, hipótesis, medida y repetición. Nunca por resultado."""
-
-    def clave(fila: dict) -> tuple[int, str, int, int]:
-        return (
-            _BLOQUES.index(fila["bloque"]),
-            fila["hipotesis"],
-            list(MEDIDAS).index(fila["medida"]),
-            _REPETICIONES.index(fila["repeticion"]),
-        )
-
-    return sorted(filas.to_dict("records"), key=clave)
+    """Las filas en el orden del protocolo, nunca por resultado."""
+    return contrastes.ordenar(filas).to_dict("records")
 
 
 def _ambito(fila: dict) -> str:
@@ -210,7 +200,7 @@ def _ambito(fila: dict) -> str:
     return "C" if fila["hipotesis"] == "C" else "AB"
 
 
-def _contraste_de(fila: dict) -> str:
+def _contraste_de(fila: Mapping) -> str:
     """El nombre del contraste en las tablas del análisis 005."""
     return f"europa {fila['hipotesis']}" if fila["bloque"] == "europeo" else fila["hipotesis"]
 
@@ -230,6 +220,11 @@ def detectable(potencia: pd.DataFrame, contraste: str, medida: str) -> tuple[flo
         raise ValueError(f"más de una fila de potencia para {contraste} y {medida}")
     minimo, maximo = (None if _falta(v) else float(v) for v in suya.iloc[0][["detectable_min", "detectable_max"]])
     return minimo, maximo
+
+
+def detectable_de(fila: Mapping, potencia: pd.DataFrame) -> tuple[float | None, float | None]:
+    """El efecto detectable del contraste de una fila, por su bloque, su hipótesis y su medida."""
+    return detectable(potencia, _contraste_de(fila), fila["medida"])
 
 
 def frase_detectable(medida: str, minimo: float | None, maximo: float | None) -> str:
@@ -342,7 +337,7 @@ def _celda_puesto(fila: dict) -> str:
 
 
 def _celda_detectable(fila: dict, potencia: pd.DataFrame) -> str:
-    minimo, maximo = detectable(potencia, _contraste_de(fila), fila["medida"])
+    minimo, maximo = detectable_de(fila, potencia)
     if minimo is None:
         return VACIO
     if maximo is None:
@@ -404,7 +399,7 @@ def _lectura_de(fila: dict, potencia: pd.DataFrame) -> str:
     ambito = "todos" if veredicto in contrastes.SIN_VALOR_P else _ambito(fila)
     frases = [FRASES[(ambito, veredicto)]]
     if veredicto == "no se rechaza":
-        minimo, maximo = detectable(potencia, _contraste_de(fila), fila["medida"])
+        minimo, maximo = detectable_de(fila, potencia)
         frases.append(frase_detectable(fila["medida"], minimo, maximo))
         if fila["medida"] == "faltas" and ambito == "AB" and minimo is not None:
             frases.append(CIFRA_OPTIMISTA)

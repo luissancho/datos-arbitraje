@@ -7,7 +7,8 @@ para cada medida, cada variante de los datos y cada ámbito (las cinco ligas y l
 europeas), monta la tabla, ajusta el modelo de conteo y calcula la anomalía del saldo de cada
 equipo en cada partido. En la liga ajusta además las amarillas por falta con las amarillas y las
 faltas de la fuente europea (especificación `misma_fuente`), que es la robustez «misma fuente en
-los dos lados» del control europeo (protocolo, sección 14).
+los dos lados» del control europeo (protocolo, sección 14): lo hace si la capa ciega trae
+`recuentos_misma_fuente.parquet`, y entonces lee también `tasas_misma_fuente.csv`.
 
 Lo que va por club o por partido se escribe en `datos/modelo/`, que no se sube. Aquí solo quedan
 agregados, y todo lo que sale al terminal o a esta carpeta pasa por `arbitraje.agregados`:
@@ -27,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from arbitraje import agregados, elo, europa, modelo, placebos, variantes
+from arbitraje import agregados, ciego, elo, europa, modelo, placebos, variantes
 from arbitraje.manifiesto import RAIZ
 from arbitraje.tabla import MEDIDAS, TASAS, equipos_con_elo, que_entran, tabla_de_equipos
 
@@ -127,6 +128,13 @@ def main() -> None:
     alternativos = pd.read_parquet(CIEGO / "recuentos_alternativos.parquet")
     partidos_europa = pd.read_parquet(CIEGO / "partidos_europa.parquet")
     recuentos_europa = pd.read_parquet(CIEGO / "recuentos_europa.parquet")
+    # Los recuentos de liga de la fuente europea, si están, con las temporadas en que entran.
+    de_misma_fuente = {}
+    if (CIEGO / ciego.DE_MISMA_FUENTE).exists():
+        de_misma_fuente = {
+            "misma": pd.read_parquet(CIEGO / ciego.DE_MISMA_FUENTE),
+            "tasas_misma": pd.read_csv(TASAS.with_name("tasas_misma_fuente.csv")),
+        }
 
     # Las ligas y temporadas con otra fuente tienen que ser la lista cerrada del protocolo.
     variantes.comprobar_recambios(partidos, recuentos)
@@ -158,7 +166,8 @@ def main() -> None:
     )
     del_modelo, excluidos, calibraciones = [], [], []
     for ambito, suyos, sus_recuentos, elos, medidas in ambitos:
-        partes = _ajustar_ambito(ambito, suyos, sus_recuentos, alternativos, elos, tasas, medidas)
+        aparte = de_misma_fuente if ambito == "liga" else {}
+        partes = _ajustar_ambito(ambito, suyos, sus_recuentos, alternativos, elos, tasas, medidas, **aparte)
         del_modelo += partes[0]
         excluidos += partes[1]
         calibraciones += partes[2]
