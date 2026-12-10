@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.3 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.4 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. Esta es la versión 1.3, también del 9 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.3` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. Esta es la versión 1.4, del 10 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.4` antes de calcular ningún resultado y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -66,7 +66,7 @@ Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. L
 
 **Ámbito.** Liga de las cinco grandes competiciones europeas: La Liga, Premier League, Bundesliga, Serie A y Ligue 1, de 2000/01 a 2025/26. Quedan fuera las copas y la temporada en curso. Las competiciones europeas entran solo en el control de la sección 14.
 
-**Fuentes.** Las que la fase 2 dio por aptas, según `analisis/001-viabilidad-fuentes/` y `docs/fuentes.md`: football-data.co.uk para resultados, expulsiones, amarillas, faltas y tiros; Sportmonks para los penaltis; y para el árbitro de campo, football-data.co.uk en la Premier League, Sportmonks en la Bundesliga, la Serie A y la Ligue 1, y el volcado abierto de Transfermarkt en La Liga, completado con Sportmonks. No hay fuente autorizada de xG ni del árbitro de VAR.
+**Fuentes.** Las que la fase 2 dio por aptas, según `analisis/001-viabilidad-fuentes/` y `docs/fuentes.md`: football-data.co.uk para resultados, expulsiones, amarillas, faltas y tiros; Sportmonks para los penaltis; y para el árbitro de campo, football-data.co.uk en la Premier League, Sportmonks en la Bundesliga, la Serie A y la Ligue 1, y el volcado abierto de Transfermarkt en La Liga, completado con Sportmonks. No hay fuente autorizada de xG ni del árbitro de VAR. Desde la versión 1.4, en las ligas y temporadas en que la fuente principal de una medida falla el cotejo, el dato sale de la fuente de recambio que fija el párrafo "Cotejo y fuente de recambio".
 
 **Reglas.**
 
@@ -77,6 +77,14 @@ Un resultado nulo por debajo de esos tamaños no demuestra ausencia de efecto. L
 - Las temporadas 2019/20 y 2020/21, con partidos sin público, se incluyen. Todo contraste se repite sin ellas como análisis de sensibilidad.
 - Las temporadas anteriores al inicio de cada medida quedan fuera por falta de datos. El análisis de sensibilidad con la temporada 2000/01, previsto en la versión 1.0, no puede hacerse.
 - Un partido jugado que falte en la fuente principal puede completarse con un documento primario, como el acta o la ficha oficial. Cada dato se anota en `datos/correcciones.csv` con la dirección del documento y la fecha de consulta. Todo contraste que use una liga y temporada completada así se repite sin ella, y se publican los dos resultados.
+
+**Cotejo y fuente de recambio.** Añadido en la versión 1.4, antes de ver ningún resultado. En los penaltis y las expulsiones, los recuentos de cada fuente se cotejan con los de las demás por liga y temporada (`analisis/002-cotejo-fuentes/`). En los penaltis se comparan los señalados si la otra fuente anota los fallados, y los goles de penalti si no. Una fuente falla en una liga y temporada si cuenta al menos un 10 % menos que otra de un proveedor distinto. Si falla la fuente principal, el dato de esa liga y temporada se toma de una fuente de recambio que no falle frente a ninguna de otro proveedor; si no la hay, esa liga y temporada sale de la medida. Según la fase 2, los cambios son estos, y la lista es cerrada:
+
+- Penaltis de 2024/25, en las cinco ligas: de las estadísticas por equipo y partido de Sportmonks, en lugar de sus eventos.
+- Penaltis de la Premier League 2008/09 y de la Bundesliga 2014/15: del European Soccer Database.
+- Expulsiones de la Premier League 2025/26: del volcado abierto de Transfermarkt.
+
+Todo contraste que use una liga y temporada con fuente de recambio se repite sin ella, y se publican los dos resultados. Los penaltis de La Liga 2023/24 siguen saliendo de los eventos, porque solo los contradicen las estadísticas del mismo proveedor; todo contraste que los use se repite con las estadísticas en su lugar. Cualquier otro cambio de fuente exige una desviación nueva.
 
 **Enmienda de datos.** Si la fase 2 muestra que una medida no puede obtenerse para parte del periodo o de las ligas, el alcance se recorta a lo disponible. La enmienda se anota en `DESVIACIONES.md` antes del desvelado y solo puede recortar el alcance: no puede cambiar medidas, modelo ni contrastes.
 
@@ -209,7 +217,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. Las versiones anteriores siguen en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.
@@ -221,7 +229,7 @@ Añadido en la versión 1.1, antes de ver ningún resultado. Es un contraste sec
 
 **Pregunta.** ¿Difiere el trato arbitral que recibe un club en su liga del que recibe en las competiciones europeas, donde los árbitros no dependen del comité de su país? El club sirve de control de sí mismo: lo que se deba a su forma de jugar debería aparecer en las dos competiciones.
 
-**Datos.** Partidos de la Liga de Campeones, la Liga Europa, antes Copa de la UEFA, y la Liga Conferencia, desde la fase de grupos o de liga hasta la final. Quedan fuera las rondas previas y la Supercopa de Europa. La fuente es la de los penaltis de liga, con los mismos criterios de la fase 2: una competición y temporada entra solo si el 98 % de sus partidos trae el dato y la fuente anota los penaltis fallados. En Europa las expulsiones salen de esa misma fuente, porque la de liga no cubre estas competiciones. Si no hay datos suficientes, el control no se hace y se dice.
+**Datos.** Partidos de la Liga de Campeones, la Liga Europa, antes Copa de la UEFA, y la Liga Conferencia, desde la fase de grupos o de liga hasta la final. Quedan fuera las rondas previas y la Supercopa de Europa. La fuente es la de los penaltis de liga, con los mismos criterios de la fase 2: una competición y temporada entra solo si el 98 % de sus partidos trae el dato y la fuente anota los penaltis fallados. En Europa las expulsiones salen de esa misma fuente, porque la de liga no cubre estas competiciones. Si no hay datos suficientes, el control no se hace y se dice. Desde la versión 1.4: en estas competiciones no hay una segunda fuente de otro proveedor, así que no se cambia de fuente. Una temporada en la que los eventos de la fuente fallan el cotejo de una medida en tres o más de las cinco ligas, según la sección 4, sale de esa medida en las tres competiciones: las expulsiones de 2017/18 y los penaltis de 2024/25.
 
 **Datos de las amarillas por falta.** Añadido en la versión 1.2, antes de ver ningún resultado. Las amarillas salen de los eventos de la fuente; las faltas, de sus estadísticas de equipo por partido. Una competición y temporada entra en esta medida solo si el 98 % de sus partidos trae las faltas de los dos equipos y la media está entre 15 y 40 faltas por partido. Según la fase 2, eso deja la Liga de Campeones en 2013/14, 2014/15 y desde 2016/17, la Liga Europa desde 2017/18 y la Liga Conferencia desde 2021/22. Por eso el periodo A de esta medida va de 2013/14 a 2017/18, y la anomalía de liga se calcula con esas mismas temporadas. El periodo B es el de la sección 3.
 

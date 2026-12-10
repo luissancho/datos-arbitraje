@@ -4,7 +4,7 @@ Investigación estadística sobre arbitraje en las cinco grandes ligas europeas,
 
 ## Estado
 
-- **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.3 sellado el 9 de diciembre de 2026 (Desviación 3: el análisis de árbitros de la Premier empieza en 2009/10); Luis lo publicó ese día en `dev` y `master` (commit `d2805d2`) y la etiqueta `protocolo-v1.3` se subió el 10 de diciembre a las 08:49, con su visto bueno. La v1.2, del mismo día, es la Desviación 2 (amarillas por falta en el control europeo). La versión 1.0, del día 8, lleva la etiqueta `protocolo-v1.0`; la 1.1, del día 9 (Desviación 1), la etiqueta `protocolo-v1.1`. Las cuatro versiones están en GitHub con su etiqueta; la `protocolo-v1.2` se subió el 9 de diciembre a las 14:35.
+- **Fase actual:** 2 (viabilidad de fuentes e ingesta, a ciegas). Protocolo v1.4 sellado en local el 10 de diciembre de 2026 (Desviación 4: regla de cotejo entre fuentes y fuentes de recambio); el push, la fusión en `master` y la etiqueta `protocolo-v1.4` esperan el visto bueno de Luis. La v1.3 es del 9 de diciembre (Desviación 3: el análisis de árbitros de la Premier empieza en 2009/10); Luis la publicó ese día en `dev` y `master` (commit `d2805d2`) y la etiqueta `protocolo-v1.3` se subió el 10 de diciembre a las 08:49, con su visto bueno. La v1.2, del mismo día, es la Desviación 2 (amarillas por falta en el control europeo). La versión 1.0, del día 8, lleva la etiqueta `protocolo-v1.0`; la 1.1, del día 9 (Desviación 1), la etiqueta `protocolo-v1.1`. Las cuatro primeras versiones están en GitHub con su etiqueta; la `protocolo-v1.2` se subió el 9 de diciembre a las 14:35.
 - **Plan vigente:** el plan 2 (`docs/planes/plan-02.md`), aprobado el 8 de diciembre de 2026 y en ejecución. El plan 1 está completo salvo el hilo de las reglas, que publica Luis.
 - **Plan 2, a 9 de diciembre:** tareas 1 a 7 completas. Hay datos en bruto en el Mac de Luis (football-data.co.uk, Sportmonks, API-Football, el volcado de Transfermarkt y dos conjuntos de Kaggle), todos anotados en el manifiesto, y tablas cegadas solo de football-data.co.uk. El informe de viabilidad de la tarea 8 está en `analisis/001-viabilidad-fuentes/README.md`.
 - **Decisiones de Luis ya tomadas:** lanzó él la descarga de football-data.co.uk; aceptó los volcados de terceros; contrató Sportmonks; y recorta el periodo A a lo disponible (desde 2005/06) en lugar de esperar a los permisos; y añade un control con las competiciones europeas. Las dos cosas están en el protocolo v1.1, que Luis aprobó el 9 de diciembre.
@@ -60,7 +60,7 @@ Contraste bilateral, α = 0,05. Solo liga; fuera las copas y la temporada en cur
 ## Estructura
 
 ```
-PROTOCOLO.md      prerregistro; versión 1.3 (etiquetas protocolo-v1.0 a protocolo-v1.3)
+PROTOCOLO.md      prerregistro; versión 1.4 (etiquetas protocolo-v1.0 a protocolo-v1.3; la de la 1.4, pendiente)
 DESVIACIONES.md   cambios posteriores al sellado
 RESULTADOS.md     tabla única; todos los contrastes, salgan como salgan
 datos/            manifest.csv y tablas agregadas; datos/raw/ no se sube
