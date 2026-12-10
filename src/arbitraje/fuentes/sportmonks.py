@@ -643,6 +643,12 @@ def resumen_de_europa(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.Dat
     return tabla.fillna(0).astype(int).reset_index()[list(COLUMNAS_RESUMEN_EUROPA)]
 
 
+def _valores(datos: list[dict], tipo: int) -> list[int]:
+    """Valores de un tipo de estadística entre los datos de un equipo; un dato sin valor no cuenta."""
+    valores = [(d.get("data") or {}).get("value") for d in datos if d.get("type_id") == tipo]
+    return [int(v) for v in valores if v is not None]
+
+
 def leer_estadisticas(
     estadisticas_json: dict,
     equipos_json: dict,
@@ -654,9 +660,10 @@ def leer_estadisticas(
     """Partidos y recuentos de una liga y temporada según las estadísticas por equipo.
 
     Solo da recuentos si la temporada cumple los criterios de las faltas (`faltas_aptas`), que es
-    la señal de que las estadísticas están completas. Los penaltis y las rojas solo traen fila
-    cuando no son cero: un equipo que trae alguna estadística y ninguna de esas lleva un cero, y
-    uno sin ninguna estadística no lleva recuentos.
+    la señal de que las estadísticas están completas. La fuente no siempre anota el cero de los
+    penaltis y las rojas: un equipo que trae alguna estadística y ninguna de esas lleva un cero,
+    y uno sin ninguna estadística no lleva recuentos. Ese cero solo vale si la liga y temporada
+    trae algún dato con valor de esa medida; si no trae ninguno, la medida falta y no lleva filas.
     """
     sin_eventos = {"data": {"fixtures": []}}
     partidos, _ = leer(sin_eventos, equipos_json, liga, temporada, tabla, fases_json=fases_json)
@@ -667,6 +674,7 @@ def leer_estadisticas(
         fases = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
         de_la_fuente = {f.id_fuente: f for f in partidos_de(equipos_json).itertuples(index=False)}
         jugados = set(partidos.loc[partidos["estado"] == "jugado", "id_partido"])
+        de_cada_equipo = []
         for partido in estadisticas_json["data"].get("fixtures") or []:
             f = de_la_fuente.get(partido["id"])
             if f is None or partido.get("state_id") not in ESTADOS_TERMINADOS:
@@ -680,11 +688,15 @@ def leer_estadisticas(
                 continue
             for lado, suya in (("home", local), ("away", visitante)):
                 suyas = [d for d in partido.get("statistics") or [] if d.get("location") == lado]
-                if not suyas:
-                    continue
-                for tipo, medida in MEDIDAS_DE_ESTADISTICAS.items():
-                    valor = sum(int((d.get("data") or {}).get("value") or 0) for d in suyas if d.get("type_id") == tipo)
-                    recuentos.append((identificador, suya, medida, valor, FUENTE_ESTADISTICAS))
+                if suyas:
+                    de_cada_equipo.append((identificador, suya, suyas))
+        presentes = {
+            tipo for _, _, suyas in de_cada_equipo for tipo in MEDIDAS_DE_ESTADISTICAS if _valores(suyas, tipo)
+        }
+        for identificador, suya, suyas in de_cada_equipo:
+            for tipo, medida in MEDIDAS_DE_ESTADISTICAS.items():
+                if tipo in presentes:
+                    recuentos.append((identificador, suya, medida, sum(_valores(suyas, tipo)), FUENTE_ESTADISTICAS))
     tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
     validar_partidos(partidos)
     validar_recuentos(tabla_recuentos)

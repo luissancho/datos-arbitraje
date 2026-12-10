@@ -679,3 +679,21 @@ def test_leer_estadisticas_da_penaltis_y_rojas_por_equipo_con_los_ceros():
     incompletas = _estadisticas_de_liga()
     incompletas["data"]["fixtures"][2]["statistics"] = []
     assert leer_estadisticas(incompletas, equipos, "ES1", 2020, tabla, fases)[1].empty
+
+
+def test_leer_estadisticas_no_da_ceros_de_una_medida_que_la_temporada_no_trae():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+    sin_penaltis = _estadisticas_de_liga()
+    for partido in sin_penaltis["data"]["fixtures"]:
+        partido["statistics"] = [d for d in partido["statistics"] if d["type_id"] != 47]
+    recuentos = leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]
+    # Las faltas están completas, pero ningún partido trae penaltis: es una ausencia, no 6 ceros.
+    assert set(recuentos["medida"]) == {"expulsiones"}
+    assert len(recuentos) == 6
+    # Un dato sin valor tampoco es un cero.
+    for partido in sin_penaltis["data"]["fixtures"]:
+        partido["statistics"].append({"type_id": 47, "location": "home", "data": {"value": None}})
+    assert set(leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]["medida"]) == {"expulsiones"}

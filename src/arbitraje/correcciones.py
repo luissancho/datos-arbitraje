@@ -5,6 +5,9 @@ jugado falta en la fuente principal. Cada fila lleva el documento del que sale e
 dato y la fecha en que se consultó. Un partido que faltaba lleva sus cuatro datos
 de penaltis, también los ceros: un cero es un dato.
 
+Hoy solo se aplican los penaltis de un partido que faltaba en Sportmonks (`SE_APLICAN`).
+Cualquier otra fila se rechaza al validar, hasta que un adaptador la aplique.
+
 Los partidos se identifican por el identificador de la fuente y el lado (local o
 visitante), sin nombres de equipo.
 """
@@ -34,6 +37,9 @@ MEDIDAS_PENALTIS = ("goles_penalti", "penaltis_fallados")
 MEDIDAS = (*MEDIDAS_PENALTIS, "rojas", "segundas_amarillas")
 FALTA, DISCREPANCIA = "falta en la fuente", "discrepancia entre fuentes"
 MOTIVOS = (FALTA, DISCREPANCIA)
+# Lo único que un adaptador aplica hoy: los penaltis de un partido que faltaba en Sportmonks
+# (`sportmonks._a_mano`). Una corrección admitida y sin aplicar no cambiaría nada sin avisar.
+SE_APLICAN = {"sportmonks": MEDIDAS_PENALTIS}
 
 
 class CorreccionInvalida(Exception):
@@ -60,6 +66,10 @@ def _validar_fila(fila: dict[str, str], fuentes: Path) -> None:
         date.fromisoformat(fila["fecha_consulta"])
     except ValueError as error:
         raise CorreccionInvalida(f"{donde}: fecha de consulta mal escrita") from error
+    if fila["motivo"] != FALTA or fila["medida"] not in SE_APLICAN.get(fila["fuente"], ()):
+        raise CorreccionInvalida(
+            f"{donde}: ningún adaptador aplica una corrección de {fila['medida']} por {fila['motivo']}"
+        )
 
 
 def validar(filas: list[dict[str, str]], fuentes: Path = FUENTES) -> None:

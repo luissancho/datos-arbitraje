@@ -74,6 +74,20 @@ def test_un_partido_que_faltaba_lleva_los_cuatro_datos_de_penaltis():
         validar(_partido()[:3])
 
 
+@pytest.mark.parametrize(
+    "filas",
+    [
+        _partido() + [_fila(id_partido_fuente="200", motivo="discrepancia entre fuentes")],
+        _partido() + [_fila(medida="rojas")],
+        _partido() + [_fila(medida="segundas_amarillas")],
+        _partido(fuente="football_data"),
+    ],
+)
+def test_una_correccion_que_ningun_adaptador_aplica_no_vale(filas):
+    with pytest.raises(CorreccionInvalida, match="ningún adaptador"):
+        validar(filas)
+
+
 def test_el_fichero_del_repositorio_es_valido_y_no_lleva_nombres():
     with CORRECCIONES.open(encoding="utf-8", newline="") as f:
         lector = csv.DictReader(f)

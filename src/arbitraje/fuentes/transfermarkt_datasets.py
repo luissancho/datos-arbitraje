@@ -105,9 +105,12 @@ def clasificar(tipo: str, descripcion: str | None) -> str | None:
     """Categoría de un evento según su tipo y su descripción, o None si no interesa."""
     texto = descripcion.lower() if isinstance(descripcion, str) else ""
     if tipo == "Goals":
-        if "penalty" in texto and ("miss" in texto or "saved" in texto):
-            return "penalti_fallado"
-        return "gol_penalti" if "penalty" in texto else None
+        # La forma del gol va antes de "Assist:"; lo de detrás describe la asistencia. Un gol tras
+        # el rechace de un penalti ("Penalty rebound") no es un gol de penalti.
+        gol = texto.partition("assist:")[0]
+        if "penalty" not in gol or "penalty rebound" in gol:
+            return None
+        return "penalti_fallado" if "miss" in gol or "saved" in gol else "gol_penalti"
     if tipo == "Cards":
         if "second yellow" in texto:
             return "segunda_amarilla"
