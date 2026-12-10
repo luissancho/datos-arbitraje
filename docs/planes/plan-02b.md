@@ -129,6 +129,17 @@ Cómo se construye la tabla (`arbitros.proponer`, orden `python -m arbitraje.arb
 
 `python -m arbitraje.consolidar` reúne las fuentes en `datos/intermedio/consolidado/` con la regla de elección. `python -m arbitraje.ciego` cifra el resultado y pone al día `HUELLAS.csv`.
 
+**Empezada el 10 de diciembre de 2026.** Hecho: `arbitraje.consolidar` con sus pruebas (`tests/test_consolidar.py`). No se ha lanzado sobre los datos reales.
+
+- Los partidos y su resultado salen de football-data.co.uk. Un recuento elegido cuyo partido no esté ahí se descarta, y la orden dice cuántos son.
+- «Tiros» son `tiros` y `tiros_puerta`. Las medidas de cotejo no entran.
+- Un partido que otra fuente da como suspendido o resuelto en los despachos conserva ese estado.
+- En La Liga, desde 2012/13, un partido sin árbitro en el volcado queda vacío: Sportmonks solo completa antes.
+- `consolidar` no aplica el umbral del 98 % de cobertura: eso es de quien mide o analiza.
+- El error por un nombre sin clave dice la liga, la fuente y cuántos son, sin nombres.
+
+**Parada por decisión de Luis, 10 de diciembre de 2026:** no se consolida hasta decidir los penaltis de La Liga 2024/25. Los eventos de Sportmonks dan 78 goles de penalti y 26 fallados; el volcado, 109 goles; la estadística de Sportmonks, 130 penaltis. En 2022/23 y 2023/24 los goles de penalti de las dos fuentes coinciden (83 y 83; 80 y 81). La temporada se volvió a bajar el 10 de diciembre con `sportmonks temporadas --de-nuevo` y los recuentos no cambian. Opciones sobre la mesa: dejar fuera esa temporada de la medida (sería la Desviación 4), o consolidar tal cual y fijar en el cotejo de la tarea 10 una regla general, a ciegas, para todas las ligas y temporadas. Antes de consolidar hay que volver a lanzar `sportmonks ingerir`, porque el bruto de esa temporada es el nuevo.
+
 ### Tarea 9f: competiciones europeas
 
 Adaptador con el mismo contrato para la Liga de Campeones, la Liga Europa y la Liga Conferencia, desde la fase de grupos. Los clubes de las cinco ligas conservan su clave, que se toma del identificador de equipo de Sportmonks; los demás reciben una clave nueva. Añade a `partidos` la fase y si el campo es neutral, que pide la sección 14 del protocolo. Antes de darlo por bueno: comprobar que las tandas de penaltis no entran en el recuento. Desde la versión 1.2 del protocolo da también `amarillas` (eventos) y `faltas` (estadísticas de equipo), estas solo en las competiciones y temporadas que `faltas_aptas.py` da por aptas.
