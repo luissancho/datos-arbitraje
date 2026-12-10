@@ -79,7 +79,16 @@ def diferencias(saldos_liga: pd.DataFrame, saldos_europa: pd.DataFrame, temporad
     return tabla.reset_index()[list(COLUMNAS)]
 
 
-def contraste(dif: pd.DataFrame, club: str) -> dict:
+def _con_suficientes(dif: pd.DataFrame) -> set[str]:
+    return set(dif.loc[dif["partidos_europa"] >= MIN_PARTIDOS, "equipo"])
+
+
+def aptos(dif: pd.DataFrame) -> set[str]:
+    """Clubes con partidos europeos suficientes en el periodo para entrar en el contraste."""
+    return _con_suficientes(dif)
+
+
+def contraste(dif: pd.DataFrame, club: str, *, aptos: set[str] | None = None) -> dict:
     """El contraste de un club frente a los demás clubes con partidos europeos suficientes.
 
     El valor p bilateral es la proporción de comparables con una diferencia tipificada tan extrema o
@@ -87,6 +96,10 @@ def contraste(dif: pd.DataFrame, club: str) -> dict:
     comparables no llegan al mínimo, no hay valor p. El efecto es la diferencia por partido. Como
     robustez van el valor p con la diferencia sin tipificar y la dispersión de las diferencias
     tipificadas de los comparables, que es la media de sus cuadrados.
+
+    Con `aptos`, los clubes con partidos suficientes son esos y no se vuelven a contar: es la
+    robustez «solo fase de grupos», cuyos clubes son los del contraste principal aunque en esa
+    fase no lleguen al mínimo (plan 4, decisión b).
     """
     suya = dif[dif["equipo"] == club]
     if suya.empty:
@@ -95,8 +108,9 @@ def contraste(dif: pd.DataFrame, club: str) -> dict:
     partidos = int(suya["partidos_europa"].iloc[0])
     if not np.isfinite(tipificada):
         raise ValueError("la diferencia tipificada del club no es finita: no hay contraste")
-    otros = dif[(dif["equipo"] != club) & (dif["partidos_europa"] >= MIN_PARTIDOS)]
-    descriptivo = partidos < MIN_PARTIDOS or len(otros) < MIN_COMPARABLES
+    suficientes = _con_suficientes(dif) if aptos is None else set(aptos)
+    otros = dif[(dif["equipo"] != club) & dif["equipo"].isin(suficientes)]
+    descriptivo = club not in suficientes or len(otros) < MIN_COMPARABLES
 
     def valor_p(columna: str, suyo: float) -> float | None:
         if descriptivo:

@@ -157,3 +157,23 @@ def test_club_sin_partidos_europeos_lanza_sin_partidos():
     with pytest.raises(SinPartidos):
         contraste(_dif(25), "no-esta")
 
+
+
+def test_aptos_son_los_clubes_con_30_partidos_europeos():
+    dif = _dif(3).assign(partidos_europa=[40, 30, 29, 12])
+    assert europa.aptos(dif) == {"c", "o0"}
+
+
+def test_con_los_aptos_dados_no_se_vuelve_a_exigir_el_minimo_de_partidos():
+    # «Solo fase de grupos»: los clubes aptos son los del contraste principal, aunque en esta fase
+    # no lleguen a 30 partidos (plan 4, decisión b).
+    dif = _dif(25, partidos_del_club=18).assign(partidos_europa=18)
+    assert contraste(dif, "c")["descriptivo"]
+    aptos = {"c"} | {f"o{i}" for i in range(22)}
+    r = contraste(dif, "c", aptos=aptos)
+    assert not r["descriptivo"] and r["comparables"] == 22
+    assert r["p"] == pytest.approx(1 / 23)
+    # Si el club no era apto en el principal, tampoco aquí.
+    assert contraste(dif, "c", aptos=aptos - {"c"})["descriptivo"]
+    # Y con menos de 20 aptos no hay valor p.
+    assert contraste(dif, "c", aptos={"c"} | {f"o{i}" for i in range(19)})["p"] is None
