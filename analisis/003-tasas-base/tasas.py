@@ -1,4 +1,5 @@
-"""Tasas base de penaltis y expulsiones por partido, por liga y temporada, desde la capa ciega.
+"""Tasas base por partido, por liga y temporada, desde la capa ciega: penaltis, expulsiones y, desde
+el plan 3, amarillas, faltas y tiros.
 
 Uso: python analisis/003-tasas-base/tasas.py
 
@@ -27,7 +28,7 @@ import pandas as pd
 
 from arbitraje.consolidar import ELECCION, RECAMBIOS
 from arbitraje.manifiesto import RAIZ
-from arbitraje.viabilidad import tasas
+from arbitraje.viabilidad import motivo_de_exclusion, tasas
 
 AQUI = Path(__file__).resolve().parent
 CIEGO = RAIZ / "datos" / "ciego"
@@ -37,6 +38,11 @@ COTEJO = RAIZ / "analisis" / "002-cotejo-fuentes"
 MEDIDAS = {
     "penaltis_favor": ("goles_penalti", "penaltis_favor"),
     "expulsiones": ("expulsiones",),
+    # Las secundarias no se cotejan: entran con el 98 % de cobertura y, las faltas, si su media por
+    # partido es verosímil (plan 3, precisión 9).
+    "amarillas": (),
+    "faltas": (),
+    "tiros": (),
 }
 FUENTE_EUROPEA = "sportmonks"
 LIGAS_CON_DEFECTO = 3
@@ -45,17 +51,6 @@ DESDE = 2005
 
 def _pares(tabla: pd.DataFrame) -> set[tuple[str, int]]:
     return set(zip(tabla["liga"], tabla["temporada"].astype(int), strict=True))
-
-
-def _motivo(fila, con_fallados: set, fallan: set) -> str:
-    clave = (fila.liga, fila.temporada)
-    if not fila.apta:
-        return "sin dato"
-    if fila.medida == "penaltis_favor" and clave not in con_fallados:
-        return "sin fallados"
-    if (fila.medida, *clave) in fallan:
-        return "cotejo"
-    return ""
 
 
 def main() -> None:
@@ -89,7 +84,13 @@ def main() -> None:
                 }
             tablas[-1] += (tasas(partidos, recuentos, medida).assign(medida=medida),)
     tabla = pd.concat([t for grupo in tablas for t in grupo[2:]], ignore_index=True)
-    tabla["motivo"] = [_motivo(f, con_fallados, fallan) for f in tabla.itertuples(index=False)]
+    tabla["motivo"] = [
+        motivo_de_exclusion(
+            f.medida, f.apta, (f.liga, f.temporada) in con_fallados, (f.medida, f.liga, f.temporada) in fallan,
+            f.total, f.partidos_con_dato,
+        )
+        for f in tabla.itertuples(index=False)
+    ]
     tabla["entra"] = tabla["motivo"] == ""
     columnas = ["medida", "liga", "temporada", "partidos_jugados", "partidos_con_dato", "total", "por_partido", "entra", "motivo"]
     tabla = tabla[columnas]

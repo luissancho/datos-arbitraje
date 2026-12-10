@@ -87,6 +87,17 @@ def test_clasificar():
     assert clasificar("Cards", None) is None
 
 
+def test_un_gol_tras_el_rechace_de_un_penalti_no_es_un_gol_de_penalti():
+    assert clasificar("Goals", ", Penalty rebound, 2. Goal of the Season") is None
+    con_asistencia = ", Penalty rebound, 1. Tournament Goal Assist: , Shot on goal, 1. Tournament Assist"
+    assert clasificar("Goals", con_asistencia) is None
+
+
+def test_un_penalti_en_la_asistencia_no_hace_del_gol_un_gol_de_penalti():
+    assert clasificar("Goals", ", Header, 4. Goal of the Season Assist: , Penalty: , 1. Assist of the Season") is None
+    assert clasificar("Goals", ", Penalty, 4. Goal of the Season Assist: , Penalty: ") == "gol_penalti"
+
+
 def _datos():
     games = pd.DataFrame(
         [

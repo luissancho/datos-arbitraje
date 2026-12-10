@@ -1,0 +1,158 @@
+"""Elo y modelo de lo esperable sobre la capa ciega (plan 3, tarea 13).
+
+Uso: python analisis/004-elo-y-modelo/ajuste.py
+
+Lee `datos/ciego/` y `analisis/003-tasas-base/tasas.csv`. Calcula el Elo de liga y el europeo y,
+para cada medida, cada variante de los datos y cada ámbito (las cinco ligas y las competiciones
+europeas), monta la tabla, ajusta el modelo de conteo y calcula la anomalía del saldo de cada
+equipo en cada partido.
+
+Lo que va por club o por partido se escribe en `datos/modelo/`, que no se sube. Aquí solo quedan
+agregados, y todo lo que sale al terminal o a esta carpeta pasa por `arbitraje.agregados`:
+
+- `elo.csv`: por liga y temporada, cuántos clubes, y media y desviación típica de su Elo medio;
+- `dominio.csv`: por liga y temporada, la desviación típica del dominio;
+- `modelo.csv`: por ámbito, medida, variante y especificación, la familia elegida, la dispersión
+  y los coeficientes de jugar en casa y de los dos Elo, con su error típico;
+- `excluidos.csv`: los partidos que quedan fuera de cada tabla, por motivo;
+- `calibracion.csv`: lo observado frente a lo esperado por campo y decil de la diferencia de Elo.
+
+No calcula el estadístico de ningún club ni ningún contraste.
+"""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from arbitraje import agregados, elo, modelo, placebos, variantes
+from arbitraje.manifiesto import RAIZ
+from arbitraje.tabla import MEDIDAS, TASAS, equipos_con_elo, que_entran, tabla_de_equipos
+
+AQUI = Path(__file__).resolve().parent
+CIEGO = RAIZ / "datos" / "ciego"
+MODELO = RAIZ / "datos" / "modelo"
+# Medidas del control europeo (protocolo, sección 14).
+EUROPEAS = ("penaltis", "expulsiones", "amarillas_por_falta")
+DECILES = 10
+
+
+def _especificaciones(ambito: str, medida, variante: str) -> tuple[str, ...]:
+    """Además de la base, las especificaciones de robustez, solo en la variante principal."""
+    if variante != "principal":
+        return ("base",)
+    if ambito == "europa":
+        return ("base", "sin_elo", "solo_grupos")
+    return ("base", "con_tiros") if medida.principal else ("base",)
+
+
+def _fila_del_modelo(ajuste: modelo.Ajuste) -> dict:
+    fila = {
+        "familia": ajuste.familia,
+        "alfa": round(ajuste.alfa, 6),
+        "p_dispersion": float(f"{ajuste.p_dispersion:.4g}"),
+        "converge": ajuste.converge,
+        "n": ajuste.n,
+        "grupos": len(ajuste.grupos),
+    }
+    for variable in ("local", "elo", "elo_rival"):
+        fila[f"coef_{variable}"] = round(ajuste.coeficientes.get(variable, np.nan), 5)
+        fila[f"error_{variable}"] = round(ajuste.errores.get(variable, np.nan), 5)
+    return fila
+
+
+def _calibracion(tabla: pd.DataFrame, esperados: np.ndarray) -> pd.DataFrame:
+    """Observado y esperado por campo y decil de la diferencia de Elo entre el equipo y su rival."""
+    datos = pd.DataFrame({
+        "campo": tabla["campo"].to_numpy(),
+        "decil_elo": pd.qcut(tabla["elo"] - tabla["elo_rival"], DECILES, labels=False).to_numpy() + 1,
+        "observado": tabla["valor"].to_numpy(),
+        "esperado": esperados,
+    })  # fmt: skip
+    resumen = datos.groupby(["campo", "decil_elo"], as_index=False).agg(
+        n=("observado", "size"), observado=("observado", "sum"), esperado=("esperado", "sum")
+    )
+    return resumen.assign(esperado=resumen["esperado"].round(2))
+
+
+def _ajustar_ambito(ambito, partidos, recuentos, alternativos, elos, tasas, medidas):
+    """Ajusta todas las medidas, variantes y especificaciones de un ámbito y guarda sus saldos."""
+    del_modelo, excluidos, calibraciones = [], [], []
+    europa = ambito == "europa"
+    for nombre in medidas:
+        medida = MEDIDAS[nombre]
+        entran = que_entran(tasas, medida)
+        for variante in variantes.aplican(medida, partidos, recuentos, alternativos, europa=europa):
+            suyos, sus_recuentos = variantes.aplicar(variante, medida, partidos, recuentos, alternativos, europa=europa)
+            for especificacion in _especificaciones(ambito, medida, variante):
+                con_tiros = especificacion == "con_tiros"
+                tabla, fuera = tabla_de_equipos(suyos, sus_recuentos, elos, medida, entran, con_tiros=con_tiros)
+                if especificacion == "solo_grupos":
+                    tabla = tabla[tabla["fase"] == "grupos"].reset_index(drop=True)
+                ajuste = modelo.ajustar(tabla, con_tiros=con_tiros, sin_elo=especificacion == "sin_elo")
+                esperados = modelo.esperado(ajuste, tabla)
+                clave = {"ambito": ambito, "medida": nombre, "variante": variante, "especificacion": especificacion}
+                sufijo = "" if especificacion == "base" else f"_{especificacion}"
+                saldos = modelo.saldos(tabla, esperados, medida, alfa=ajuste.alfa)
+                saldos.to_parquet(MODELO / f"saldos_{ambito}_{nombre}_{variante}{sufijo}.parquet", index=False)
+                del_modelo.append({**clave, **_fila_del_modelo(ajuste)})
+                excluidos.append({**clave, **fuera})
+                if variante == "principal" and especificacion == "base":
+                    calibraciones.append(_calibracion(tabla, esperados).assign(ambito=ambito, medida=nombre))
+                agregados.decir(f"{ambito} · {nombre} · {variante} · {especificacion}: {ajuste.familia}, n = {ajuste.n}")
+    return del_modelo, excluidos, calibraciones
+
+
+def main() -> None:
+    MODELO.mkdir(parents=True, exist_ok=True)
+    tasas = pd.read_csv(TASAS)
+    partidos = pd.read_parquet(CIEGO / "partidos.parquet")
+    recuentos = pd.read_parquet(CIEGO / "recuentos.parquet")
+    alternativos = pd.read_parquet(CIEGO / "recuentos_alternativos.parquet")
+    partidos_europa = pd.read_parquet(CIEGO / "partidos_europa.parquet")
+    recuentos_europa = pd.read_parquet(CIEGO / "recuentos_europa.parquet")
+
+    # Las ligas y temporadas con otra fuente tienen que ser la lista cerrada del protocolo.
+    variantes.comprobar_recambios(partidos, recuentos)
+
+    elo_liga, elo_europa = elo.elo_de_liga(partidos), elo.elo_europeo(partidos_europa)
+    elo_liga.to_parquet(MODELO / "elo.parquet", index=False)
+    elo_europa.to_parquet(MODELO / "elo_europa.parquet", index=False)
+    equipos = equipos_con_elo(partidos, elo_liga)
+    dominios = placebos.dominio(equipos)
+    dominios.to_parquet(MODELO / "dominio.parquet", index=False)
+
+    del_club = equipos.groupby(["liga", "temporada", "equipo"], as_index=False)["elo"].mean()
+    por_temporada = del_club.groupby(["liga", "temporada"], as_index=False)
+    agregados.escribir(
+        por_temporada.agg(clubes=("elo", "size"), media=("elo", "mean"), desviacion=("elo", "std")).round(2),
+        AQUI / "elo.csv",
+    )
+    agregados.escribir(
+        dominios.groupby(["liga", "temporada"], as_index=False)
+        .agg(clubes=("dominio", "size"), desviacion=("dominio", "std"))
+        .round(2),
+        AQUI / "dominio.csv",
+    )
+
+    ambitos = (
+        ("liga", partidos, recuentos, elo_liga, tuple(MEDIDAS)),
+        ("europa", partidos_europa, recuentos_europa, elo_europa, EUROPEAS),
+    )
+    del_modelo, excluidos, calibraciones = [], [], []
+    for ambito, suyos, sus_recuentos, elos, medidas in ambitos:
+        partes = _ajustar_ambito(ambito, suyos, sus_recuentos, alternativos, elos, tasas, medidas)
+        del_modelo += partes[0]
+        excluidos += partes[1]
+        calibraciones += partes[2]
+
+    agregados.escribir(pd.DataFrame(del_modelo), AQUI / "modelo.csv")
+    agregados.escribir(pd.DataFrame(excluidos), AQUI / "excluidos.csv")
+    calibracion = pd.concat(calibraciones, ignore_index=True)
+    columnas = ["ambito", "medida", "campo", "decil_elo", "n", "observado", "esperado"]
+    agregados.escribir(calibracion[columnas], AQUI / "calibracion.csv")
+    agregados.imprimir(pd.DataFrame(del_modelo).drop(columns=["grupos", "error_local", "error_elo", "error_elo_rival"]))
+
+
+if __name__ == "__main__":
+    main()

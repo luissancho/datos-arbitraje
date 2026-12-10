@@ -19,17 +19,17 @@ penaltis_favor,DE1,2009,306,306,55,0.1797,True,
 penaltis_favor,DE1,2010,306,306,83,0.2712,True,
 penaltis_favor,DE1,2011,306,306,75,0.2451,True,
 penaltis_favor,DE1,2012,306,306,83,0.2712,True,
-penaltis_favor,DE1,2013,306,306,87,0.2843,True,
+penaltis_favor,DE1,2013,306,306,86,0.281,True,
 penaltis_favor,DE1,2014,306,306,71,0.232,True,
 penaltis_favor,DE1,2015,306,306,79,0.2582,True,
 penaltis_favor,DE1,2016,306,306,98,0.3203,True,
 penaltis_favor,DE1,2017,306,306,93,0.3039,True,
-penaltis_favor,DE1,2018,306,306,93,0.3039,True,
+penaltis_favor,DE1,2018,306,306,92,0.3007,True,
 penaltis_favor,DE1,2019,306,306,73,0.2386,True,
-penaltis_favor,DE1,2020,306,306,112,0.366,True,
+penaltis_favor,DE1,2020,306,306,111,0.3627,True,
 penaltis_favor,DE1,2021,306,306,84,0.2745,True,
-penaltis_favor,DE1,2022,306,306,110,0.3595,True,
-penaltis_favor,DE1,2023,306,306,102,0.3333,True,
+penaltis_favor,DE1,2022,306,306,109,0.3562,True,
+penaltis_favor,DE1,2023,306,306,101,0.3301,True,
 penaltis_favor,DE1,2024,305,305,83,0.2721,True,
 penaltis_favor,DE1,2025,306,306,109,0.3562,True,
 penaltis_favor,EN1,1993,462,0,0,,False,sin dato
@@ -49,7 +49,7 @@ penaltis_favor,EN1,2006,380,380,103,0.2711,True,
 penaltis_favor,EN1,2007,380,380,84,0.2211,True,
 penaltis_favor,EN1,2008,380,380,84,0.2211,True,
 penaltis_favor,EN1,2009,380,380,109,0.2868,True,
-penaltis_favor,EN1,2010,380,380,105,0.2763,True,
+penaltis_favor,EN1,2010,380,380,104,0.2737,True,
 penaltis_favor,EN1,2011,380,380,100,0.2632,True,
 penaltis_favor,EN1,2012,380,380,86,0.2263,True,
 penaltis_favor,EN1,2013,380,380,86,0.2263,True,
@@ -58,7 +58,7 @@ penaltis_favor,EN1,2015,380,380,91,0.2395,True,
 penaltis_favor,EN1,2016,380,380,106,0.2789,True,
 penaltis_favor,EN1,2017,380,380,80,0.2105,True,
 penaltis_favor,EN1,2018,380,380,103,0.2711,True,
-penaltis_favor,EN1,2019,380,380,93,0.2447,True,
+penaltis_favor,EN1,2019,380,380,92,0.2421,True,
 penaltis_favor,EN1,2020,380,380,125,0.3289,True,
 penaltis_favor,EN1,2021,380,380,103,0.2711,True,
 penaltis_favor,EN1,2022,380,380,99,0.2605,True,
@@ -82,8 +82,8 @@ penaltis_favor,ES1,2006,380,380,100,0.2632,True,
 penaltis_favor,ES1,2007,380,380,105,0.2763,True,
 penaltis_favor,ES1,2008,380,380,107,0.2816,True,
 penaltis_favor,ES1,2009,380,380,78,0.2053,True,
-penaltis_favor,ES1,2010,380,380,115,0.3026,True,
-penaltis_favor,ES1,2011,380,380,103,0.2711,True,
+penaltis_favor,ES1,2010,380,380,114,0.3,True,
+penaltis_favor,ES1,2011,380,380,102,0.2684,True,
 penaltis_favor,ES1,2012,380,380,108,0.2842,True,
 penaltis_favor,ES1,2013,380,380,114,0.3,True,
 penaltis_favor,ES1,2014,380,380,110,0.2895,True,
@@ -92,10 +92,10 @@ penaltis_favor,ES1,2016,380,380,121,0.3184,True,
 penaltis_favor,ES1,2017,380,380,113,0.2974,True,
 penaltis_favor,ES1,2018,380,380,130,0.3421,True,
 penaltis_favor,ES1,2019,380,380,149,0.3921,True,
-penaltis_favor,ES1,2020,380,380,141,0.3711,True,
+penaltis_favor,ES1,2020,380,380,140,0.3684,True,
 penaltis_favor,ES1,2021,380,380,133,0.35,True,
-penaltis_favor,ES1,2022,380,380,118,0.3105,True,
-penaltis_favor,ES1,2023,380,380,110,0.2895,True,
+penaltis_favor,ES1,2022,380,380,116,0.3053,True,
+penaltis_favor,ES1,2023,380,380,107,0.2816,True,
 penaltis_favor,ES1,2024,380,380,130,0.3421,True,
 penaltis_favor,ES1,2025,380,380,134,0.3526,True,
 penaltis_favor,FR1,1993,380,0,0,,False,sin dato
@@ -119,16 +119,16 @@ penaltis_favor,FR1,2010,380,380,69,0.1816,True,
 penaltis_favor,FR1,2011,380,380,119,0.3132,True,
 penaltis_favor,FR1,2012,380,380,82,0.2158,True,
 penaltis_favor,FR1,2013,380,380,91,0.2395,True,
-penaltis_favor,FR1,2014,380,380,130,0.3421,True,
+penaltis_favor,FR1,2014,380,380,129,0.3395,True,
 penaltis_favor,FR1,2015,380,380,93,0.2447,True,
-penaltis_favor,FR1,2016,380,380,125,0.3289,True,
-penaltis_favor,FR1,2017,380,380,129,0.3395,True,
+penaltis_favor,FR1,2016,379,379,125,0.3298,True,
+penaltis_favor,FR1,2017,380,380,128,0.3368,True,
 penaltis_favor,FR1,2018,380,380,139,0.3658,True,
 penaltis_favor,FR1,2019,279,279,89,0.319,True,
 penaltis_favor,FR1,2020,380,380,161,0.4237,True,
-penaltis_favor,FR1,2021,380,380,125,0.3289,True,
-penaltis_favor,FR1,2022,380,380,147,0.3868,True,
-penaltis_favor,FR1,2023,306,306,107,0.3497,True,
+penaltis_favor,FR1,2021,380,380,123,0.3237,True,
+penaltis_favor,FR1,2022,380,380,145,0.3816,True,
+penaltis_favor,FR1,2023,306,306,105,0.3431,True,
 penaltis_favor,FR1,2024,306,306,114,0.3725,True,
 penaltis_favor,FR1,2025,305,305,111,0.3639,True,
 penaltis_favor,IT1,1993,306,0,0,,False,sin dato
@@ -150,18 +150,18 @@ penaltis_favor,IT1,2008,380,380,104,0.2737,True,
 penaltis_favor,IT1,2009,380,380,122,0.3211,True,
 penaltis_favor,IT1,2010,380,380,108,0.2842,True,
 penaltis_favor,IT1,2011,380,380,133,0.35,True,
-penaltis_favor,IT1,2012,380,379,131,0.3456,True,
+penaltis_favor,IT1,2012,379,379,131,0.3456,True,
 penaltis_favor,IT1,2013,380,380,128,0.3368,True,
 penaltis_favor,IT1,2014,380,380,118,0.3105,True,
 penaltis_favor,IT1,2015,380,380,121,0.3184,True,
 penaltis_favor,IT1,2016,380,380,137,0.3605,True,
 penaltis_favor,IT1,2017,380,380,126,0.3316,True,
 penaltis_favor,IT1,2018,380,380,122,0.3211,True,
-penaltis_favor,IT1,2019,380,380,188,0.4947,True,
+penaltis_favor,IT1,2019,380,380,187,0.4921,True,
 penaltis_favor,IT1,2020,380,380,150,0.3947,True,
-penaltis_favor,IT1,2021,380,380,146,0.3842,True,
+penaltis_favor,IT1,2021,380,380,143,0.3763,True,
 penaltis_favor,IT1,2022,380,380,109,0.2868,True,
-penaltis_favor,IT1,2023,380,380,132,0.3474,True,
+penaltis_favor,IT1,2023,380,380,131,0.3447,True,
 penaltis_favor,IT1,2024,380,380,105,0.2763,True,
 penaltis_favor,IT1,2025,380,380,106,0.2789,True,
 expulsiones,DE1,1993,306,0,0,,False,sin dato
@@ -286,7 +286,7 @@ expulsiones,FR1,2012,380,380,107,0.2816,True,
 expulsiones,FR1,2013,380,380,90,0.2368,True,
 expulsiones,FR1,2014,380,380,78,0.2053,True,
 expulsiones,FR1,2015,380,380,117,0.3079,True,
-expulsiones,FR1,2016,380,379,98,0.2586,True,
+expulsiones,FR1,2016,379,379,98,0.2586,True,
 expulsiones,FR1,2017,380,380,88,0.2316,True,
 expulsiones,FR1,2018,380,380,99,0.2605,True,
 expulsiones,FR1,2019,279,279,70,0.2509,True,
@@ -315,7 +315,7 @@ expulsiones,IT1,2008,380,380,119,0.3132,True,
 expulsiones,IT1,2009,380,380,117,0.3079,True,
 expulsiones,IT1,2010,380,380,108,0.2842,True,
 expulsiones,IT1,2011,380,380,104,0.2737,True,
-expulsiones,IT1,2012,380,379,120,0.3166,True,
+expulsiones,IT1,2012,379,379,120,0.3166,True,
 expulsiones,IT1,2013,380,380,107,0.2816,True,
 expulsiones,IT1,2014,380,380,118,0.3105,True,
 expulsiones,IT1,2015,380,380,129,0.3395,True,
@@ -329,6 +329,501 @@ expulsiones,IT1,2022,380,380,68,0.1789,True,
 expulsiones,IT1,2023,380,380,66,0.1737,True,
 expulsiones,IT1,2024,380,380,75,0.1974,True,
 expulsiones,IT1,2025,380,380,69,0.1816,True,
+amarillas,DE1,1993,306,0,0,,False,sin dato
+amarillas,DE1,1994,306,0,0,,False,sin dato
+amarillas,DE1,1995,306,0,0,,False,sin dato
+amarillas,DE1,1996,306,0,0,,False,sin dato
+amarillas,DE1,1997,306,0,0,,False,sin dato
+amarillas,DE1,1998,306,0,0,,False,sin dato
+amarillas,DE1,1999,306,0,0,,False,sin dato
+amarillas,DE1,2000,306,306,1316,4.3007,True,
+amarillas,DE1,2001,306,306,1306,4.268,True,
+amarillas,DE1,2002,306,0,0,,False,sin dato
+amarillas,DE1,2003,306,306,1357,4.4346,True,
+amarillas,DE1,2004,306,306,1237,4.0425,True,
+amarillas,DE1,2005,306,306,1295,4.232,True,
+amarillas,DE1,2006,306,306,1124,3.6732,True,
+amarillas,DE1,2007,306,306,1102,3.6013,True,
+amarillas,DE1,2008,306,306,1166,3.8105,True,
+amarillas,DE1,2009,306,306,1060,3.4641,True,
+amarillas,DE1,2010,306,306,1038,3.3922,True,
+amarillas,DE1,2011,306,306,1068,3.4902,True,
+amarillas,DE1,2012,306,306,1126,3.6797,True,
+amarillas,DE1,2013,306,306,1075,3.5131,True,
+amarillas,DE1,2014,306,306,1109,3.6242,True,
+amarillas,DE1,2015,306,306,1161,3.7941,True,
+amarillas,DE1,2016,306,306,1143,3.7353,True,
+amarillas,DE1,2017,306,306,1035,3.3824,True,
+amarillas,DE1,2018,306,306,1057,3.4542,True,
+amarillas,DE1,2019,306,306,1226,4.0065,True,
+amarillas,DE1,2020,306,306,1109,3.6242,True,
+amarillas,DE1,2021,306,306,1075,3.5131,True,
+amarillas,DE1,2022,306,306,1267,4.1405,True,
+amarillas,DE1,2023,306,306,1267,4.1405,True,
+amarillas,DE1,2024,305,305,1176,3.8557,True,
+amarillas,DE1,2025,306,306,1165,3.8072,True,
+amarillas,EN1,1993,462,0,0,,False,sin dato
+amarillas,EN1,1994,462,0,0,,False,sin dato
+amarillas,EN1,1995,380,0,0,,False,sin dato
+amarillas,EN1,1996,380,0,0,,False,sin dato
+amarillas,EN1,1997,380,0,0,,False,sin dato
+amarillas,EN1,1998,380,0,0,,False,sin dato
+amarillas,EN1,1999,380,0,0,,False,sin dato
+amarillas,EN1,2000,380,380,1194,3.1421,True,
+amarillas,EN1,2001,380,380,1165,3.0658,True,
+amarillas,EN1,2002,380,380,1142,3.0053,True,
+amarillas,EN1,2003,380,380,1081,2.8447,True,
+amarillas,EN1,2004,380,380,1031,2.7132,True,
+amarillas,EN1,2005,380,380,1173,3.0868,True,
+amarillas,EN1,2006,380,380,1225,3.2237,True,
+amarillas,EN1,2007,380,380,1216,3.2,True,
+amarillas,EN1,2008,380,380,1198,3.1526,True,
+amarillas,EN1,2009,380,380,1237,3.2553,True,
+amarillas,EN1,2010,380,380,1236,3.2526,True,
+amarillas,EN1,2011,380,380,1178,3.1,True,
+amarillas,EN1,2012,380,380,1186,3.1211,True,
+amarillas,EN1,2013,380,380,1212,3.1895,True,
+amarillas,EN1,2014,380,380,1364,3.5895,True,
+amarillas,EN1,2015,380,380,1179,3.1026,True,
+amarillas,EN1,2016,380,380,1380,3.6316,True,
+amarillas,EN1,2017,380,380,1157,3.0447,True,
+amarillas,EN1,2018,380,380,1220,3.2105,True,
+amarillas,EN1,2019,380,380,1274,3.3526,True,
+amarillas,EN1,2020,380,380,1091,2.8711,True,
+amarillas,EN1,2021,380,380,1291,3.3974,True,
+amarillas,EN1,2022,380,380,1363,3.5868,True,
+amarillas,EN1,2023,380,380,1586,4.1737,True,
+amarillas,EN1,2024,380,380,1539,4.05,True,
+amarillas,EN1,2025,380,380,1424,3.7474,True,
+amarillas,ES1,1993,380,0,0,,False,sin dato
+amarillas,ES1,1994,380,0,0,,False,sin dato
+amarillas,ES1,1995,462,0,0,,False,sin dato
+amarillas,ES1,1996,462,0,0,,False,sin dato
+amarillas,ES1,1997,380,0,0,,False,sin dato
+amarillas,ES1,1998,380,0,0,,False,sin dato
+amarillas,ES1,1999,380,0,0,,False,sin dato
+amarillas,ES1,2000,380,0,0,,False,sin dato
+amarillas,ES1,2001,380,0,0,,False,sin dato
+amarillas,ES1,2002,380,0,0,,False,sin dato
+amarillas,ES1,2003,380,0,0,,False,sin dato
+amarillas,ES1,2004,380,0,0,,False,sin dato
+amarillas,ES1,2005,380,380,1986,5.2263,True,
+amarillas,ES1,2006,380,380,1900,5.0,True,
+amarillas,ES1,2007,380,380,1875,4.9342,True,
+amarillas,ES1,2008,380,380,1996,5.2526,True,
+amarillas,ES1,2009,380,380,1898,4.9947,True,
+amarillas,ES1,2010,380,380,1917,5.0447,True,
+amarillas,ES1,2011,380,380,2128,5.6,True,
+amarillas,ES1,2012,380,380,2060,5.4211,True,
+amarillas,ES1,2013,380,380,1866,4.9105,True,
+amarillas,ES1,2014,380,380,2009,5.2868,True,
+amarillas,ES1,2015,380,380,2002,5.2684,True,
+amarillas,ES1,2016,380,380,1899,4.9974,True,
+amarillas,ES1,2017,380,380,1906,5.0158,True,
+amarillas,ES1,2018,380,380,1965,5.1711,True,
+amarillas,ES1,2019,380,380,1950,5.1316,True,
+amarillas,ES1,2020,380,380,1694,4.4579,True,
+amarillas,ES1,2021,380,380,1954,5.1421,True,
+amarillas,ES1,2022,380,380,1907,5.0184,True,
+amarillas,ES1,2023,380,380,1812,4.7684,True,
+amarillas,ES1,2024,380,380,1703,4.4816,True,
+amarillas,ES1,2025,380,380,1677,4.4132,True,
+amarillas,FR1,1993,380,0,0,,False,sin dato
+amarillas,FR1,1994,380,0,0,,False,sin dato
+amarillas,FR1,1995,380,0,0,,False,sin dato
+amarillas,FR1,1996,380,0,0,,False,sin dato
+amarillas,FR1,1997,306,0,0,,False,sin dato
+amarillas,FR1,1998,306,0,0,,False,sin dato
+amarillas,FR1,1999,306,0,0,,False,sin dato
+amarillas,FR1,2000,306,0,0,,False,sin dato
+amarillas,FR1,2001,306,0,0,,False,sin dato
+amarillas,FR1,2002,380,0,0,,False,sin dato
+amarillas,FR1,2003,380,0,0,,False,sin dato
+amarillas,FR1,2004,380,0,0,,False,sin dato
+amarillas,FR1,2005,380,380,1326,3.4895,True,
+amarillas,FR1,2006,380,380,1318,3.4684,True,
+amarillas,FR1,2007,380,380,1244,3.2737,True,
+amarillas,FR1,2008,380,380,1258,3.3105,True,
+amarillas,FR1,2009,380,380,1328,3.4947,True,
+amarillas,FR1,2010,380,380,1255,3.3026,True,
+amarillas,FR1,2011,380,380,1383,3.6395,True,
+amarillas,FR1,2012,380,380,1240,3.2632,True,
+amarillas,FR1,2013,380,380,1191,3.1342,True,
+amarillas,FR1,2014,380,380,1275,3.3553,True,
+amarillas,FR1,2015,380,380,1428,3.7579,True,
+amarillas,FR1,2016,379,379,1251,3.3008,True,
+amarillas,FR1,2017,380,380,1457,3.8342,True,
+amarillas,FR1,2018,380,380,1396,3.6737,True,
+amarillas,FR1,2019,279,279,1061,3.8029,True,
+amarillas,FR1,2020,380,380,1476,3.8842,True,
+amarillas,FR1,2021,380,380,1499,3.9447,True,
+amarillas,FR1,2022,380,380,1287,3.3868,True,
+amarillas,FR1,2023,306,306,1191,3.8922,True,
+amarillas,FR1,2024,306,306,1147,3.7484,True,
+amarillas,FR1,2025,305,305,1144,3.7508,True,
+amarillas,IT1,1993,306,0,0,,False,sin dato
+amarillas,IT1,1994,306,0,0,,False,sin dato
+amarillas,IT1,1995,306,0,0,,False,sin dato
+amarillas,IT1,1996,306,0,0,,False,sin dato
+amarillas,IT1,1997,306,0,0,,False,sin dato
+amarillas,IT1,1998,306,0,0,,False,sin dato
+amarillas,IT1,1999,306,0,0,,False,sin dato
+amarillas,IT1,2000,306,0,0,,False,sin dato
+amarillas,IT1,2001,306,0,0,,False,sin dato
+amarillas,IT1,2002,306,0,0,,False,sin dato
+amarillas,IT1,2003,306,0,0,,False,sin dato
+amarillas,IT1,2004,380,0,0,,False,sin dato
+amarillas,IT1,2005,380,380,1577,4.15,True,
+amarillas,IT1,2006,380,380,1686,4.4368,True,
+amarillas,IT1,2007,380,380,1755,4.6184,True,
+amarillas,IT1,2008,380,380,1658,4.3632,True,
+amarillas,IT1,2009,380,380,1728,4.5474,True,
+amarillas,IT1,2010,380,380,1499,3.9447,True,
+amarillas,IT1,2011,380,380,1649,4.3395,True,
+amarillas,IT1,2012,379,379,1819,4.7995,True,
+amarillas,IT1,2013,380,380,1748,4.6,True,
+amarillas,IT1,2014,380,379,1819,4.7995,True,
+amarillas,IT1,2015,380,380,1849,4.8658,True,
+amarillas,IT1,2016,380,380,1672,4.4,True,
+amarillas,IT1,2017,380,380,1547,4.0711,True,
+amarillas,IT1,2018,380,380,1767,4.65,True,
+amarillas,IT1,2019,380,380,1934,5.0895,True,
+amarillas,IT1,2020,380,380,1669,4.3921,True,
+amarillas,IT1,2021,380,380,1790,4.7105,True,
+amarillas,IT1,2022,380,380,1713,4.5079,True,
+amarillas,IT1,2023,380,380,1641,4.3184,True,
+amarillas,IT1,2024,380,380,1452,3.8211,True,
+amarillas,IT1,2025,380,380,1406,3.7,True,
+faltas,DE1,1993,306,0,0,,False,sin dato
+faltas,DE1,1994,306,0,0,,False,sin dato
+faltas,DE1,1995,306,0,0,,False,sin dato
+faltas,DE1,1996,306,0,0,,False,sin dato
+faltas,DE1,1997,306,0,0,,False,sin dato
+faltas,DE1,1998,306,0,0,,False,sin dato
+faltas,DE1,1999,306,0,0,,False,sin dato
+faltas,DE1,2000,306,306,10580,34.5752,True,
+faltas,DE1,2001,306,306,10771,35.1993,True,
+faltas,DE1,2002,306,0,0,,False,sin dato
+faltas,DE1,2003,306,306,12491,40.8203,False,faltas inverosímiles
+faltas,DE1,2004,306,306,11634,38.0196,True,
+faltas,DE1,2005,306,306,12004,39.2288,True,
+faltas,DE1,2006,306,306,11430,37.3529,True,
+faltas,DE1,2007,306,306,10948,35.7778,True,
+faltas,DE1,2008,306,306,11033,36.0556,True,
+faltas,DE1,2009,306,306,10373,33.8987,True,
+faltas,DE1,2010,306,306,9995,32.6634,True,
+faltas,DE1,2011,306,306,9924,32.4314,True,
+faltas,DE1,2012,306,306,9652,31.5425,True,
+faltas,DE1,2013,306,306,9402,30.7255,True,
+faltas,DE1,2014,306,306,9344,30.5359,True,
+faltas,DE1,2015,306,306,8888,29.0458,True,
+faltas,DE1,2016,306,306,8757,28.6176,True,
+faltas,DE1,2017,306,306,8177,26.7222,True,
+faltas,DE1,2018,306,306,6847,22.3758,True,
+faltas,DE1,2019,306,306,7152,23.3725,True,
+faltas,DE1,2020,306,306,7555,24.6895,True,
+faltas,DE1,2021,306,306,7274,23.7712,True,
+faltas,DE1,2022,306,306,7237,23.6503,True,
+faltas,DE1,2023,306,306,6859,22.415,True,
+faltas,DE1,2024,305,305,6532,21.4164,True,
+faltas,DE1,2025,306,306,6381,20.8529,True,
+faltas,EN1,1993,462,0,0,,False,sin dato
+faltas,EN1,1994,462,0,0,,False,sin dato
+faltas,EN1,1995,380,0,0,,False,sin dato
+faltas,EN1,1996,380,0,0,,False,sin dato
+faltas,EN1,1997,380,0,0,,False,sin dato
+faltas,EN1,1998,380,0,0,,False,sin dato
+faltas,EN1,1999,380,0,0,,False,sin dato
+faltas,EN1,2000,380,380,10231,26.9237,True,
+faltas,EN1,2001,380,380,10112,26.6105,True,
+faltas,EN1,2002,380,380,9666,25.4368,True,
+faltas,EN1,2003,380,380,9793,25.7711,True,
+faltas,EN1,2004,380,380,9916,26.0947,True,
+faltas,EN1,2005,380,380,9998,26.3105,True,
+faltas,EN1,2006,380,380,9520,25.0526,True,
+faltas,EN1,2007,380,380,9266,24.3842,True,
+faltas,EN1,2008,380,380,8825,23.2237,True,
+faltas,EN1,2009,380,380,9194,24.1947,True,
+faltas,EN1,2010,380,380,8518,22.4158,True,
+faltas,EN1,2011,380,380,7738,20.3632,True,
+faltas,EN1,2012,380,380,7953,20.9289,True,
+faltas,EN1,2013,380,380,8182,21.5316,True,
+faltas,EN1,2014,380,380,8622,22.6895,True,
+faltas,EN1,2015,380,380,8178,21.5211,True,
+faltas,EN1,2016,380,380,8634,22.7211,True,
+faltas,EN1,2017,380,380,7867,20.7026,True,
+faltas,EN1,2018,380,380,7774,20.4579,True,
+faltas,EN1,2019,380,380,8157,21.4658,True,
+faltas,EN1,2020,380,380,8274,21.7737,True,
+faltas,EN1,2021,380,380,7681,20.2132,True,
+faltas,EN1,2022,380,380,8181,21.5289,True,
+faltas,EN1,2023,380,380,8395,22.0921,True,
+faltas,EN1,2024,380,380,8385,22.0658,True,
+faltas,EN1,2025,380,380,8224,21.6421,True,
+faltas,ES1,1993,380,0,0,,False,sin dato
+faltas,ES1,1994,380,0,0,,False,sin dato
+faltas,ES1,1995,462,0,0,,False,sin dato
+faltas,ES1,1996,462,0,0,,False,sin dato
+faltas,ES1,1997,380,0,0,,False,sin dato
+faltas,ES1,1998,380,0,0,,False,sin dato
+faltas,ES1,1999,380,0,0,,False,sin dato
+faltas,ES1,2000,380,0,0,,False,sin dato
+faltas,ES1,2001,380,0,0,,False,sin dato
+faltas,ES1,2002,380,0,0,,False,sin dato
+faltas,ES1,2003,380,0,0,,False,sin dato
+faltas,ES1,2004,380,0,0,,False,sin dato
+faltas,ES1,2005,380,380,14814,38.9842,True,
+faltas,ES1,2006,380,380,13918,36.6263,True,
+faltas,ES1,2007,380,380,13182,34.6895,True,
+faltas,ES1,2008,380,380,12655,33.3026,True,
+faltas,ES1,2009,380,380,12094,31.8263,True,
+faltas,ES1,2010,380,380,11056,29.0947,True,
+faltas,ES1,2011,380,380,11166,29.3842,True,
+faltas,ES1,2012,380,380,10803,28.4289,True,
+faltas,ES1,2013,380,380,10602,27.9,True,
+faltas,ES1,2014,380,380,10809,28.4447,True,
+faltas,ES1,2015,380,380,10335,27.1974,True,
+faltas,ES1,2016,380,380,10598,27.8895,True,
+faltas,ES1,2017,380,380,10521,27.6868,True,
+faltas,ES1,2018,380,380,10291,27.0816,True,
+faltas,ES1,2019,380,380,10432,27.4526,True,
+faltas,ES1,2020,380,380,10067,26.4921,True,
+faltas,ES1,2021,380,380,10046,26.4368,True,
+faltas,ES1,2022,380,380,9840,25.8947,True,
+faltas,ES1,2023,380,380,9825,25.8553,True,
+faltas,ES1,2024,380,380,9398,24.7316,True,
+faltas,ES1,2025,380,380,9562,25.1632,True,
+faltas,FR1,1993,380,0,0,,False,sin dato
+faltas,FR1,1994,380,0,0,,False,sin dato
+faltas,FR1,1995,380,0,0,,False,sin dato
+faltas,FR1,1996,380,0,0,,False,sin dato
+faltas,FR1,1997,306,0,0,,False,sin dato
+faltas,FR1,1998,306,0,0,,False,sin dato
+faltas,FR1,1999,306,0,0,,False,sin dato
+faltas,FR1,2000,306,0,0,,False,sin dato
+faltas,FR1,2001,306,0,0,,False,sin dato
+faltas,FR1,2002,380,0,0,,False,sin dato
+faltas,FR1,2003,380,0,0,,False,sin dato
+faltas,FR1,2004,380,0,0,,False,sin dato
+faltas,FR1,2005,380,0,0,,False,sin dato
+faltas,FR1,2006,380,0,0,,False,sin dato
+faltas,FR1,2007,380,380,13255,34.8816,True,
+faltas,FR1,2008,380,380,12778,33.6263,True,
+faltas,FR1,2009,380,380,12347,32.4921,True,
+faltas,FR1,2010,380,380,12164,32.0105,True,
+faltas,FR1,2011,380,378,11878,31.4233,True,
+faltas,FR1,2012,380,380,10758,28.3105,True,
+faltas,FR1,2013,380,380,10442,27.4789,True,
+faltas,FR1,2014,380,380,10462,27.5316,True,
+faltas,FR1,2015,380,380,10151,26.7132,True,
+faltas,FR1,2016,379,379,9489,25.0369,True,
+faltas,FR1,2017,380,380,9935,26.1447,True,
+faltas,FR1,2018,380,380,10015,26.3553,True,
+faltas,FR1,2019,279,279,7253,25.9964,True,
+faltas,FR1,2020,380,380,9737,25.6237,True,
+faltas,FR1,2021,380,380,8860,23.3158,True,
+faltas,FR1,2022,380,380,9424,24.8,True,
+faltas,FR1,2023,306,306,7630,24.9346,True,
+faltas,FR1,2024,306,306,7349,24.0163,True,
+faltas,FR1,2025,305,305,7367,24.1541,True,
+faltas,IT1,1993,306,0,0,,False,sin dato
+faltas,IT1,1994,306,0,0,,False,sin dato
+faltas,IT1,1995,306,0,0,,False,sin dato
+faltas,IT1,1996,306,0,0,,False,sin dato
+faltas,IT1,1997,306,0,0,,False,sin dato
+faltas,IT1,1998,306,0,0,,False,sin dato
+faltas,IT1,1999,306,0,0,,False,sin dato
+faltas,IT1,2000,306,0,0,,False,sin dato
+faltas,IT1,2001,306,0,0,,False,sin dato
+faltas,IT1,2002,306,0,0,,False,sin dato
+faltas,IT1,2003,306,0,0,,False,sin dato
+faltas,IT1,2004,380,0,0,,False,sin dato
+faltas,IT1,2005,380,370,14397,38.9108,False,sin dato
+faltas,IT1,2006,380,380,14149,37.2342,True,
+faltas,IT1,2007,380,380,14688,38.6526,True,
+faltas,IT1,2008,380,380,13999,36.8395,True,
+faltas,IT1,2009,380,380,13473,35.4553,True,
+faltas,IT1,2010,380,380,11763,30.9553,True,
+faltas,IT1,2011,380,380,11580,30.4737,True,
+faltas,IT1,2012,379,379,11603,30.6148,True,
+faltas,IT1,2013,380,380,11224,29.5368,True,
+faltas,IT1,2014,380,380,11526,30.3316,True,
+faltas,IT1,2015,380,380,11550,30.3947,True,
+faltas,IT1,2016,380,380,10612,27.9263,True,
+faltas,IT1,2017,380,380,9710,25.5526,True,
+faltas,IT1,2018,380,380,9917,26.0974,True,
+faltas,IT1,2019,380,380,10468,27.5474,True,
+faltas,IT1,2020,380,380,10449,27.4974,True,
+faltas,IT1,2021,380,380,10093,26.5605,True,
+faltas,IT1,2022,380,380,9339,24.5763,True,
+faltas,IT1,2023,380,380,9143,24.0605,True,
+faltas,IT1,2024,380,380,9501,25.0026,True,
+faltas,IT1,2025,380,380,9633,25.35,True,
+tiros,DE1,1993,306,0,0,,False,sin dato
+tiros,DE1,1994,306,0,0,,False,sin dato
+tiros,DE1,1995,306,0,0,,False,sin dato
+tiros,DE1,1996,306,0,0,,False,sin dato
+tiros,DE1,1997,306,0,0,,False,sin dato
+tiros,DE1,1998,306,0,0,,False,sin dato
+tiros,DE1,1999,306,0,0,,False,sin dato
+tiros,DE1,2000,306,306,7565,24.7222,True,
+tiros,DE1,2001,306,306,7559,24.7026,True,
+tiros,DE1,2002,306,0,0,,False,sin dato
+tiros,DE1,2003,306,306,8664,28.3137,True,
+tiros,DE1,2004,306,306,8434,27.5621,True,
+tiros,DE1,2005,306,306,8726,28.5163,True,
+tiros,DE1,2006,306,306,8466,27.6667,True,
+tiros,DE1,2007,306,306,8631,28.2059,True,
+tiros,DE1,2008,306,306,8515,27.8268,True,
+tiros,DE1,2009,306,306,7941,25.951,True,
+tiros,DE1,2010,306,306,7831,25.5915,True,
+tiros,DE1,2011,306,306,7810,25.5229,True,
+tiros,DE1,2012,306,306,7708,25.1895,True,
+tiros,DE1,2013,306,306,8336,27.2418,True,
+tiros,DE1,2014,306,306,7962,26.0196,True,
+tiros,DE1,2015,306,306,7844,25.634,True,
+tiros,DE1,2016,306,306,7618,24.8954,True,
+tiros,DE1,2017,306,306,7709,25.1928,True,
+tiros,DE1,2018,306,306,8216,26.8497,True,
+tiros,DE1,2019,306,306,8118,26.5294,True,
+tiros,DE1,2020,306,306,7543,24.6503,True,
+tiros,DE1,2021,306,306,7870,25.719,True,
+tiros,DE1,2022,306,306,7738,25.2876,True,
+tiros,DE1,2023,306,306,8317,27.1797,True,
+tiros,DE1,2024,305,305,7868,25.7967,True,
+tiros,DE1,2025,306,306,8111,26.5065,True,
+tiros,EN1,1993,462,0,0,,False,sin dato
+tiros,EN1,1994,462,0,0,,False,sin dato
+tiros,EN1,1995,380,0,0,,False,sin dato
+tiros,EN1,1996,380,0,0,,False,sin dato
+tiros,EN1,1997,380,0,0,,False,sin dato
+tiros,EN1,1998,380,0,0,,False,sin dato
+tiros,EN1,1999,380,0,0,,False,sin dato
+tiros,EN1,2000,380,380,8425,22.1711,True,
+tiros,EN1,2001,380,380,8161,21.4763,True,
+tiros,EN1,2002,380,380,8520,22.4211,True,
+tiros,EN1,2003,380,380,8808,23.1789,True,
+tiros,EN1,2004,380,380,8441,22.2132,True,
+tiros,EN1,2005,380,380,8193,21.5605,True,
+tiros,EN1,2006,380,380,8553,22.5079,True,
+tiros,EN1,2007,380,380,8783,23.1132,True,
+tiros,EN1,2008,380,380,9256,24.3579,True,
+tiros,EN1,2009,380,380,9290,24.4474,True,
+tiros,EN1,2010,380,380,9449,24.8658,True,
+tiros,EN1,2011,380,380,9868,25.9684,True,
+tiros,EN1,2012,380,380,9552,25.1368,True,
+tiros,EN1,2013,380,380,10214,26.8789,True,
+tiros,EN1,2014,380,380,9846,25.9105,True,
+tiros,EN1,2015,380,380,9769,25.7079,True,
+tiros,EN1,2016,380,380,9689,25.4974,True,
+tiros,EN1,2017,380,380,9290,24.4474,True,
+tiros,EN1,2018,380,380,9606,25.2789,True,
+tiros,EN1,2019,380,380,9395,24.7237,True,
+tiros,EN1,2020,380,380,9188,24.1789,True,
+tiros,EN1,2021,380,380,9722,25.5842,True,
+tiros,EN1,2022,380,380,9600,25.2632,True,
+tiros,EN1,2023,380,380,10482,27.5842,True,
+tiros,EN1,2024,380,380,9849,25.9184,True,
+tiros,EN1,2025,380,380,9499,24.9974,True,
+tiros,ES1,1993,380,0,0,,False,sin dato
+tiros,ES1,1994,380,0,0,,False,sin dato
+tiros,ES1,1995,462,0,0,,False,sin dato
+tiros,ES1,1996,462,0,0,,False,sin dato
+tiros,ES1,1997,380,0,0,,False,sin dato
+tiros,ES1,1998,380,0,0,,False,sin dato
+tiros,ES1,1999,380,0,0,,False,sin dato
+tiros,ES1,2000,380,0,0,,False,sin dato
+tiros,ES1,2001,380,0,0,,False,sin dato
+tiros,ES1,2002,380,0,0,,False,sin dato
+tiros,ES1,2003,380,0,0,,False,sin dato
+tiros,ES1,2004,380,0,0,,False,sin dato
+tiros,ES1,2005,380,380,9535,25.0921,True,
+tiros,ES1,2006,380,380,9137,24.0447,True,
+tiros,ES1,2007,380,380,9378,24.6789,True,
+tiros,ES1,2008,380,380,10034,26.4053,True,
+tiros,ES1,2009,380,380,9894,26.0368,True,
+tiros,ES1,2010,380,380,9805,25.8026,True,
+tiros,ES1,2011,380,380,9874,25.9842,True,
+tiros,ES1,2012,380,380,9872,25.9789,True,
+tiros,ES1,2013,380,380,9612,25.2947,True,
+tiros,ES1,2014,380,380,9027,23.7553,True,
+tiros,ES1,2015,380,380,9030,23.7632,True,
+tiros,ES1,2016,380,380,9106,23.9632,True,
+tiros,ES1,2017,380,380,9119,23.9974,True,
+tiros,ES1,2018,380,380,9237,24.3079,True,
+tiros,ES1,2019,380,380,8588,22.6,True,
+tiros,ES1,2020,380,380,8112,21.3474,True,
+tiros,ES1,2021,380,380,8949,23.55,True,
+tiros,ES1,2022,380,380,9357,24.6237,True,
+tiros,ES1,2023,380,380,9296,24.4632,True,
+tiros,ES1,2024,380,380,9003,23.6921,True,
+tiros,ES1,2025,380,380,9492,24.9789,True,
+tiros,FR1,1993,380,0,0,,False,sin dato
+tiros,FR1,1994,380,0,0,,False,sin dato
+tiros,FR1,1995,380,0,0,,False,sin dato
+tiros,FR1,1996,380,0,0,,False,sin dato
+tiros,FR1,1997,306,0,0,,False,sin dato
+tiros,FR1,1998,306,0,0,,False,sin dato
+tiros,FR1,1999,306,0,0,,False,sin dato
+tiros,FR1,2000,306,0,0,,False,sin dato
+tiros,FR1,2001,306,0,0,,False,sin dato
+tiros,FR1,2002,380,0,0,,False,sin dato
+tiros,FR1,2003,380,0,0,,False,sin dato
+tiros,FR1,2004,380,0,0,,False,sin dato
+tiros,FR1,2005,380,379,7374,19.4565,True,
+tiros,FR1,2006,380,380,7267,19.1237,True,
+tiros,FR1,2007,380,380,9553,25.1395,True,
+tiros,FR1,2008,380,380,9604,25.2737,True,
+tiros,FR1,2009,380,380,9602,25.2684,True,
+tiros,FR1,2010,380,380,9438,24.8368,True,
+tiros,FR1,2011,380,380,9413,24.7711,True,
+tiros,FR1,2012,380,380,8962,23.5842,True,
+tiros,FR1,2013,380,380,8932,23.5053,True,
+tiros,FR1,2014,380,380,8670,22.8158,True,
+tiros,FR1,2015,380,380,8752,23.0316,True,
+tiros,FR1,2016,379,379,9109,24.0343,True,
+tiros,FR1,2017,380,380,9430,24.8158,True,
+tiros,FR1,2018,380,380,9375,24.6711,True,
+tiros,FR1,2019,279,279,6789,24.3333,True,
+tiros,FR1,2020,380,380,8900,23.4211,True,
+tiros,FR1,2021,380,380,9115,23.9868,True,
+tiros,FR1,2022,380,380,9317,24.5184,True,
+tiros,FR1,2023,306,306,7812,25.5294,True,
+tiros,FR1,2024,306,306,7556,24.6928,True,
+tiros,FR1,2025,305,305,7599,24.9148,True,
+tiros,IT1,1993,306,0,0,,False,sin dato
+tiros,IT1,1994,306,0,0,,False,sin dato
+tiros,IT1,1995,306,0,0,,False,sin dato
+tiros,IT1,1996,306,0,0,,False,sin dato
+tiros,IT1,1997,306,0,0,,False,sin dato
+tiros,IT1,1998,306,0,0,,False,sin dato
+tiros,IT1,1999,306,0,0,,False,sin dato
+tiros,IT1,2000,306,0,0,,False,sin dato
+tiros,IT1,2001,306,0,0,,False,sin dato
+tiros,IT1,2002,306,0,0,,False,sin dato
+tiros,IT1,2003,306,0,0,,False,sin dato
+tiros,IT1,2004,380,0,0,,False,sin dato
+tiros,IT1,2005,380,366,7319,19.9973,False,sin dato
+tiros,IT1,2006,380,380,7969,20.9711,True,
+tiros,IT1,2007,380,380,10302,27.1105,True,
+tiros,IT1,2008,380,380,10354,27.2474,True,
+tiros,IT1,2009,380,380,10219,26.8921,True,
+tiros,IT1,2010,380,380,10424,27.4316,True,
+tiros,IT1,2011,380,380,10079,26.5237,True,
+tiros,IT1,2012,379,379,9956,26.2691,True,
+tiros,IT1,2013,380,380,10167,26.7553,True,
+tiros,IT1,2014,380,380,10011,26.3447,True,
+tiros,IT1,2015,380,380,9805,25.8026,True,
+tiros,IT1,2016,380,380,10067,26.4921,True,
+tiros,IT1,2017,380,380,9721,25.5816,True,
+tiros,IT1,2018,380,380,7759,20.4184,True,
+tiros,IT1,2019,380,380,8036,21.1474,True,
+tiros,IT1,2020,380,380,8323,21.9026,True,
+tiros,IT1,2021,380,380,9835,25.8816,True,
+tiros,IT1,2022,380,380,9646,25.3842,True,
+tiros,IT1,2023,380,380,9707,25.5447,True,
+tiros,IT1,2024,380,380,9141,24.0553,True,
+tiros,IT1,2025,380,380,9371,24.6605,True,
 penaltis_favor,UCL,2000,157,0,0,,False,sin dato
 penaltis_favor,UCL,2001,157,0,0,,False,sin dato
 penaltis_favor,UCL,2002,157,0,0,,False,sin dato
@@ -356,7 +851,7 @@ penaltis_favor,UCL,2023,125,125,39,0.312,True,
 penaltis_favor,UCL,2024,189,189,44,0.2328,False,cotejo
 penaltis_favor,UCL,2025,189,189,79,0.418,True,
 penaltis_favor,UECL,2021,140,140,25,0.1786,True,
-penaltis_favor,UECL,2022,141,141,43,0.305,True,
+penaltis_favor,UECL,2022,141,141,42,0.2979,True,
 penaltis_favor,UECL,2023,141,141,49,0.3475,True,
 penaltis_favor,UECL,2024,153,153,30,0.1961,False,cotejo
 penaltis_favor,UECL,2025,153,153,36,0.2353,True,
@@ -383,7 +878,7 @@ penaltis_favor,UEL,2019,197,197,72,0.3655,True,
 penaltis_favor,UEL,2020,204,204,74,0.3627,True,
 penaltis_favor,UEL,2021,139,139,57,0.4101,True,
 penaltis_favor,UEL,2022,141,141,40,0.2837,True,
-penaltis_favor,UEL,2023,141,141,53,0.3759,True,
+penaltis_favor,UEL,2023,141,141,52,0.3688,True,
 penaltis_favor,UEL,2024,189,189,47,0.2487,False,cotejo
 penaltis_favor,UEL,2025,189,189,60,0.3175,True,
 expulsiones,UCL,2000,157,0,0,,False,sin dato
@@ -407,13 +902,13 @@ expulsiones,UCL,2017,125,125,19,0.152,False,cotejo
 expulsiones,UCL,2018,125,125,21,0.168,True,
 expulsiones,UCL,2019,119,119,20,0.1681,True,
 expulsiones,UCL,2020,125,125,21,0.168,True,
-expulsiones,UCL,2021,125,125,26,0.208,True,
+expulsiones,UCL,2021,125,125,25,0.2,True,
 expulsiones,UCL,2022,125,125,21,0.168,True,
 expulsiones,UCL,2023,125,125,19,0.152,True,
 expulsiones,UCL,2024,189,189,30,0.1587,True,
 expulsiones,UCL,2025,189,189,35,0.1852,True,
-expulsiones,UECL,2021,140,140,27,0.1929,True,
-expulsiones,UECL,2022,141,141,27,0.1915,True,
+expulsiones,UECL,2021,140,140,26,0.1857,True,
+expulsiones,UECL,2022,141,141,25,0.1773,True,
 expulsiones,UECL,2023,141,141,35,0.2482,True,
 expulsiones,UECL,2024,153,153,30,0.1961,True,
 expulsiones,UECL,2025,153,153,27,0.1765,True,
@@ -429,8 +924,8 @@ expulsiones,UEL,2008,141,141,13,0.0922,True,
 expulsiones,UEL,2009,205,205,55,0.2683,True,
 expulsiones,UEL,2010,205,205,37,0.1805,True,
 expulsiones,UEL,2011,205,205,56,0.2732,True,
-expulsiones,UEL,2012,205,205,46,0.2244,True,
-expulsiones,UEL,2013,205,205,58,0.2829,True,
+expulsiones,UEL,2012,205,205,45,0.2195,True,
+expulsiones,UEL,2013,205,205,57,0.278,True,
 expulsiones,UEL,2014,205,205,39,0.1902,True,
 expulsiones,UEL,2015,205,205,48,0.2341,True,
 expulsiones,UEL,2016,205,205,48,0.2341,True,
@@ -439,7 +934,178 @@ expulsiones,UEL,2018,205,205,39,0.1902,True,
 expulsiones,UEL,2019,197,197,37,0.1878,True,
 expulsiones,UEL,2020,204,204,37,0.1814,True,
 expulsiones,UEL,2021,139,139,28,0.2014,True,
-expulsiones,UEL,2022,141,141,33,0.234,True,
+expulsiones,UEL,2022,141,141,31,0.2199,True,
 expulsiones,UEL,2023,141,141,26,0.1844,True,
 expulsiones,UEL,2024,189,189,55,0.291,True,
 expulsiones,UEL,2025,189,189,40,0.2116,True,
+amarillas,UCL,2000,157,0,0,,False,sin dato
+amarillas,UCL,2001,157,0,0,,False,sin dato
+amarillas,UCL,2002,157,0,0,,False,sin dato
+amarillas,UCL,2003,125,0,0,,False,sin dato
+amarillas,UCL,2004,125,0,0,,False,sin dato
+amarillas,UCL,2005,125,125,442,3.536,True,
+amarillas,UCL,2006,125,125,466,3.728,True,
+amarillas,UCL,2007,125,125,448,3.584,True,
+amarillas,UCL,2008,125,125,478,3.824,True,
+amarillas,UCL,2009,125,125,458,3.664,True,
+amarillas,UCL,2010,125,125,438,3.504,True,
+amarillas,UCL,2011,125,125,532,4.256,True,
+amarillas,UCL,2012,125,125,570,4.56,True,
+amarillas,UCL,2013,125,125,531,4.248,True,
+amarillas,UCL,2014,125,125,518,4.144,True,
+amarillas,UCL,2015,125,125,532,4.256,True,
+amarillas,UCL,2016,125,125,477,3.816,True,
+amarillas,UCL,2017,125,125,467,3.736,True,
+amarillas,UCL,2018,125,125,500,4.0,True,
+amarillas,UCL,2019,119,119,482,4.0504,True,
+amarillas,UCL,2020,125,125,498,3.984,True,
+amarillas,UCL,2021,125,125,503,4.024,True,
+amarillas,UCL,2022,125,125,508,4.064,True,
+amarillas,UCL,2023,125,125,535,4.28,True,
+amarillas,UCL,2024,189,189,730,3.8624,True,
+amarillas,UCL,2025,189,189,660,3.4921,True,
+amarillas,UECL,2021,140,140,602,4.3,True,
+amarillas,UECL,2022,141,141,631,4.4752,True,
+amarillas,UECL,2023,141,141,620,4.3972,True,
+amarillas,UECL,2024,153,153,704,4.6013,True,
+amarillas,UECL,2025,153,153,693,4.5294,True,
+amarillas,UEL,2000,13,0,0,,False,sin dato
+amarillas,UEL,2001,13,0,0,,False,sin dato
+amarillas,UEL,2002,13,0,0,,False,sin dato
+amarillas,UEL,2003,13,0,0,,False,sin dato
+amarillas,UEL,2004,109,0,0,,False,sin dato
+amarillas,UEL,2005,109,0,0,,False,sin dato
+amarillas,UEL,2006,109,20,0,0.0,False,sin dato
+amarillas,UEL,2007,141,133,9,0.0677,False,sin dato
+amarillas,UEL,2008,141,141,527,3.7376,True,
+amarillas,UEL,2009,205,205,832,4.0585,True,
+amarillas,UEL,2010,205,205,823,4.0146,True,
+amarillas,UEL,2011,205,205,948,4.6244,True,
+amarillas,UEL,2012,205,205,880,4.2927,True,
+amarillas,UEL,2013,205,205,867,4.2293,True,
+amarillas,UEL,2014,205,205,847,4.1317,True,
+amarillas,UEL,2015,205,205,858,4.1854,True,
+amarillas,UEL,2016,205,205,900,4.3902,True,
+amarillas,UEL,2017,205,205,817,3.9854,True,
+amarillas,UEL,2018,205,205,878,4.2829,True,
+amarillas,UEL,2019,197,197,829,4.2081,True,
+amarillas,UEL,2020,204,204,876,4.2941,True,
+amarillas,UEL,2021,139,139,601,4.3237,True,
+amarillas,UEL,2022,141,141,674,4.7801,True,
+amarillas,UEL,2023,141,141,615,4.3617,True,
+amarillas,UEL,2024,189,189,856,4.5291,True,
+amarillas,UEL,2025,189,189,769,4.0688,True,
+faltas,UCL,2000,157,0,0,,False,sin dato
+faltas,UCL,2001,157,0,0,,False,sin dato
+faltas,UCL,2002,157,0,0,,False,sin dato
+faltas,UCL,2003,125,0,0,,False,sin dato
+faltas,UCL,2004,125,0,0,,False,sin dato
+faltas,UCL,2005,125,0,0,,False,sin dato
+faltas,UCL,2006,125,0,0,,False,sin dato
+faltas,UCL,2007,125,0,0,,False,sin dato
+faltas,UCL,2008,125,0,0,,False,sin dato
+faltas,UCL,2009,125,0,0,,False,sin dato
+faltas,UCL,2010,125,0,0,,False,sin dato
+faltas,UCL,2011,125,0,0,,False,sin dato
+faltas,UCL,2012,125,0,0,,False,sin dato
+faltas,UCL,2013,125,124,3313,26.7177,True,
+faltas,UCL,2014,125,125,3195,25.56,True,
+faltas,UCL,2015,125,0,0,,False,sin dato
+faltas,UCL,2016,125,125,3044,24.352,True,
+faltas,UCL,2017,125,125,2930,23.44,True,
+faltas,UCL,2018,125,125,3106,24.848,True,
+faltas,UCL,2019,119,119,2942,24.7227,True,
+faltas,UCL,2020,125,125,3047,24.376,True,
+faltas,UCL,2021,125,125,2867,22.936,True,
+faltas,UCL,2022,125,125,2753,22.024,True,
+faltas,UCL,2023,125,125,2860,22.88,True,
+faltas,UCL,2024,189,189,4030,21.3228,True,
+faltas,UCL,2025,189,189,4196,22.2011,True,
+faltas,UECL,2021,140,140,3377,24.1214,True,
+faltas,UECL,2022,141,141,3152,22.3546,True,
+faltas,UECL,2023,141,141,3438,24.383,True,
+faltas,UECL,2024,153,153,3850,25.1634,True,
+faltas,UECL,2025,153,153,3794,24.7974,True,
+faltas,UEL,2000,13,0,0,,False,sin dato
+faltas,UEL,2001,13,0,0,,False,sin dato
+faltas,UEL,2002,13,0,0,,False,sin dato
+faltas,UEL,2003,13,0,0,,False,sin dato
+faltas,UEL,2004,109,0,0,,False,sin dato
+faltas,UEL,2005,109,0,0,,False,sin dato
+faltas,UEL,2006,109,0,0,,False,sin dato
+faltas,UEL,2007,141,0,0,,False,sin dato
+faltas,UEL,2008,141,0,0,,False,sin dato
+faltas,UEL,2009,205,0,0,,False,sin dato
+faltas,UEL,2010,205,0,0,,False,sin dato
+faltas,UEL,2011,205,0,0,,False,sin dato
+faltas,UEL,2012,205,0,0,,False,sin dato
+faltas,UEL,2013,205,0,0,,False,sin dato
+faltas,UEL,2014,205,0,0,,False,sin dato
+faltas,UEL,2015,205,0,0,,False,sin dato
+faltas,UEL,2016,205,0,0,,False,sin dato
+faltas,UEL,2017,205,205,5470,26.6829,True,
+faltas,UEL,2018,205,205,5319,25.9463,True,
+faltas,UEL,2019,197,197,5077,25.7716,True,
+faltas,UEL,2020,204,204,5171,25.348,True,
+faltas,UEL,2021,139,139,3198,23.0072,True,
+faltas,UEL,2022,141,141,3422,24.2695,True,
+faltas,UEL,2023,141,141,3394,24.0709,True,
+faltas,UEL,2024,189,189,4514,23.8836,True,
+faltas,UEL,2025,189,189,4759,25.1799,True,
+tiros,UCL,2000,157,0,0,,False,sin dato
+tiros,UCL,2001,157,0,0,,False,sin dato
+tiros,UCL,2002,157,0,0,,False,sin dato
+tiros,UCL,2003,125,0,0,,False,sin dato
+tiros,UCL,2004,125,0,0,,False,sin dato
+tiros,UCL,2005,125,0,0,,False,sin dato
+tiros,UCL,2006,125,0,0,,False,sin dato
+tiros,UCL,2007,125,0,0,,False,sin dato
+tiros,UCL,2008,125,0,0,,False,sin dato
+tiros,UCL,2009,125,0,0,,False,sin dato
+tiros,UCL,2010,125,0,0,,False,sin dato
+tiros,UCL,2011,125,0,0,,False,sin dato
+tiros,UCL,2012,125,0,0,,False,sin dato
+tiros,UCL,2013,125,0,0,,False,sin dato
+tiros,UCL,2014,125,0,0,,False,sin dato
+tiros,UCL,2015,125,0,0,,False,sin dato
+tiros,UCL,2016,125,0,0,,False,sin dato
+tiros,UCL,2017,125,0,0,,False,sin dato
+tiros,UCL,2018,125,0,0,,False,sin dato
+tiros,UCL,2019,119,0,0,,False,sin dato
+tiros,UCL,2020,125,0,0,,False,sin dato
+tiros,UCL,2021,125,0,0,,False,sin dato
+tiros,UCL,2022,125,0,0,,False,sin dato
+tiros,UCL,2023,125,0,0,,False,sin dato
+tiros,UCL,2024,189,0,0,,False,sin dato
+tiros,UCL,2025,189,0,0,,False,sin dato
+tiros,UECL,2021,140,0,0,,False,sin dato
+tiros,UECL,2022,141,0,0,,False,sin dato
+tiros,UECL,2023,141,0,0,,False,sin dato
+tiros,UECL,2024,153,0,0,,False,sin dato
+tiros,UECL,2025,153,0,0,,False,sin dato
+tiros,UEL,2000,13,0,0,,False,sin dato
+tiros,UEL,2001,13,0,0,,False,sin dato
+tiros,UEL,2002,13,0,0,,False,sin dato
+tiros,UEL,2003,13,0,0,,False,sin dato
+tiros,UEL,2004,109,0,0,,False,sin dato
+tiros,UEL,2005,109,0,0,,False,sin dato
+tiros,UEL,2006,109,0,0,,False,sin dato
+tiros,UEL,2007,141,0,0,,False,sin dato
+tiros,UEL,2008,141,0,0,,False,sin dato
+tiros,UEL,2009,205,0,0,,False,sin dato
+tiros,UEL,2010,205,0,0,,False,sin dato
+tiros,UEL,2011,205,0,0,,False,sin dato
+tiros,UEL,2012,205,0,0,,False,sin dato
+tiros,UEL,2013,205,0,0,,False,sin dato
+tiros,UEL,2014,205,0,0,,False,sin dato
+tiros,UEL,2015,205,0,0,,False,sin dato
+tiros,UEL,2016,205,0,0,,False,sin dato
+tiros,UEL,2017,205,0,0,,False,sin dato
+tiros,UEL,2018,205,0,0,,False,sin dato
+tiros,UEL,2019,197,0,0,,False,sin dato
+tiros,UEL,2020,204,0,0,,False,sin dato
+tiros,UEL,2021,139,0,0,,False,sin dato
+tiros,UEL,2022,141,0,0,,False,sin dato
+tiros,UEL,2023,141,0,0,,False,sin dato
+tiros,UEL,2024,189,0,0,,False,sin dato
+tiros,UEL,2025,189,0,0,,False,sin dato

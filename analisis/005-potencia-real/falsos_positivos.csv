@@ -1,0 +1,22 @@
+contraste,medida,periodo,clubes,simulaciones,tasa
+A,penaltis,2006-2017,7,1400,0.0443
+europa A,penaltis,2006-2017,36,72000,0.06
+B,penaltis,2018-2025,11,2200,0.0491
+C,penaltis,2018-2025,11,5500,0.0498
+europa B,penaltis,2018-2025,34,68000,0.0721
+A,expulsiones,2005-2017,7,1400,0.0457
+europa A,expulsiones,2005-2017,36,72000,0.0289
+B,expulsiones,2018-2025,11,2200,0.0432
+C,expulsiones,2018-2025,11,5500,0.0513
+europa B,expulsiones,2018-2025,36,72000,0.0144
+A,amarillas_por_falta,2005-2017,7,1400,0.0357
+europa A,amarillas_por_falta,2013-2017,9,18000,0.0
+B,amarillas_por_falta,2018-2025,11,2200,0.0427
+C,amarillas_por_falta,2018-2025,11,5500,0.0509
+europa B,amarillas_por_falta,2018-2025,36,72000,0.0063
+A,faltas,2005-2017,7,1400,0.0007
+B,faltas,2018-2025,11,2200,0.0005
+C,faltas,2018-2025,11,5500,0.05
+A,penaltis_por_tiro,2006-2017,7,1400,0.0521
+B,penaltis_por_tiro,2018-2025,11,2200,0.0473
+C,penaltis_por_tiro,2018-2025,11,5500,0.05

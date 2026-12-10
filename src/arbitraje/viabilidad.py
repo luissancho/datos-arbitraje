@@ -11,7 +11,7 @@ from collections.abc import Mapping
 
 import pandas as pd
 
-from arbitraje.esquema import MEDIDAS, TEMPORADAS_INCOMPLETAS
+from arbitraje.esquema import LIGAS, MEDIDAS, TEMPORADAS_INCOMPLETAS, equipos_esperados
 
 COBERTURA_MINIMA = 0.98
 CONVERSION_PENALTIS = (0.65, 0.90)
@@ -21,6 +21,13 @@ BLOQUE_TEMPORADAS = 5
 ORIGENES_PREFERIDOS = ("propio", "licenciado")
 # Faltas por partido, sumando los dos equipos, entre las que un total de temporada es verosímil.
 FALTAS_POR_PARTIDO = (15.0, 40.0)
+# Tablas de `datos/intermedio` que salen de una fuente de `datos/fuentes.csv` con otro nombre.
+TABLAS_DE_OTRA_FUENTE = {"sportmonks_estadisticas": "sportmonks", "sportmonks_europa": "sportmonks"}
+
+
+def fuente_de(tabla: str) -> str:
+    """La fuente de `datos/fuentes.csv` de la que sale una tabla de `datos/intermedio`."""
+    return TABLAS_DE_OTRA_FUENTE.get(tabla, tabla)
 
 
 def es_apta(con_dato: int, jugados: int) -> bool:
@@ -37,6 +44,25 @@ def faltas_verosimiles(faltas: int, con_faltas: int) -> bool:
         return False
     minimo, maximo = FALTAS_POR_PARTIDO
     return minimo <= faltas / con_faltas <= maximo
+
+
+def motivo_de_exclusion(
+    medida: str, apta: bool, con_fallados: bool, falla_cotejo: bool, total: int, con_dato: int
+) -> str:
+    """Por qué una liga y temporada no entra en una medida; cadena vacía si entra.
+
+    `total` es el de los dos equipos en los `con_dato` partidos que traen el dato. Las faltas de
+    una temporada solo entran si su media por partido es verosímil.
+    """
+    if not apta:
+        return "sin dato"
+    if medida == "penaltis_favor" and not con_fallados:
+        return "sin fallados"
+    if falla_cotejo:
+        return "cotejo"
+    if medida == "faltas" and not faltas_verosimiles(total, con_dato):
+        return "faltas inverosímiles"
+    return ""
 
 
 def conversion_plausible(goles: int, senalados: int) -> bool:
@@ -101,13 +127,41 @@ def tasas(partidos: pd.DataFrame, recuentos: pd.DataFrame, medida: str) -> pd.Da
     return base[["liga", "temporada", "partidos_jugados", "partidos_con_dato", "apta", "total", "por_partido"]]
 
 
+def del_calendario(partidos: pd.DataFrame) -> dict[tuple[str, int], int]:
+    """Partidos jugados de cada liga y temporada de una fuente, según el calendario de la liga.
+
+    Son los que corresponden a la liga (`esquema.equipos_esperados`) menos los que la fuente da
+    por suspendidos o resueltos en los despachos, y nunca menos que los jugados que trae. Donde
+    no hay calendario documentado, como en una competición europea, o la temporada no se
+    completó, son los jugados que trae la fuente.
+    """
+    cuenta = {}
+    for (liga, temporada), grupo in partidos.groupby(["liga", "temporada"], sort=True):
+        jugados = int((grupo["estado"] == "jugado").sum())
+        equipos = equipos_esperados(liga, int(temporada)) if liga in LIGAS else None
+        if equipos is not None and (liga, int(temporada)) not in TEMPORADAS_INCOMPLETAS:
+            jugados = max(equipos * (equipos - 1) - (len(grupo) - jugados), jugados)
+        cuenta[(liga, int(temporada))] = jugados
+    return cuenta
+
+
 def matriz(
     partidos: pd.DataFrame, recuentos: pd.DataFrame, fuente: str, medidas: tuple[str, ...]
 ) -> pd.DataFrame:
-    """Cobertura de una fuente para varias medidas, con la cabecera de `matriz.csv`."""
+    """Cobertura de una fuente para varias medidas, con la cabecera de `matriz.csv`.
+
+    El denominador es el calendario de la liga (`del_calendario`), no los partidos que trae la
+    fuente: una a la que le faltan partidos no llega por eso al cien por cien.
+    """
+    calendario = del_calendario(partidos)
     partes = []
     for medida in medidas:
         parte = cobertura(partidos, recuentos, medida)
+        jugados = [calendario[clave] for clave in zip(parte["liga"], parte["temporada"], strict=True)]
+        con_dato = [int(k) for k in parte["partidos_con_dato"]]
+        parte["partidos_jugados"] = jugados
+        parte["cobertura"] = [round(k / n, 4) for k, n in zip(con_dato, jugados, strict=True)]
+        parte["apta"] = [es_apta(k, n) for k, n in zip(con_dato, jugados, strict=True)]
         parte.insert(0, "medida", medida)
         parte.insert(0, "fuente", fuente)
         partes.append(parte)
@@ -239,7 +293,7 @@ def principal(tabla: pd.DataFrame, origenes: Mapping[str, str]) -> pd.DataFrame:
             {
                 "medida": medida,
                 "fuente": fuente,
-                "origen": origenes[fuente],
+                "origen": origenes[fuente_de(fuente)],
                 "aptas": len(aptas),
                 "ligas": int(aptas["liga"].nunique()),
             }

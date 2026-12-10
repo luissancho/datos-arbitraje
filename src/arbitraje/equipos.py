@@ -9,6 +9,7 @@ se añaden alias.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -73,25 +74,32 @@ def casar_por_resultados(de_la_fuente: pd.DataFrame, de_referencia: pd.DataFrame
     Las dos tablas son de una misma liga y temporada y traen `fecha`, `local`, `visitante`,
     `goles_local` y `goles_visitante`; la de la fuente con nombres y la de referencia con
     claves. Un partido de la fuente vota si la referencia tiene exactamente un partido con su
-    marcador en su fecha o a un día de distancia: su local vota por la clave del local y su
-    visitante por la del visitante. No se mira ningún parecido entre nombres.
+    marcador en su fecha o a un día de distancia, y ningún otro partido de la fuente reclama ese
+    mismo partido: su local vota por la clave del local y su visitante por la del visitante. No
+    se mira ningún parecido entre nombres.
     """
-    por_marcador: dict[tuple[int, int], list] = {}
-    for r in de_referencia.itertuples(index=False):
-        por_marcador.setdefault((int(r.goles_local), int(r.goles_visitante)), []).append(r)
-    votos: dict[tuple[str, str], int] = {}
+    referencia = list(de_referencia.itertuples(index=False))
+    por_marcador: dict[tuple[int, int], list[int]] = {}
+    for i, r in enumerate(referencia):
+        por_marcador.setdefault((int(r.goles_local), int(r.goles_visitante)), []).append(i)
     jugados: dict[str, int] = {}
+    reclamos: list[tuple[str, str, int]] = []
     for f in de_la_fuente.itertuples(index=False):
         for nombre in (f.local, f.visitante):
             jugados[nombre] = jugados.get(nombre, 0) + 1
         candidatos = [
-            r
-            for r in por_marcador.get((int(f.goles_local), int(f.goles_visitante)), [])
-            if abs((r.fecha - f.fecha).days) <= 1
+            i
+            for i in por_marcador.get((int(f.goles_local), int(f.goles_visitante)), [])
+            if abs((referencia[i].fecha - f.fecha).days) <= 1
         ]
-        if len(candidatos) != 1:
+        if len(candidatos) == 1:
+            reclamos.append((f.local, f.visitante, candidatos[0]))
+    veces = Counter(i for _, _, i in reclamos)
+    votos: dict[tuple[str, str], int] = {}
+    for local, visitante, i in reclamos:
+        if veces[i] != 1:
             continue
-        for nombre, clave in ((f.local, candidatos[0].local), (f.visitante, candidatos[0].visitante)):
+        for nombre, clave in ((local, referencia[i].local), (visitante, referencia[i].visitante)):
             votos[(nombre, clave)] = votos.get((nombre, clave), 0) + 1
     filas = [(nombre, clave, n, jugados[nombre]) for (nombre, clave), n in votos.items()]
     filas.sort(key=lambda fila: (fila[0], -fila[2], fila[1]))

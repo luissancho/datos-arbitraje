@@ -6,6 +6,7 @@ import sys
 from datetime import date
 
 import pandas as pd
+import pytest
 
 from arbitraje.equipos import cargar_equivalencias
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS
@@ -19,6 +20,7 @@ from arbitraje.viabilidad import (
     conversion_plausible,
     es_apta,
     faltas_verosimiles,
+    fuente_de,
     matriz,
 )
 
@@ -91,6 +93,62 @@ def test_matriz_de_una_fuente():
     assert set(m["fuente"]) == {"prueba"}
 
 
+def test_la_matriz_mide_cada_fuente_contra_el_calendario_de_la_liga():
+    # La fuente trae tres partidos de La Liga 2005/06, que tiene 380. Uno se resolvió en los
+    # despachos: se jugaron 379, y solo uno trae las expulsiones de los dos equipos.
+    fila = matriz(*_tablas(), "prueba", ("expulsiones",)).iloc[0]
+    assert (fila["partidos_jugados"], fila["partidos_con_dato"]) == (379, 1)
+    assert fila["cobertura"] == round(1 / 379, 4) and not fila["apta"]
+
+
+def test_una_fuente_a_la_que_faltan_partidos_del_calendario_no_es_apta():
+    # 358 partidos de los 380 de la Serie A 2011/12, todos con dato: 94,21 %, por debajo del 98 %.
+    partidos = pd.DataFrame(
+        [(f"p{i}", "IT1", 2011, date(2011, 9, 1), "a", "b", 0, 0, "jugado", None, "f") for i in range(358)],
+        columns=list(COLUMNAS_PARTIDOS),
+    )
+    recuentos = pd.DataFrame(
+        [(f"p{i}", equipo, "expulsiones", 0, "f") for i in range(358) for equipo in ("a", "b")],
+        columns=list(COLUMNAS_RECUENTOS),
+    )
+    fila = matriz(partidos, recuentos, "prueba", ("expulsiones",)).iloc[0]
+    assert (fila["partidos_jugados"], fila["partidos_con_dato"]) == (380, 358)
+    assert fila["cobertura"] == 0.9421 and not fila["apta"]
+
+
+@pytest.mark.parametrize(
+    ("liga", "temporada"),
+    [
+        ("FR1", 2019),  # la temporada no se completó
+        ("UCL", 2010),  # una competición europea no tiene calendario documentado
+    ],
+)
+def test_sin_calendario_la_matriz_mide_contra_los_partidos_jugados_de_la_fuente(liga, temporada):
+    partidos, recuentos = _tablas()
+    partidos = partidos.assign(liga=liga, temporada=temporada)
+    fila = matriz(partidos, recuentos, "prueba", ("expulsiones",)).iloc[0]
+    assert (fila["partidos_jugados"], fila["partidos_con_dato"], fila["cobertura"]) == (2, 1, 0.5)
+
+
+def test_una_fuente_con_mas_partidos_que_el_calendario_se_mide_contra_los_suyos():
+    # 307 partidos jugados en una Bundesliga de 306: la cobertura no pasa del 100 %.
+    partidos = pd.DataFrame(
+        [(f"p{i}", "DE1", 2010, date(2010, 9, 1), "a", "b", 0, 0, "jugado", None, "f") for i in range(307)],
+        columns=list(COLUMNAS_PARTIDOS),
+    )
+    recuentos = pd.DataFrame(
+        [(f"p{i}", equipo, "expulsiones", 0, "f") for i in range(307) for equipo in ("a", "b")],
+        columns=list(COLUMNAS_RECUENTOS),
+    )
+    fila = matriz(partidos, recuentos, "prueba", ("expulsiones",)).iloc[0]
+    assert (fila["partidos_jugados"], fila["partidos_con_dato"], fila["cobertura"]) == (307, 307, 1.0)
+
+
+def test_una_tabla_de_sportmonks_es_de_la_fuente_sportmonks():
+    assert fuente_de("sportmonks_estadisticas") == fuente_de("sportmonks_europa") == "sportmonks"
+    assert fuente_de("football_data") == "football_data"
+
+
 def _filas_matriz():
     with MATRIZ.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
@@ -104,7 +162,7 @@ def test_matriz_sin_equipos_ni_arbitros():
 
 def test_toda_fuente_de_la_matriz_esta_autorizada():
     for f in {fila["fuente"] for fila in _filas_matriz()}:
-        assert fuente_autorizada(f), f
+        assert fuente_autorizada(fuente_de(f)), f
 
 
 def test_tablas_publicadas_sin_nombres():
@@ -179,6 +237,14 @@ def test_fuente_principal_por_medida():
         ["faltas", "g", "licenciado", 0, 0, False],
         ["xg", "g", "licenciado", 0, 0, False],
     ]
+
+
+def test_la_fuente_principal_toma_el_origen_de_la_fuente_de_cada_tabla():
+    from arbitraje.viabilidad import principal
+
+    filas = [("sportmonks_estadisticas", "expulsiones", "ES1", 2000, 380, 380, 1.0, True)]
+    r = principal(pd.DataFrame(filas, columns=CABECERA_MATRIZ.split(",")), {"sportmonks": "licenciado"})
+    assert r.values.tolist() == [["expulsiones", "sportmonks_estadisticas", "licenciado", 1, 1, True]]
 
 
 def test_el_resumen_del_readme_es_el_del_script():

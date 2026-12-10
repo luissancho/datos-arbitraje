@@ -1,0 +1,9 @@
+ambito,medida,celdas,observado,esperado,desvio_maximo,pearson,celdas_fuera,saldo_maximo,saldo_fuera
+liga,penaltis,20,10439,10439.01,14.0,12.9,1,0.01377,0
+liga,expulsiones,20,9073,9072.97,24.9,119.9,11,0.01106,0
+liga,amarillas_por_falta,20,158428,158427.98,10.6,228.5,7,0.06047,0
+liga,faltas,20,1093761,1093761.94,8.5,947.8,18,0.35522,6
+liga,penaltis_por_tiro,20,10439,10438.99,12.7,12.2,1,0.01315,1
+europa,penaltis,30,1791,1790.99,143.9,28.2,1,0.354,2
+europa,expulsiones,30,1300,1299.99,426.3,50.0,4,0.26909,4
+europa,amarillas_por_falta,30,16569,16569.03,23.9,48.9,3,0.956,0

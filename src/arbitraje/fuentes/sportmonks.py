@@ -26,7 +26,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from arbitraje.correcciones import FALTA, LADOS, MEDIDAS_PENALTIS
+from arbitraje.correcciones import (
+    FALTA,
+    LADOS,
+    MEDIDAS_PENALTIS,
+    cargar_despachos,
+    resueltos_en_despachos,
+)
 from arbitraje.correcciones import cargar as cargar_correcciones
 from arbitraje.descarga import BarreraDetectada, ContenidoInesperado, descargar
 from arbitraje.equipos import (
@@ -331,21 +337,103 @@ def partidos_de(equipos_json: dict) -> pd.DataFrame:
     return tabla
 
 
-def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> int:
+# Amarilla, roja directa y doble amarilla.
+TARJETAS = (19, 20, 21)
+
+
+def _suyos(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> list[dict]:
     """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni las de un entrenador.
 
     Si se pide, tampoco las de un jugador en el banquillo. Desde 2020/21 Sportmonks anota las
     tarjetas a los entrenadores, y desde 2024/25 no las marca como de banquillo.
+
+    Una tarjeta de banquillo que no dice a qué jugador se muestra tampoco cuenta: desde 2024/25
+    llegan así, sin `coach_id`, muchas que no son de jugadores. La tarjeta sin jugador que no es
+    de banquillo sí cuenta, porque esa temporada la fuente también deja sin jugador amarillas
+    que football-data.co.uk da por buenas (`analisis/002-cotejo-fuentes/`).
     """
-    return sum(
-        1
+    return [
+        e
         for e in eventos
         if e.get("type_id") in tipos
         and e.get("participant_id") == equipo
         and not e.get("rescinded")
         and not e.get("coach_id")
         and not (sobre_el_campo and e.get("on_bench"))
+        and not (e.get("type_id") in TARJETAS and e.get("on_bench") and not (e.get("player_id") or e.get("player_name")))
+    ]
+
+
+def amarillas_sin_jugador(eventos: list[dict], equipo: int) -> tuple[int, int]:
+    """Amarillas de un equipo que no dicen a qué jugador se muestran, y cuántas de ellas son de banquillo.
+
+    Sin las anuladas ni las de un entrenador. Las de banquillo son las que `_suyos` no cuenta.
+    """
+    suyas = [
+        e
+        for e in eventos
+        if e.get("type_id") == 19
+        and e.get("participant_id") == equipo
+        and not e.get("rescinded")
+        and not e.get("coach_id")
+        and not (e.get("player_id") or e.get("player_name"))
+    ]
+    return len(suyas), sum(1 for e in suyas if e.get("on_bench"))
+
+
+def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...]) -> int:
+    """Cuántos eventos de esos tipos tiene un equipo, uno por evento."""
+    return len(_suyos(eventos, equipo, tipos))
+
+
+# Un penalti fallado y un gol de penalti del mismo equipo a esta distancia, en minutos, son uno repetido.
+MINUTOS_DE_REPETICION = 2
+
+
+def _instante(evento: dict) -> int | None:
+    """Minuto del evento contando el tiempo añadido, o None si la fuente no lo da."""
+    if evento.get("minute") is None:
+        return None
+    return int(evento["minute"]) + int(evento.get("extra_minute") or 0)
+
+
+def _mismo_penalti(primero: dict, segundo: dict) -> bool:
+    """Si dos eventos de penalti del mismo equipo, el primero no posterior al segundo, son un solo penalti."""
+    antes, despues = _instante(primero), _instante(segundo)
+    if antes is None or despues is None:
+        return False
+    if primero["type_id"] == segundo["type_id"]:
+        return antes == despues and primero["minute"] == segundo["minute"]
+    repetido = (primero["type_id"], segundo["type_id"]) == (17, 16) and despues - antes <= MINUTOS_DE_REPETICION
+    return repetido and primero.get("period_id") == segundo.get("period_id")
+
+
+def _penaltis(eventos: list[dict], equipo: int, tipos: tuple[int, ...]) -> int:
+    """Penaltis de un equipo en un partido, contando una sola vez el que la fuente anota dos.
+
+    Dos eventos del mismo tipo en el mismo minuto son el mismo penalti. Un penalti fallado (17)
+    seguido de un gol de penalti (16) del mismo equipo a dos minutos o menos, en el mismo
+    periodo, es un penalti repetido: se señaló uno. Un evento sin minuto cuenta siempre.
+    """
+    suyos = _suyos(eventos, equipo, tipos)
+    con_minuto = sorted(
+        (e for e in suyos if _instante(e) is not None), key=lambda e: (_instante(e), -e["type_id"])
     )
+    contados: list[dict] = []
+    for evento in con_minuto:
+        if not any(_mismo_penalti(anterior, evento) for anterior in contados):
+            contados.append(evento)
+    return len(contados) + len(suyos) - len(con_minuto)
+
+
+def _expulsiones(eventos: list[dict], equipo: int) -> int:
+    """Expulsiones de un equipo sobre el campo: roja directa (20) y doble amarilla (21).
+
+    A un jugador solo se le expulsa una vez por partido: si la fuente lo anota dos veces, cuenta
+    una. Las que no dicen de quién son cuentan todas.
+    """
+    quienes = [e.get("player_id") or e.get("player_name") for e in _suyos(eventos, equipo, (20, 21), sobre_el_campo=True)]
+    return len({q for q in quienes if q}) + sum(1 for q in quienes if not q)
 
 
 def leer(
@@ -356,6 +444,7 @@ def leer(
     tabla: pd.DataFrame,
     correcciones=(),
     fases_json: dict | None = None,
+    despachos=(),
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Partidos y recuentos de una liga y temporada, en el esquema común.
 
@@ -365,10 +454,12 @@ def leer(
     Un partido jugado con eventos lleva penaltis, expulsiones y amarillas de los dos equipos,
     también los ceros, y además los goles de penalti, que solo sirven para cotejar con otra
     fuente. Uno sin eventos solo lleva los penaltis si está completado a mano en
-    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento.
-    Los aplazados y cancelados no llevan fila.
+    `correcciones`. Uno resuelto en los despachos lleva su fila de partido y ningún recuento:
+    lo es el que la fuente marca así y el que da por terminado y está en la lista de `despachos`
+    (`datos/despachos.csv`). Los aplazados y cancelados no llevan fila.
     """
     a_mano = _a_mano(correcciones)
+    resueltos = resueltos_en_despachos(despachos, FUENTE)
     eventos_de = {p["id"]: p.get("events") or [] for p in eventos_json["data"].get("fixtures") or []}
     arbitro_de = {}
     for partido in equipos_json["data"].get("fixtures") or []:
@@ -392,10 +483,10 @@ def leer(
     for f in partidos_de(equipos_json).itertuples(index=False):
         if f.id_fuente in fuera_de_liga:
             continue
-        if f.estado_fuente in ESTADOS_TERMINADOS:
-            estado = "jugado"
-        elif f.estado_fuente == ESTADO_ADJUDICADO:
+        if f.estado_fuente == ESTADO_ADJUDICADO:
             estado = "despachos"
+        elif f.estado_fuente in ESTADOS_TERMINADOS:
+            estado = "despachos" if f.id_fuente in resueltos else "jugado"
         else:
             continue
         if pd.isna(f.goles_local) or pd.isna(f.goles_visitante):
@@ -431,10 +522,10 @@ def leer(
         if eventos:
             for _lado, clave, equipo in lados:
                 recuentos += [
-                    (identificador, clave, "penaltis_favor", _cuenta(eventos, equipo, (16, 17)), FUENTE),
-                    (identificador, clave, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, clave, "penaltis_favor", _penaltis(eventos, equipo, (16, 17)), FUENTE),
+                    (identificador, clave, "expulsiones", _expulsiones(eventos, equipo), FUENTE),
                     (identificador, clave, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
-                    (identificador, clave, "goles_penalti", _cuenta(eventos, equipo, (16,)), FUENTE),
+                    (identificador, clave, "goles_penalti", _penaltis(eventos, equipo, (16,)), FUENTE),
                 ]
         elif f.id_fuente in a_mano:
             for lado, clave, _equipo in lados:
@@ -586,8 +677,8 @@ def leer_europa(
         for lado, suya, equipo in (("home", local, f.id_local), ("away", visitante, f.id_visitante)):
             if eventos:
                 recuentos += [
-                    (identificador, suya, "penaltis_favor", _cuenta(eventos, equipo, PENALTIS_EN_JUEGO), FUENTE),
-                    (identificador, suya, "expulsiones", _cuenta(eventos, equipo, (20, 21), sobre_el_campo=True), FUENTE),
+                    (identificador, suya, "penaltis_favor", _penaltis(eventos, equipo, PENALTIS_EN_JUEGO), FUENTE),
+                    (identificador, suya, "expulsiones", _expulsiones(eventos, equipo), FUENTE),
                     (identificador, suya, "amarillas", _cuenta(eventos, equipo, (19,)), FUENTE),
                 ]
             if lado in faltas:
@@ -643,6 +734,12 @@ def resumen_de_europa(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.Dat
     return tabla.fillna(0).astype(int).reset_index()[list(COLUMNAS_RESUMEN_EUROPA)]
 
 
+def _valores(datos: list[dict], tipo: int) -> list[int]:
+    """Valores de un tipo de estadística entre los datos de un equipo; un dato sin valor no cuenta."""
+    valores = [(d.get("data") or {}).get("value") for d in datos if d.get("type_id") == tipo]
+    return [int(v) for v in valores if v is not None]
+
+
 def leer_estadisticas(
     estadisticas_json: dict,
     equipos_json: dict,
@@ -650,16 +747,20 @@ def leer_estadisticas(
     temporada: int,
     tabla: pd.DataFrame,
     fases_json: dict,
+    despachos=(),
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Partidos y recuentos de una liga y temporada según las estadísticas por equipo.
 
     Solo da recuentos si la temporada cumple los criterios de las faltas (`faltas_aptas`), que es
-    la señal de que las estadísticas están completas. Los penaltis y las rojas solo traen fila
-    cuando no son cero: un equipo que trae alguna estadística y ninguna de esas lleva un cero, y
-    uno sin ninguna estadística no lleva recuentos.
+    la señal de que las estadísticas están completas. La fuente no siempre anota el cero de los
+    penaltis y las rojas: un equipo que trae alguna estadística y ninguna de esas lleva un cero,
+    y uno sin ninguna estadística no lleva recuentos. Ese cero solo vale si la liga y temporada
+    trae algún dato con valor de esa medida; si no trae ninguno, la medida falta y no lleva filas.
     """
     sin_eventos = {"data": {"fixtures": []}}
-    partidos, _ = leer(sin_eventos, equipos_json, liga, temporada, tabla, fases_json=fases_json)
+    partidos, _ = leer(
+        sin_eventos, equipos_json, liga, temporada, tabla, fases_json=fases_json, despachos=despachos
+    )
     partidos = partidos.assign(arbitro=None, fuente=FUENTE_ESTADISTICAS)
     partidos["arbitro"] = partidos["arbitro"].astype(object)
     recuentos = []
@@ -667,6 +768,7 @@ def leer_estadisticas(
         fases = {f["id"]: f.get("name") for f in fases_json["data"].get("stages") or []}
         de_la_fuente = {f.id_fuente: f for f in partidos_de(equipos_json).itertuples(index=False)}
         jugados = set(partidos.loc[partidos["estado"] == "jugado", "id_partido"])
+        de_cada_equipo = []
         for partido in estadisticas_json["data"].get("fixtures") or []:
             f = de_la_fuente.get(partido["id"])
             if f is None or partido.get("state_id") not in ESTADOS_TERMINADOS:
@@ -680,11 +782,15 @@ def leer_estadisticas(
                 continue
             for lado, suya in (("home", local), ("away", visitante)):
                 suyas = [d for d in partido.get("statistics") or [] if d.get("location") == lado]
-                if not suyas:
-                    continue
-                for tipo, medida in MEDIDAS_DE_ESTADISTICAS.items():
-                    valor = sum(int((d.get("data") or {}).get("value") or 0) for d in suyas if d.get("type_id") == tipo)
-                    recuentos.append((identificador, suya, medida, valor, FUENTE_ESTADISTICAS))
+                if suyas:
+                    de_cada_equipo.append((identificador, suya, suyas))
+        presentes = {
+            tipo for _, _, suyas in de_cada_equipo for tipo in MEDIDAS_DE_ESTADISTICAS if _valores(suyas, tipo)
+        }
+        for identificador, suya, suyas in de_cada_equipo:
+            for tipo, medida in MEDIDAS_DE_ESTADISTICAS.items():
+                if tipo in presentes:
+                    recuentos.append((identificador, suya, medida, sum(_valores(suyas, tipo)), FUENTE_ESTADISTICAS))
     tabla_recuentos = pd.DataFrame(recuentos, columns=list(COLUMNAS_RECUENTOS))
     validar_partidos(partidos)
     validar_recuentos(tabla_recuentos)
@@ -1043,6 +1149,27 @@ def estadisticas_desde_bruto() -> pd.DataFrame:
     return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_ESTADISTICAS])
 
 
+def amarillas_sin_jugador_desde_bruto() -> pd.DataFrame:
+    """Por equipo y partido de liga, las amarillas sin jugador y cuántas son de banquillo; solo donde hay alguna."""
+    tabla = cargar_equivalencias()
+    filas = []
+    for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
+        fases = _leer_json(_ruta_fases(liga, temporada))
+        nombres_de_fase = {f["id"]: f.get("name") for f in fases["data"].get("stages") or []}
+        fase_de = {p["id"]: nombres_de_fase.get(p.get("stage_id")) for p in equipos["data"].get("fixtures") or []}
+        eventos_de = {p["id"]: p.get("events") or [] for p in eventos["data"].get("fixtures") or []}
+        for f in partidos_de(equipos).itertuples(index=False):
+            if fase_de.get(f.id_fuente) in FASES_FUERA_DE_LIGA:
+                continue
+            local, visitante = clave_de(f.local, FUENTE, liga, tabla), clave_de(f.visitante, FUENTE, liga, tabla)
+            identificador = id_partido(liga, temporada, local, visitante)
+            for clave, equipo in ((local, f.id_local), (visitante, f.id_visitante)):
+                sin_jugador, de_banquillo = amarillas_sin_jugador(eventos_de.get(f.id_fuente, []), equipo)
+                if sin_jugador:
+                    filas.append((identificador, clave, sin_jugador, de_banquillo))
+    return pd.DataFrame(filas, columns=["id_partido", "equipo", "sin_jugador", "de_banquillo"])
+
+
 def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:
     """Penaltis por fecha y lado de una liga y temporada, con las correcciones a mano."""
     eventos = _leer_json(_ruta_temporada(liga, temporada))
@@ -1125,11 +1252,11 @@ def _nombres() -> int:
 
 def _ingerir() -> int:
     """Lleva las cinco ligas al esquema común, las escribe y comprueba el calendario."""
-    tabla, correcciones = cargar_equivalencias(), cargar_correcciones()
+    tabla, correcciones, despachos = cargar_equivalencias(), cargar_correcciones(), cargar_despachos()
     partidos, recuentos = [], []
     for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
         fases = _leer_json(_ruta_fases(liga, temporada))
-        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases)
+        p, r = leer(eventos, equipos, liga, temporada, tabla, correcciones, fases_json=fases, despachos=despachos)
         partidos.append(p)
         recuentos.append(r)
     todos_partidos = pd.concat(partidos, ignore_index=True)
@@ -1199,7 +1326,7 @@ def _europa() -> int:
 
 def _ingerir_estadisticas() -> int:
     """Lleva al esquema común los penaltis y las rojas de las estadísticas por equipo de las ligas."""
-    tabla = cargar_equivalencias()
+    tabla, despachos = cargar_equivalencias(), cargar_despachos()
     partidos, recuentos = [], []
     for liga in LIGAS:
         for temporada in range(TEMPORADA_MIN, TEMPORADA_MAX + 1):
@@ -1209,7 +1336,7 @@ def _ingerir_estadisticas() -> int:
                 fases = _leer_json(_ruta_fases(liga, temporada))
             except NoRegistrado:
                 continue
-            p, r = leer_estadisticas(estadisticas, equipos, liga, temporada, tabla, fases)
+            p, r = leer_estadisticas(estadisticas, equipos, liga, temporada, tabla, fases, despachos)
             partidos.append(p)
             recuentos.append(r)
     todos_partidos = pd.concat(partidos, ignore_index=True)

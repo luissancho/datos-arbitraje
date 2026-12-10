@@ -450,6 +450,172 @@ def test_leer_lleva_una_temporada_al_esquema_comun():
     }
 
 
+def _en_la_lista_de_despachos(identificador, fuente="sportmonks"):
+    return [{"fuente": fuente, "id_partido_fuente": str(identificador),
+             "documento": "https://example.org/resolucion", "fecha_consulta": "2026-12-10", "nota": ""}]
+
+
+def test_un_partido_de_la_lista_de_despachos_no_cuenta_como_jugado_ni_lleva_recuentos():
+    # El primero trae eventos y la fuente lo da por terminado, pero se resolvió en los despachos.
+    eventos, equipos, tabla = _temporada_para_leer()
+    a_mano = _a_mano(2, goles_penalti_local=1)
+    antes_partidos, antes = leer(eventos, equipos, "ES1", 2020, tabla, a_mano)
+    partidos, recuentos = leer(eventos, equipos, "ES1", 2020, tabla, a_mano, despachos=_en_la_lista_de_despachos(1))
+    assert list(partidos["estado"]) == ["despachos", "jugado", "jugado", "despachos"]
+    assert list(partidos["id_partido"]) == list(antes_partidos["id_partido"])
+    suyo = "ES1-2020-ES-alfa-ES-beta"
+    assert (antes["id_partido"] == suyo).any() and not (recuentos["id_partido"] == suyo).any()
+    pd.testing.assert_frame_equal(recuentos, antes[antes["id_partido"] != suyo].reset_index(drop=True))
+
+
+def test_la_lista_de_despachos_de_otra_fuente_no_toca_a_sportmonks():
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos, recuentos = leer(
+        eventos, equipos, "ES1", 2020, tabla, despachos=_en_la_lista_de_despachos(1, "api_football"))
+    antes_partidos, antes = leer(eventos, equipos, "ES1", 2020, tabla)
+    pd.testing.assert_frame_equal(partidos, antes_partidos)
+    pd.testing.assert_frame_equal(recuentos, antes)
+
+
+def test_un_aplazado_de_la_lista_de_despachos_sigue_sin_fila():
+    eventos, equipos, tabla = _temporada_para_leer()
+    partidos = leer(eventos, equipos, "ES1", 2020, tabla, despachos=_en_la_lista_de_despachos(5))[0]
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+
+
+def test_leer_estadisticas_no_da_recuentos_de_un_partido_de_la_lista_de_despachos():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+    partidos, recuentos = leer_estadisticas(
+        _estadisticas_de_liga(), equipos, "ES1", 2020, tabla, fases, despachos=_en_la_lista_de_despachos(1))
+    assert list(partidos["estado"]) == ["despachos", "jugado", "jugado", "despachos"]
+    # Quedan los otros dos partidos jugados; el de la lista no lleva recuentos.
+    assert {i.split("-", 2)[2] for i in recuentos["id_partido"]} == {"ES-beta-ES-alfa", "ES-alfa-ES-gamma"}
+
+
+def _recuentos_del_primero(eventos_del_primero):
+    """Recuentos del primer partido de la temporada de prueba (Alfa, 11, contra Beta, 12) con otros eventos."""
+    eventos, equipos, tabla = _temporada_para_leer()
+    eventos["data"]["fixtures"][0]["events"] = eventos_del_primero
+    recuentos = leer(eventos, equipos, "ES1", 2020, tabla)[1]
+    return {(r.equipo, r.medida): r.valor for r in recuentos.itertuples() if r.id_partido.endswith("ES-alfa-ES-beta")}
+
+
+def _penalti(tipo, equipo, minuto, **mas):
+    return {"type_id": tipo, "participant_id": equipo, "minute": minuto, "extra_minute": None, "period_id": 1, **mas}
+
+
+def test_un_penalti_anotado_dos_veces_cuenta_una():
+    # El mismo penalti fallado, dos veces en el mismo minuto, aunque la fuente lo atribuya a otro jugador.
+    v = _recuentos_del_primero([_penalti(17, 11, 40, player_id=1), _penalti(17, 11, 40, player_id=2)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 0)
+    v = _recuentos_del_primero([_penalti(16, 11, 40), _penalti(16, 11, 40)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 1)
+
+
+def test_un_penalti_fallado_y_repetido_cuenta_uno():
+    v = _recuentos_del_primero([_penalti(17, 11, 40), _penalti(16, 11, 41)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-alfa", "goles_penalti")]) == (1, 1)
+    # A dos minutos y desordenados en la fuente; y en el mismo minuto.
+    assert _recuentos_del_primero([_penalti(16, 11, 42), _penalti(17, 11, 40)])[("ES-alfa", "penaltis_favor")] == 1
+    assert _recuentos_del_primero([_penalti(16, 11, 40), _penalti(17, 11, 40)])[("ES-alfa", "penaltis_favor")] == 1
+    # Anotado dos veces y además repetido: sigue siendo un penalti.
+    tres = [_penalti(17, 11, 40), _penalti(17, 11, 40), _penalti(16, 11, 41)]
+    assert _recuentos_del_primero(tres)[("ES-alfa", "penaltis_favor")] == 1
+
+
+@pytest.mark.parametrize(
+    "eventos",
+    [
+        [_penalti(17, 11, 40), _penalti(16, 11, 43)],  # a tres minutos
+        [_penalti(16, 11, 40), _penalti(16, 11, 41)],  # dos goles de penalti en minutos distintos
+        [_penalti(16, 11, 40), _penalti(17, 11, 41)],  # primero el gol y después el fallo
+        [_penalti(17, 11, 45), _penalti(16, 11, 46, period_id=2)],  # antes y después del descanso
+        [_penalti(16, 11, 45, extra_minute=1), _penalti(16, 11, 45, extra_minute=6)],  # mismo minuto, otro añadido
+        [{"type_id": 16, "participant_id": 11}, {"type_id": 16, "participant_id": 11}],  # sin minuto no se sabe
+    ],
+)
+def test_dos_penaltis_distintos_del_mismo_equipo_cuentan_dos(eventos):
+    assert _recuentos_del_primero(eventos)[("ES-alfa", "penaltis_favor")] == 2
+
+
+def test_un_penalti_de_cada_equipo_no_se_confunde_con_uno_repetido():
+    v = _recuentos_del_primero([_penalti(17, 11, 40), _penalti(16, 12, 41)])
+    assert (v[("ES-alfa", "penaltis_favor")], v[("ES-beta", "penaltis_favor")]) == (1, 1)
+
+
+def test_un_jugador_expulsado_dos_veces_cuenta_una():
+    roja = {"type_id": 21, "participant_id": 12, "minute": 70, "player_id": 5}
+    assert _recuentos_del_primero([roja, dict(roja)])[("ES-beta", "expulsiones")] == 1
+    # A un jugador solo se le expulsa una vez: tampoco cuenta dos con otro minuto u otro tipo, ni si solo trae el nombre.
+    con_nombre = dict(roja, player_id=None, player_name="Jugador Uno")
+    otra_vez = dict(con_nombre, minute=71, type_id=20)
+    assert _recuentos_del_primero([con_nombre, otra_vez])[("ES-beta", "expulsiones")] == 1
+
+
+def test_dos_expulsados_distintos_cuentan_dos():
+    roja = {"type_id": 21, "participant_id": 12, "minute": 70, "player_id": 5}
+    assert _recuentos_del_primero([roja, dict(roja, player_id=6)])[("ES-beta", "expulsiones")] == 2
+    # Sin jugador no se sabe si es la misma: cuentan las dos.
+    sin_jugador = dict(roja, player_id=None)
+    assert _recuentos_del_primero([sin_jugador, dict(sin_jugador)])[("ES-beta", "expulsiones")] == 2
+
+
+def test_una_tarjeta_de_banquillo_sin_jugador_no_cuenta():
+    # Desde 2024/25 las tarjetas a los entrenadores llegan sin `coach_id`: sin jugador y marcadas como de banquillo.
+    amarilla = {"type_id": 19, "participant_id": 11, "minute": 30}
+    del_banquillo = dict(amarilla, on_bench=True)
+    v = _recuentos_del_primero([del_banquillo, dict(del_banquillo), dict(amarilla, player_id=7)])
+    assert v[("ES-alfa", "amarillas")] == 1
+
+
+def test_una_tarjeta_sin_jugador_que_no_es_de_banquillo_si_cuenta():
+    # En 2024/25 la fuente también deja sin jugador amarillas que el cotejo da por buenas.
+    amarilla = {"type_id": 19, "participant_id": 11, "minute": 30}
+    assert _recuentos_del_primero([amarilla, dict(amarilla, on_bench=False)])[("ES-alfa", "amarillas")] == 2
+    # Y la amarilla a un suplente con nombre, en el banquillo, sigue siendo una amarilla del equipo.
+    suplente = dict(amarilla, on_bench=True, player_name="Jugador Tres")
+    assert _recuentos_del_primero([suplente, dict(suplente, player_id=8)])[("ES-alfa", "amarillas")] == 2
+    # Las expulsiones no cambian: sin jugador y sobre el campo, cuentan todas.
+    roja = {"type_id": 20, "participant_id": 12, "minute": 70}
+    assert _recuentos_del_primero([roja, dict(roja)])[("ES-beta", "expulsiones")] == 2
+
+
+def test_amarillas_sin_jugador_de_un_equipo_y_cuantas_son_de_banquillo():
+    amarilla = {"type_id": 19, "participant_id": 11}
+    eventos = [
+        amarilla, dict(amarilla, on_bench=True), dict(amarilla, on_bench=False),
+        # No son amarillas sin jugador: con jugador, de un entrenador, anulada, del rival o de otro tipo.
+        dict(amarilla, player_id=7), dict(amarilla, player_name="Jugador Dos", on_bench=True), dict(amarilla, coach_id=3),
+        dict(amarilla, rescinded=True), dict(amarilla, participant_id=12, on_bench=True), dict(amarilla, type_id=20),
+    ]
+    assert modulo.amarillas_sin_jugador(eventos, 11) == (3, 1)
+    assert modulo.amarillas_sin_jugador(eventos, 12) == (1, 1)
+
+
+def test_leer_europa_no_cuenta_las_tarjetas_de_banquillo_sin_jugador():
+    eventos, equipos, fases = _temporada_europea()
+    amarilla = {"type_id": 19, "participant_id": 11}
+    eventos["data"]["fixtures"][1]["events"] = [amarilla, dict(amarilla, on_bench=True), dict(amarilla, player_id=7)]
+    recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"})[1]
+    del_primero = recuentos[recuentos["id_partido"] == "UCL-2020-grupos-ES-alfa-sm-21"]
+    valores = {(f.equipo, f.medida): f.valor for f in del_primero.itertuples()}
+    assert valores[("ES-alfa", "amarillas")] == 2
+
+
+def test_leer_europa_tampoco_cuenta_dos_veces_un_evento_repetido():
+    eventos, equipos, fases = _temporada_europea()
+    roja = {"type_id": 21, "participant_id": 21, "minute": 70, "player_id": 5}
+    # El segundo partido de la prueba es el de la fase de grupos; el primero es de una ronda previa.
+    eventos["data"]["fixtures"][1]["events"] = [roja, dict(roja), _penalti(17, 11, 40), _penalti(16, 11, 41)]
+    recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"})[1]
+    del_primero = recuentos[recuentos["id_partido"] == "UCL-2020-grupos-ES-alfa-sm-21"]
+    valores = {(f.equipo, f.medida): f.valor for f in del_primero.itertuples()}
+    assert (valores[("sm-21", "expulsiones")], valores[("ES-alfa", "penaltis_favor")]) == (1, 1)
+
+
 def test_leer_se_detiene_ante_un_equipo_sin_equivalencia():
     from arbitraje.equipos import EquipoDesconocido
 
@@ -679,3 +845,21 @@ def test_leer_estadisticas_da_penaltis_y_rojas_por_equipo_con_los_ceros():
     incompletas = _estadisticas_de_liga()
     incompletas["data"]["fixtures"][2]["statistics"] = []
     assert leer_estadisticas(incompletas, equipos, "ES1", 2020, tabla, fases)[1].empty
+
+
+def test_leer_estadisticas_no_da_ceros_de_una_medida_que_la_temporada_no_trae():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+    sin_penaltis = _estadisticas_de_liga()
+    for partido in sin_penaltis["data"]["fixtures"]:
+        partido["statistics"] = [d for d in partido["statistics"] if d["type_id"] != 47]
+    recuentos = leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]
+    # Las faltas están completas, pero ningún partido trae penaltis: es una ausencia, no 6 ceros.
+    assert set(recuentos["medida"]) == {"expulsiones"}
+    assert len(recuentos) == 6
+    # Un dato sin valor tampoco es un cero.
+    for partido in sin_penaltis["data"]["fixtures"]:
+        partido["statistics"].append({"type_id": 47, "location": "home", "data": {"value": None}})
+    assert set(leer_estadisticas(sin_penaltis, equipos, "ES1", 2020, tabla, fases)[1]["medida"]) == {"expulsiones"}

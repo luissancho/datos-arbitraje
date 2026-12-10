@@ -101,6 +101,20 @@ def test_un_marcador_repetido_el_mismo_dia_no_vota():
     assert casar_por_resultados(fuente, referencia).empty
 
 
+def test_dos_partidos_de_la_fuente_que_reclaman_el_mismo_de_la_referencia_no_votan():
+    from arbitraje.equipos import casar_por_resultados
+
+    # A la referencia le falta Gamma–Delta: sin esta regla, Gamma votaría por la clave de Alfa.
+    fuente = _partidos([(0, "Alfa FC", "Beta CF", 1, 0), (0, "Gamma FC", "Delta CF", 1, 0)])
+    referencia = _partidos([(0, "XX-alfa", "XX-beta", 1, 0)])
+    assert casar_por_resultados(fuente, referencia).empty
+    # Un tercer partido, con otro marcador, sigue votando.
+    fuente = _partidos([(0, "Alfa FC", "Beta CF", 1, 0), (0, "Gamma FC", "Delta CF", 1, 0), (7, "Alfa FC", "Beta CF", 3, 2)])
+    referencia = _partidos([(0, "XX-alfa", "XX-beta", 1, 0), (7, "XX-alfa", "XX-beta", 3, 2)])
+    r = casar_por_resultados(fuente, referencia)
+    assert r.values.tolist() == [["Alfa FC", "XX-alfa", 1, 2], ["Beta CF", "XX-beta", 1, 2]]
+
+
 def test_un_dia_de_diferencia_vale_y_dos_no():
     from arbitraje.equipos import casar_por_resultados
 
