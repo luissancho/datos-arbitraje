@@ -1,6 +1,6 @@
 # 005 · Potencia con el método real y falsos positivos
 
-Tarea 14 del plan 3. Análisis de la fase 3, a ciegas: solo rangos entre tres clubes o más. No calcula el estadístico observado de ningún club ni ningún contraste, y no añade fila a `RESULTADOS.md`.
+Tarea 14 del plan 3. Análisis de la fase 3, a ciegas: solo rangos entre tres clubes o más. No muestra ni guarda el estadístico de ningún club y no calcula ningún contraste: el de los comparables solo se usa en memoria, para fijar el umbral. No añade fila a `RESULTADOS.md`.
 
 ## Pregunta
 
@@ -36,7 +36,7 @@ Lo que no cuadra, primero.
 3. **El control europeo detecta menos de lo que decía el protocolo.** El protocolo cita aumentos de entre +52 % y +145 % con 100 a 150 partidos. Con el método real, al 80 % hace falta que los penaltis se multipliquen por entre 2,00 y 2,95 en el periodo A; en el B, por 1,95 o más, y algún club no llega ni multiplicando por 3. En expulsiones, por 1,90 o más en A y por 2,40 o más en B, y tampoco llegan todos.
 4. **La hipótesis C solo detecta efectos muy grandes:** al 80 %, que los penaltis a favor con árbitros veteranos se multipliquen por entre 2,05 y 2,50, y las expulsiones del rival por entre 2,60 y 2,80.
 5. **En las amarillas por falta del control europeo, el periodo A no se puede contrastar:** solo 9 clubes llegan a 30 partidos europeos entre 2013/14 y 2017/18, cada uno con 8 comparables, y el protocolo pide 20. Queda como dato descriptivo, como preveía el protocolo. En el periodo B su tasa sin efecto es 0,0174, por debajo del margen.
-6. **El control europeo conserva el estadístico por partido,** porque la Desviación 5 no toca la sección 14. Sus tasas sin efecto, sin contar la descriptiva, van de 0,0174 a 0,0693, y no se ha comprobado si la escala las mueve.
+6. **En el control europeo, dos tasas sin efecto quedan por encima de su nivel.** Con 35 comparables el contraste solo puede rechazar si el club es el más extremo de los 36, así que sin ningún efecto debería rechazar una vez de cada 36, y no una de cada 20; con 33 comparables, una de cada 34. Los penaltis del periodo B rechazan 0,0693 de las veces y las expulsiones del A, 0,058. El control europeo conserva el estadístico por partido, porque la Desviación 5 no toca la sección 14, y sus clubes tienen entre 30 y 138 partidos europeos: lo más probable es que sea el mismo problema de escala, pero no se ha comprobado.
 
 ### Falsos positivos
 
@@ -50,7 +50,7 @@ Proporción de rechazos sin ningún efecto. El plan pedía entre 0,02 y 0,10 en 
 | Control europeo, A | 0,0323 | 0,058 | 0 | | |
 | Control europeo, B | 0,0693 | 0,0277 | 0,0174 | | |
 
-Quedan fuera del margen cuatro, todas por abajo: las dos de faltas y las dos de amarillas por falta del control europeo. Ninguna queda por encima.
+Del margen del plan quedan fuera cuatro, todas por abajo: las dos de faltas y las dos de amarillas por falta del control europeo. Ese margen no vale para el control europeo, que debería rechazar una vez de cada 36, o de cada 34: contra eso rechazan de más los penaltis del periodo B y las expulsiones del A, y las otras tres tasas quedan cerca o por debajo.
 
 ### Por qué se cambió el estadístico
 
@@ -137,7 +137,7 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 - **Hipótesis B.** Hace falta un efecto mayor: del 45 % al 65 % en penaltis y del 65 % al 75 % en expulsiones. Si B sale nula, no distingue entre que no haya efecto y que haya uno menor que esos.
 - **Hipótesis C.** Solo vería que los sucesos se duplican o más con los árbitros veteranos. Un resultado nulo en C dice muy poco.
 - **Control europeo.** Solo vería efectos de ese tamaño, de cerca del doble en adelante. Las cifras del protocolo, sacadas del análisis 000, eran optimistas; el protocolo ya avisaba de que la tabla se recalcula antes del desvelado, y es esta.
-- **Correlación intraclase.** Como ninguna supera 0,2, la conclusión de la fase 4 sale del valor p por club-temporadas, con el puesto entre clubes al lado. En faltas queda en 0,1896, cerca del límite.
+- **Correlación intraclase.** Con todas las club-temporadas ninguna supera 0,2. La que decide en la fase 4 es la de cada contraste, calculada con sus comparables, y puede ser otra: si supera 0,2, la conclusión sale del puesto entre clubes. En faltas queda en 0,1896, cerca del límite.
 - **Amarillas por falta.** Detectan efectos mucho menores, porque reúnen muchos más sucesos por partido, pero su contraste es algo conservador: la dispersión es 1,107 y la tasa sin efecto queda en 0,0357 en A y en 0,0427 en B.
 
 ## Limitaciones
@@ -147,13 +147,14 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 - La tasa sin efecto de A y B en `falsos_positivos.csv` sale de 200 simulaciones por club. La de `causa.csv`, de 2.000, es más fina, y las dos coinciden en lo que dicen.
 - Los contrastados ficticios son clubes de La Liga que estuvieron todas las temporadas del periodo, y no son una muestra cualquiera de los clubes.
 - La correlación intraclase es la de todas las club-temporadas de cada medida. La de cada contraste, con sus comparables, se calcula en la fase 4 y puede ser otra.
-- El control europeo no se ha repetido con un estadístico tipificado: sería otra desviación.
+- El control europeo no se ha repetido con un estadístico tipificado: sería otra desviación. Mientras siga por partido, un rechazo suyo en penaltis o en expulsiones vale menos de lo que dice su valor p.
+- La dispersión es la de todas las club-temporadas de cada medida. No se ha medido por tramos de dominio, y el análisis 004 vio que en los partidos muy desiguales hay menos expulsiones de las esperadas.
 - No se ha calculado la potencia de las variantes de robustez ni la del barrido.
 
 ## Veredicto
 
 Ejecutado el 10 de diciembre de 2026 sobre las anomalías del análisis 004, a ciegas y antes del desvelado, con el estadístico de la versión 1.5 del protocolo.
 
-En los seis contrastes primarios la tasa sin efecto queda entre 0,0432 y 0,0513. Las hipótesis A y B detectarían, 8 de cada 10 veces, aumentos de entre el 40 % y el 75 % según la medida y el periodo. La C y el control europeo, solo efectos de cerca del doble o mayores: un resultado nulo en ellos no indica que no haya diferencia. Las faltas, medida secundaria, tienen un contraste que en la simulación casi nunca rechaza y un modelo que no recoge su dispersión.
+En los seis contrastes primarios la tasa sin efecto queda entre 0,0432 y 0,0513. Las hipótesis A y B detectarían, 8 de cada 10 veces, aumentos de entre el 40 % y el 75 % según la medida y el periodo. La C y el control europeo, solo efectos de cerca del doble o mayores: un resultado nulo en ellos no indica que no haya diferencia. En el control europeo, además, dos tasas sin efecto quedan por encima de su nivel. Las faltas, medida secundaria, tienen un contraste que en la simulación casi nunca rechaza y un modelo que no recoge su dispersión.
 
 Esta tabla sustituye a la del análisis 000 para leer los resultados de la fase 4.
