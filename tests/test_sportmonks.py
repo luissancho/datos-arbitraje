@@ -518,6 +518,48 @@ def test_dos_expulsados_distintos_cuentan_dos():
     assert _recuentos_del_primero([sin_jugador, dict(sin_jugador)])[("ES-beta", "expulsiones")] == 2
 
 
+def test_una_tarjeta_de_banquillo_sin_jugador_no_cuenta():
+    # Desde 2024/25 las tarjetas a los entrenadores llegan sin `coach_id`: sin jugador y marcadas como de banquillo.
+    amarilla = {"type_id": 19, "participant_id": 11, "minute": 30}
+    del_banquillo = dict(amarilla, on_bench=True)
+    v = _recuentos_del_primero([del_banquillo, dict(del_banquillo), dict(amarilla, player_id=7)])
+    assert v[("ES-alfa", "amarillas")] == 1
+
+
+def test_una_tarjeta_sin_jugador_que_no_es_de_banquillo_si_cuenta():
+    # En 2024/25 la fuente también deja sin jugador amarillas que el cotejo da por buenas.
+    amarilla = {"type_id": 19, "participant_id": 11, "minute": 30}
+    assert _recuentos_del_primero([amarilla, dict(amarilla, on_bench=False)])[("ES-alfa", "amarillas")] == 2
+    # Y la amarilla a un suplente con nombre, en el banquillo, sigue siendo una amarilla del equipo.
+    suplente = dict(amarilla, on_bench=True, player_name="Jugador Tres")
+    assert _recuentos_del_primero([suplente, dict(suplente, player_id=8)])[("ES-alfa", "amarillas")] == 2
+    # Las expulsiones no cambian: sin jugador y sobre el campo, cuentan todas.
+    roja = {"type_id": 20, "participant_id": 12, "minute": 70}
+    assert _recuentos_del_primero([roja, dict(roja)])[("ES-beta", "expulsiones")] == 2
+
+
+def test_amarillas_sin_jugador_de_un_equipo_y_cuantas_son_de_banquillo():
+    amarilla = {"type_id": 19, "participant_id": 11}
+    eventos = [
+        amarilla, dict(amarilla, on_bench=True), dict(amarilla, on_bench=False),
+        # No son amarillas sin jugador: con jugador, de un entrenador, anulada, del rival o de otro tipo.
+        dict(amarilla, player_id=7), dict(amarilla, player_name="Jugador Dos", on_bench=True), dict(amarilla, coach_id=3),
+        dict(amarilla, rescinded=True), dict(amarilla, participant_id=12, on_bench=True), dict(amarilla, type_id=20),
+    ]
+    assert modulo.amarillas_sin_jugador(eventos, 11) == (3, 1)
+    assert modulo.amarillas_sin_jugador(eventos, 12) == (1, 1)
+
+
+def test_leer_europa_no_cuenta_las_tarjetas_de_banquillo_sin_jugador():
+    eventos, equipos, fases = _temporada_europea()
+    amarilla = {"type_id": 19, "participant_id": 11}
+    eventos["data"]["fixtures"][1]["events"] = [amarilla, dict(amarilla, on_bench=True), dict(amarilla, player_id=7)]
+    recuentos = leer_europa(eventos, equipos, fases, "UCL", 2020, {11: "ES-alfa"})[1]
+    del_primero = recuentos[recuentos["id_partido"] == "UCL-2020-grupos-ES-alfa-sm-21"]
+    valores = {(f.equipo, f.medida): f.valor for f in del_primero.itertuples()}
+    assert valores[("ES-alfa", "amarillas")] == 2
+
+
 def test_leer_europa_tampoco_cuenta_dos_veces_un_evento_repetido():
     eventos, equipos, fases = _temporada_europea()
     roja = {"type_id": 21, "participant_id": 21, "minute": 70, "player_id": 5}

@@ -331,11 +331,20 @@ def partidos_de(equipos_json: dict) -> pd.DataFrame:
     return tabla
 
 
+# Amarilla, roja directa y doble amarilla.
+TARJETAS = (19, 20, 21)
+
+
 def _suyos(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el_campo: bool = False) -> list[dict]:
     """Eventos de un equipo de ciertos tipos, sin las tarjetas anuladas ni las de un entrenador.
 
     Si se pide, tampoco las de un jugador en el banquillo. Desde 2020/21 Sportmonks anota las
     tarjetas a los entrenadores, y desde 2024/25 no las marca como de banquillo.
+
+    Una tarjeta de banquillo que no dice a qué jugador se muestra tampoco cuenta: desde 2024/25
+    llegan así, sin `coach_id`, muchas que no son de jugadores. La tarjeta sin jugador que no es
+    de banquillo sí cuenta, porque esa temporada la fuente también deja sin jugador amarillas
+    que football-data.co.uk da por buenas (`analisis/002-cotejo-fuentes/`).
     """
     return [
         e
@@ -345,7 +354,25 @@ def _suyos(eventos: list[dict], equipo: int, tipos: tuple[int, ...], *, sobre_el
         and not e.get("rescinded")
         and not e.get("coach_id")
         and not (sobre_el_campo and e.get("on_bench"))
+        and not (e.get("type_id") in TARJETAS and e.get("on_bench") and not (e.get("player_id") or e.get("player_name")))
     ]
+
+
+def amarillas_sin_jugador(eventos: list[dict], equipo: int) -> tuple[int, int]:
+    """Amarillas de un equipo que no dicen a qué jugador se muestran, y cuántas de ellas son de banquillo.
+
+    Sin las anuladas ni las de un entrenador. Las de banquillo son las que `_suyos` no cuenta.
+    """
+    suyas = [
+        e
+        for e in eventos
+        if e.get("type_id") == 19
+        and e.get("participant_id") == equipo
+        and not e.get("rescinded")
+        and not e.get("coach_id")
+        and not (e.get("player_id") or e.get("player_name"))
+    ]
+    return len(suyas), sum(1 for e in suyas if e.get("on_bench"))
 
 
 def _cuenta(eventos: list[dict], equipo: int, tipos: tuple[int, ...]) -> int:
@@ -1108,6 +1135,27 @@ def estadisticas_desde_bruto() -> pd.DataFrame:
                 continue
             filas.append({"liga": liga, "temporada": temporada, **resumen_estadisticas(estadisticas, fases)})
     return pd.DataFrame(filas, columns=["liga", "temporada", *COLUMNAS_ESTADISTICAS])
+
+
+def amarillas_sin_jugador_desde_bruto() -> pd.DataFrame:
+    """Por equipo y partido de liga, las amarillas sin jugador y cuántas son de banquillo; solo donde hay alguna."""
+    tabla = cargar_equivalencias()
+    filas = []
+    for liga, temporada, eventos, equipos in _temporadas_con_los_dos_ficheros():
+        fases = _leer_json(_ruta_fases(liga, temporada))
+        nombres_de_fase = {f["id"]: f.get("name") for f in fases["data"].get("stages") or []}
+        fase_de = {p["id"]: nombres_de_fase.get(p.get("stage_id")) for p in equipos["data"].get("fixtures") or []}
+        eventos_de = {p["id"]: p.get("events") or [] for p in eventos["data"].get("fixtures") or []}
+        for f in partidos_de(equipos).itertuples(index=False):
+            if fase_de.get(f.id_fuente) in FASES_FUERA_DE_LIGA:
+                continue
+            local, visitante = clave_de(f.local, FUENTE, liga, tabla), clave_de(f.visitante, FUENTE, liga, tabla)
+            identificador = id_partido(liga, temporada, local, visitante)
+            for clave, equipo in ((local, f.id_local), (visitante, f.id_visitante)):
+                sin_jugador, de_banquillo = amarillas_sin_jugador(eventos_de.get(f.id_fuente, []), equipo)
+                if sin_jugador:
+                    filas.append((identificador, clave, sin_jugador, de_banquillo))
+    return pd.DataFrame(filas, columns=["id_partido", "equipo", "sin_jugador", "de_banquillo"])
 
 
 def penaltis_por_fecha_desde_bruto(liga: str, temporada: int) -> pd.DataFrame:

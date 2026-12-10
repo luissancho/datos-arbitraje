@@ -962,13 +962,13 @@ amarillas,UCL,2020,125,125,498,3.984,True,
 amarillas,UCL,2021,125,125,503,4.024,True,
 amarillas,UCL,2022,125,125,508,4.064,True,
 amarillas,UCL,2023,125,125,535,4.28,True,
-amarillas,UCL,2024,189,189,735,3.8889,True,
-amarillas,UCL,2025,189,189,663,3.5079,True,
+amarillas,UCL,2024,189,189,730,3.8624,True,
+amarillas,UCL,2025,189,189,660,3.4921,True,
 amarillas,UECL,2021,140,140,602,4.3,True,
 amarillas,UECL,2022,141,141,631,4.4752,True,
 amarillas,UECL,2023,141,141,620,4.3972,True,
-amarillas,UECL,2024,153,153,705,4.6078,True,
-amarillas,UECL,2025,153,153,709,4.634,True,
+amarillas,UECL,2024,153,153,704,4.6013,True,
+amarillas,UECL,2025,153,153,693,4.5294,True,
 amarillas,UEL,2000,13,0,0,,False,sin dato
 amarillas,UEL,2001,13,0,0,,False,sin dato
 amarillas,UEL,2002,13,0,0,,False,sin dato
@@ -993,8 +993,8 @@ amarillas,UEL,2020,204,204,876,4.2941,True,
 amarillas,UEL,2021,139,139,601,4.3237,True,
 amarillas,UEL,2022,141,141,674,4.7801,True,
 amarillas,UEL,2023,141,141,615,4.3617,True,
-amarillas,UEL,2024,189,189,914,4.836,True,
-amarillas,UEL,2025,189,189,783,4.1429,True,
+amarillas,UEL,2024,189,189,856,4.5291,True,
+amarillas,UEL,2025,189,189,769,4.0688,True,
 faltas,UCL,2000,157,0,0,,False,sin dato
 faltas,UCL,2001,157,0,0,,False,sin dato
 faltas,UCL,2002,157,0,0,,False,sin dato

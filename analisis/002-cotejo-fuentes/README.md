@@ -15,6 +15,7 @@ Tarea 10 del plan 2. Análisis de la fase 2, a ciegas: nada va por equipo ni por
 - **Coherencia:** un gol de penalti es un penalti señalado, así que una fuente completa nunca da menos penaltis que goles de penalti da el volcado en el mismo equipo y partido.
 - **Goles de penalti del volcado:** se lee la forma del gol, que va antes de "Assist:". Un gol tras el rechace de un penalti ("Penalty rebound") no es un gol de penalti, ni lo es un gol cuya asistencia menciona un penalti. Hasta la revisión independiente del 10 de diciembre contaban como tales: eran 145 goles de 2012/13 a 2025/26. Sin ellos fallan las mismas ligas y temporadas.
 - **Eventos repetidos de Sportmonks:** desde esa misma revisión, un penalti anotado dos veces en el mismo minuto cuenta una, y también el penalti fallado al que sigue un gol de penalti del mismo equipo a dos minutos o menos, en el mismo periodo: es un penalti repetido. Un jugador expulsado cuenta una vez por partido. La regla es la misma para todas las ligas y temporadas y se fijó sin mirar equipos. En las cinco ligas son 28 penaltis, de 2010/11 a 2023/24, y 5 expulsiones; en las competiciones europeas, 2 penaltis y 8 expulsiones. De los 28 penaltis, 21 coinciden ahora con la segunda fuente en el mismo equipo y partido, 5 coincidían antes y 2 en ningún caso; las 5 expulsiones coinciden ahora con football-data.co.uk y con el volcado. Fallan las mismas ligas y temporadas. Los resúmenes por temporada del análisis 001 siguen contando los eventos tal como vienen.
+- **Tarjetas sin jugador de Sportmonks:** una tarjeta de banquillo que no dice a qué jugador se muestra no cuenta. Desde 2024/25 llegan así, sin la marca de entrenador, muchas que no son de jugadores. La tarjeta sin jugador que no es de banquillo sí cuenta. La regla se eligió con las amarillas de liga, donde hay segunda fuente (`amarillas_sin_jugador.py` y `amarillas_sin_jugador.csv`). En 2024/25 football-data.co.uk da 7.017 amarillas en los recuentos comunes, y Sportmonks, 7.258 contándolas todas, 7.044 sin las de banquillo y 6.729 sin ninguna de las que no traen jugador; en 2025/26 son 6.816 frente a 6.897, 6.835 y 6.783. En la liga dejan de contar 287 amarillas, de 2020/21 a 2025/26; en las competiciones europeas, 64 en 2024/25 y 33 en 2025/26. No cambian los penaltis ni las expulsiones.
 - Ficheros: `cotejo.csv` (por liga y temporada), `por_temporada.csv` (las cinco ligas juntas), `por_debajo.csv` (lo que no llega al 97 %), `totales.csv` (frente a Football Events), `coherencia.csv`, `no_aptas.csv` (lo que falla la regla del 10 %, y qué fuente falla) y `discrepancias_cegadas.csv` (cada recuento discrepante de las medidas principales, con el partido y el equipo en código).
 
 ## Resultado
@@ -29,7 +30,7 @@ Tarea 10 del plan 2. Análisis de la fase 2, a ciegas: nada va por equipo ni por
 | Goles de penalti | eventos de Sportmonks y European Soccer Database | 38 | 27.134 | 99,51 % | 91,84 % | 1 |
 | Penaltis | eventos de Sportmonks y European Soccer Database | 38 | 27.134 | 98,90 % | 89,87 % | 2 |
 | Penaltis | eventos y estadísticas de Sportmonks | 50 | 35.870 | 99,02 % | 87,63 % | 3 |
-| Amarillas | football-data.co.uk y eventos de Sportmonks | 107 | 76.763 | 89,52 % | 54,66 % | 101 |
+| Amarillas | football-data.co.uk y eventos de Sportmonks | 107 | 76.763 | 89,72 % | 54,66 % | 101 |
 | Amarillas | football-data.co.uk y volcado | 70 | 50.473 | 93,53 % | 85,26 % | 66 |
 
 ### Penaltis
@@ -65,7 +66,7 @@ Penaltis señalados, marcados más fallados, de las cinco ligas juntas, eventos 
 
 ### Amarillas
 
-- No coinciden partido a partido: 89,52 % con Sportmonks y 93,53 % con el volcado. Los totales sí se parecen: 153.951 en football-data.co.uk frente a 157.579 en Sportmonks, y 102.535 frente a 102.772 en el volcado.
+- No coinciden partido a partido: 89,72 % con Sportmonks y 93,53 % con el volcado. Los totales sí se parecen: 153.951 en football-data.co.uk frente a 157.292 en Sportmonks, y 102.535 frente a 102.772 en el volcado.
 - Con Sportmonks, por liga: Premier League 94,77 %, Bundesliga 92,13 %, Ligue 1 88,40 %, Serie A 87,39 % y La Liga 84,82 %.
 - Las notas de football-data.co.uk (`notes.txt`) dicen que en Inglaterra y Escocia la primera amarilla de un expulsado por doble amarilla no se cuenta como amarilla, y que en las demás ligas sí.
 - Es una medida secundaria, la de las amarillas por falta. Queda por ver si las diferencias son de una tarjeta arriba o abajo y cuánto pesa el criterio con la doble amarilla.
