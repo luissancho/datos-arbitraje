@@ -8,6 +8,10 @@ Lee las tablas de `datos/intermedio/` y escribe aquí:
   partido dan las dos fuentes, cuántos coinciden y la concordancia;
 - `por_debajo.csv`: las filas que no llegan al 97 %;
 - `por_temporada.csv`: lo mismo que `cotejo.csv` con las cinco ligas juntas, por temporada;
+- `totales.csv`: los totales por liga y temporada de la fuente principal y de los dos conjuntos de
+  Kaggle, que no están en el esquema común y solo pueden cotejarse así;
+- `no_aptas.csv`: de las medidas principales, las ligas y temporadas en que una fuente cuenta al
+  menos un 10 % menos que la otra, partido a partido o en los totales, y cuál de las dos es;
 - `discrepancias_cegadas.csv`: de las medidas principales, cada recuento en que las dos fuentes
   difieren, con el partido y el equipo en código. Exige la sal sellada.
 
@@ -20,8 +24,9 @@ from pathlib import Path
 import pandas as pd
 
 from arbitraje import ciego
-from arbitraje.cotejo import COLUMNAS, cotejar, discrepancias, por_debajo
+from arbitraje.cotejo import COLUMNAS, cotejar, diferencia, discrepancias, fallan, por_debajo
 from arbitraje.manifiesto import RAIZ
+from arbitraje.viabilidad import es_apta
 
 AQUI = Path(__file__).resolve().parent
 INTERMEDIO = RAIZ / "datos" / "intermedio"
@@ -36,6 +41,54 @@ PARES = (
 )
 PRINCIPALES = ("expulsiones", "goles_penalti")
 CLAVES = ["medida", "fuente_a", "fuente_b"]
+
+
+VIABILIDAD = RAIZ / "analisis" / "001-viabilidad-fuentes"
+KAGGLE = ("kaggle_esd", "kaggle_football_events")
+
+
+def _totales_con_kaggle(de_football_data: pd.DataFrame, partidos: pd.DataFrame) -> pd.DataFrame:
+    """Totales por liga y temporada de la fuente principal y de los dos conjuntos de Kaggle.
+
+    De los conjuntos de Kaggle solo hay los totales del análisis 001. Entran las ligas y temporadas
+    en que el conjunto trae eventos en el 98 % de los partidos. Los penaltis señalados, marcados
+    más fallados, solo se comparan donde el conjunto anota algún fallado. Las expulsiones, solo
+    con el European Soccer Database, que distingue la roja directa de la doble amarilla.
+    """
+    sportmonks = pd.read_csv(VIABILIDAD / "sportmonks_temporadas.csv")
+    expulsiones = de_football_data[de_football_data["medida"] == "expulsiones"].merge(partidos, on="id_partido")
+    expulsiones = expulsiones.groupby(["liga", "temporada"], as_index=False)["valor"].sum()
+    trozos = []
+    for fuente in KAGGLE:
+        suya = pd.read_csv(VIABILIDAD / f"{fuente}_temporadas.csv")
+        suya = suya[[es_apta(c, e) for c, e in zip(suya["con_eventos"], suya["esperados"], strict=True)]]
+        par = {"fuente_a": "sportmonks", "fuente_b": fuente}
+        juntas = suya.merge(sportmonks, on=["liga", "temporada"], suffixes=("_k", "_sm"))
+        trozos.append(
+            juntas.assign(medida="goles_penalti", suma_a=juntas["goles_penalti_sm"], suma_b=juntas["goles_penalti_k"], **par)
+        )
+        con_fallados = juntas[juntas["penaltis_fallados_k"] > 0]
+        trozos.append(
+            con_fallados.assign(
+                medida="penaltis_favor",
+                suma_a=con_fallados["goles_penalti_sm"] + con_fallados["penaltis_fallados_sm"],
+                suma_b=con_fallados["goles_penalti_k"] + con_fallados["penaltis_fallados_k"],
+                **par,
+            )
+        )
+        if fuente == "kaggle_esd":
+            con_rojas = suya.merge(expulsiones, on=["liga", "temporada"])
+            trozos.append(
+                con_rojas.assign(
+                    medida="expulsiones",
+                    fuente_a="football_data",
+                    fuente_b=fuente,
+                    suma_a=con_rojas["valor"],
+                    suma_b=con_rojas["rojas"] + con_rojas["segundas_amarillas"],
+                )
+            )
+    columnas = [*CLAVES, "liga", "temporada", "suma_a", "suma_b"]
+    return pd.concat([trozo[columnas] for trozo in trozos], ignore_index=True)
 
 
 def _decimales(valor: float) -> str:
@@ -58,6 +111,16 @@ def main() -> None:
     cotejo.to_csv(AQUI / "cotejo.csv", index=False, lineterminator="\n", float_format="%.4f")
     bajas = por_debajo(cotejo)
     bajas.to_csv(AQUI / "por_debajo.csv", index=False, lineterminator="\n", float_format="%.4f")
+    no_aptas = fallan(cotejo[cotejo["medida"].isin(PRINCIPALES)])
+    no_aptas["falla"] = no_aptas["fuente_a"].where(no_aptas["cuenta_menos"] == "a", no_aptas["fuente_b"])
+    no_aptas = no_aptas[[*CLAVES, "liga", "temporada", "suma_a", "suma_b", "diferencia", "concordancia", "falla"]]
+    totales = _totales_con_kaggle(recuentos["football_data"], partidos)
+    totales = totales.assign(diferencia=diferencia(totales))
+    totales.to_csv(AQUI / "totales.csv", index=False, lineterminator="\n", float_format="%.4f")
+    de_totales = fallan(totales)
+    de_totales["falla"] = de_totales["fuente_a"].where(de_totales["cuenta_menos"] == "a", de_totales["fuente_b"])
+    no_aptas = pd.concat([no_aptas, de_totales.reindex(columns=no_aptas.columns)], ignore_index=True)
+    no_aptas.to_csv(AQUI / "no_aptas.csv", index=False, lineterminator="\n", float_format="%.4f")
     cuentas = ["comunes", "iguales", "suma_a", "suma_b"]
     por_temporada = cotejo[cotejo["comunes"] > 0].groupby([*CLAVES, "temporada"], sort=False)[cuentas].sum()
     por_temporada.reset_index().to_csv(AQUI / "por_temporada.csv", index=False, lineterminator="\n")
@@ -89,6 +152,10 @@ def main() -> None:
     por_liga = cotejo.groupby([*CLAVES, "liga"], sort=False)[["comunes", "iguales"]].sum()
     print((por_liga["iguales"] / por_liga["comunes"]).unstack("liga").to_string(float_format=_decimales))
     print(bajas[bajas["medida"].isin(PRINCIPALES)].to_string(index=False, float_format=_decimales))
+    print("Una fuente cuenta al menos un 10 % menos que la otra:")
+    print(no_aptas.to_string(index=False, float_format=_decimales))
+    ligas = no_aptas.groupby(["medida", "falla", "temporada"])["liga"].agg(lambda s: " ".join(sorted(set(s))))
+    print(ligas.to_string())
 
 
 if __name__ == "__main__":

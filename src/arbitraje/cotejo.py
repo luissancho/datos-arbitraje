@@ -11,6 +11,11 @@ import pandas as pd
 
 # Umbral del plan 2, aprobado por Luis el 8 de diciembre de 2026.
 CONCORDANCIA_MINIMA = 0.97
+# Regla de los sucesos raros, penaltis y expulsiones, donde casi todos los recuentos son cero y la
+# concordancia apenas baja aunque falte una parte grande de los sucesos. Luis la aprobó el 10 de
+# diciembre de 2026, vistas las tablas del cotejo por liga y temporada y antes de ver ningún
+# resultado: falla la fuente que cuenta al menos un 10 % menos que la otra.
+DIFERENCIA_MAXIMA = 0.10
 CUENTAS = ("comunes", "solo_a", "solo_b", "iguales", "suma_a", "suma_b")
 COLUMNAS = ("liga", "temporada", "comunes", "solo_a", "solo_b", "iguales", "concordancia", "suma_a", "suma_b")
 COLUMNAS_DISCREPANCIAS = ("id_partido", "equipo", "valor_a", "valor_b")
@@ -67,3 +72,23 @@ def discrepancias(a: pd.DataFrame, b: pd.DataFrame, medida: str) -> pd.DataFrame
 def por_debajo(tabla: pd.DataFrame, umbral: float = CONCORDANCIA_MINIMA) -> pd.DataFrame:
     """Las ligas y temporadas cuya concordancia no llega al umbral."""
     return tabla[tabla["concordancia"] < umbral].reset_index(drop=True)
+
+
+def diferencia(tabla: pd.DataFrame) -> pd.Series:
+    """Lo que le falta a la fuente que menos cuenta, como proporción del total de la que más cuenta.
+
+    Sale de `suma_a` y `suma_b`. Queda vacía donde las dos suman cero.
+    """
+    mayor = tabla[["suma_a", "suma_b"]].max(axis=1)
+    return ((tabla["suma_a"] - tabla["suma_b"]).abs() / mayor).where(mayor > 0)
+
+
+def fallan(tabla: pd.DataFrame, umbral: float = DIFERENCIA_MAXIMA) -> pd.DataFrame:
+    """Las ligas y temporadas en que una fuente cuenta al menos un `umbral` menos que la otra.
+
+    Añade `diferencia` y `cuenta_menos`, que vale `a` o `b`: la fuente que falla es la que cuenta
+    menos, porque el defecto que se busca es que a una fuente le falten sucesos.
+    """
+    con = tabla.assign(diferencia=diferencia(tabla))
+    con["cuenta_menos"] = (con["suma_a"] < con["suma_b"]).map({True: "a", False: "b"})
+    return con[con["diferencia"] >= umbral].reset_index(drop=True)

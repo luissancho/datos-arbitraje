@@ -3,7 +3,15 @@
 import pandas as pd
 import pytest
 
-from arbitraje.cotejo import CONCORDANCIA_MINIMA, cotejar, discrepancias, por_debajo
+from arbitraje.cotejo import (
+    CONCORDANCIA_MINIMA,
+    DIFERENCIA_MAXIMA,
+    cotejar,
+    diferencia,
+    discrepancias,
+    fallan,
+    por_debajo,
+)
 from arbitraje.esquema import COLUMNAS_RECUENTOS
 
 PARTIDOS = pd.DataFrame(
@@ -70,3 +78,17 @@ def test_un_recuento_de_un_partido_desconocido_detiene_el_cotejo():
     a, b = _dos_fuentes()
     with pytest.raises(ValueError):
         cotejar(a, b, PARTIDOS[PARTIDOS["id_partido"] != "p2"], "expulsiones")
+
+
+def test_falla_la_liga_y_temporada_en_que_una_fuente_cuenta_un_diez_por_ciento_menos():
+    tabla = pd.DataFrame({
+        "liga": ["ES1"] * 4, "temporada": [2010, 2011, 2012, 2013],
+        "suma_a": [100, 90, 91, 0], "suma_b": [95, 100, 100, 0]})
+    assert DIFERENCIA_MAXIMA == 0.10
+    assert [round(v, 2) for v in diferencia(tabla)[:3]] == [0.05, 0.1, 0.09]
+    falla = fallan(tabla)
+    # Con los dos totales a cero no hay nada que comparar: no falla.
+    assert list(falla["temporada"]) == [2011]
+    assert list(falla["cuenta_menos"]) == ["a"]
+    otra = tabla.assign(suma_a=[100, 100, 100, 0], suma_b=[95, 80, 100, 0])
+    assert list(fallan(otra)["cuenta_menos"]) == ["b"]

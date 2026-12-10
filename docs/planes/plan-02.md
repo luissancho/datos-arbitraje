@@ -601,6 +601,8 @@ Solo si el informe muestra que una medida no puede obtenerse para parte del peri
 - `python -m arbitraje.ciego` final y `HUELLAS.csv` al día.
 - Estado actualizado en `CLAUDE.md` y en `estado.md`: fase 3.
 
+**Hecha el 10 de diciembre de 2026,** salvo la segunda fuente de los hechos verificados, que sigue pendiente. La tarea 11 se deja para cuando Sportmonks conteste a la reclamación de los penaltis de 2024/25, y en todo caso antes del desvelado: la fase 2 queda cerrada salvo esa enmienda.
+
 ---
 
 ## Lo que necesito de Luis, por orden

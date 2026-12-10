@@ -81,6 +81,26 @@ def cobertura(partidos: pd.DataFrame, recuentos: pd.DataFrame, medida: str) -> p
     )
 
 
+def tasas(partidos: pd.DataFrame, recuentos: pd.DataFrame, medida: str) -> pd.DataFrame:
+    """Por liga y temporada, el total de una medida y su tasa por partido.
+
+    Cuenta solo los partidos jugados que traen el dato de los dos equipos; `por_partido` suma los
+    de ambos. Es un agregado de liga: la tabla no lleva equipos.
+    """
+    base = cobertura(partidos, recuentos, medida)
+    de_la_medida = recuentos[recuentos["medida"] == medida]
+    por_partido = de_la_medida.groupby("id_partido").agg(equipos=("equipo", "nunique"), total=("valor", "sum"))
+    completos = por_partido.loc[por_partido["equipos"] >= 2, "total"]
+    jugados = partidos.loc[partidos["estado"] == "jugado", ["id_partido", "liga", "temporada"]]
+    totales = jugados.merge(completos, left_on="id_partido", right_index=True)
+    totales = totales.groupby(["liga", "temporada"])["total"].sum()
+    claves = pd.MultiIndex.from_frame(base[["liga", "temporada"]])
+    base["total"] = totales.reindex(claves, fill_value=0).to_numpy().astype(int)
+    con_dato = base["partidos_con_dato"]
+    base["por_partido"] = (base["total"] / con_dato).where(con_dato > 0).round(4)
+    return base[["liga", "temporada", "partidos_jugados", "partidos_con_dato", "apta", "total", "por_partido"]]
+
+
 def matriz(
     partidos: pd.DataFrame, recuentos: pd.DataFrame, fuente: str, medidas: tuple[str, ...]
 ) -> pd.DataFrame:

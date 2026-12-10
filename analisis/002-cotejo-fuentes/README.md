@@ -11,8 +11,9 @@ Tarea 10 del plan 2. Análisis de la fase 2, a ciegas: nada va por equipo ni por
 - `python analisis/002-cotejo-fuentes/cotejo.py` cruza, por partido y equipo, los recuentos de dos fuentes ya llevadas al esquema común (`arbitraje.cotejo`).
 - La **concordancia** de una liga y temporada es la proporción de los recuentos que dan las dos fuentes en que coinciden. Un recuento que da una sola fuente no cuenta como discrepancia.
 - Umbral fijado en el plan 2, antes de mirar ningún dato: una liga y temporada por debajo del 97 % se investiga antes de seguir.
-- Pares cotejados: las expulsiones y las amarillas de football-data.co.uk, la fuente principal, con las de Sportmonks y las del volcado de Transfermarkt; y los goles de penalti de Sportmonks, la fuente principal de los penaltis, con los del volcado, que no anota los fallados. Los penaltis fallados no tienen todavía una segunda fuente en el esquema común.
-- Ficheros: `cotejo.csv` (por liga y temporada), `por_temporada.csv` (las cinco ligas juntas), `por_debajo.csv` (lo que no llega al 97 %) y `discrepancias_cegadas.csv` (cada recuento discrepante de las medidas principales, con el partido y el equipo en código).
+- Pares cotejados: las expulsiones y las amarillas de football-data.co.uk, la fuente principal, con las de Sportmonks y las del volcado de Transfermarkt; y los goles de penalti de Sportmonks, la fuente principal de los penaltis, con los del volcado, que no anota los fallados. Los dos conjuntos de Kaggle no están en el esquema común: con ellos se cotejan solo los totales por liga y temporada, de 2008/09 a 2015/16, y son la única segunda fuente de los penaltis fallados.
+- **Regla añadida el 10 de diciembre de 2026,** vistas las tablas de este cotejo por liga y temporada y antes de ver ningún resultado: en penaltis y expulsiones, donde casi todos los recuentos son cero, falla la fuente que cuenta al menos un 10 % menos que la otra en una liga y temporada (`arbitraje.cotejo.fallan`). Vale igual partido a partido que en los totales.
+- Ficheros: `cotejo.csv` (por liga y temporada), `por_temporada.csv` (las cinco ligas juntas), `por_debajo.csv` (lo que no llega al 97 %), `totales.csv` (los totales frente a los conjuntos de Kaggle), `no_aptas.csv` (lo que falla la regla del 10 %, y qué fuente falla) y `discrepancias_cegadas.csv` (cada recuento discrepante de las medidas principales, con el partido y el equipo en código).
 
 ## Resultado
 
@@ -55,12 +56,33 @@ Goles de penalti de las cinco ligas juntas, por temporada (`por_temporada.csv`):
 - Las notas de football-data.co.uk (`notes.txt`) dicen que en Inglaterra y Escocia la primera amarilla de un expulsado por doble amarilla no se cuenta como amarilla, y que en las demás ligas sí.
 - Es una medida secundaria, la de las amarillas por falta. Queda por ver si las diferencias son de una tarjeta arriba o abajo y cuánto pesa el criterio con la doble amarilla.
 
+### Con la regla del 10 %
+
+`no_aptas.csv`. Los totales se cotejan además con el European Soccer Database (35 ligas y temporadas) y con Football Events (17).
+
+| Medida | Fuente que falla | Ligas y temporadas |
+|---|---|---|
+| Penaltis | Sportmonks, la principal | Premier League 2008/09 (3 goles de penalti frente a 67 del European Soccer Database); Bundesliga 2014/15 (47 frente a 60 del volcado, 58 y 57 de los conjuntos de Kaggle); las cinco ligas en 2024/25 |
+| Expulsiones | football-data.co.uk, la principal | Premier League 2025/26 (39 frente a 44 del volcado y 45 de Sportmonks) |
+| Expulsiones | Sportmonks | Premier League 2004/05 y 2005/06, Ligue 1 2006/07, Serie A 2019/20 y las cinco ligas en 2017/18 |
+| Penaltis | European Soccer Database | Bundesliga 2008/09 y Serie A 2009/10, donde cuenta menos que Sportmonks |
+
+- La Premier League 2008/09 no la podía ver el cotejo partido a partido, que empieza en 2012/13: la sacaron las tasas base del análisis 003 y la confirman los totales del European Soccer Database.
+- Las expulsiones de football-data.co.uk pasan también frente al European Soccer Database en sus 35 ligas y temporadas.
+- Con los penaltis señalados, marcados más fallados, de 2008/09 a 2015/16 no falla ninguna liga y temporada de Sportmonks que no falle ya por los goles.
+
 ## Veredicto
 
-Pendiente de Luis, a 10 de diciembre de 2026. El cotejo no cambia ninguna fuente principal, pero deja tres decisiones abiertas, las tres antes de ver ningún resultado:
+Decidido por Luis el 10 de diciembre de 2026, antes de ver ningún resultado:
 
-1. **La regla de los penaltis.** El 97 % no sirve para un suceso raro: deja pasar dos ligas de 2024/25 con el mismo defecto que las tres que detecta.
-2. **Los penaltis de 2024/25,** en las cinco ligas y previsiblemente en Europa, y los de la Bundesliga 2014/15.
-3. **Las expulsiones europeas** de las temporadas en que Sportmonks pierde expulsiones en las ligas.
+1. **Vale la regla del 10 %** para penaltis y expulsiones. Una liga y temporada en que falla la fuente principal no entra en esa medida.
+2. **Los penaltis de 2024/25 siguen en cuarentena** mientras Luis reclama el arreglo a Sportmonks. Si no llega antes del desvelado, salen de la medida.
+3. **El recorte se anota en una sola enmienda de datos,** la Desviación 4, cuando conteste Sportmonks. Hasta entonces nada usa las ligas y temporadas que fallan.
 
-Hasta entonces, los penaltis de 2024/25 de las cinco ligas siguen en cuarentena y no se usan.
+Pendiente de esa enmienda, con la propuesta de cada caso:
+
+- Penaltis de la Premier League 2008/09 y de la Bundesliga 2014/15: fuera de la medida.
+- Expulsiones de la Premier League 2025/26: fuera de la medida, o tomarlas del volcado.
+- Control europeo, donde Sportmonks es la única fuente: fuera de una medida la temporada en que Sportmonks falla en tres o más de las cinco ligas, que son las expulsiones de 2017/18 y los penaltis de 2024/25.
+
+Lo que el cotejo no cubre: los penaltis de 2005/06 a 2007/08, que no tienen segunda fuente; los penaltis fallados desde 2016/17; y las competiciones europeas enteras.
