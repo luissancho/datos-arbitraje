@@ -15,6 +15,7 @@ from arbitraje.potencia_real import (
     potencia_europa,
     rango,
     simular,
+    tasas_sin_efecto,
     umbral,
     umbral_europeo,
 )
@@ -124,6 +125,23 @@ def test_falsos_positivos_cerca_de_alfa():
     clubes = {f"c{i}": CLUB for i in range(10)}
     tasa = falsos_positivos(clubes, dict.fromkeys(clubes, UMBRAL), PENALTIS, _ajuste())
     assert 0.02 <= tasa <= 0.10
+
+
+def test_falsos_positivos_es_la_media_de_las_tasas_por_club():
+    clubes = {f"c{i}": CLUB for i in range(4)}
+    umbrales = {"c0": -1.0, "c1": UMBRAL, "c2": UMBRAL, "c3": float("inf")}
+    tasas = tasas_sin_efecto(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50)
+    assert falsos_positivos(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50) == pytest.approx(np.mean(tasas))
+
+
+def test_tasas_sin_efecto_van_en_el_orden_de_los_codigos_y_con_su_semilla():
+    # Dados en desorden: con un umbral negativo rechaza siempre y con uno infinito, nunca.
+    clubes = {"c2": CLUB, "c0": CLUB, "c1": CLUB}
+    umbrales = {"c0": -1.0, "c1": UMBRAL, "c2": float("inf")}
+    tasas = tasas_sin_efecto(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50, semilla=7)
+    assert tasas[0] == 1.0 and tasas[2] == 0.0
+    # La del segundo club es la potencia sin efecto con la semilla que le toca por su puesto.
+    assert tasas[1] == potencia(CLUB, UMBRAL, 1.0, PENALTIS, _ajuste(), n_sim=50, semilla=8)
 
 
 def test_potencia_c_usa_solo_los_partidos_con_veterano():
