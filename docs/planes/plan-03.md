@@ -533,3 +533,12 @@ Ficheros agregados:
 - [ ] **Paso 3:** commit `CLAUDE.md: fase 3 cerrada`. Sin push: lo hace Luis.
 
 Después, con plan propio: la etiqueta `metodo-v1.0`, el desvelado y los contrastes (fase 4).
+
+## Adenda del 10 de diciembre: lo que cambió al ejecutar
+
+- **Tarea 12.** La capa ciega tiene 484.779 recuentos, no los 484.781 que esperaba el plan: la revisión independiente sacó las dos filas de penaltis de los dos partidos resueltos en los despachos.
+- **Tarea 13.** Se añadieron `analisis/004-elo-y-modelo/resumen.py` y cuatro tablas de resumen, para que las cifras de las comprobaciones salgan de código versionado.
+- **Tarea 14, paso 2.** Cinco tasas de rechazos sin efecto quedaron fuera del margen y el plan se paró. `analisis/005-potencia-real/causa.py`, que el plan no preveía, comprobó la causa: la escala del estadístico por partido frente a comparables de otras ligas y temporadas.
+- **Desviación 5 (protocolo v1.5),** aprobada por Luis ese día: el estadístico de A y B pasa a ser la anomalía tipificada. `modelo.saldos` lleva la varianza esperada de cada partido (`modelo.varianza_del_saldo`); `placebos` tipifica el estadístico, los conjuntos, el puesto y la correlación intraclase; `potencia_real.potencia` tipifica lo simulado. La hipótesis C y el control europeo no cambian. Las tareas 13 y 14 se repitieron con él.
+- **Lo que sigue fuera del margen,** todo por debajo: las faltas de A y de B y las amarillas por falta del control europeo. Está en el README del análisis 005.
+- **Revisión final.** Un revisor aparte repasó el plan entero: con arreglos, ningún hallazgo crítico. Se arreglaron, con su prueba, la convergencia de la binomial negativa (criterio de parada, precisión de la verosimilitud y dispersión en su límite inferior), el estadístico no finito, que ahora detiene el contraste, y el partido jugado sin goles, que ahora detiene el Elo. Se repitieron las tareas 13 y 14: no cambia ninguna familia ni ningún coeficiente y las tablas de potencia salen idénticas. Queda para Luis si el control europeo se tipifica también (Desviación 6).
