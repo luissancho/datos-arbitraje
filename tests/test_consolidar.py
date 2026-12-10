@@ -267,3 +267,71 @@ def test_el_resumen_no_lleva_nombres():
     assert (fila["penaltis_favor"], fila["expulsiones"]) == (1, 1)
     texto = resumen.to_string().lower()
     assert "alfa" not in texto and "fulano" not in texto
+
+
+def _es1_2023():
+    casos = (("ES1", 2022), ("ES1", 2023), ("EN1", 2023))
+    filas = [_partido(FD, liga, temporada) for liga, temporada in casos]
+    es22, es23, en23 = (fila["id_partido"] for fila in filas)
+    recuentos = {
+        **_sin_recuentos(),
+        SM: _recuentos((es23, "ES-alfa", "penaltis_favor", 2, SM)),
+        EST: _recuentos(
+            (es22, "ES-alfa", "penaltis_favor", 7, EST),
+            (es23, "ES-alfa", "penaltis_favor", 9, EST),
+            (es23, "ES-beta", "penaltis_favor", 1, EST),
+            (es23, "ES-alfa", "expulsiones", 5, EST),
+            (en23, "EN-alfa", "penaltis_favor", 4, EST),
+        ),
+    }
+    return _partidos(*filas), recuentos, es23
+
+
+def test_alternativos_solo_trae_la_lista_cerrada():
+    # Sección 4 del protocolo, versión 1.4: solo los penaltis de La Liga 2023/24.
+    assert consolidar.ALTERNATIVAS == {("penaltis_favor", "ES1", 2023): EST}
+    partidos, recuentos, es23 = _es1_2023()
+    a = consolidar.alternativos(recuentos, partidos)
+    assert list(a.columns) == list(COLUMNAS_RECUENTOS)
+    assert [tuple(f) for f in a.itertuples(index=False)] == [
+        (es23, "ES-alfa", "penaltis_favor", 9, EST),
+        (es23, "ES-beta", "penaltis_favor", 1, EST),
+    ]
+
+
+def test_consolidar_no_cambia_con_las_alternativas():
+    partidos, recuentos, es23 = _es1_2023()
+    _, r = consolidar.consolidar(_por_fuente(football_data=partidos), recuentos, _equivalencias())
+    assert [(f.id_partido, f.valor, f.fuente) for f in r.itertuples()] == [(es23, 2, SM)]
+
+
+def test_alternativos_llevan_los_mismos_codigos(tmp_path):
+    intermedio = tmp_path / "intermedio"
+    p = _partido(FD, "ES1", 2023)
+    i = p["id_partido"]
+    tablas = {
+        FD: (_partidos(p), _recuentos()),
+        SM: (
+            _partidos({**p, "fuente": SM}),
+            _recuentos((i, "ES-alfa", "penaltis_favor", 2, SM), (i, "ES-beta", "penaltis_favor", 0, SM)),
+        ),
+        TM: (_partidos(), _recuentos()),
+        ESD: (None, _recuentos()),
+        EST: (None, _recuentos((i, "ES-alfa", "penaltis_favor", 3, EST), (i, "ES-beta", "penaltis_favor", 0, EST))),
+    }
+    for fuente, (partidos, recuentos) in tablas.items():
+        (intermedio / fuente).mkdir(parents=True)
+        if partidos is not None:
+            partidos.to_parquet(intermedio / fuente / "partidos.parquet", index=False)
+        recuentos.to_parquet(intermedio / fuente / "recuentos.parquet", index=False)
+    destino = intermedio / "consolidado"
+    consolidar.ejecutar(intermedio, destino, _equivalencias())
+    assert list(pd.read_parquet(destino / "recuentos_alternativos.parquet")["valor"]) == [3, 0]
+    ciego.ejecutar(destino, tmp_path / "ciego", "sal-de-prueba", con_arbitro=True)
+    principales = pd.read_parquet(tmp_path / "ciego" / "recuentos.parquet")
+    cegados = pd.read_parquet(tmp_path / "ciego" / "recuentos_alternativos.parquet")
+    assert set(cegados["id_partido"]) == set(principales["id_partido"])
+    assert set(cegados["equipo"]) == set(principales["equipo"])
+    assert "ES-alfa" not in cegados.to_csv()
+    huellas = (tmp_path / "ciego" / "HUELLAS.csv").read_text(encoding="utf-8").splitlines()
+    assert "recuentos_alternativos.parquet" in huellas[-1] and huellas[-1].split(",")[2] == "2"

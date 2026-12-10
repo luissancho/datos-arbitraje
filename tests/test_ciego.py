@@ -208,3 +208,15 @@ def test_ejecutar_ciega_las_tablas_europeas_con_los_codigos_de_la_liga(tmp_path)
     assert not (destino / "partidos.parquet").exists()
     with (destino / "HUELLAS.csv").open(encoding="utf-8", newline="") as f:
         assert [h["fichero"] for h in csv.DictReader(f)] == ["partidos_europa.parquet", "recuentos_europa.parquet"]
+
+
+def test_cegar_recuentos_da_los_mismos_codigos_que_cegar():
+    partidos, recuentos = _tablas()
+    _, cegados = ciego.cegar(partidos, recuentos, SAL)
+    pd.testing.assert_frame_equal(ciego.cegar_recuentos(recuentos, SAL), cegados)
+
+
+def test_sin_fichero_de_alternativos_no_falla(tmp_path):
+    destino = tmp_path / "ciego"
+    ejecutar(_origen(tmp_path), destino, SAL, con_arbitro=False)
+    assert not (destino / ciego.ALTERNATIVOS).exists()

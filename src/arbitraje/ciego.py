@@ -35,6 +35,8 @@ ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 ORIGEN = RAIZ / "datos" / "intermedio" / "consolidado"
 ORIGEN_EUROPA = RAIZ / "datos" / "intermedio" / "sportmonks_europa"
 DESTINO = RAIZ / "datos" / "ciego"
+# Recuentos que no entran en lo consolidado (`consolidar.ALTERNATIVAS`); se ciegan aparte.
+ALTERNATIVOS = "recuentos_alternativos.parquet"
 
 PREFIJOS = {"equipo": "E", "arbitro": "A", "partido": "P"}
 LONGITUD = 10
@@ -120,6 +122,19 @@ def cegar(
     return partidos, recuentos
 
 
+def cegar_recuentos(recuentos: pd.DataFrame, sal: str) -> pd.DataFrame:
+    """Cifra una tabla suelta de recuentos.
+
+    Un código sale solo de la clave y de la sal, así que coincide con el de las tablas principales.
+    """
+    recuentos = recuentos.copy()
+    equipos = _tabla_de_codigos(set(recuentos["equipo"]), "equipo", sal)
+    ids = _tabla_de_codigos(set(recuentos["id_partido"]), "partido", sal)
+    recuentos["equipo"] = recuentos["equipo"].map(equipos)
+    recuentos["id_partido"] = recuentos["id_partido"].map(ids)
+    return recuentos
+
+
 def _anotar_huella(huellas: Path, ruta: Path, filas: int) -> None:
     nuevo = not huellas.exists()
     with huellas.open("a", encoding="utf-8", newline="") as f:
@@ -156,6 +171,12 @@ def ejecutar(
     for nombre, tabla in tablas:
         tabla.to_parquet(destino / nombre, index=False)
         _anotar_huella(destino / "HUELLAS.csv", destino / nombre, len(tabla))
+    if not europa and (origen / ALTERNATIVOS).exists():
+        alternativos = pd.read_parquet(origen / ALTERNATIVOS)
+        if len(alternativos):
+            validar_recuentos(alternativos)
+        cegar_recuentos(alternativos, sal).to_parquet(destino / ALTERNATIVOS, index=False)
+        _anotar_huella(destino / "HUELLAS.csv", destino / ALTERNATIVOS, len(alternativos))
 
 
 def main(argv: list[str] | None = None) -> int:
