@@ -96,6 +96,17 @@ def _lados(partidos: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(lados, ignore_index=True)
 
 
+def equipos_con_elo(partidos: pd.DataFrame, elo: pd.DataFrame) -> pd.DataFrame:
+    """Dos filas por partido jugado, con el Elo previo del equipo y del rival.
+
+    Es la base de la tabla de cada medida y, con todos los partidos, del dominio de cada club.
+    """
+    jugados = partidos[partidos["estado"] == "jugado"].merge(elo, on="id_partido", how="left")
+    if jugados[["elo_local", "elo_visitante"]].isna().any().any():
+        raise PartidoSinElo("hay partidos jugados sin Elo")
+    return _lados(jugados)
+
+
 def _con(lados: pd.DataFrame, recuentos: pd.DataFrame, recuento: str, columna: str, de: str = "equipo") -> pd.DataFrame:
     """Añade a cada fila el valor de un recuento, del equipo o del rival. Ausente queda ausente."""
     suyos = recuentos.loc[recuentos["medida"] == recuento, ["id_partido", "equipo", "valor"]]
@@ -120,11 +131,7 @@ def tabla_de_equipos(
     """
     claves = pd.Series(list(zip(partidos["liga"], partidos["temporada"].astype(int), strict=True)), index=partidos.index)
     de_la_medida = partidos[claves.isin(entran)]
-    jugados = de_la_medida[de_la_medida["estado"] == "jugado"].merge(elo, on="id_partido", how="left")
-    if jugados[["elo_local", "elo_visitante"]].isna().any().any():
-        raise PartidoSinElo("hay partidos jugados sin Elo")
-
-    lados = _con(_lados(jugados), recuentos, medida.recuento, "valor")
+    lados = _con(equipos_con_elo(de_la_medida, elo), recuentos, medida.recuento, "valor")
     falta = lados["valor"].isna()
     cero = pd.Series(False, index=lados.index)
     if medida.exposicion:

@@ -5,7 +5,15 @@ import pytest
 
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_PARTIDOS_EUROPA, COLUMNAS_RECUENTOS
 from arbitraje.manifiesto import RAIZ
-from arbitraje.tabla import MEDIDAS, MedidaSinTasas, que_entran, tabla_de_equipos, temporadas
+from arbitraje.tabla import (
+    MEDIDAS,
+    MedidaSinTasas,
+    PartidoSinElo,
+    equipos_con_elo,
+    que_entran,
+    tabla_de_equipos,
+    temporadas,
+)
 
 ENTRAN = {("ES1", 2010)}
 
@@ -158,3 +166,12 @@ def test_con_tiros_trae_los_de_los_dos_y_exige_los_dos():
     assert set(tabla["id_partido"]) == {"p1"} and fuera["sin_dato"] == 1
     assert tuple(filas.loc["a", ["tiros", "tiros_rival"]]) == (14, 6)
     assert tuple(filas.loc["b", ["tiros", "tiros_rival"]]) == (6, 14)
+
+
+def test_equipos_con_elo_solo_los_jugados_y_exige_el_elo():
+    partidos = _partidos(("p1", "ES1", 2010, "a", "b"), ("p2", "ES1", 2010, "b", "a", "despachos"))
+    lados = equipos_con_elo(partidos, _elo(partidos))
+    assert sorted(zip(lados["equipo"], lados["elo"], lados["elo_rival"], strict=True)) == [
+        ("a", 1600.0, 1400.0), ("b", 1400.0, 1600.0)]
+    with pytest.raises(PartidoSinElo):
+        equipos_con_elo(partidos, _elo(partidos).iloc[1:])
