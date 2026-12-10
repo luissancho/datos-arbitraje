@@ -9,15 +9,22 @@ Una repetición de robustez es el mismo contraste con otra variante de los datos
 sección 4), otra especificación del modelo (sección 6) o una de las del control europeo
 (sección 14). Lleva en `periodo` el del contraste principal y, en `temporadas`, las que le quedan
 al club.
+
+Hay tres familias de corrección, que no se mezclan: los seis contrastes primarios, con Holm; las
+nueve secundarias de liga, con Benjamini-Hochberg; y los seis del control europeo, con
+Benjamini-Hochberg entre los que tienen valor p. Una repetición nunca sustituye a su principal:
+lleva un valor p corregido rehaciendo su familia con ella y con los principales de los demás
+contrastes, y dice si la conclusión se mantiene o cambia.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
+import numpy as np
 import pandas as pd
 
-from arbitraje import europa, mecanismo, modelo, placebos
+from arbitraje import correccion, europa, mecanismo, modelo, placebos
 from arbitraje.tabla import MEDIDAS, Medida, tabla_de_equipos
 
 LIGA = "ES1"
@@ -59,6 +66,29 @@ COLUMNAS = (
 )  # fmt: skip
 
 
+ALFA = 0.05
+# Método de corrección de cada bloque (protocolo, secciones 3, 5 y 14).
+FAMILIAS: dict[str, str] = {"confirmatorio": "holm", "secundario": "bh", "europeo": "bh"}
+_METODOS = {"holm": correccion.holm, "bh": correccion.benjamini_hochberg}
+VEREDICTOS = ("se rechaza, favorable", "se rechaza, desfavorable", "no se rechaza", "descriptivo", "sin contraste")
+# Veredictos que una fila trae ya puestos y que no llevan valor p.
+SIN_VALOR_P = VEREDICTOS[3:]
+
+
+def bloque_de(hipotesis: str, medida: str, europeo: bool) -> str:
+    """El bloque de un contraste: el control europeo, los primarios o las secundarias de liga."""
+    if europeo:
+        return "europeo"
+    return "confirmatorio" if MEDIDAS[medida].principal else "secundario"
+
+
+def tipo_de(bloque: str, repeticion: str) -> str:
+    """Confirmatorio, secundario o robustez. El control europeo es secundario."""
+    if repeticion != "principal":
+        return "robustez"
+    return "confirmatorio" if bloque == "confirmatorio" else "secundario"
+
+
 def periodo(temporadas: Sequence[int]) -> str:
     """El periodo como se escribe: «2005/06–2017/18»."""
 
@@ -77,8 +107,11 @@ def identificador(hipotesis: str, medida: str, repeticion: str, *, europeo: bool
 def base(hipotesis: str, medida: str, repeticion: str, temporadas: Sequence[int], *, europeo: bool = False) -> dict:
     """Una fila con lo que se sabe antes de calcular nada; lo demás, vacío."""
     fila = dict.fromkeys(COLUMNAS)
+    bloque = bloque_de(hipotesis, medida, europeo)
     fila.update(
         id=identificador(hipotesis, medida, repeticion, europeo=europeo),
+        bloque=bloque,
+        tipo=tipo_de(bloque, repeticion),
         hipotesis=hipotesis,
         medida=medida,
         repeticion=repeticion,
@@ -248,3 +281,68 @@ def protegida(calcular: Callable[[], dict], de_partida: dict) -> dict:
         return calcular()
     except SIN_CONTRASTE as error:
         return {**dict.fromkeys(COLUMNAS), **de_partida, "veredicto": "sin contraste", "motivo": type(error).__name__}
+
+
+def corregir(filas: pd.DataFrame) -> pd.DataFrame:
+    """Añade el valor p que decide cada contraste y el corregido en su familia.
+
+    Decide el valor p por clubes si el de los conjuntos es optimista, y el del contraste si no; un
+    descriptivo o un «sin contraste» no tienen ninguno y no entran en su familia. La familia de una
+    repetición es la de su bloque con sus filas donde existen y las principales en el resto.
+    """
+    if filas["id"].duplicated().any():
+        raise ValueError("hay contrastes repetidos")
+    filas = filas.copy()
+    decide = filas["p_clubes"].astype(float).where(filas["optimista"].eq(True), filas["p"].astype(float))
+    filas["p_decide"] = decide.mask(filas["veredicto"].isin(SIN_VALOR_P))
+    claves = pd.Series(list(zip(filas["hipotesis"], filas["medida"], strict=True)), index=filas.index)
+    corregida = pd.Series(np.nan, index=filas.index)
+    for bloque, metodo in FAMILIAS.items():
+        del_bloque = filas[filas["bloque"] == bloque]
+        principales = del_bloque.index[del_bloque["repeticion"] == "principal"]
+        for _, suyas in del_bloque.groupby("repeticion", sort=False):
+            familia = dict(zip(claves[principales], filas.loc[principales, "p_decide"], strict=True))
+            familia.update(zip(claves[suyas.index], filas.loc[suyas.index, "p_decide"], strict=True))
+            corregidos = dict(zip(familia, _METODOS[metodo](list(familia.values())), strict=True))
+            de_las_suyas = [corregidos[clave] for clave in claves[suyas.index]]
+            corregida[suyas.index] = [np.nan if valor is None else valor for valor in de_las_suyas]
+    filas["p_corregida"] = corregida
+    return filas
+
+
+def veredictos(filas: pd.DataFrame) -> pd.DataFrame:
+    """Añade el veredicto de cada contraste y, en las repeticiones, si la conclusión se mantiene.
+
+    Se rechaza si el valor p corregido es menor que `ALFA`; el sentido es el signo del efecto. Las
+    filas que ya traen «descriptivo» o «sin contraste» no se tocan. Una repetición «se mantiene» si
+    su veredicto y el signo de su efecto son los de su principal, y «cambia» si no.
+    """
+    filas = filas.copy()
+    corregida, efecto = filas["p_corregida"].astype(float), filas["efecto"].astype(float)
+    de_cada_una = []
+    for indice, previo in filas["veredicto"].items():
+        if previo in SIN_VALOR_P:
+            de_cada_una.append(previo)
+            continue
+        if not (np.isfinite(corregida[indice]) and np.isfinite(efecto[indice])):
+            raise ValueError(f"{filas.at[indice, 'id']}: contraste calculado sin valor p corregido o sin efecto")
+        if corregida[indice] < ALFA:
+            de_cada_una.append(VEREDICTOS[0] if efecto[indice] > 0 else VEREDICTOS[1])
+        else:
+            de_cada_una.append(VEREDICTOS[2])
+    filas["veredicto"] = de_cada_una
+
+    signo = np.sign(efecto)
+    contraste = pd.Series(list(zip(filas["bloque"], filas["hipotesis"], filas["medida"], strict=True)), index=filas.index)
+    es_principal = filas["repeticion"] == "principal"
+    del_principal = {contraste[i]: (filas.at[i, "veredicto"], signo[i]) for i in filas.index[es_principal]}
+    robustez = []
+    for indice in filas.index:
+        if es_principal[indice]:
+            robustez.append(None)
+            continue
+        veredicto, su_signo = del_principal[contraste[indice]]
+        mismo_signo = signo[indice] == su_signo or (np.isnan(signo[indice]) and np.isnan(su_signo))
+        robustez.append("se mantiene" if filas.at[indice, "veredicto"] == veredicto and mismo_signo else "cambia")
+    filas["robustez"] = robustez
+    return filas

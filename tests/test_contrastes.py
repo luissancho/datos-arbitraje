@@ -7,11 +7,18 @@ import pandas as pd
 import pytest
 
 from arbitraje import contrastes, europa, mecanismo, modelo, placebos
+from arbitraje import correccion
 from arbitraje.contrastes import (
+    ALFA,
     ARCHIVO,
     COLUMNAS,
+    FAMILIAS,
     LADOS,
     SIN_CONTRASTE,
+    VEREDICTOS,
+    base,
+    bloque_de,
+    corregir,
     fila_de_mecanismo,
     fila_de_placebos,
     fila_europea,
@@ -19,6 +26,8 @@ from arbitraje.contrastes import (
     protegida,
     repeticiones,
     sin_el_club,
+    tipo_de,
+    veredictos,
 )
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_RECUENTOS
 from arbitraje.manifiesto import RAIZ
@@ -307,3 +316,166 @@ def test_el_modulo_no_imprime_ni_escribe():
     texto = (RAIZ / "src" / "arbitraje" / "contrastes.py").read_text(encoding="utf-8")
     assert "print(" not in texto and ".to_csv(" not in texto
     assert contrastes.LIGA == "ES1"
+
+
+# --- Familias, corrección y veredictos ---
+
+ORDEN = {
+    "confirmatorio": [(h, m) for h in "ABC" for m in ("penaltis", "expulsiones")],
+    "secundario": [(h, m) for h in "ABC" for m in ("amarillas_por_falta", "faltas", "penaltis_por_tiro")],
+    "europeo": [(h, m) for h in "AB" for m in europa.MEDIDAS],
+}
+
+
+def _filas(repeticion="principal", **valores_p) -> pd.DataFrame:
+    """Filas de cada bloque en el orden del protocolo, con los valores p que se den; None es un descriptivo."""
+    filas = []
+    for bloque, valores in valores_p.items():
+        for (hipotesis, medida), p in zip(ORDEN[bloque], valores, strict=False):
+            fila = base(hipotesis, medida, repeticion, PERIODO_B, europeo=bloque == "europeo")
+            de_placebos = bloque != "europeo" and hipotesis != "C"
+            fila.update(p=p, efecto=0.1, optimista=False if de_placebos else None)
+            if p is None:
+                fila["veredicto"] = "descriptivo"
+            filas.append(fila)
+    return pd.DataFrame(filas, columns=list(COLUMNAS))
+
+
+SEIS = [0.001, 0.02, 0.03, 0.2, 0.5, 0.9]
+
+
+def test_constantes_de_la_decision():
+    assert ALFA == 0.05
+    assert FAMILIAS == {"confirmatorio": "holm", "secundario": "bh", "europeo": "bh"}
+    assert VEREDICTOS == (
+        "se rechaza, favorable", "se rechaza, desfavorable", "no se rechaza", "descriptivo", "sin contraste",
+    )  # fmt: skip
+
+
+def test_bloque_y_tipo_de_cada_contraste():
+    assert bloque_de("A", "penaltis", False) == "confirmatorio"
+    assert bloque_de("C", "expulsiones", False) == "confirmatorio"
+    assert bloque_de("B", "faltas", False) == "secundario"
+    assert bloque_de("A", "penaltis", True) == "europeo"
+    assert tipo_de("confirmatorio", "principal") == "confirmatorio"
+    assert tipo_de("secundario", "principal") == "secundario"
+    assert tipo_de("confirmatorio", "sin_publico") == "robustez"
+    assert tipo_de("europeo", "sin_elo") == "robustez"
+
+
+def test_el_bloque_europeo_es_de_tipo_secundario():
+    assert tipo_de("europeo", "principal") == "secundario"
+    fila = base("A", "penaltis", "principal", PERIODO_A, europeo=True)
+    assert (fila["bloque"], fila["tipo"]) == ("europeo", "secundario")
+    assert (base("C", "faltas", "sin_publico", PERIODO_B)["bloque"], base("C", "faltas", "sin_publico", PERIODO_B)["tipo"]) == (
+        "secundario", "robustez",
+    )  # fmt: skip
+
+
+def test_holm_sobre_los_seis_primarios():
+    corregidas = corregir(_filas(confirmatorio=SEIS))
+    assert list(corregidas["p_corregida"]) == pytest.approx([0.006, 0.1, 0.12, 0.6, 1.0, 1.0])
+    assert list(corregidas["p_decide"]) == SEIS
+
+
+def test_benjamini_hochberg_sobre_las_nueve_secundarias_y_cada_bloque_por_separado():
+    nueve = [0.001, 0.01, 0.02, 0.03, 0.04, 0.2, 0.5, 0.7, 0.9]
+    corregidas = corregir(_filas(confirmatorio=SEIS, secundario=nueve))
+    assert list(corregidas["p_corregida"][:6]) == pytest.approx([0.006, 0.1, 0.12, 0.6, 1.0, 1.0])
+    assert list(corregidas["p_corregida"][6:]) == pytest.approx(correccion.benjamini_hochberg(nueve))
+
+
+def test_el_optimista_decide_por_clubes():
+    filas = _filas(confirmatorio=SEIS)
+    filas["p_clubes"] = [0.04, 0.5, 0.5, 0.5, None, None]
+    filas.loc[0, "optimista"] = True
+    corregidas = corregir(filas)
+    # El primero decide con su valor p por clubes; los demás, con el de los conjuntos.
+    assert list(corregidas["p_decide"]) == [0.04, 0.02, 0.03, 0.2, 0.5, 0.9]
+    assert corregidas["p_corregida"].iloc[0] == pytest.approx(0.16)
+
+
+def test_un_descriptivo_no_entra_en_la_correccion():
+    corregidas = corregir(_filas(europeo=[0.01, None, 0.03, 0.2, 0.5, 0.9]))
+    assert pd.isna(corregidas["p_decide"].iloc[1]) and pd.isna(corregidas["p_corregida"].iloc[1])
+    cinco = correccion.benjamini_hochberg([0.01, 0.03, 0.2, 0.5, 0.9])
+    assert list(corregidas["p_corregida"].drop(index=1)) == pytest.approx(cinco)
+
+
+def test_un_sin_contraste_tampoco_entra():
+    filas = _filas(confirmatorio=SEIS)
+    filas.loc[0, ["veredicto", "motivo"]] = ["sin contraste", "SinComparables"]
+    corregidas = corregir(filas)
+    assert pd.isna(corregidas["p_decide"].iloc[0]) and pd.isna(corregidas["p_corregida"].iloc[0])
+    assert list(corregidas["p_corregida"][1:]) == pytest.approx(correccion.holm(SEIS[1:]))
+
+
+def test_la_repeticion_rehace_su_familia_con_los_demas_en_principal():
+    repetida = _filas("sin_publico", confirmatorio=[0.04])
+    corregidas = corregir(pd.concat([_filas(confirmatorio=SEIS), repetida], ignore_index=True))
+    sin_publico = corregidas[corregidas["repeticion"] == "sin_publico"].iloc[0]
+    # Holm sobre [0,04; 0,02; 0,03; 0,2; 0,5; 0,9]: el tercero más pequeño, por cuatro.
+    assert sin_publico["p_corregida"] == pytest.approx(0.16)
+    # Las principales no cambian por haber repeticiones.
+    assert list(corregidas["p_corregida"][:6]) == pytest.approx([0.006, 0.1, 0.12, 0.6, 1.0, 1.0])
+
+
+def test_corregir_no_modifica_la_tabla_que_recibe():
+    filas = _filas(confirmatorio=SEIS)
+    corregir(filas)
+    assert filas["p_corregida"].isna().all() and filas["p_decide"].isna().all()
+
+
+def _corregidas(valores, efectos, repeticion="principal"):
+    filas = _filas(repeticion, confirmatorio=valores)
+    filas["p_decide"], filas["p_corregida"], filas["efecto"] = valores, valores, efectos
+    return filas
+
+
+def test_veredictos_por_p_corregida_y_signo():
+    filas = veredictos(_corregidas([0.01, 0.01, 0.05], [0.2, -0.2, 0.2]))
+    assert list(filas["veredicto"]) == ["se rechaza, favorable", "se rechaza, desfavorable", "no se rechaza"]
+    assert filas["robustez"].isna().all()
+
+
+def test_veredictos_no_toca_descriptivos_ni_sin_contraste():
+    filas = _corregidas([0.01, None, None], [0.2, 0.2, None])
+    filas.loc[2, "veredicto"] = "sin contraste"
+    assert list(veredictos(filas)["veredicto"]) == ["se rechaza, favorable", "descriptivo", "sin contraste"]
+
+
+def test_una_fila_calculada_sin_valor_p_corregido_detiene():
+    filas = _corregidas([0.01, 0.5], [0.2, 0.2])
+    filas.loc[1, "p_corregida"] = None
+    with pytest.raises(ValueError, match="A-expulsiones-principal"):
+        veredictos(filas)
+
+
+def test_robustez_se_mantiene_o_cambia():
+    principal = _corregidas([0.5], [0.1])
+    repetidas = pd.concat(
+        [_corregidas([0.6], [0.05], "sin_publico"), _corregidas([0.6], [-0.05], "con_tiros")], ignore_index=True
+    )
+    filas = veredictos(pd.concat([principal, repetidas], ignore_index=True))
+    assert list(filas["robustez"][1:]) == ["se mantiene", "cambia"]
+    assert pd.isna(filas["robustez"].iloc[0])
+
+
+def test_robustez_cambia_si_cambia_la_decision_o_no_pudo_calcularse():
+    principal = _corregidas([0.5], [0.1])
+    rechaza = _corregidas([0.01], [0.1], "sin_publico")
+    sin_contraste = _corregidas([None], [None], "con_tiros")
+    sin_contraste["veredicto"] = "sin contraste"
+    filas = veredictos(pd.concat([principal, rechaza, sin_contraste], ignore_index=True))
+    assert list(filas["robustez"][1:]) == ["cambia", "cambia"]
+
+
+def test_la_robustez_se_compara_con_el_principal_de_su_bloque():
+    # El mismo par de hipótesis y medida existe en el bloque europeo: no se cruzan.
+    de_liga = _corregidas([0.5], [0.1])
+    europea = _filas(europeo=[0.01])
+    europea["p_decide"], europea["p_corregida"], europea["efecto"] = 0.01, 0.01, -0.3
+    repetida = _filas("sin_elo", europeo=[0.01])
+    repetida["p_decide"], repetida["p_corregida"], repetida["efecto"] = 0.01, 0.01, -0.2
+    filas = veredictos(pd.concat([de_liga, europea, repetida], ignore_index=True))
+    assert filas["robustez"].iloc[2] == "se mantiene"
