@@ -95,7 +95,7 @@ penaltis_favor,ES1,2019,380,380,149,0.3921,True,
 penaltis_favor,ES1,2020,380,380,141,0.3711,True,
 penaltis_favor,ES1,2021,380,380,133,0.35,True,
 penaltis_favor,ES1,2022,380,380,118,0.3105,True,
-penaltis_favor,ES1,2023,380,380,110,0.2895,True,
+penaltis_favor,ES1,2023,380,380,110,0.2895,False,cotejo
 penaltis_favor,ES1,2024,380,380,104,0.2737,False,cotejo
 penaltis_favor,ES1,2025,380,380,134,0.3526,True,
 penaltis_favor,FR1,1993,380,0,0,,False,sin dato

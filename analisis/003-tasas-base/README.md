@@ -28,7 +28,7 @@ Por partido, sumando los dos equipos, en las temporadas que entran:
 |---|---|---|---|---|---|---|
 | Bundesliga | 19 | 0,27 | 0,15 a 0,37 | 25 | 0,17 | 0,08 a 0,29 |
 | Premier League | 18 | 0,26 | 0,21 a 0,33 | 25 | 0,15 | 0,07 a 0,20 |
-| La Liga | 19 | 0,30 | 0,21 a 0,39 | 21 | 0,30 | 0,19 a 0,41 |
+| La Liga | 18 | 0,30 | 0,21 a 0,39 | 21 | 0,30 | 0,19 a 0,41 |
 | Ligue 1 | 17 | 0,30 | 0,16 a 0,42 | 21 | 0,24 | 0,16 a 0,31 |
 | Serie A | 19 | 0,34 | 0,27 a 0,49 | 21 | 0,27 | 0,17 a 0,38 |
 | Liga de Campeones | 20 | 0,30 | 0,14 a 0,47 | 20 | 0,18 | 0,13 a 0,22 |
@@ -41,7 +41,7 @@ Temporadas desde 2005/06 que no entran:
 |---|---|---|
 | Penaltis | La fuente no anota los fallados | Premier League, La Liga y Serie A 2005/06; Ligue 1 2007/08 |
 | Penaltis | Sin dato en el 98 % de los partidos | Ligue 1 2005/06 y 2006/07; Liga Europa 2005/06 a 2007/08 |
-| Penaltis | Falla el cotejo | Las cinco ligas y las tres competiciones europeas en 2024/25; Bundesliga 2014/15; Premier League 2008/09 |
+| Penaltis | Falla el cotejo | Las cinco ligas y las tres competiciones europeas en 2024/25; Bundesliga 2014/15; Premier League 2008/09; La Liga 2023/24 |
 | Expulsiones | Sin dato en el 98 % de los partidos | Liga Europa 2005/06 a 2007/08 |
 | Expulsiones | Falla el cotejo | Premier League 2025/26; Liga de Campeones y Liga Europa 2017/18 |
 
@@ -56,7 +56,7 @@ Partidos excluidos en las temporadas que entran (`excluidos.csv`): uno resuelto 
 
 - En Europa no hay segunda fuente. La Liga Europa 2008/09 entra con 0,09 expulsiones por partido, la mitad o menos que cualquier temporada posterior: puede que a la fuente le falten sucesos y no hay con qué comprobarlo.
 - Los penaltis de 2005/06 a 2007/08 tampoco tienen segunda fuente.
-- Las temporadas que fallan el cotejo están fuera a la espera de la enmienda de datos; si Sportmonks arregla 2024/25, la tabla cambia.
+- Las temporadas que fallan el cotejo están fuera a la espera de la enmienda de datos, que les cambiará la fuente: el análisis 002 tiene ya una que pasa el cotejo para casi todas. Entonces la tabla cambia.
 
 ## Veredicto
 

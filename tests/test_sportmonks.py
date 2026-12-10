@@ -20,6 +20,7 @@ from arbitraje.fuentes.sportmonks import (
     fases_temporada,
     identificadores_de,
     leer,
+    leer_estadisticas,
     leer_europa,
     partidos_de,
     partidos_sin_eventos,
@@ -640,3 +641,41 @@ def test_las_tarjetas_a_un_entrenador_no_cuentan():
     ]
     despues = leer(eventos, equipos, "ES1", 2020, tabla)[1]
     pd.testing.assert_frame_equal(antes, despues)
+
+
+def _estadisticas_de_liga():
+    def dato(lado, tipo, valor):
+        return {"type_id": tipo, "location": lado, "data": {"value": valor}}
+
+    return {"data": {"fixtures": [
+        {"id": 1, "state_id": 5, "stage_id": 1, "statistics": [
+            dato("home", 56, 12), dato("home", 47, 2), dato("home", 83, 1), dato("away", 56, 14)]},
+        {"id": 2, "state_id": 5, "stage_id": 1, "statistics": [
+            dato("home", 56, 10), dato("away", 56, 11), dato("away", 47, 1)]},
+        {"id": 3, "state_id": 5, "stage_id": 1, "statistics": [dato("home", 56, 13), dato("away", 56, 9)]},
+        {"id": 4, "state_id": 17, "stage_id": 1, "statistics": [dato("home", 56, 10), dato("home", 47, 3)]},
+    ]}}
+
+
+def test_leer_estadisticas_da_penaltis_y_rojas_por_equipo_con_los_ceros():
+    _eventos, equipos, tabla = _temporada_para_leer()
+    for partido in equipos["data"]["fixtures"]:
+        partido["stage_id"] = 1
+    fases = {"data": {"stages": [{"id": 1, "name": "Regular Season"}]}}
+    partidos, recuentos = leer_estadisticas(_estadisticas_de_liga(), equipos, "ES1", 2020, tabla, fases)
+    assert list(partidos["estado"]) == ["jugado", "jugado", "jugado", "despachos"]
+    assert set(partidos["fuente"]) == set(recuentos["fuente"]) == {"sportmonks_estadisticas"}
+    valores = {(r.id_partido.split("-", 2)[2], r.equipo, r.medida): r.valor for r in recuentos.itertuples()}
+    assert valores == {
+        ("ES-alfa-ES-beta", "ES-alfa", "penaltis_favor"): 2, ("ES-alfa-ES-beta", "ES-alfa", "expulsiones"): 1,
+        # Los penaltis y las rojas solo traen fila si no son cero: quien trae otras estadísticas lleva un cero.
+        ("ES-alfa-ES-beta", "ES-beta", "penaltis_favor"): 0, ("ES-alfa-ES-beta", "ES-beta", "expulsiones"): 0,
+        ("ES-beta-ES-alfa", "ES-beta", "penaltis_favor"): 0, ("ES-beta-ES-alfa", "ES-beta", "expulsiones"): 0,
+        ("ES-beta-ES-alfa", "ES-alfa", "penaltis_favor"): 1, ("ES-beta-ES-alfa", "ES-alfa", "expulsiones"): 0,
+        ("ES-alfa-ES-gamma", "ES-alfa", "penaltis_favor"): 0, ("ES-alfa-ES-gamma", "ES-alfa", "expulsiones"): 0,
+        ("ES-alfa-ES-gamma", "ES-gamma", "penaltis_favor"): 0, ("ES-alfa-ES-gamma", "ES-gamma", "expulsiones"): 0,
+    }
+    # Si las estadísticas de la temporada no están completas, no da ningún recuento.
+    incompletas = _estadisticas_de_liga()
+    incompletas["data"]["fixtures"][2]["statistics"] = []
+    assert leer_estadisticas(incompletas, equipos, "ES1", 2020, tabla, fases)[1].empty

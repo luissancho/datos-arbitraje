@@ -100,6 +100,14 @@ Limitaciones que hay que decir al publicar:
 
 En el control europeo, un club de las cinco ligas conserva su clave: se toma de su identificador de equipo en Sportmonks, que es el mismo en la liga y en Europa. Los demás clubes reciben como clave `sm-` y ese identificador, sin fila en `equipos.csv`. Limitación: un club que no aparece en los ficheros de liga de Sportmonks, que empiezan en 2005/06 (en la Premier League, en 2000/01), queda con clave `sm-` aunque tenga clave de liga por otra fuente.
 
+### Clubes del European Soccer Database
+
+Los 164 clubes de las cinco ligas en el European Soccer Database están en `equipos.csv` por su identificador en la base, con el prefijo `esd-`. Se casaron por los resultados de los partidos con football-data.co.uk y ninguno quedó por decidir a mano.
+
+### Estadísticas por equipo de Sportmonks
+
+Sportmonks da, además de los eventos de cada partido, estadísticas por equipo y partido. Son otro producto del mismo proveedor y se tratan como otra fuente, `sportmonks_estadisticas`, con la misma licencia y sin descargas nuevas: de ellas se toman los penaltis y las rojas. Solo dan recuentos en las ligas y temporadas que cumplen los criterios de las faltas. Su acuerdo con los eventos no es el de dos fuentes independientes.
+
 ## Lo medido en la fase 2
 
 El informe está en `analisis/001-viabilidad-fuentes/README.md`, con la cobertura de cada fuente por medida, liga y temporada, la fuente principal que sale de la regla de elección y los tramos que quedan sin datos. En resumen, a 9 de diciembre de 2026:
