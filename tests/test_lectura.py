@@ -4,7 +4,6 @@ import io
 import re
 
 import pandas as pd
-import pytest
 
 from arbitraje import agregados, contiene_vetado, contrastes, correccion, europa, lectura
 from arbitraje.contrastes import COLUMNAS, base
@@ -239,8 +238,9 @@ def test_un_sin_contraste_lleva_su_motivo_y_un_descriptivo_no_lleva_valor_p():
                            "comparables", "clubes", "banda", "p_clubes", "puesto"))  # fmt: skip
     cambios = {
         "B-faltas-principal": {"veredicto": "sin contraste", "motivo": "SinComparables", **vacia},
-        "europa-A-amarillas_por_falta-principal": {"veredicto": "descriptivo", "p": None, "p_decide": None,
-                                                   "p_corregida": None, "p_sin_tipificar": None},  # fmt: skip
+        "europa-A-amarillas_por_falta-principal": {
+            "veredicto": "descriptivo", "p": None, "p_decide": None, "p_corregida": None, "p_sin_tipificar": None,
+        },
     }
     texto = _texto(_principales(**cambios))
     assert "sin contraste (SinComparables)" in texto
@@ -284,8 +284,9 @@ def test_la_nota_de_faltas_lleva_sus_tasas_y_su_dispersion():
 
 def test_la_nota_europea_saca_sus_cifras_de_las_filas_y_de_los_csv():
     cambios = {
-        "europa-A-amarillas_por_falta-principal": {"veredicto": "descriptivo", "p": None, "p_decide": None,
-                                                   "p_corregida": None, "comparables": 8},  # fmt: skip
+        "europa-A-amarillas_por_falta-principal": {
+            "veredicto": "descriptivo", "p": None, "p_decide": None, "p_corregida": None, "comparables": 8,
+        },
         "europa-B-penaltis-principal": {"comparables": 33},
     }
     texto = _texto(_principales(**cambios))
