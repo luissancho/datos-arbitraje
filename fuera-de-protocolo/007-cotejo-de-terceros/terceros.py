@@ -345,9 +345,12 @@ def calcular(
         for nombre, suya in fuentes.items():
             con_ella = _nuestro(suya, fila.liga, ventana, fila.clave, fila.magnitud)
             if con_ella.partidos_con_dato:
+                # Con otros partidos que los de la celda no sería el mismo recuento: sin cifra.
+                los_mismos = con_ella.partidos == nuestra.partidos
                 por_fuente.append((
                     fila.objetivo, fila.ventana, fila.liga, fila.clave, fila.magnitud, nombre,
-                    con_ella.cifra, con_ella.partidos, con_ella.partidos_con_dato,
+                    con_ella.cifra if los_mismos else None, con_ella.partidos,
+                    con_ella.partidos_con_dato,
                 ))
     enteros = ["cifra_tercero", "cifra_nuestra", "diferencia", "partidos_esperados", "ya_visto"]
     tabla = pd.DataFrame(celdas, columns=CELDAS).astype(dict.fromkeys(enteros, "Int64"))
@@ -397,12 +400,13 @@ MOTIVOS = {
 }
 ENTRADA = (
     "Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de "
-    "ese nivel: eso lo miden los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). "
-    "Los que cubren estos años:"
+    "ese nivel: eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y "
+    "ninguno rechaza (`RESULTADOS.md`). Los que cubren estos años:"
 )
 CABECERA_DE_CONTRASTES = (
-    "| Contraste | Efecto por partido | Partidos | Comparables | p corregida | Veredicto |\n"
-    "|---|---|---|---|---|---|"
+    "| Contraste | Periodo | Efecto en el saldo, por partido | Partidos | Comparables "
+    "| p corregida | Veredicto |\n"
+    "|---|---|---|---|---|---|---|"
 )
 PUENTE = (
     "Lo que sigue solo dice si las cifras que circulan coinciden con nuestros recuentos. Que "
@@ -429,10 +433,17 @@ S_APROXIMADO = (
     "2025/26. En las diez temporadas de 2016/17 a 2025/26: {lista}."
 )
 S_DEL_VIDEO = "{etiqueta}, {magnitud}: {nuestra} en {partidos} partidos, frente a {suya} del vídeo"
-S_YA_VISTO = (
-    " Las cifras de {etiqueta} reproducen el n.º {k} de «Lo ya visto»: son la comprobación de un "
-    "dato ya publicado, no un hallazgo."
+S_DE_LA_RACHA = (
+    "{etiqueta}, {magnitud}: {suya} según {tercero} y {nuestra} en nuestros datos (la racha más "
+    "larga que toca alguno de los {partidos} partidos de la ventana; puede empezar antes y acabar "
+    "después)"
 )
+S_YA_VISTO = (
+    " Las cifras de {tercero} para {etiqueta} son las del n.º {k} de «Lo ya visto»: cotejarlas es "
+    "comprobar un dato ya publicado, no un hallazgo."
+)
+# La medida de los contrastes que mide cada medida del esquema común.
+DEL_CONTRASTE = {"penaltis_favor": "penaltis", "expulsiones": "expulsiones"}
 
 _CODIGO = re.compile(
     rf"(?<![0-9A-Za-z])[{''.join(ciego.PREFIJOS.values())}]"
@@ -473,7 +484,7 @@ def _con_coma(valor: str, *, signo: bool = False) -> str:
 def _fila_del_contraste(contraste: str, fila: pd.Series) -> str:
     partidos, cuantos, clubes = (int(float(fila[c])) for c in ("partidos", "comparables", "clubes"))
     return (
-        f"| {contraste} | {_con_coma(fila['efecto'], signo=True)} | {partidos} "
+        f"| {contraste} | {fila['periodo']} | {_con_coma(fila['efecto'], signo=True)} | {partidos} "
         f"| {cuantos} club-temporadas de {clubes} clubes "
         f"| {_con_coma(fila['p_corregida'])} | {fila['veredicto']} |"
     )
@@ -504,7 +515,7 @@ def _frases(objetivo: str, suyas: pd.DataFrame) -> str:
         distintas = suyas[suyas["categoria"] == "distinta"]
         if not distintas.empty:
             lista = "; ".join(
-                S_DISTINTA.format(
+                (S_DE_LA_RACHA if fila.magnitud == RACHA else S_DISTINTA).format(
                     etiqueta=fila.etiqueta,
                     magnitud=EN_EL_TEXTO[fila.magnitud],
                     suya=fila.cifra_tercero,
@@ -522,16 +533,36 @@ def _frases(objetivo: str, suyas: pd.DataFrame) -> str:
             frases += S_SIN.format(s=len(sin), motivos=motivos)
     vistas = suyas[suyas["ya_visto"].notna()]
     for (etiqueta, numero), _ in vistas.groupby(["etiqueta", "ya_visto"], sort=False):
-        frases += S_YA_VISTO.format(etiqueta=etiqueta, k=int(numero))
+        frases += S_YA_VISTO.format(tercero=tercero, etiqueta=etiqueta, k=int(numero))
     return frases
+
+
+def _temporadas(periodo: str) -> set[int]:
+    """Los años de inicio de las temporadas de un periodo escrito como «2006/07–2017/18»."""
+    encontrado = re.fullmatch(r"(\d{4})/\d{2}–(\d{4})/\d{2}", periodo)
+    if not encontrado:
+        raise FraseFalsa(f"no se entiende el periodo de un contraste: {periodo!r}")
+    return set(range(int(encontrado[1]), int(encontrado[2]) + 1))
+
+
+def _cubren(celdas: pd.DataFrame, citados: pd.DataFrame) -> None:
+    """Se detiene si los contrastes citados no cubren, medida a medida, los años de las cifras."""
+    for (nombre, magnitud), _ in celdas.groupby(["ventana", "magnitud"], sort=False):
+        medida = DEL_CONTRASTE[_medida(magnitud)]
+        cubiertas: set[int] = set()
+        for periodo in citados.loc[citados["medida"] == medida, "periodo"]:
+            cubiertas |= _temporadas(periodo)
+        ventana = VENTANAS[nombre]
+        if not set(range(ventana.desde, ventana.hasta + 1)) <= cubiertas:
+            raise FraseFalsa(f"los contrastes de {medida} que se citan no cubren la ventana {nombre}")
 
 
 def texto(celdas: pd.DataFrame, contrastes: pd.DataFrame) -> str:
     """El texto del resultado: primero los contrastes que no rechazan, después cada objetivo.
 
     `contrastes` es la tabla de resultados del análisis 006, leída como texto. Se detiene si le
-    falta alguno de los cuatro contrastes que cita o si alguna de sus filas rechaza, porque la
-    primera frase sería falsa.
+    falta alguno de los cuatro contrastes que cita, si alguna de sus filas rechaza o si los
+    cuatro no cubren los años de las cifras, porque la entrada sería falsa.
     """
     otros = sorted(set(contrastes["veredicto"]) - NO_RECHAZAN)
     if otros:
@@ -540,6 +571,7 @@ def texto(celdas: pd.DataFrame, contrastes: pd.DataFrame) -> str:
     faltan = [contraste for contraste in CONTRASTES if contraste not in por_id.index]
     if faltan:
         raise FaltaContraste(", ".join(faltan))
+    _cubren(celdas, por_id.loc[list(CONTRASTES)])
     lineas = [ENTRADA, "", CABECERA_DE_CONTRASTES]
     lineas += [_fila_del_contraste(contraste, por_id.loc[contraste]) for contraste in CONTRASTES]
     lineas += ["", PUENTE, ""]
@@ -548,7 +580,7 @@ def texto(celdas: pd.DataFrame, contrastes: pd.DataFrame) -> str:
     return "\n".join([*lineas, CIERRE])
 
 
-PUBLICADAS = ("n", "comparables", "efecto", "p corregida", "veredicto")
+PUBLICADAS = ("periodo", "n", "comparables", "efecto", "p corregida", "veredicto")
 
 
 def _de_la_fila(linea: str) -> list[str]:
@@ -560,7 +592,8 @@ def cuadra_con_resultados(texto: str, resultados_md: str) -> None:
     """Se detiene si una fila de contrastes del texto no dice lo que dice `RESULTADOS.md`.
 
     Cada una de las cuatro tiene que tener en la tabla publicada una fila, y solo una, y coincidir
-    con ella columna a columna: efecto, partidos, comparables, probabilidad corregida y veredicto.
+    con ella columna a columna: periodo, efecto, partidos, comparables, probabilidad corregida y
+    veredicto.
     Las columnas se buscan por su nombre en la cabecera de esa tabla, no por su posición.
     """
     publicadas = resultados_md.splitlines()
@@ -576,10 +609,11 @@ def cuadra_con_resultados(texto: str, resultados_md: str) -> None:
         if len(nombres) != len(valores) or any(nombres.count(una) != 1 for una in PUBLICADAS):
             raise FraseFalsa(f"{contraste}: la tabla de RESULTADOS.md no tiene las columnas que se citan")
         publicado = dict(zip(nombres, valores, strict=True))
-        _, efecto, partidos, comparables, p_corregida, veredicto = _de_la_fila(nuestras[0])
+        _, periodo, efecto, partidos, comparables, p_corregida, veredicto = _de_la_fila(nuestras[0])
         distintas = [
             columna
             for columna, cuadra in (
+                ("periodo", publicado["periodo"] == periodo),
                 ("efecto", publicado["efecto"] == efecto),
                 ("n", publicado["n"].startswith(f"{partidos} partidos")),
                 ("comparables", publicado["comparables"].startswith(f"{comparables};")),

@@ -208,14 +208,14 @@ Total: 40 + 56 + 30 + 6 + 1 + 6 = 139 celdas.
 
 ## Anexo B: el texto fijado
 
-`terceros.texto` devuelve esto, y nada más, entre las marcas `<!-- cotejo:inicio -->` y `<!-- cotejo:fin -->` del README. Las cifras de la tabla de contrastes se copian como texto del CSV, sin redondear.
+`terceros.texto` devuelve esto, y nada más, entre las marcas `<!-- cotejo:inicio -->` y `<!-- cotejo:fin -->` del README. El efecto y la probabilidad corregida de la tabla de contrastes van con cuatro decimales y coma, como en `RESULTADOS.md`, y el script comprueba cada fila contra la de esa tabla. Este anexo se cambió el 11 de diciembre de 2026, tras la revisión aparte y antes de leer ningún dato: lo que cambió está en la adenda, puntos 2 y 9 a 11.
 
 ```
-Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de ese nivel: eso lo miden los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). Los que cubren estos años:
+Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de ese nivel: eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). Los que cubren estos años:
 
-| Contraste | Efecto por partido | Partidos | Comparables | p corregida | Veredicto |
-|---|---|---|---|---|---|
-| {id} | {efecto} | {partidos} | {comparables} club-temporadas de {clubes} clubes | {p_corregida} | {veredicto} |
+| Contraste | Periodo | Efecto en el saldo, por partido | Partidos | Comparables | p corregida | Veredicto |
+|---|---|---|---|---|---|---|
+| {id} | {periodo} | {efecto} | {partidos} | {comparables} club-temporadas de {clubes} clubes | {p_corregida} | {veredicto} |
 
 Lo que sigue solo dice si las cifras que circulan coinciden con nuestros recuentos. Que coincidan no las convierte en hallazgo y que no coincidan no corrige nuestros datos. Ninguna lleva probabilidad: su denominador son los partidos.
 
@@ -240,10 +240,10 @@ Y estas frases, que se encadenan en este orden cuando toca cada una:
 | Cuándo | Frase |
 |---|---|
 | El objetivo no es `video2` | `Cifras: {n}. Iguales a nuestros recuentos: {i}. Con menos de un 10 % de diferencia: {c}. Con un 10 % o más: {d}.` |
-| Hay alguna `distinta` | ` Detalle de las de un 10 % o más: {lista}.` Cada elemento: `{etiqueta}, {magnitud}: {cifra_tercero} según {tercero} y {cifra_nuestra} en nuestros datos ({partidos} partidos)`, separados por `; ` |
+| Hay alguna `distinta` | ` Detalle de las de un 10 % o más: {lista}.` Cada elemento: `{etiqueta}, {magnitud}: {cifra_tercero} según {tercero} y {cifra_nuestra} en nuestros datos ({partidos} partidos)`, separados por `; `. En la racha el paréntesis es `(la racha más larga que toca alguno de los {partidos} partidos de la ventana; puede empezar antes y acabar después)` |
 | Hay alguna sin veredicto y el objetivo no es `video2` | ` Sin veredicto: {s} ({motivos}).` Cada motivo: `{k} por {motivo}`, separados por `, ` |
 | El objetivo es `video2` | `La ventana no es la misma: el vídeo cuenta hasta octubre de 2026 y nuestros datos acaban en 2025/26. En las diez temporadas de 2016/17 a 2025/26: {lista}.` Cada elemento: `{etiqueta}, {magnitud}: {cifra_nuestra} en {partidos} partidos, frente a {cifra_tercero} del vídeo`. Una celda sin cifra dice `sin dato` en su lugar |
-| Alguna celda lleva `ya_visto` | ` Las cifras de {etiqueta} reproducen el n.º {k} de «Lo ya visto»: son la comprobación de un dato ya publicado, no un hallazgo.` |
+| Alguna celda lleva `ya_visto` | ` Las cifras de {tercero} para {etiqueta} son las del n.º {k} de «Lo ya visto»: cotejarlas es comprobar un dato ya publicado, no un hallazgo.` |
 
 Las frases no cambian con el número: «Iguales a nuestros recuentos: 1» vale igual que «: 28». `{n}` cuenta todas las celdas del objetivo. El texto no lista las celdas iguales ni las cercanas: están todas, con sus partidos, en `celdas.csv`. Magnitudes en el texto: «expulsiones propias», «expulsiones del rival», «penaltis a favor», «penaltis en contra», «penaltis de la liga» y «partidos seguidos sin penalti en contra». Motivos en el texto: «una temporada que no entra en la medida», «partidos sin dato», «no jugar el club los partidos que cuenta el tercero» y «una ventana que no podemos reproducir».
 
@@ -674,3 +674,38 @@ def test_el_calculo_entero_con_dos_fuentes():
 - [ ] **Paso 1:** con el visto bueno expreso de Luis, push de `dev` y fusión en `master`; las pruebas de GitHub pasan en los dos sitios, con el paso nuevo.
 - [ ] **Paso 2:** comprobar contra GitHub que `master` lleva el commit del resultado, que las cuatro salidas y el README son los locales y que la etiqueta `metodo-v1.0` sigue en `afd7120`.
 - [ ] **Paso 3:** línea en el `README.md` de la raíz que enlaza el 007 (decisión D2) y estado final en `CLAUDE.md`: plan 4b completo. Si de aquí sale un hilo, es otra petición: skill `hilo-arbitraje`, y lo publica Luis.
+
+---
+
+## Adenda: lo que Claude decidió al ejecutar la parte I (11 de diciembre de 2026)
+
+Ninguna cambia lo que Luis aprobó. Cada una dice qué cuesta si está mal.
+
+1. **Sin copia de trabajo aparte.** `CLAUDE.md` manda trabajar en `dev` y los datos, que no están en git, viven en esta carpeta. Si es un error, un fallo a medias queda en `dev` local, sin push.
+2. **El efecto y la probabilidad corregida de los cuatro contrastes van con cuatro decimales y coma,** como en `RESULTADOS.md`, y no «como texto del CSV, sin redondear» (anexo B): el CSV trae dieciocho decimales y quien lea tiene que poder casar la cifra con la tabla publicada. A cambio, el script comprueba cada una de las cuatro filas, columna a columna, contra la fila de `RESULTADOS.md` (`terceros.cuadra_con_resultados`) y no escribe nada si alguna no coincide. Si es un error, es de presentación.
+3. **La frase «ninguno rechaza» se comprueba.** `terceros.texto` se detiene si alguna fila de `resultados.csv` tiene un veredicto que no sea «no se rechaza» o «descriptivo». Es la regla de la fe de erratas del 006: la prosa que afirma algo de una tabla lleva su comprobación.
+4. **El ensayo mudo hace el cálculo entero en memoria,** texto y guardias incluidos, y solo se salta la escritura. Así se detiene donde se detendría la ejecución única. Sigue diciendo solo recuentos de celdas.
+5. **Guardia de vocabulario sobre el texto** (`cotejo_de_terceros.TextoVetado`), que el plan no pedía: las etiquetas de `objetivos.csv` entran en las frases.
+6. **«Líneas de 100 como mucho» se cumple como lo cumple el repositorio:** `ruff check .` limpio, que no mira la longitud. Algunas líneas del código nuevo y los literales de las pruebas pasan de 100.
+7. **`objetivos.csv` se generó del anexo A** con un guion de usar y tirar, y los 66 saldos que comprueba su prueba se teclearon aparte.
+8. **Pruebas añadidas sobre las del plan:** magnitud de club sin clave, cifra no entera, fila bien escrita, orden y rival de `del_club`, temporada que no entra en la medida, racha recortada a las temporadas que entran, veredicto que no es «no se rechaza», README sin marcas, cambios sin commit ajenos a las salidas, y la orden principal con git, la sal y el cálculo sustituidos.
+
+**Tras la revisión aparte** (tarea 8), antes de leer ningún dato. Los puntos 9 a 11 cambian el texto fijado del anexo B, que Luis había aprobado: los ve en la puerta 2 y puede pedir que vuelvan a como estaban.
+
+9. **La entrada dice de quién son los contrastes.** «…eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados…», y la tabla gana la columna `Periodo` y dice que el efecto es en el saldo. De las 139 cifras solo 11 son del Barcelona, y la frase aprobada podía leerse como si hubiera contraste de los demás clubes. El código comprueba además que los cuatro contrastes citados cubren, medida a medida, los años de las cifras («Los que cubren estos años»), y el periodo entra en la comprobación contra `RESULTADOS.md`.
+10. **La frase de «Lo ya visto» vale salga lo que salga.** Antes: «Las cifras de {etiqueta} reproducen el n.º {k}…: son la comprobación de un dato ya publicado». Si nuestra cifra no coincidía, se leía como que la habíamos comprobado. Ahora: «Las cifras de {tercero} para {etiqueta} son las del n.º {k} de «Lo ya visto»: cotejarlas es comprobar un dato ya publicado, no un hallazgo».
+11. **La racha no lleva los partidos de la ventana como si fueran su denominador.** La racha puede empezar antes y acabar después, y «120 en nuestros datos (114 partidos)» no se entendería. El paréntesis de la racha dice ahora qué son esos partidos.
+12. **`por_fuente.csv` deja vacía la cifra de una fuente que no trae los mismos partidos que la celda.** Una fuente que solo cubre parte de la ventana daba una cifra de menos partidos como si fuera el mismo recuento. Siguen sus partidos, para que se vea por qué.
+13. **Pruebas que faltaban.** El revisor cambió el código a propósito de 33 maneras y las pruebas solo veían 17. Ahora ven las 33: dato vacío, dato de un solo lado, corte con hora, ventanas fijadas, vídeo de expulsiones sin veredicto, cada columna de la comprobación contra `RESULTADOS.md`, código en el texto, fuente sin la medida y fuente de la celda. Las cifras que el texto da por escrito (diez clubes, 28 clubes de cinco ligas, 15 clubes, diez temporadas) quedan atadas a `objetivos.csv`.
+14. **Corregida una frase de la sección 8 de `docs/hechos-verificados.md`,** que decía que, como ningún contraste rechaza, ninguno había que presentarlo como comprobación. El criterio de la sección 12 del protocolo es reproducir una cifra ya vista, no rechazar.
+
+**Lo que la revisión señaló y se queda como está,** para que lo decida Luis antes de ejecutar:
+
+- Un `valor` que llegara como texto, o un `id_partido` repetido en la tabla de partidos, darían una cifra mal sin error. Las tablas las escribe nuestro propio esquema, que lo impide; la guardia sería una línea cada una.
+- Si una temporada intermedia no entrara en la medida, la racha haría de puente sobre ella. Con el `tasas.csv` de hoy no pasa: La Liga entra en penaltis de 2006 a 2025 sin huecos.
+- Una fuente cuya carpeta no exista se salta sin decirlo, y el ensayo no dice cuántas leyó.
+- «La Liga» sale dos veces en los totales por liga y el detalle no dice la ventana; se distinguen por la cifra del tercero.
+- El último paso de la escritura mueve cinco ficheros uno a uno: un fallo del disco a mitad dejaría parte. Se arregla repitiendo.
+- `RESULTADOS.md` no está en `entradas.csv`. Se deja fuera a propósito: su columna `publicado` cambiará cuando salgan los hilos, y con ella dejaría de reproducirse la ejecución byte a byte.
+
+**Lo que no salió bien.** El commit de la racha (`e4dc13a`) entró con tres pruebas en rojo: una limpieza automática de estilo había quitado una importación y la orden de pruebas ocultó el fallo. Se arregló en el commit siguiente (`6e263ba`), con la prueba vista fallar contra el módulo anterior y pasar con el nuevo. Y una prueba de humo del script contra la carpeta real, que solo debía llegar a la guardia de cambios sin commit, la bloqueó el clasificador de permisos antes de ejecutarse: leer los datos reales está detrás de la puerta 2. La orden principal quedó cubierta con pruebas que no tocan ningún dato.

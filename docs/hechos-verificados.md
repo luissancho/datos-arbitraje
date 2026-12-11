@@ -105,7 +105,7 @@ La lista mezcla a propósito cifras que apuntan en sentidos opuestos. Luis debe 
 
 ## 8. Conocido antes de empezar y anotado después del desvelado
 
-Cifras de terceros que el autor conocía antes del 8 de diciembre de 2026 y que no puso en la sección 7 para no condicionar el análisis. Las trajo al proyecto el 11 de diciembre de 2026, después de la ejecución única de los contrastes, para ver si el método está dejando de ver algo que otros ven. La lista de la sección 7 estaba, por tanto, incompleta, y así se dice en lo que se publique. No cambian ningún contraste: ninguno rechaza, así que ninguno había que presentarlo como comprobación de un dato ya visto. Se cotejan en `fuera-de-protocolo/007-cotejo-de-terceros/`.
+Cifras de terceros que el autor conocía antes del 8 de diciembre de 2026 y que no puso en la sección 7 para no condicionar el análisis. Las trajo al proyecto el 11 de diciembre de 2026, después de la ejecución única de los contrastes, para ver si el método está dejando de ver algo que otros ven. La lista de la sección 7 estaba, por tanto, incompleta, y así se dice en lo que se publique. No cambian ningún contraste. La sección 12 del protocolo pide presentar como comprobación de un dato ya publicado, y no como hallazgo, lo que reproduzca una cifra ya vista, rechace o no, y vale también para estas. El control europeo en expulsiones, que ya se presenta así por el n.º 15, toca también el n.º 17. Se cotejan en `fuera-de-protocolo/007-cotejo-de-terceros/`, y ese cotejo es, entero, comprobación de datos ya publicados.
 
 | N.º | Cifra o afirmación | Ámbito | Fuente |
 |---|---|---|---|

@@ -32,20 +32,20 @@ hilo1,Maketo Lari,https://x.com/a,2015_2017,ES1,ES-uno,UNO,penaltis_contra,5,3,
 hilo1,Maketo Lari,https://x.com/a,2015_2017,ES1,ES-uno,UNO,expulsiones_rival,3,3,
 video1_totales,Mister Chip,https://youtu.be/b,2015_2017,ES1,,La Liga,penaltis_liga,7,,
 """
-RESULTADOS = """id,efecto,partidos,comparables,clubes,p_corregida,veredicto
-A-penaltis-principal,0.020065418041775324,456,109,17,1.0,no se rechaza
-A-expulsiones-principal,0.04274657885525745,494,110,18,0.3491650834916508,no se rechaza
-B-penaltis-principal,-0.021920236635899096,304,104,18,1.0,no se rechaza
-B-expulsiones-principal,0.023943623968383895,304,112,18,1.0,no se rechaza
+RESULTADOS = """id,medida,periodo,efecto,partidos,comparables,clubes,p_corregida,veredicto
+A-penaltis-principal,penaltis,2006/07–2017/18,0.020065418041775324,456,109,17,1.0,no se rechaza
+A-expulsiones-principal,expulsiones,2005/06–2017/18,0.04274657885525745,494,110,18,0.3491650834916508,no se rechaza
+B-penaltis-principal,penaltis,2018/19–2025/26,-0.021920236635899096,304,104,18,1.0,no se rechaza
+B-expulsiones-principal,expulsiones,2018/19–2025/26,0.023943623968383895,304,112,18,1.0,no se rechaza
 """
 RESULTADOS_MD = """# Resultados
 
-| id | fecha | n | comparables | efecto | p | p corregida | veredicto |
-|---|---|---|---|---|---|---|---|
-| A-penaltis-principal | 2026-12-11 | 456 partidos en 12 temporadas | 109 club-temporadas de 17 clubes; banda 0,7 | +0,0201 | 0,4440 | 1,0000 | no se rechaza |
-| A-expulsiones-principal | 2026-12-11 | 494 partidos en 13 temporadas | 110 club-temporadas de 18 clubes; banda 0,7 | +0,0427 | 0,0698 | 0,3492 | no se rechaza |
-| B-penaltis-principal | 2026-12-11 | 304 partidos en 8 temporadas | 104 club-temporadas de 18 clubes; banda 0,5 | -0,0219 | 0,5324 | 1,0000 | no se rechaza |
-| B-expulsiones-principal | 2026-12-11 | 304 partidos en 8 temporadas | 112 club-temporadas de 18 clubes; banda 0,5 | +0,0239 | 0,3940 | 1,0000 | no se rechaza |
+| id | fecha | periodo | n | comparables | efecto | p | p corregida | veredicto |
+|---|---|---|---|---|---|---|---|---|
+| A-penaltis-principal | 2026-12-11 | 2006/07–2017/18 | 456 partidos en 12 temporadas | 109 club-temporadas de 17 clubes; banda 0,7 | +0,0201 | 0,4440 | 1,0000 | no se rechaza |
+| A-expulsiones-principal | 2026-12-11 | 2005/06–2017/18 | 494 partidos en 13 temporadas | 110 club-temporadas de 18 clubes; banda 0,7 | +0,0427 | 0,0698 | 0,3492 | no se rechaza |
+| B-penaltis-principal | 2026-12-11 | 2018/19–2025/26 | 304 partidos en 8 temporadas | 104 club-temporadas de 18 clubes; banda 0,5 | -0,0219 | 0,5324 | 1,0000 | no se rechaza |
+| B-expulsiones-principal | 2026-12-11 | 2018/19–2025/26 | 304 partidos en 8 temporadas | 112 club-temporadas de 18 clubes; banda 0,5 | +0,0239 | 0,3940 | 1,0000 | no se rechaza |
 """
 README = "# 007\n\nLo fijado.\n\n## Resultado\n\n<!-- cotejo:inicio -->\nSin ejecutar.\n<!-- cotejo:fin -->\n\nDespués.\n"
 COLUMNAS_PARTIDOS = ["id_partido", "liga", "temporada", "fecha", "local", "visitante", "goles_local",
@@ -141,7 +141,9 @@ def test_el_readme_conserva_lo_fijado_y_gana_el_texto(sitio):
     assert readme.startswith("# 007\n\nLo fijado.\n\n## Resultado\n\n<!-- cotejo:inicio -->\nEsto no es un contraste.")
     assert readme.endswith("No tenemos esos datos.\n<!-- cotejo:fin -->\n\nDespués.\n")
     assert "Sin ejecutar." not in readme
-    assert "| A-penaltis-principal | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 |" in readme
+    assert (
+        "| A-penaltis-principal | 2006/07–2017/18 | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 |"
+    ) in readme
     assert (
         "Cifras: 3. Iguales a nuestros recuentos: 2. Con menos de un 10 % de diferencia: 0. Con un 10 % o "
         "más: 1. Detalle de las de un 10 % o más: UNO, penaltis en contra: 5 según Maketo Lari y 4 en "
@@ -163,6 +165,10 @@ def test_repetirla_con_la_misma_fecha_y_el_mismo_commit_no_cambia_nada(sitio):
     ("RESULTADOS.md", "| B-penaltis-principal |", "| B-penaltis-otra |", terceros.FraseFalsa),
     ("RESULTADOS.md", "| 0,0698 | 0,3492 |", "| 0,3492 | 0,0698 |", terceros.FraseFalsa),
     ("RESULTADOS.md", "| efecto | p | p corregida |", "| efecto | p | otra |", terceros.FraseFalsa),
+    ("RESULTADOS.md", "| 456 partidos en", "| 457 partidos en", terceros.FraseFalsa),
+    ("RESULTADOS.md", "| 109 club-temporadas de 17 clubes;", "| 109 club-temporadas de 16 clubes;", terceros.FraseFalsa),
+    ("RESULTADOS.md", "| 0,3492 | no se rechaza |", "| 0,3492 | descriptivo |", terceros.FraseFalsa),
+    ("RESULTADOS.md", "| 2026-12-11 | 2006/07–2017/18 |", "| 2026-12-11 | 2007/08–2017/18 |", terceros.FraseFalsa),
     ("007/objetivos.csv", "ES-uno,UNO,penaltis_contra", "ES-uno,un robo,penaltis_contra",
      cotejo_de_terceros.TextoVetado),
     ("007/objetivos.csv", "La Liga", "club E-0123456789", terceros.LlevaCodigos),
@@ -176,6 +182,15 @@ def test_todo_o_nada(sitio, fichero, viejo, nuevo, error):
         _ejecutar(sitio)
     assert _sin_salidas(carpeta)
     assert (carpeta / "README.md").read_text(encoding="utf-8") == README
+
+
+def test_un_codigo_en_el_texto_detiene_la_escritura(sitio, monkeypatch):
+    _, carpeta = sitio
+    de_verdad = terceros.texto
+    monkeypatch.setattr(terceros, "texto", lambda *tablas: de_verdad(*tablas) + " E-0123456789")
+    with pytest.raises(terceros.LlevaCodigos):
+        _ejecutar(sitio)
+    assert _sin_salidas(carpeta)
 
 
 def test_un_readme_sin_las_dos_marcas_detiene_antes_de_escribir(sitio):

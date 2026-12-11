@@ -52,6 +52,44 @@ def test_el_corte_es_inclusivo_y_solo_toca_a_la_ultima_temporada():
     assert terceros.recuento(P, R, "ES1", la_vispera, "A", "penaltis_favor") == Recuento(2, 2, 2)
     con_hora = P.assign(fecha=pd.to_datetime(P["fecha"]))
     assert terceros.recuento(con_hora, R, "ES1", hasta_el_dia, "A", "penaltis_favor").partidos == 3
+    de_noche = P.assign(fecha=pd.to_datetime(P["fecha"]) + pd.Timedelta(hours=21))
+    assert terceros.recuento(de_noche, R, "ES1", hasta_el_dia, "A", "penaltis_favor") == Recuento(3, 3, 3)
+    assert terceros.recuento(de_noche, R, "ES1", la_vispera, "A", "penaltis_favor") == Recuento(2, 2, 2)
+    # Un partido de una temporada anterior cuenta aunque se jugara después del corte.
+    antes_del_segundo = Ventana(2015, 2016, date(2015, 8, 25))
+    assert terceros.recuento(P, R, "ES1", antes_del_segundo, "A", "penaltis_favor") == Recuento(2, 2, 2)
+
+
+def _sin(tabla, partido, equipo):
+    fuera = (tabla["id_partido"] == partido) & (tabla["equipo"] == equipo)
+    return tabla[~(fuera & (tabla["medida"] == "penaltis_favor"))]
+
+
+def test_basta_que_falte_el_dato_de_un_lado():
+    sin_el_rival, sin_el_propio = _sin(R, "p1", "B"), _sin(R, "p1", "A")
+    assert terceros.recuento(P, sin_el_rival, "ES1", V, "A", "penaltis_favor") == Recuento(None, 3, 2)
+    assert terceros.recuento(P, sin_el_propio, "ES1", V, "A", "penaltis_contra") == Recuento(None, 3, 2)
+    assert terceros.total_de_liga(P, sin_el_rival, "ES1", V) == Recuento(None, 3, 2)
+    assert terceros.total_de_liga(P, sin_el_propio, "ES1", V) == Recuento(None, 3, 2)
+
+
+def test_un_valor_nulo_no_cuenta_como_cero():
+    con_nulo = R.astype({"valor": "float"})
+    nulo = (con_nulo["id_partido"] == "p1") & (con_nulo["equipo"] == "B")
+    con_nulo.loc[nulo & (con_nulo["medida"] == "penaltis_favor"), "valor"] = float("nan")
+    assert terceros.recuento(P, con_nulo, "ES1", V, "A", "penaltis_contra") == Recuento(None, 3, 2)
+    assert terceros.recuento(P, con_nulo, "ES1", V, "A", "penaltis_favor") == Recuento(None, 3, 2)
+    assert terceros.total_de_liga(P, con_nulo, "ES1", V) == Recuento(None, 3, 2)
+
+
+def test_las_ventanas_son_las_fijadas():
+    assert terceros.VENTANAS == {
+        "2013_2019_hasta_2020_02_03": Ventana(2013, 2019, date(2020, 2, 3)),
+        "2015_2017": Ventana(2015, 2017),
+        "2018_2020": Ventana(2018, 2020),
+        "2016_2025": Ventana(2016, 2025),
+    }
+    assert terceros.APROXIMADOS == {"video2"}
 
 
 def test_una_fila_repetida_detiene():
@@ -96,6 +134,12 @@ def test_la_racha_mas_larga_que_toca_la_ventana():
 def test_la_racha_sin_un_dato_del_historial_no_tiene_cifra():
     p, r = historial([1, 0, None, 0, 0, 1, 0, 0])
     assert terceros.racha(p, r, "ES1", Ventana(2015, 2015), "A") == Recuento(None, 4, 4)
+
+
+def test_la_racha_sin_el_dato_de_un_solo_lado_no_tiene_cifra():
+    p, r = historial([1, 0, 0, 0, 0, 1, 0, 0])
+    for equipo in ("A", "B"):
+        assert terceros.racha(p, _sin(r, "p2", equipo), "ES1", Ventana(2015, 2015), "A") == Recuento(None, 4, 4)
 
 
 def test_sin_ninguna_racha_en_la_ventana_la_cifra_es_cero():
@@ -156,6 +200,49 @@ def test_el_calculo_entero_con_dos_fuentes():
     assert resumen.iloc[0].tolist() == ["o1", "Tercero", 3, 2, 0, 1, 0, 1]
 
 
+def test_una_fuente_que_no_trae_todos_los_partidos_de_la_cifra_no_da_cifra():
+    objetivos = pd.DataFrame(
+        [("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_favor", 3, 3, pd.NA),
+         ("o1", "Tercero", "https://x", "2015_2017", "ES1", "", "Liga", "penaltis_liga", 7, pd.NA, pd.NA)],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    media = terceros.Tablas(P[P["id_partido"] != "p3"], R)
+    entera = terceros.Tablas(P, R)
+    _, por_fuente, _ = terceros.calcular(objetivos, entera, str, {"media": media, "entera": entera}, ENTRAN)
+    de_media = por_fuente[por_fuente["fuente"] == "media"]
+    assert de_media[["partidos", "partidos_con_dato"]].values.tolist() == [[2, 2], [2, 2]]
+    assert de_media["cifra"].isna().all()
+    assert por_fuente.loc[por_fuente["fuente"] == "entera", "cifra"].tolist() == [3, 7]
+
+
+def test_una_fuente_sin_la_medida_no_tiene_fila_y_la_fuente_nuestra_es_la_de_la_celda():
+    objetivos = pd.DataFrame(
+        [("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_favor", 3, 3, pd.NA)],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    mezcla = R.copy()
+    mezcla.loc[mezcla["id_partido"] == "p5", "fuente"] = "de_otra_liga"
+    mezcla.loc[(mezcla["id_partido"] == "p3") & (mezcla["medida"] == "penaltis_favor"), "fuente"] = "recambio"
+    sin_la_medida = terceros.Tablas(P, R[R["medida"] == "expulsiones"])
+    celdas, por_fuente, _ = terceros.calcular(
+        objetivos, terceros.Tablas(P, mezcla), str, {"sin_la_medida": sin_la_medida}, ENTRAN
+    )
+    assert celdas["fuente_nuestra"].tolist() == ["f+recambio"]
+    assert por_fuente.empty
+
+
+def test_el_video_de_expulsiones_queda_siempre_sin_veredicto():
+    objetivos = pd.DataFrame(
+        [("video2", "Tercero", "https://x", "2016_2025", "ES1", "A", "AAA", "penaltis_favor", 1, pd.NA, pd.NA)],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    diez = {"penaltis_favor": {("ES1", temporada) for temporada in range(2016, 2026)}}
+    celdas, _, _ = terceros.calcular(objetivos, terceros.Tablas(P, R), str, {}, diez)
+    assert celdas[["cifra_nuestra", "partidos", "categoria", "motivo"]].values.tolist() == [
+        [1, 1, "sin_veredicto", "ventana_aproximada"]
+    ]
+
+
 def test_una_temporada_que_no_entra_en_la_medida_deja_la_celda_sin_veredicto():
     objetivos = pd.DataFrame(
         [("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_favor", 3, 3, pd.NA)],
@@ -180,11 +267,15 @@ def test_la_racha_se_recorre_solo_en_las_temporadas_que_entran():
     assert por_fuente.empty
 
 
+VENTANA_DE = {"hilo1": "2013_2019_hasta_2020_02_03", "video1_totales": "2015_2017",
+              "video1_racha": "2015_2017", "video2": "2016_2025"}
+
+
 def celdas_a_mano(*filas):
     """Celdas ya calculadas: objetivo, tercero, etiqueta, magnitud, tercero, nuestra, partidos,
     partidos con dato, categoría, motivo y «ya visto»."""
     completas = [
-        (objetivo, tercero, "v", "ES1", "ES-x", etiqueta, magnitud, suya, nuestra,
+        (objetivo, tercero, VENTANA_DE[objetivo], "ES1", "ES-x", etiqueta, magnitud, suya, nuestra,
          None if nuestra is None else nuestra - suya, jugados, con_dato, pd.NA, "f", clase, motivo, visto)
         for objetivo, tercero, etiqueta, magnitud, suya, nuestra, jugados, con_dato, clase, motivo, visto in filas
     ]
@@ -205,16 +296,18 @@ CELDAS_A_MANO = celdas_a_mano(
     (*VIDEO2, "Barcelona", "expulsiones_propias", 30, 28, 380, 380, "sin_veredicto", "ventana_aproximada", pd.NA),
     (*VIDEO2, "Barcelona", "expulsiones_rival", 55, None, 380, 379, "sin_veredicto", "incompleta", pd.NA),
 )
+A, B = "2006/07–2017/18", "2018/19–2025/26"
 CONTRASTES = pd.DataFrame(
     [
-        ("A-penaltis-principal", "0.020065418041775324", "456", "109", "17", "1.0", "no se rechaza"),
-        ("A-penaltis-sin_recambio", "0.5", "400", "100", "17", "", "no se rechaza"),
-        ("A-expulsiones-principal", "0.04274657885525745", "494", "110", "18", "0.3491650834916508", "no se rechaza"),
-        ("B-penaltis-principal", "-0.021920236635899096", "304", "104", "18", "1.0", "no se rechaza"),
-        ("B-expulsiones-principal", "0.023943623968383895", "304", "112", "18", "1.0", "no se rechaza"),
-        ("C-penaltis-descriptivo", "", "", "", "", "", "descriptivo"),
+        ("A-penaltis-principal", "penaltis", A, "0.020065418041775324", "456", "109", "17", "1.0", "no se rechaza"),
+        ("A-penaltis-sin_recambio", "penaltis", A, "0.5", "400", "100", "17", "", "no se rechaza"),
+        ("A-expulsiones-principal", "expulsiones", "2005/06–2017/18", "0.04274657885525745", "494", "110", "18",
+         "0.3491650834916508", "no se rechaza"),
+        ("B-penaltis-principal", "penaltis", B, "-0.021920236635899096", "304", "104", "18", "1.0", "no se rechaza"),
+        ("B-expulsiones-principal", "expulsiones", B, "0.023943623968383895", "304", "112", "18", "1.0", "no se rechaza"),
+        ("C-penaltis-descriptivo", "penaltis", B, "", "", "", "", "", "descriptivo"),
     ],
-    columns=["id", "efecto", "partidos", "comparables", "clubes", "p_corregida", "veredicto"],
+    columns=["id", "medida", "periodo", "efecto", "partidos", "comparables", "clubes", "p_corregida", "veredicto"],
 )
 
 
@@ -224,11 +317,13 @@ def test_el_texto_empieza_por_los_contrastes_que_no_rechazan():
     assert texto.endswith("No tenemos esos datos.")
     filas = [linea for linea in texto.splitlines() if linea.startswith("| ") and "-principal" in linea]
     assert filas == [
-        "| A-penaltis-principal | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 | no se rechaza |",
-        "| A-expulsiones-principal | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 0,3492 | no se rechaza |",
-        "| B-penaltis-principal | -0,0219 | 304 | 104 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
-        "| B-expulsiones-principal | +0,0239 | 304 | 112 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
+        "| A-penaltis-principal | 2006/07–2017/18 | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 | no se rechaza |",
+        "| A-expulsiones-principal | 2005/06–2017/18 | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 0,3492 | no se rechaza |",
+        "| B-penaltis-principal | 2018/19–2025/26 | -0,0219 | 304 | 104 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
+        "| B-expulsiones-principal | 2018/19–2025/26 | +0,0239 | 304 | 112 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
     ]
+    assert "| Contraste | Periodo | Efecto en el saldo, por partido | Partidos | Comparables | p corregida | Veredicto |" in texto
+    assert "eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y ninguno rechaza" in texto
     assert texto.index("ninguno rechaza") < texto.index("**Maketo Lari")
 
 
@@ -239,8 +334,8 @@ def test_el_parrafo_de_un_objetivo_con_todo():
         "Cifras: 4. Iguales a nuestros recuentos: 1. Con menos de un 10 % de diferencia: 1. "
         "Con un 10 % o más: 1. Detalle de las de un 10 % o más: RM, expulsiones propias: 27 según "
         "Maketo Lari y 20 en nuestros datos (250 partidos). Sin veredicto: 1 (1 por partidos sin dato). "
-        "Las cifras de FCB reproducen el n.º 1 de «Lo ya visto»: son la comprobación de un dato ya "
-        "publicado, no un hallazgo.\n"
+        "Las cifras de Maketo Lari para FCB son las del n.º 1 de «Lo ya visto»: cotejarlas es comprobar "
+        "un dato ya publicado, no un hallazgo.\n"
     ) in texto
 
 
@@ -263,6 +358,46 @@ def test_el_parrafo_del_video_de_expulsiones_no_da_veredicto():
     ) in texto
 
 
+def test_lo_ya_visto_se_dice_de_cada_etiqueta_y_vale_aunque_la_cifra_no_coincida():
+    celdas = celdas_a_mano(
+        (*HILO, "FCB", "penaltis_contra", 17, 25, 250, 250, "distinta", "", 1),
+        (*HILO, "RM", "penaltis_contra", 33, None, 250, 249, "sin_veredicto", "incompleta", 2),
+    )
+    texto = terceros.texto(celdas, CONTRASTES)
+    for etiqueta, numero in (("FCB", 1), ("RM", 2)):
+        assert (
+            f" Las cifras de Maketo Lari para {etiqueta} son las del n.º {numero} de «Lo ya visto»: "
+            "cotejarlas es comprobar un dato ya publicado, no un hallazgo."
+        ) in texto
+    assert "reproducen" not in texto
+
+
+def test_el_detalle_de_la_racha_no_da_la_ventana_como_denominador():
+    celdas = celdas_a_mano(
+        ("video1_racha", "Mister Chip", "Barcelona", terceros.RACHA, 78, 120, 114, 114, "distinta", "", pd.NA),
+    )
+    texto = terceros.texto(celdas, CONTRASTES)
+    assert (
+        "Detalle de las de un 10 % o más: Barcelona, partidos seguidos sin penalti en contra: 78 según "
+        "Mister Chip y 120 en nuestros datos (la racha más larga que toca alguno de los 114 partidos de "
+        "la ventana; puede empezar antes y acabar después).\n"
+    ) in texto
+    assert "(114 partidos)" not in texto
+
+
+def test_si_los_contrastes_no_cubren_los_anos_de_una_cifra_no_hay_texto():
+    cortos = CONTRASTES.assign(periodo=CONTRASTES["periodo"].replace(B, "2018/19–2019/20"))
+    with pytest.raises(terceros.FraseFalsa):
+        terceros.texto(CELDAS_A_MANO, cortos)
+    solo_penaltis = CONTRASTES.assign(
+        periodo=CONTRASTES["periodo"].where(CONTRASTES["medida"] == "penaltis", "2005/06–2012/13")
+    )
+    with pytest.raises(terceros.FraseFalsa):
+        terceros.texto(CELDAS_A_MANO, solo_penaltis)
+    with pytest.raises(terceros.FraseFalsa):
+        terceros.texto(CELDAS_A_MANO, CONTRASTES.assign(periodo="de 2006 a 2018"))
+
+
 def test_los_parrafos_van_en_el_orden_de_los_objetivos_y_sin_vocabulario_vetado():
     texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
     orden = [texto.index("**Maketo Lari"), texto.index("penaltis totales por liga"), texto.index("última década")]
@@ -278,6 +413,7 @@ def test_sin_uno_de_los_cuatro_contrastes_no_hay_texto():
 
 def test_si_algun_contraste_rechazara_la_primera_frase_seria_falsa_y_no_hay_texto():
     con_rechazo = CONTRASTES.assign(veredicto=["no se rechaza"] * 5 + ["se rechaza"])
+    assert len(CONTRASTES) == 6
     with pytest.raises(terceros.FraseFalsa):
         terceros.texto(CELDAS_A_MANO, con_rechazo)
 

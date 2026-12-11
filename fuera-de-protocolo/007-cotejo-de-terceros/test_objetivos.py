@@ -108,3 +108,24 @@ def test_un_objetivo_bien_escrito_se_carga(tmp_path):
     objetivos = terceros.cargar_objetivos(ruta, CLAVES)
     assert objetivos.loc[0, "cifra"] == 64 and objetivos.loc[0, "partidos_esperados"] == 114
     assert pd.isna(objetivos.loc[0, "ya_visto"])
+
+
+def test_las_descripciones_dicen_los_clubes_y_las_ligas_que_hay_en_los_objetivos():
+    objetivos = terceros.cargar_objetivos(OBJETIVOS, CLAVES)
+    de_club = objetivos[objetivos["clave"] != ""]
+    clubes = de_club.groupby("objetivo")["clave"].nunique().to_dict()
+    ligas = de_club.groupby("objetivo")["liga"].unique().map(sorted).to_dict()
+    assert clubes == {"hilo1": 10, "video1_2016_2018": 28, "video1_2019_2021": 15, "video1_racha": 1, "video2": 3}
+    assert "diez clubes" in terceros.DESCRIPCIONES["hilo1"] and ligas["hilo1"] == ["ES1"]
+    assert "28 clubes de cinco ligas" in terceros.DESCRIPCIONES["video1_2016_2018"]
+    assert len(ligas["video1_2016_2018"]) == 5
+    assert "15 clubes de La Liga" in terceros.DESCRIPCIONES["video1_2019_2021"]
+    assert ligas["video1_2019_2021"] == ["ES1"]
+    assert set(de_club.loc[de_club["objetivo"] == "video2", "etiqueta"]) == {
+        "Barcelona", "Real Madrid", "Atlético de Madrid"
+    }
+    assert "diez temporadas de 2016/17 a 2025/26" in terceros.S_APROXIMADO
+    ventanas = objetivos.groupby("objetivo")["ventana"].unique().map(list).to_dict()
+    assert ventanas["hilo1"] == ["2013_2019_hasta_2020_02_03"] and ventanas["video2"] == ["2016_2025"]
+    assert ventanas["video1_2016_2018"] == ["2015_2017"] and ventanas["video1_2019_2021"] == ["2018_2020"]
+    assert ventanas["video1_racha"] == ["2015_2017"]

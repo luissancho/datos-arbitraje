@@ -4,7 +4,7 @@
 
 ¿Coinciden con nuestros recuentos las cifras en bruto de penaltis y expulsiones que publican un hilo de Maketo Lari y dos vídeos de Mister Chip? Y, de lo que publican, ¿qué no podemos cotejar?
 
-No pregunta si esas cifras son anómalas. Eso lo miden los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`).
+No pregunta si esas cifras son anómalas. Eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). De los demás clubes que salen aquí no hay contraste.
 
 ## Clasificación
 
@@ -30,7 +30,7 @@ Lo que queda fuera:
 
 El autor conocía las cuatro fuentes antes de empezar el trabajo, el 8 de diciembre de 2026, y no estaban en «Lo ya visto». Las trajo el 11 de diciembre, después de la ejecución única de los contrastes. Lo dice la sección 8 de `docs/hechos-verificados.md`.
 
-Los hilos y los vídeos no están en el repositorio. `objetivos.csv` es su transcripción: las cifras se leyeron dos veces al copiarlas y, antes de ejecutar, las lee una tercera vez un revisor que no ha visto el fichero.
+Los hilos y los vídeos no están en el repositorio. `objetivos.csv` es su transcripción: las cifras se leyeron dos veces al copiarlas y, antes de ejecutar, las leyó una tercera vez un revisor que no había visto el fichero ni el plan. Sus 139 cifras son las de `objetivos.csv`.
 
 Nuestros recuentos salen de las tablas de los contrastes, las de `datos/ciego/`, con la fuente principal de cada medida (expulsiones de football-data.co.uk y penaltis de Sportmonks) y los recambios de la versión 1.4 del protocolo. La ejecución exige antes que el código y esas tablas sean los de la etiqueta `metodo-v1.0`. Al lado va el mismo recuento con cada fuente del esquema común, de `datos/intermedio/`. Ninguna de esas tablas está en git: las huellas de las que lee la ejecución quedan en `entradas.csv`.
 
@@ -53,9 +53,9 @@ No se prueba ninguna otra ventana, salga lo que salga.
 
 **Nuestra cifra** es la de las tablas de los contrastes. El club se busca por su código, que sale de su clave y de la sal publicada.
 
-**Por fuente.** El mismo recuento se repite con cada fuente del esquema común que traiga la medida: `football_data`, `sportmonks`, `sportmonks_estadisticas`, `transfermarkt_datasets` y `kaggle_esd`. Sirve para leer una discrepancia. No cambia el veredicto de ninguna cifra, que es siempre contra la de las tablas de los contrastes. La racha se calcula solo con estas.
+**Por fuente.** El mismo recuento se repite con cada fuente del esquema común que traiga la medida: `football_data`, `sportmonks`, `sportmonks_estadisticas`, `transfermarkt_datasets` y `kaggle_esd`. Sirve para leer una discrepancia. No cambia el veredicto de ninguna cifra, que es siempre contra la de las tablas de los contrastes. La racha se calcula solo con estas. Una fuente da su cifra solo si trae los mismos partidos que la celda: si su columna `partidos` no es la de `celdas.csv`, la cifra queda vacía, porque no sería el mismo recuento. La cifra de una fuente va tal cual, también en las ligas y temporadas en que esa fuente no pasa el cotejo del protocolo (`analisis/002-cotejo-fuentes/no_aptas.csv`).
 
-**Partidos.** Cuentan los jugados. Un partido sin el dato de alguno de los dos equipos no cuenta como cero: deja la cifra sin calcular. Una fila repetida, del mismo partido, equipo y medida, detiene la ejecución.
+**Partidos.** Cuentan los jugados. Un partido sin el dato de alguno de los dos equipos, o con el dato vacío, no cuenta como cero: deja la cifra sin calcular. Una fila repetida, del mismo partido, equipo y medida, en los partidos de alguna cifra detiene la ejecución.
 
 **Regla de coincidencia.** Es la del cotejo entre fuentes del protocolo (sección 4), aplicada a cada cifra: `igual` si las dos son la misma; `distinta` si la menor es al menos un 10 % menor que la mayor; `cercana` en otro caso. Con cifras pequeñas cualquier diferencia es `distinta`: 3 frente a 4 lo es.
 
@@ -70,13 +70,13 @@ En los cuatro casos se publican igualmente nuestra cifra, si la hay, y los parti
 
 **Vídeo de expulsiones.** Su ventana llega a octubre de 2026 y no dice dónde empieza. Nuestros datos acaban en 2025/26. Se dan nuestros recuentos de las diez temporadas completas de 2016/17 a 2025/26 junto a los suyos, sin veredicto.
 
-**Racha.** Partidos de Liga seguidos, por fecha, sin penalti en contra. Se recorre todo el historial del club en las temporadas de La Liga que entran en la medida. La cifra es la longitud de la racha más larga que tenga algún partido dentro de 2015/16–2017/18. Un partido sin dato en el historial la deja sin calcular.
+**Racha.** Partidos de Liga seguidos, por fecha, sin penalti en contra. Se recorre todo el historial del club en las temporadas de La Liga que entran en la medida. La cifra es la longitud de la racha más larga que tenga algún partido dentro de 2015/16–2017/18. Puede empezar antes y acabar después, así que puede ser mayor que los partidos de la ventana, que son los que se dan a su lado. Un partido sin dato en el historial la deja sin calcular.
 
 **Totales de liga.** No llevan partidos esperados: se comparan tal cual, con los partidos jugados al lado.
 
 **Lo ya visto.** Los 33 penaltis a favor y los 3 en contra del Barcelona de 2015/16 a 2017/18 son el n.º 1 de «Lo ya visto» (`docs/hechos-verificados.md`). El texto lo dice: comprobación de un dato ya publicado, no hallazgo.
 
-**Ni modelo ni probabilidad.** Ninguna cifra del cotejo lleva valor p ni entra en ninguna familia de corrección. El denominador de cada cifra son sus partidos. El texto del resultado empieza por los cuatro contrastes confirmatorios de las hipótesis A y B, copiados por el código de `analisis/006-contrastes/resultados.csv`, y por la frase que dice que ninguno rechaza.
+**Ni modelo ni probabilidad.** Ninguna cifra del cotejo lleva valor p ni entra en ninguna familia de corrección. El denominador de cada cifra son sus partidos. El texto del resultado empieza por los cuatro contrastes confirmatorios de las hipótesis A y B, que son del Barcelona y de Liga, y por la frase que dice que ninguno rechaza. El código los toma de `analisis/006-contrastes/resultados.csv`, les da el formato de `RESULTADOS.md` y comprueba cada fila contra la de esa tabla. Comprueba también que ningún contraste de esa tabla rechaza y que los cuatro cubren los años de las cifras.
 
 **El texto lo escribe el código,** con frases fijadas antes de ejecutar (`docs/planes/plan-04b.md`, anexo B). Lo que hay entre las dos marcas de «Resultado» no se escribe a mano.
 
@@ -97,6 +97,8 @@ Escribe `celdas.csv` (una fila por cifra), `por_fuente.csv` (el mismo recuento c
 ## Límites
 
 - No sabemos cómo cuenta cada tercero las dobles amarillas ni los penaltis que se repiten. Del vídeo de expulsiones sabemos que solo cuenta las rojas a jugadores que estaban sobre el terreno de juego, como el protocolo; del hilo no lo sabemos.
+- La racha sale de una frase del vídeo: «ni un penalti durante dos años, durante 78 jornadas». No dice qué jornadas son. La leemos como partidos de Liga seguidos.
+- Los penaltis totales por liga se pueden sumar ya con `analisis/003-tasas-base/tasas.csv`, que es público: esas seis cifras nuestras no eran desconocidas antes de ejecutar.
 - El hilo y el vídeo de penaltis cuentan por jornadas. Nuestras tablas no llevan la jornada, solo la fecha: el corte del hilo es el día en que se publicó y la racha se ordena por fecha.
 - De la hoja «2016-2018» del vídeo de penaltis no se capturaron las filas que hay entre el Valencia y el Málaga. No se cotejan.
 - El material original no está en el repositorio. Quien quiera comprobar la transcripción tiene que ir a las direcciones de arriba.
