@@ -46,6 +46,8 @@ Cada corrección se anota al final de este registro, con este formato:
 
 Una corrección no añade línea a `PROTOCOLO.sha256`: la prueba automática solo cuenta las entradas «Desviación N». Si además cambia `PROTOCOLO.md`, lleva también su desviación, como cualquier otro cambio del protocolo.
 
+Una petición fuera de protocolo que no cambia `PROTOCOLO.md` se anota al final de este registro como «Fuera de protocolo N», antes de ejecutarse. No añade línea a `PROTOCOLO.sha256` y no es una desviación ni una corrección.
+
 Protocolo v1.0 sellado el 8 de diciembre de 2026.
 
 ## Desviación 1 — 2026-12-09
@@ -89,3 +91,12 @@ Protocolo v1.0 sellado el 8 de diciembre de 2026.
 - **Por qué:** antes del desvelado se comprobó la escala del control europeo (`analisis/005-potencia-real/causa_europa.py`). Los clubes comparables tienen entre 30 y 138 partidos europeos en el periodo, y la varianza esperada de la diferencia de un club va de 0,491 a 2,419 veces la media de las de sus comparables. Con la diferencia sin tipificar los clubes no son intercambiables: uno con pocos partidos europeos es el más extremo más veces de las que le tocan, y uno con muchos, menos. Dividir por la desviación esperada los pone en la misma escala, como hace la versión 1.5 en la sección 7. Las diferencias tipificadas observadas no se dispersan más de lo que espera el modelo: la media de sus cuadrados va de 0,575 a 1,068, y uno es lo esperado. Lo que no cuadra: sin ningún efecto, las expulsiones del periodo A pasan de rechazar el 5,8 % de las veces al 2,89 %, con un nivel del 2,78 %, pero los penaltis quedan en el 6,00 % y el 7,21 %, porque sus diferencias reales se dispersan menos de lo que espera el modelo y el umbral sale de solo 33 o 35 clubes. En las amarillas por falta del periodo B, la mitad de clubes con más partidos europeos tiene una dispersión de 1,665 y la otra de 0,471: si los clubes difieren de verdad entre sí, la diferencia tipificada favorece a los que juegan más. Por eso se publican los dos valores p y la dispersión.
 - **Se decidió antes o después de ver resultados:** antes. La comprobación usa, de cada club, lo que el modelo espera en sus partidos y recuentos simulados sin efecto. Lo ocurrido entra solo en el umbral, que sale de los demás clubes, y en medias entre tres clubes o más. Se hizo con todos los clubes con 30 partidos europeos o más, sin saber cuál es el contrastado. No se ha mirado ni guardado la diferencia de ningún club, ni ningún resultado por equipo ni por árbitro. El trabajo no se había anunciado.
 - **Huella nueva del protocolo:** `517cd32f940a42801fde9f4768f5a69b1251eb41535f4f75c04d7c4514379dad`
+
+## Fuera de protocolo 1 — 2026-12-11
+
+- **Qué se pide:** cotejar con nuestros recuentos las cifras en bruto de penaltis y expulsiones de un hilo de Maketo Lari y de dos vídeos de Mister Chip.
+- **Por qué queda fuera:** las ventanas, los clubes y las medidas los fijan terceros; son recuentos sin modelo, sin comparables y sin valor p.
+- **Se decidió antes o después de ver resultados:** después de la ejecución única de los contrastes y antes de calcular ninguna cifra del cotejo.
+- **Qué no cambia:** `PROTOCOLO.md`, `RESULTADOS.md` y el método congelado con la etiqueta `metodo-v1.0`.
+- **Lo que el autor ya conocía:** las cuatro fuentes, antes del 8 de diciembre de 2026. No estaban en la sección 7 de `docs/hechos-verificados.md`; desde hoy lo dice su sección 8.
+- **Dónde está:** `docs/planes/plan-04b.md` y `fuera-de-protocolo/007-cotejo-de-terceros/`.

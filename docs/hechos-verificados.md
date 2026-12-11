@@ -103,6 +103,17 @@ Cifras y afirmaciones sobre arbitraje que ya han circulado. Se listan para dejar
 
 La lista mezcla a propósito cifras que apuntan en sentidos opuestos. Luis debe añadir las que él recuerde haber visto o publicado y no figuren aquí.
 
+## 8. Conocido antes de empezar y anotado después del desvelado
+
+Cifras de terceros que el autor conocía antes del 8 de diciembre de 2026 y que no puso en la sección 7 para no condicionar el análisis. Las trajo al proyecto el 11 de diciembre de 2026, después de la ejecución única de los contrastes, para ver si el método está dejando de ver algo que otros ven. La lista de la sección 7 estaba, por tanto, incompleta, y así se dice en lo que se publique. No cambian ningún contraste: ninguno rechaza, así que ninguno había que presentarlo como comprobación de un dato ya visto. Se cotejan en `fuera-de-protocolo/007-cotejo-de-terceros/`.
+
+| N.º | Cifra o afirmación | Ámbito | Fuente |
+|---|---|---|---|
+| 16 | Diez clubes: el Barcelona, 14 expulsiones propias y 40 de sus rivales, y 64 penaltis a favor y 17 en contra | La Liga, 250 jornadas de 2013 a febrero de 2020 | [Maketo Lari](https://x.com/MaketoLari/status/1224428140518395904) |
+| 17 | Barcelona y Real Madrid: en competiciones nacionales, 82 y 121 expulsiones propias, 155 y 103 de sus rivales, 175 y 165 penaltis a favor y 89 y 98 en contra | Competiciones oficiales, 2003–2021, con las internacionales aparte | [Maketo Lari](https://x.com/MaketoLari/status/1629425898012176384) |
+| 18 | Penaltis reales frente a los proyectados por toques en el área: el Barcelona, 33 a favor y 3 en contra y, en las tres temporadas siguientes, 23 y 14; 78 jornadas sin penalti en contra | Cinco ligas, 2015/16–2017/18, y La Liga, 2018/19–2020/21 | [Mister Chip](https://youtu.be/bl1nI7rVODw) |
+| 19 | Expulsiones propias y de rivales: Barcelona 30 y 55, Real Madrid 35 y 38, Atlético 45 y 29; minutos en superioridad e inferioridad | La Liga, «la última década», hasta octubre de 2026 | [Mister Chip](https://youtu.be/7yMFnfltZqM) |
+
 ## Pendiente antes de sellar el protocolo
 
 - Segunda fuente para las filas marcadas "(una fuente)".
