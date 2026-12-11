@@ -2,6 +2,7 @@ ambito,medida,ajustes,poisson,sin_converger,coef_local_min,coef_local_max,con_si
 liga,penaltis,6,6,0,0.28329,0.40619,6
 liga,expulsiones,4,4,0,-0.27201,0.07442,3
 liga,amarillas_por_falta,2,2,0,-0.12861,-0.12156,
+liga,amarillas_por_falta_misma_fuente,1,1,0,-0.09938,-0.09938,
 liga,faltas,2,0,0,-0.034,-0.03137,
 liga,penaltis_por_tiro,5,5,0,0.16361,0.18976,
 europa,penaltis,4,4,0,0.37233,0.42403,4

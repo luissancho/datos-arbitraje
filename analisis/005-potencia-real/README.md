@@ -1,6 +1,6 @@
 # 005 · Potencia con el método real y falsos positivos
 
-Tarea 14 del plan 3. Análisis de la fase 3, a ciegas: solo rangos entre tres clubes o más. No muestra ni guarda el estadístico de ningún club y no calcula ningún contraste: el de los comparables solo se usa en memoria, para fijar el umbral. No añade fila a `RESULTADOS.md`.
+Tarea 14 del plan 3. Análisis de la fase 3, a ciegas: solo rangos entre tres clubes o más. No muestra ni guarda el estadístico de ningún club y no calcula ningún contraste: el de los comparables solo se usa en memoria, para fijar el umbral. No añade fila a `RESULTADOS.md`. Las tareas 8, 9 y 20 del plan 4 le añaden, también a ciegas, la tasa sin efecto por club, la dispersión por tercios de dominio y dos recuentos de identidades.
 
 ## Pregunta
 
@@ -27,7 +27,10 @@ Los contrastados son ficticios: en A y B, los clubes de La Liga presentes en tod
 
 - **Escala del control europeo.** `causa_europa.py`, también exploratorio, mide con los mismos clubes que `potencia.py` la varianza esperada de la diferencia de cada club frente a la media de las de sus comparables, repite la tasa sin efecto con la diferencia dividida por su desviación típica esperada, y calcula la dispersión de las diferencias tipificadas observadas: la media de sus cuadrados, que vale uno si tienen el tamaño que espera el modelo.
 
-`potencia.py` tarda unos siete minutos y deja `potencia.csv`, `falsos_positivos.csv`, `icc.csv` y `mecanismo.csv`. `causa.py` deja `causa.csv` y `causa_europa.py`, `causa_europa.csv`.
+- **Por club.** `por_club.py` repite la tasa sin efecto de A y B con los mismos clubes de La Liga que `potencia.py`, club a club y con 2.000 simulaciones por club, y solo da el mínimo y el máximo entre clubes. Mide además la dispersión de las anomalías de temporada, como `causa.py`, en cada tercio de dominio de las club-temporadas de las cinco ligas; el tercio 1 es el de menos dominio.
+- **Identidades.** `identidades.py` no usa ninguna medida. Cuenta, por temporada de La Liga desde 2018/19, los árbitros nuevos de la hipótesis C que debutan y cuántos de ellos tienen menos de 5 partidos en todos los datos, y busca las ligas y temporadas desde 2000/01 cuyo número de clubes no es el documentado.
+
+`potencia.py` tarda unos siete minutos y deja `potencia.csv`, `falsos_positivos.csv`, `icc.csv` y `mecanismo.csv`. `causa.py` deja `causa.csv` y `causa_europa.py`, `causa_europa.csv`. `por_club.py` deja `por_club.csv` y `dispersion_dominio.csv`, e `identidades.py`, `debuts.csv` y `clubes_que_no_cuadran.csv`.
 
 ## Resultado
 
@@ -40,6 +43,10 @@ Lo que no cuadra, primero.
 5. **En las amarillas por falta del control europeo, el periodo A no se puede contrastar:** solo 9 clubes llegan a 30 partidos europeos entre 2013/14 y 2017/18, cada uno con 8 comparables, y el protocolo pide 20. Queda como dato descriptivo, como preveía el protocolo. En el periodo B su tasa sin efecto es 0,0063, por debajo de su nivel.
 6. **En el control europeo los clubes no eran intercambiables con el estadístico por partido, y de ahí sale la Desviación 6,** que Luis aprobó el 10 de diciembre de 2026, antes de ver ningún resultado por equipo. La varianza esperada de la diferencia de un club va de 0,491 a 2,419 veces la media de las de sus comparables, porque los clubes tienen entre 30 y 138 partidos europeos. Con 35 comparables el contraste solo rechaza si el club es el más extremo de los 36: su nivel es 0,0278, y 0,0294 con 33. Con la diferencia sin tipificar, un club con pocos partidos europeos es el más extremo más veces de las que le tocan, y uno con muchos, menos.
 7. **Tipificar la diferencia no lo arregla del todo, y la simulación no sirve aquí de vara de medir.** Con la diferencia tipificada las expulsiones del periodo A pasan de 0,058 a 0,0289, pero los penaltis quedan en 0,06 y 0,0721, por encima de su nivel, y las amarillas por falta del B bajan a 0,0063. La tasa simulada compara el ruido del modelo con las diferencias reales de solo 33 o 35 clubes, que fijan el umbral: en penaltis esas diferencias se dispersan menos de lo que espera el modelo (0,854 y 0,632) y por eso el umbral queda estrecho. En las amarillas por falta del B, la mitad de clubes con más partidos europeos tiene una dispersión de 1,665 y la otra de 0,471: si los clubes difieren de verdad entre sí, la diferencia tipificada favorece a los que juegan más.
+8. **La tasa sin efecto no es la misma para todos los clubes.** La media entre clubes queda cerca de 0,05, pero club a club va de 0,037 a 0,072 en penaltis de A, de 0,0355 a 0,061 en penaltis de B, de 0,032 a 0,0705 en expulsiones de A y de 0,03 a 0,065 en expulsiones de B. Las cuatro quedan dentro del margen de 0,02 a 0,10 que el plan 4 fijó para parar (decisión f), y no se para. El club contrastado es uno solo: su contraste puede rechazar sin efecto algo más o algo menos que el 5 % nominal. Con 2.000 simulaciones por club, parte de ese rango es ruido de la simulación, y no se ha separado cuánto.
+9. **En las medidas secundarias hay clubes fuera de ese margen:** en las amarillas por falta de A la tasa de algún club baja a 0,0185, y en faltas ningún club pasa de 0,001, como ya decía la media. No entran en la regla de parada.
+10. **La dispersión de las expulsiones cambia con el dominio:** 0,86 en el tercio de menos dominio, 1,072 en el central y 1,095 en el de más. Las anomalías de temporada de los clubes menos dominantes se dispersan menos de lo que espera el modelo y las de los demás, algo más. En penaltis va de 0,965 a 1,053. El umbral de cada club sale de club-temporadas de dominio parecido al suyo, que llevan la dispersión de su tramo; la simulación usa el ruido del modelo. Puede explicar parte del rango entre clubes, y no se ha comprobado.
+11. **Tres árbitros nuevos de La Liga tienen menos de 5 partidos en todos los datos:** uno que debuta en 2023/24 y dos en 2025/26. Cualquiera de ellos puede ser un veterano con el nombre escrito de otra forma, y contaría en el grupo equivocado de la hipótesis C. La lista con nombre queda fuera de git (`python -m arbitraje.arbitros escasos`) y la mira Luis antes de la etiqueta del método: si alguno es otro árbitro, se anota en `datos/equivalencias/arbitros_a_mano.csv` y se repiten la capa ciega y los análisis.
 
 ### Falsos positivos
 
@@ -54,6 +61,35 @@ Proporción de rechazos sin ningún efecto. El plan pedía entre 0,02 y 0,10 en 
 | Control europeo, B | 0,0721 | 0,0144 | 0,0063 | | |
 
 Del margen del plan quedan fuera cinco, todas por abajo: las dos de faltas y, en el control europeo, las expulsiones del periodo B y las dos de amarillas por falta. Ese margen no vale para el control europeo, cuyo nivel es 0,0278 con 35 comparables y 0,0294 con 33: los penaltis quedan por encima, las expulsiones del periodo A en su nivel y las demás por debajo. Esa tasa depende de cuáles sean los comparables y no mide el nivel del contraste.
+
+### Tasa sin efecto por club
+
+Mínimo y máximo entre clubes de la proporción de rechazos sin ningún efecto, con 2.000 simulaciones por club (`por_club.csv`). La regla de parada del plan 4 mira los cuatro contrastes de penaltis y expulsiones.
+
+| Contraste | Medida | Periodo | Clubes | Tasa mínima | Tasa máxima |
+|---|---|---|---|---|---|
+| A | Penaltis | 2006-2017 | 7 | 0,037 | 0,072 |
+| B | Penaltis | 2018-2025 | 11 | 0,0355 | 0,061 |
+| A | Expulsiones | 2005-2017 | 7 | 0,032 | 0,0705 |
+| B | Expulsiones | 2018-2025 | 11 | 0,03 | 0,065 |
+| A | Amarillas por falta | 2005-2017 | 7 | 0,0185 | 0,039 |
+| B | Amarillas por falta | 2018-2025 | 11 | 0,0255 | 0,041 |
+| A | Faltas | 2005-2017 | 7 | 0 | 0,001 |
+| B | Faltas | 2018-2025 | 11 | 0 | 0,001 |
+| A | Penaltis por tiro | 2006-2017 | 7 | 0,0305 | 0,0875 |
+| B | Penaltis por tiro | 2018-2025 | 11 | 0,029 | 0,09 |
+
+### Dispersión por tercios de dominio
+
+Media de la anomalía de temporada al cuadrado entre su varianza esperada, en cada tercio de dominio de las club-temporadas de las cinco ligas (`dispersion_dominio.csv`). Vale uno si las anomalías tienen el tamaño que espera el modelo. Cada tercio reúne entre 644 y 742 club-temporadas; el 1, de 180 a 185 clubes, el 2, de 126 a 135, y el 3, de 70 a 73.
+
+| Medida | Tercio 1, menos dominio | Tercio 2 | Tercio 3, más dominio |
+|---|---|---|---|
+| Penaltis | 0,965 | 0,972 | 1,053 |
+| Expulsiones | 0,86 | 1,072 | 1,095 |
+| Amarillas por falta | 1,146 | 1,11 | 1,065 |
+| Faltas | 3,466 | 3,6 | 3,419 |
+| Penaltis por tiro | 1,034 | 1,003 | 1,076 |
 
 ### Por qué se cambió el estadístico
 
@@ -147,6 +183,23 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 | 2024/25 | 380 | 172 | 208 | 0 |
 | 2025/26 | 380 | 132 | 248 | 0 |
 
+### Árbitros que debutan y clubes por liga
+
+Árbitros nuevos de la hipótesis C según la temporada de su primer partido de La Liga, y cuántos de ellos tienen menos de 5 partidos en todos los datos (`debuts.csv`). Son 21, y 3 con menos de 5.
+
+| Temporada | Debutan | Con menos de 5 partidos |
+|---|---|---|
+| 2018/19 | 2 | 0 |
+| 2019/20 | 3 | 0 |
+| 2020/21 | 2 | 0 |
+| 2021/22 | 2 | 0 |
+| 2022/23 | 2 | 0 |
+| 2023/24 | 4 | 1 |
+| 2024/25 | 1 | 0 |
+| 2025/26 | 5 | 2 |
+
+Desde 2000/01, todas las ligas y temporadas tienen el número de clubes documentado: `clubes_que_no_cuadran.csv` no trae ninguna fila.
+
 ## Lectura
 
 - **Hipótesis A.** Un efecto que suba los penaltis a favor o las expulsiones del rival menos de un 25 % pasaría inadvertido más de la mitad de las veces. Para verlo 8 de cada 10 tiene que subirlos entre un 40 % y un 55 %. Es algo peor que la cota del análisis 000 en penaltis y cae dentro de su rango en expulsiones.
@@ -154,6 +207,7 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 - **Hipótesis C.** Solo vería que los sucesos se duplican o más con los árbitros veteranos. Un resultado nulo en C dice muy poco.
 - **Control europeo.** Según el club, hace falta que los sucesos se multipliquen por 1,75 o más, y para algunos no basta ni con 3. Las cifras del protocolo, sacadas del análisis 000, eran optimistas; el protocolo ya avisaba de que la tabla se recalcula antes del desvelado, y es esta.
 - **Correlación intraclase.** Con todas las club-temporadas ninguna supera 0,2. La que decide en la fase 4 es la de cada contraste, calculada con sus comparables, y puede ser otra: si supera 0,2, la conclusión sale del puesto entre clubes. En faltas queda en 0,1896, cerca del límite.
+- **Por club.** El nivel del contraste del club contrastado no es exactamente 0,05: en penaltis y expulsiones de A y B queda, según el club, entre 0,03 y 0,072. Un valor p pegado a 0,05, por cualquiera de los dos lados, se lee con ese margen. `RESULTADOS.md` lo dice en su nota «Nivel», con las dos cifras de `por_club.csv`.
 - **Amarillas por falta.** Detectan efectos mucho menores, porque reúnen muchos más sucesos por partido, pero su contraste es algo conservador: la dispersión es 1,107 y la tasa sin efecto queda en 0,0357 en A y en 0,0427 en B.
 
 ## Limitaciones
@@ -165,7 +219,9 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 - La correlación intraclase es la de todas las club-temporadas de cada medida. La de cada contraste, con sus comparables, se calcula en la fase 4 y puede ser otra.
 - La diferencia tipificada del control europeo supone que los clubes no difieren de verdad entre sí en su diferencia entre liga y Europa. Si difieren, favorece a los que tienen más partidos europeos. Por eso el protocolo publica también el valor p sin tipificar y la dispersión de los comparables.
 - Las dispersiones del control europeo salen de 34 o 36 clubes, y de la mitad en cada grupo: son poco precisas.
-- La dispersión es la de todas las club-temporadas de cada medida. No se ha medido por tramos de dominio, y el análisis 004 vio que en los partidos muy desiguales hay menos expulsiones de las esperadas.
+- La dispersión de `causa.csv` es la de todas las club-temporadas de cada medida. Por tercios de dominio está en `dispersion_dominio.csv`; no se ha medido dentro de la banda de comparables de cada club, y el análisis 004 vio que en los partidos muy desiguales hay menos expulsiones de las esperadas.
+- De la tasa sin efecto por club solo se publica el rango, con 7 clubes en A y 11 en B. No dice cuál es la del club contrastado, ni se ha separado el ruido de la simulación de la diferencia real entre clubes.
+- `debuts.csv` cuenta los árbitros por su clave. Dos claves de un mismo árbitro no se ven en un recuento: por eso Luis mira la lista de los que tienen menos de 5 partidos.
 - No se ha calculado la potencia de las variantes de robustez ni la del barrido.
 
 ## Veredicto
@@ -173,5 +229,7 @@ Partidos de La Liga según el árbitro de campo: veterano, si pitó en La Liga a
 Ejecutado el 10 de diciembre de 2026 sobre las anomalías del análisis 004, a ciegas y antes del desvelado, con el estadístico de la versión 1.6 del protocolo.
 
 En los seis contrastes primarios la tasa sin efecto queda entre 0,0432 y 0,0513. Las hipótesis A y B detectarían, 8 de cada 10 veces, aumentos de entre el 40 % y el 75 % según la medida y el periodo. La C, solo efectos de más del doble, y el control europeo, de 1,75 veces en adelante y no en todos los clubes: un resultado nulo en ellos no indica que no haya diferencia. El control europeo se tipificó con la Desviación 6, porque sus clubes no eran intercambiables; su tasa sin efecto simulada no mide su nivel, porque el umbral sale de 33 o 35 clubes. Las faltas, medida secundaria, tienen un contraste que en la simulación casi nunca rechaza y un modelo que no recoge su dispersión.
+
+Añadido el 10 de diciembre de 2026 (plan 4, tareas 19 y 20), sobre la capa ciega con los recuentos de la misma fuente: `potencia.py`, `causa.py` y `causa_europa.py` se repitieron y sus seis tablas salen idénticas. Club a club, la tasa sin efecto de penaltis y expulsiones de A y B queda entre 0,03 y 0,072, dentro del margen de 0,02 a 0,10, y todas las ligas y temporadas tienen su número de clubes. Queda por cerrar antes de la etiqueta: que Luis mire los tres árbitros nuevos con menos de 5 partidos.
 
 Esta tabla sustituye a la del análisis 000 para leer los resultados de la fase 4.

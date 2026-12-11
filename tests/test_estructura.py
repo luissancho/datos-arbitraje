@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from arbitraje import contiene_vetado
+from arbitraje.lectura import CABECERA as COLUMNAS
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -24,12 +25,6 @@ REQUERIDOS = [
     ".claude/skills/hilo-arbitraje/SKILL.md",
 ]
 
-COLUMNAS = (
-    "| id | fecha | tipo | hipótesis | medida | periodo | n | efecto "
-    "| IC 95 % | p | p corregida | puesto entre placebos | veredicto "
-    "| commit | publicado |"
-)
-
 CABECERA = "fuente,url,fichero,fecha_descarga_utc,sha256,bytes,licencia,notas"
 
 FRASE_PUENTE = "Hasta que exista `PROTOCOLO.md` sellado, manda `docs/diseno.md`"
@@ -50,7 +45,11 @@ def test_cabecera_manifiesto():
 
 
 def test_sin_vocabulario_vetado():
-    textos = [RAIZ / "RESULTADOS.md", *RAIZ.glob("publicaciones/*.md")]
+    textos = [
+        RAIZ / "RESULTADOS.md",
+        RAIZ / "analisis/006-contrastes/README.md",
+        *RAIZ.glob("publicaciones/*.md"),
+    ]
     for t in textos:
         assert contiene_vetado(t.read_text(encoding="utf-8")) == [], t.name
 

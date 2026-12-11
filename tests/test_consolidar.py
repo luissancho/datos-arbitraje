@@ -335,3 +335,66 @@ def test_alternativos_llevan_los_mismos_codigos(tmp_path):
     assert "ES-alfa" not in cegados.to_csv()
     huellas = (tmp_path / "ciego" / "HUELLAS.csv").read_text(encoding="utf-8").splitlines()
     assert "recuentos_alternativos.parquet" in huellas[-1] and huellas[-1].split(",")[2] == "2"
+
+
+def _con_misma_fuente():
+    """Un partido consolidado y otro que no lo está, con amarillas y faltas en varias fuentes."""
+    p, fuera = _partido(FD, "ES1", 2020), _partido(FD, "ES1", 2021)
+    i, otro = p["id_partido"], fuera["id_partido"]
+    recuentos = {
+        **_sin_recuentos(),
+        FD: _recuentos((i, "ES-alfa", "amarillas", 3, FD), (i, "ES-alfa", "faltas", 12, FD)),
+        SM: _recuentos(
+            (i, "ES-alfa", "amarillas", 2, SM),
+            (i, "ES-alfa", "penaltis_favor", 1, SM),
+            (otro, "ES-alfa", "amarillas", 9, SM),
+        ),
+        EST: _recuentos((i, "ES-alfa", "faltas", 11, EST), (i, "ES-alfa", "penaltis_favor", 1, EST)),
+    }
+    return _partidos(p), recuentos, i
+
+
+def test_misma_fuente_toma_las_amarillas_de_los_eventos_y_las_faltas_de_las_estadisticas():
+    # Protocolo, sección 14: en la liga, las amarillas y las faltas de la fuente europea.
+    assert consolidar.MISMA_FUENTE == {"amarillas": SM, "faltas": EST}
+    partidos, recuentos, i = _con_misma_fuente()
+    m = consolidar.misma_fuente(recuentos, partidos)
+    assert list(m.columns) == list(COLUMNAS_RECUENTOS)
+    assert [tuple(f) for f in m.itertuples(index=False)] == [
+        (i, "ES-alfa", "amarillas", 2, SM),
+        (i, "ES-alfa", "faltas", 11, EST),
+    ]
+
+
+def test_consolidar_no_cambia_con_la_misma_fuente():
+    partidos, recuentos, _ = _con_misma_fuente()
+    _, r = consolidar.consolidar(_por_fuente(football_data=partidos), recuentos, _equivalencias())
+    assert {(f.medida, f.valor, f.fuente) for f in r.itertuples()} == {
+        ("amarillas", 3, FD),
+        ("faltas", 12, FD),
+        ("penaltis_favor", 1, SM),
+    }
+
+
+def test_la_misma_fuente_se_escribe_aparte_y_lleva_los_mismos_codigos(tmp_path):
+    intermedio = tmp_path / "intermedio"
+    partidos, recuentos, _ = _con_misma_fuente()
+    for fuente in (FD, SM, TM, ESD, EST):
+        (intermedio / fuente).mkdir(parents=True)
+        recuentos[fuente].to_parquet(intermedio / fuente / "recuentos.parquet", index=False)
+    for fuente in (FD, SM, TM):
+        suyos = partidos.assign(fuente=fuente) if fuente != TM else _partidos()
+        suyos.to_parquet(intermedio / fuente / "partidos.parquet", index=False)
+    destino = intermedio / "consolidado"
+    consolidar.ejecutar(intermedio, destino, _equivalencias())
+    aparte = pd.read_parquet(destino / consolidar.DE_MISMA_FUENTE)
+    assert sorted(zip(aparte["medida"], aparte["valor"], strict=True)) == [("amarillas", 2), ("faltas", 11)]
+    ciego.ejecutar(destino, tmp_path / "ciego", "sal-de-prueba", con_arbitro=True)
+    cegados = pd.read_parquet(tmp_path / "ciego" / "recuentos_misma_fuente.parquet")
+    principales = pd.read_parquet(tmp_path / "ciego" / "recuentos.parquet")
+    assert len(cegados) == 2 and "alfa" not in cegados.to_csv()
+    assert set(cegados["id_partido"]) == set(principales["id_partido"])
+    assert set(cegados["equipo"]) == {ciego.codigo("ES-alfa", "equipo", "sal-de-prueba")}
+    huellas = (tmp_path / "ciego" / "HUELLAS.csv").read_text(encoding="utf-8")
+    assert "recuentos_misma_fuente.parquet" in huellas
+

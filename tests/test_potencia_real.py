@@ -15,6 +15,7 @@ from arbitraje.potencia_real import (
     potencia_europa,
     rango,
     simular,
+    tasas_sin_efecto,
     umbral,
     umbral_europeo,
 )
@@ -44,7 +45,7 @@ def _comparables(n=300, semilla=11, medida=PENALTIS, mu=0.15):
     esperados = _esperados(38, mu)
     anomalias = simular(esperados, 1.0, medida, _ajuste(), np.random.default_rng(semilla), n)
     varianza = varianza_del_saldo(
-        esperados["esperado_propio"], esperados["esperado_rival"], medida
+        esperados["esperado_propio"], esperados["esperado_rival"], medida, 0.0
     ).sum()
     return pd.DataFrame({"partidos": 38, "suma": anomalias.sum(axis=1), "varianza": varianza})
 
@@ -126,6 +127,23 @@ def test_falsos_positivos_cerca_de_alfa():
     assert 0.02 <= tasa <= 0.10
 
 
+def test_falsos_positivos_es_la_media_de_las_tasas_por_club():
+    clubes = {f"c{i}": CLUB for i in range(4)}
+    umbrales = {"c0": -1.0, "c1": UMBRAL, "c2": UMBRAL, "c3": float("inf")}
+    tasas = tasas_sin_efecto(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50)
+    assert falsos_positivos(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50) == pytest.approx(np.mean(tasas))
+
+
+def test_tasas_sin_efecto_van_en_el_orden_de_los_codigos_y_con_su_semilla():
+    # Dados en desorden: con un umbral negativo rechaza siempre y con uno infinito, nunca.
+    clubes = {"c2": CLUB, "c0": CLUB, "c1": CLUB}
+    umbrales = {"c0": -1.0, "c1": UMBRAL, "c2": float("inf")}
+    tasas = tasas_sin_efecto(clubes, umbrales, PENALTIS, _ajuste(), n_sim=50, semilla=7)
+    assert tasas[0] == 1.0 and tasas[2] == 0.0
+    # La del segundo club es la potencia sin efecto con la semilla que le toca por su puesto.
+    assert tasas[1] == potencia(CLUB, UMBRAL, 1.0, PENALTIS, _ajuste(), n_sim=50, semilla=8)
+
+
 def test_potencia_c_usa_solo_los_partidos_con_veterano():
     partidos = pd.DataFrame({
         "temporada": np.repeat(np.arange(2018, 2026), 38), "grupo": np.tile(["veterano", "nuevo"], 8 * 19),
@@ -142,7 +160,7 @@ def test_potencia_c_usa_solo_los_partidos_con_veterano():
 def _tipo_europeo(liga, europa):
     """Desviación típica esperada de la diferencia entre las dos medias, con Poisson."""
     de_la_media = [
-        varianza_del_saldo(e["esperado_propio"], e["esperado_rival"], PENALTIS).sum() / len(e) ** 2
+        varianza_del_saldo(e["esperado_propio"], e["esperado_rival"], PENALTIS, 0.0).sum() / len(e) ** 2
         for e in (liga, europa)
     ]
     return float(np.sqrt(sum(de_la_media)))

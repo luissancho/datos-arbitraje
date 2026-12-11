@@ -8,6 +8,8 @@ clave y "{tipo}:{clave}" como mensaje, ambos en UTF-8, tras el prefijo `E-`
 La sal vive en la variable `ARBITRAJE_SAL` o en el `.env` de la raíz, fuera de
 git. Solo se acepta si su SHA-256 coincide con la huella sellada en
 `datos/sal.sha256`. No se imprime ni se incluye en ningún mensaje de error.
+Tras el desvelado está publicada en `datos/sal.txt`, y quien no la tenga en el
+entorno ni en `.env` la lee de ahí.
 """
 
 from __future__ import annotations
@@ -31,12 +33,15 @@ from arbitraje.manifiesto import RAIZ, huella
 VARIABLE = "ARBITRAJE_SAL"
 FICHERO_ENV = RAIZ / ".env"
 HUELLA_SAL = RAIZ / "datos" / "sal.sha256"
+# Donde se publica la sal en el desvelado (`arbitraje.desvelado`); antes no existe.
+SAL_PUBLICADA = RAIZ / "datos" / "sal.txt"
 ARBITROS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 ORIGEN = RAIZ / "datos" / "intermedio" / "consolidado"
 ORIGEN_EUROPA = RAIZ / "datos" / "intermedio" / "sportmonks_europa"
 DESTINO = RAIZ / "datos" / "ciego"
 # Recuentos que no entran en lo consolidado (`consolidar.ALTERNATIVAS`); se ciegan aparte.
 ALTERNATIVOS = "recuentos_alternativos.parquet"
+DE_MISMA_FUENTE = "recuentos_misma_fuente.parquet"
 
 PREFIJOS = {"equipo": "E", "arbitro": "A", "partido": "P"}
 LONGITUD = 10
@@ -71,15 +76,20 @@ def cargar_sal(
     entorno: Mapping[str, str] | None = None,
     fichero_env: Path | None = None,
     huella_publicada: Path = HUELLA_SAL,
+    publicada: Path | None = None,
 ) -> str:
     """La sal del ciego, solo si coincide con la huella sellada.
 
-    Sin argumentos, lee el entorno del proceso y el `.env` de la raíz.
+    Sin argumentos, lee el entorno del proceso, el `.env` de la raíz y, si no está en ninguno,
+    la publicada en `datos/sal.txt`.
     """
     if entorno is None:
         entorno = os.environ
         fichero_env = FICHERO_ENV if fichero_env is None else fichero_env
+        publicada = SAL_PUBLICADA if publicada is None else publicada
     sal = entorno.get(VARIABLE) or _sal_del_fichero(fichero_env)
+    if (sal is None or not sal.strip()) and publicada is not None and publicada.is_file():
+        sal = publicada.read_text(encoding="utf-8")
     if sal is None or not sal.strip():
         raise SalInvalida(f"falta la sal: define {VARIABLE} en el entorno o en .env")
     sal = sal.strip()
@@ -171,12 +181,15 @@ def ejecutar(
     for nombre, tabla in tablas:
         tabla.to_parquet(destino / nombre, index=False)
         _anotar_huella(destino / "HUELLAS.csv", destino / nombre, len(tabla))
-    if not europa and (origen / ALTERNATIVOS).exists():
-        alternativos = pd.read_parquet(origen / ALTERNATIVOS)
-        if len(alternativos):
-            validar_recuentos(alternativos)
-        cegar_recuentos(alternativos, sal).to_parquet(destino / ALTERNATIVOS, index=False)
-        _anotar_huella(destino / "HUELLAS.csv", destino / ALTERNATIVOS, len(alternativos))
+    # Los recuentos que van aparte, si están: los de la misma fuente y los alternativos.
+    for aparte in (DE_MISMA_FUENTE, ALTERNATIVOS):
+        if europa or not (origen / aparte).exists():
+            continue
+        sueltos = pd.read_parquet(origen / aparte)
+        if len(sueltos):
+            validar_recuentos(sueltos)
+        cegar_recuentos(sueltos, sal).to_parquet(destino / aparte, index=False)
+        _anotar_huella(destino / "HUELLAS.csv", destino / aparte, len(sueltos))
 
 
 def main(argv: list[str] | None = None) -> int:

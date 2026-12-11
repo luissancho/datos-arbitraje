@@ -139,12 +139,29 @@ def valor_p(
     return float((1 + extremos.sum()) / (n + 1))
 
 
+def _de_cada_club(comparables: pd.DataFrame) -> pd.Series:
+    """El estadístico tipificado de cada club comparable, con sus club-temporadas comparables."""
+    por_club = comparables.groupby("equipo")[["suma", "varianza"]].sum()
+    return por_club["suma"] / np.sqrt(por_club["varianza"])
+
+
 def puesto(observado: float, comparables: pd.DataFrame) -> tuple[int, int]:
     """Puesto del club entre los clubes comparables, por el estadístico de cada uno, y cuántos son con él."""
     observado = _finito(observado)
-    por_club = comparables.groupby("equipo")[["suma", "varianza"]].sum()
-    de_cada_club = por_club["suma"] / np.sqrt(por_club["varianza"])
+    de_cada_club = _de_cada_club(comparables)
     return int(1 + (de_cada_club > observado).sum()), len(de_cada_club) + 1
+
+
+def p_por_clubes(observado: float, comparables: pd.DataFrame) -> float:
+    """Valor p bilateral por clubes: la conclusión «por el puesto» de la salvaguarda de dependencia.
+
+    Proporción de clubes comparables con un estadístico tan extremo o más que el observado, en
+    valor absoluto, sumando uno arriba y abajo (plan 4, precisión 8). Se publica siempre; decide
+    solo si la correlación intraclase del contraste supera `ICC_LIMITE`.
+    """
+    observado = _finito(observado)
+    de_cada_club = _de_cada_club(comparables)
+    return float((1 + (de_cada_club.abs() >= abs(observado)).sum()) / (len(de_cada_club) + 1))
 
 
 def icc(comparables: pd.DataFrame) -> float:
@@ -208,6 +225,7 @@ def contraste(
         "ic_alto": alto,
         "tipificado": observado,
         "p": valor_p(observado, elegidas, len(suyas), n=n, semilla=semilla),
+        "p_clubes": p_por_clubes(observado, elegidas),
         "puesto": lugar,
         "clubes": clubes,
         "comparables": len(elegidas),

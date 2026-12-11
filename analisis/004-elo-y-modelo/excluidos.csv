@@ -10,6 +10,7 @@ liga,expulsiones,principal,con_tiros,4,15,0
 liga,expulsiones,sin_recambio,base,4,0,0
 liga,expulsiones,sin_publico,base,4,0,0
 liga,amarillas_por_falta,principal,base,4,3,9
+liga,amarillas_por_falta,principal,misma_fuente,3,0,8
 liga,amarillas_por_falta,sin_publico,base,4,3,8
 liga,faltas,principal,base,4,2,0
 liga,faltas,sin_publico,base,4,2,0

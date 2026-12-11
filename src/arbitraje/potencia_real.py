@@ -161,6 +161,22 @@ def detectable(
     )
 
 
+def tasas_sin_efecto(
+    esperados_por_club: dict[str, pd.DataFrame],
+    umbrales: dict[str, float],
+    medida: Medida,
+    ajuste: Ajuste,
+    *,
+    n_sim: int = 200,
+    semilla: int = SEMILLA,
+) -> list[float]:
+    """Proporción de rechazos sin ningún efecto de cada club, en el orden de sus códigos."""
+    return [
+        potencia(esperados, umbrales[club], 1.0, medida, ajuste, n_sim=n_sim, semilla=semilla + i)
+        for i, (club, esperados) in enumerate(sorted(esperados_por_club.items()))
+    ]
+
+
 def falsos_positivos(
     esperados_por_club: dict[str, pd.DataFrame],
     umbrales: dict[str, float],
@@ -171,10 +187,9 @@ def falsos_positivos(
     semilla: int = SEMILLA,
 ) -> float:
     """Proporción de rechazos sin ningún efecto, entre clubes y simulaciones."""
-    tasas = [
-        potencia(esperados, umbrales[club], 1.0, medida, ajuste, n_sim=n_sim, semilla=semilla + i)
-        for i, (club, esperados) in enumerate(sorted(esperados_por_club.items()))
-    ]
+    tasas = tasas_sin_efecto(
+        esperados_por_club, umbrales, medida, ajuste, n_sim=n_sim, semilla=semilla
+    )
     return float(np.mean(tasas))
 
 

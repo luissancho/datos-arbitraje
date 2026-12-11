@@ -12,6 +12,8 @@ from collections import defaultdict
 import numpy as np
 import pandas as pd
 
+from arbitraje.esquema import TEMPORADA_MIN_ELO
+
 INICIAL = 1500.0
 K = 20.0
 VENTAJA_LOCAL = 60.0
@@ -25,6 +27,23 @@ COLUMNAS_FINAL = ("liga", "temporada", "equipo", "elo")
 
 class TemporadaSinAnterior(Exception):
     """A una liga le falta una temporada entre dos que sí tiene."""
+
+
+class ArranqueTardio(Exception):
+    """Una liga no empieza en la temporada en que arranca el Elo."""
+
+
+def exigir_arranque(partidos: pd.DataFrame, desde: int = TEMPORADA_MIN_ELO) -> None:
+    """Se detiene si la primera temporada de alguna liga no es `desde`.
+
+    El Elo de liga arranca en 1993/94 (protocolo, sección 6). Con otra primera temporada todos
+    los Elo posteriores cambian sin que nada más lo avise.
+    """
+    primeras = partidos.groupby("liga")["temporada"].min()
+    mal = primeras[primeras != desde]
+    if not mal.empty:
+        detalle = ", ".join(f"{liga} empieza en {int(temporada)}" for liga, temporada in mal.items())
+        raise ArranqueTardio(f"{detalle}; el Elo arranca en {desde}")
 
 
 def esperado(elo_local: float, elo_visitante: float, ventaja: float = VENTAJA_LOCAL) -> float:

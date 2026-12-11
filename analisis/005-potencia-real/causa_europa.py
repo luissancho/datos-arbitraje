@@ -33,14 +33,13 @@ from arbitraje import agregados, europa
 from arbitraje import potencia_real as pr
 from arbitraje.manifiesto import RAIZ
 from arbitraje.modelo import Ajuste
-from arbitraje.tabla import MEDIDAS, TASAS, que_entran, temporadas
+from arbitraje.tabla import MEDIDAS, TASAS, que_entran
 
 AQUI = Path(__file__).resolve().parent
 MODELO = RAIZ / "datos" / "modelo"
 AJUSTES = RAIZ / "analisis" / "004-elo-y-modelo" / "modelo.csv"
 LIGA = "ES1"
 HIPOTESIS = ("A", "B")
-EUROPEAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 ESPERADOS = ["esperado_propio", "esperado_rival"]
 SIMULACIONES = 2000
 
@@ -144,16 +143,13 @@ def main() -> None:
     tasas = pd.read_csv(TASAS)
     ajustes = pd.read_csv(AJUSTES)
     filas = []
-    for nombre in EUROPEAS:
+    for nombre in europa.MEDIDAS:
         saldos = pd.read_parquet(MODELO / f"saldos_liga_{nombre}_principal.parquet")
         saldos_europa = pd.read_parquet(MODELO / f"saldos_europa_{nombre}_principal.parquet")
         ajuste, ajuste_europa = _ajuste(ajustes, "liga", nombre), _ajuste(ajustes, "europa", nombre)
         entran = que_entran(tasas, MEDIDAS[nombre])
         for hipotesis in HIPOTESIS:
-            del_periodo = temporadas(hipotesis, entran, LIGA)
-            if nombre == "amarillas_por_falta":
-                desde, hasta = europa.VENTANAS_AMARILLAS[hipotesis]
-                del_periodo = tuple(t for t in del_periodo if desde <= t <= hasta)
+            del_periodo = europa.periodo(hipotesis, MEDIDAS[nombre], entran, LIGA)
             filas.append(
                 _del_contraste(hipotesis, nombre, saldos, saldos_europa, ajuste, ajuste_europa, del_periodo)
             )

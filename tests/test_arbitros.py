@@ -294,3 +294,60 @@ def test_lo_publicado_no_lleva_claves_ni_nombres_de_arbitro():
     for ruta in [*RAIZ.glob("analisis/00[1-9]*/*.csv"), *RAIZ.glob("datos/ciego/*.csv")]:
         texto = ruta.read_text(encoding="utf-8").lower()
         assert not any(p in texto for p in prohibido), ruta.name
+
+
+# --- Árbitros nuevos con muy pocos partidos ---
+
+from arbitraje import arbitros as modulo
+from arbitraje.arbitros import escasos
+
+
+def _de_un_arbitro(arbitro, primera, cuantos, liga="ES1", estado="jugado"):
+    """`cuantos` partidos, uno por semana desde el 1 de septiembre de la temporada `primera`."""
+    fechas = pd.date_range(f"{primera}-09-01", periods=cuantos, freq="7D").strftime("%Y-%m-%d")
+    return pd.DataFrame({"liga": liga, "fecha": fechas, "estado": estado, "arbitro": arbitro})
+
+
+def _con_tres_arbitros():
+    """x pita desde 2016; y debuta en 2019 con 20 partidos; z, en 2020 con 3."""
+    return pd.concat(
+        [
+            _de_un_arbitro("ES-equis", 2016, 60),
+            _de_un_arbitro("ES-ye", 2019, 20),
+            _de_un_arbitro("ES-zeta", 2020, 3),
+            # No cuentan: los de otra liga, los que no se jugaron y los que no traen árbitro.
+            _de_un_arbitro("EN-uve", 2020, 2, liga="EN1"),
+            _de_un_arbitro("ES-ye", 2021, 4, estado="suspendido"),
+            _de_un_arbitro(None, 2020, 5),
+        ],
+        ignore_index=True,
+    )
+
+
+def test_escasos_da_los_nuevos_con_menos_de_cinco_partidos():
+    tabla = escasos(_con_tres_arbitros())
+    assert list(tabla.columns) == ["clave", "primer_partido", "partidos"]
+    assert tabla.values.tolist() == [["ES-zeta", "2020-09-01", 3]]
+
+
+def test_escasos_no_cuenta_los_partidos_que_no_se_jugaron():
+    # Con dos partidos jugados y cuatro suspendidos, tiene dos: es escaso.
+    partidos = pd.concat([_de_un_arbitro("ES-uve", 2019, 2), _de_un_arbitro("ES-uve", 2020, 4, estado="suspendido")])
+    assert escasos(partidos).values.tolist() == [["ES-uve", "2019-09-01", 2]]
+
+
+def test_un_veterano_con_pocos_partidos_no_es_escaso():
+    assert escasos(_de_un_arbitro("ES-equis", 2017, 3)).empty
+
+
+def test_la_orden_escasos_no_imprime_ninguna_clave(tmp_path, capsys, monkeypatch):
+    (tmp_path / "consolidado").mkdir()
+    _con_tres_arbitros().to_parquet(tmp_path / "consolidado" / "partidos.parquet", index=False)
+    destino = tmp_path / "fuera" / "arbitros_escasos.csv"
+    monkeypatch.setattr(modulo, "INTERMEDIO", tmp_path)
+    monkeypatch.setattr(modulo, "ESCASOS", destino)
+    assert modulo.main(["escasos"]) == 0
+    salida = capsys.readouterr()
+    assert "ES-" not in salida.out + salida.err
+    assert salida.out.split()[0] == "1"
+    assert pd.read_csv(destino).values.tolist() == [["ES-zeta", "2020-09-01", 3]]

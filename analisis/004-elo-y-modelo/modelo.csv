@@ -10,6 +10,7 @@ liga,expulsiones,principal,con_tiros,poisson,0.0,0.5,True,82256,114,0.07442,0.02
 liga,expulsiones,sin_recambio,base,poisson,0.0,0.0934,True,81526,113,-0.26954,0.02124,-0.08441,0.01119,0.03317,0.01062
 liga,expulsiones,sin_publico,base,poisson,0.0,0.1743,True,75184,104,-0.27201,0.02203,-0.08934,0.01168,0.03646,0.01105
 liga,amarillas_por_falta,principal,base,poisson,0.0,0.5,True,79370,110,-0.12156,0.00504,-0.01008,0.00259,0.04037,0.00248
+liga,amarillas_por_falta,principal,misma_fuente,poisson,0.0,0.5,True,37224,52,-0.09938,0.00722,-0.01349,0.00346,0.03578,0.00331
 liga,amarillas_por_falta,sin_publico,base,poisson,0.0,0.5,True,72270,100,-0.12861,0.00529,-0.01087,0.00274,0.04052,0.00261
 liga,faltas,principal,base,binomial negativa,0.015884,0.0,True,79390,110,-0.03137,0.00212,-0.04476,0.00109,-0.00181,0.00108
 liga,faltas,sin_publico,base,binomial negativa,0.016295,0.0,True,72288,100,-0.034,0.00222,-0.04564,0.00115,0.00051,0.00113

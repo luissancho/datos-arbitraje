@@ -1,0 +1,16 @@
+medida,tercio,club_temporadas,clubes,dispersion
+penaltis,1,644,180,0.965
+penaltis,2,644,126,0.972
+penaltis,3,644,70,1.053
+expulsiones,1,742,185,0.86
+expulsiones,2,741,135,1.072
+expulsiones,3,741,73,1.095
+amarillas_por_falta,1,716,182,1.146
+amarillas_por_falta,2,715,133,1.11
+amarillas_por_falta,3,715,73,1.065
+faltas,1,716,182,3.466
+faltas,2,715,133,3.6
+faltas,3,715,73,3.419
+penaltis_por_tiro,1,644,180,1.034
+penaltis_por_tiro,2,644,126,1.003
+penaltis_por_tiro,3,644,70,1.076

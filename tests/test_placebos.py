@@ -14,6 +14,7 @@ from arbitraje.placebos import (
     estadistico,
     icc,
     intervalo,
+    p_por_clubes,
     por_club_temporada,
     puesto,
     tipificado,
@@ -207,6 +208,7 @@ def test_intervalo_contiene_el_efecto_y_es_reproducible():
         "ic_bajo",
         "ic_alto",
         "p",
+        "p_clubes",
         "puesto",
         "clubes",
         "comparables",
@@ -254,3 +256,36 @@ def test_un_estadistico_sin_valor_detiene():
         valor_p(float("nan"), _iguales(40), 8)
     with pytest.raises(ValueError, match="finito"):
         puesto(float("nan"), _iguales(40))
+
+
+def _tres_clubes():
+    """Comparables de tres clubes con estadístico tipificado 2, −3 y 0,5."""
+    filas = [("a", 2018, 2.0, 1.0), ("b", 2018, -3.0, 2.0), ("b", 2019, -3.0, 2.0), ("c", 2018, 1.0, 4.0)]
+    tabla = pd.DataFrame(filas, columns=["equipo", "temporada", "suma", "varianza"])
+    return tabla.assign(liga="ES1", partidos=38)
+
+
+def test_p_por_clubes_es_bilateral_y_suma_uno_arriba_y_abajo():
+    """Plan 4, precisión 8: clubes con un estadístico tan extremo o más, en valor absoluto."""
+    assert p_por_clubes(-2.5, _tres_clubes()) == pytest.approx(2 / 4)
+    assert p_por_clubes(2.5, _tres_clubes()) == pytest.approx(2 / 4)
+    assert p_por_clubes(4.0, _tres_clubes()) == pytest.approx(1 / 4)
+    assert p_por_clubes(0.1, _tres_clubes()) == pytest.approx(4 / 4)
+
+
+def test_p_por_clubes_cuenta_el_empate_como_tan_extremo():
+    assert p_por_clubes(2.0, _tres_clubes()) == pytest.approx(3 / 4)
+
+
+def test_p_por_clubes_con_un_observado_no_finito_detiene():
+    with pytest.raises(ValueError, match="finito"):
+        p_por_clubes(float("nan"), _tres_clubes())
+
+
+def test_el_contraste_lleva_las_dos_p():
+    club_temporadas, dominios = _universo(60)
+    resultado = contraste(club_temporadas, dominios, "c0", PERIODO, n=200)
+    elegidas, _ = comparables(club_temporadas, dominios, "c0", PERIODO)
+    assert resultado["p_clubes"] == pytest.approx(p_por_clubes(resultado["tipificado"], elegidas))
+    assert 0 < resultado["p_clubes"] <= 1 and 0 < resultado["p"] <= 1
+

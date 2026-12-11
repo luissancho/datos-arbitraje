@@ -7,6 +7,7 @@ from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_PARTIDOS_EUROPA, COLUM
 from arbitraje.manifiesto import RAIZ
 from arbitraje.tabla import (
     MEDIDAS,
+    TASAS,
     MedidaSinTasas,
     PartidoSinElo,
     equipos_con_elo,
@@ -175,3 +176,16 @@ def test_equipos_con_elo_solo_los_jugados_y_exige_el_elo():
         ("a", 1600.0, 1400.0), ("b", 1400.0, 1600.0)]
     with pytest.raises(PartidoSinElo):
         equipos_con_elo(partidos, _elo(partidos).iloc[1:])
+
+
+def test_exclusiones_europeas_de_la_v1_4_con_las_tasas_del_repositorio():
+    """Protocolo v1.4: en el control europeo no entran las expulsiones de 2017/18 ni los penaltis
+    de 2024/25. Lo fija `tasas.csv`, y `recuentos_europa` sigue llevando esas filas."""
+    tasas = pd.read_csv(TASAS)
+    expulsiones = que_entran(tasas, MEDIDAS["expulsiones"])
+    penaltis = que_entran(tasas, MEDIDAS["penaltis"])
+    for competicion in ("UCL", "UEL"):
+        assert (competicion, 2017) not in expulsiones and (competicion, 2016) in expulsiones
+        assert (competicion, 2024) not in penaltis and (competicion, 2023) in penaltis
+    assert ("UECL", 2024) not in penaltis and ("UECL", 2023) in penaltis
+

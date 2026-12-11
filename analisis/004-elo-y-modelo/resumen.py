@@ -9,7 +9,7 @@ las cifras que cita el README:
   Elo de sus clubes a lo largo de las temporadas;
 - `resumen_modelo.csv`: por ámbito y medida, cuántos ajustes hay, cuántos son de Poisson, en
   cuántos no convergió la binomial negativa, entre qué valores queda el coeficiente de jugar en
-  casa y en cuántos tiene el signo que se espera;
+  casa y en cuántos tiene el signo que se espera; el ajuste de la misma fuente va en su fila;
 - `calibracion_saldo.csv`: por ámbito, medida, campo y decil de la diferencia de Elo, la anomalía
   media del saldo por partido, que es lo que usa el contraste, con su error;
 - `resumen_calibracion.csv`: por ámbito y medida, lo observado frente a lo esperado en las celdas
@@ -34,6 +34,9 @@ AQUI = Path(__file__).resolve().parent
 # Signo que se espera del coeficiente de jugar en casa: más penaltis a favor y menos expulsiones
 # propias. De las demás medidas el plan no espera ninguno.
 SIGNO_ESPERADO = {"penaltis": 1, "expulsiones": -1}
+# El ajuste con los recuentos de la fuente europea se resume en su propia fila: usa otras temporadas
+# y otra fuente, y sumarlo a los de su medida cambiaría una fila que ya estaba publicada.
+MISMA_FUENTE = "misma_fuente"
 # Una celda queda fuera si se aleja de lo esperado más de dos raíces de lo esperado, que es la
 # desviación típica de un recuento de Poisson.
 DESVIACIONES = 2
@@ -55,10 +58,16 @@ def del_elo(elo: pd.DataFrame) -> pd.DataFrame:
 
 
 def del_modelo(modelo: pd.DataFrame) -> pd.DataFrame:
-    """Por ámbito y medida, las familias elegidas y el coeficiente de jugar en casa."""
+    """Por ámbito y medida, las familias elegidas y el coeficiente de jugar en casa.
+
+    El ajuste de la misma fuente va aparte, con el nombre de su medida seguido de `_misma_fuente`.
+    """
     filas = []
-    for (ambito, medida), suyos in modelo.groupby(["ambito", "medida"], sort=False):
-        signo = SIGNO_ESPERADO.get(medida)
+    aparte = modelo["especificacion"] == MISMA_FUENTE
+    grupo = modelo["medida"].where(~aparte, modelo["medida"] + f"_{MISMA_FUENTE}")
+    de_cada = modelo.assign(medida=grupo, de=modelo["medida"])
+    for (ambito, medida), suyos in de_cada.groupby(["ambito", "medida"], sort=False):
+        signo = SIGNO_ESPERADO.get(suyos["de"].iloc[0])
         con_signo = pd.NA if signo is None else int((np.sign(suyos["coef_local"]) == signo).sum())
         filas.append({
             "ambito": ambito,

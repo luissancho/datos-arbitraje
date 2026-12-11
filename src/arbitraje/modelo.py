@@ -37,6 +37,10 @@ class GrupoDesconocido(Exception):
     """Se pide lo esperado de una liga y temporada que no estaba en el ajuste."""
 
 
+class NoConverge(Exception):
+    """El ajuste de Poisson no converge: no hay modelo del que sacar lo esperado."""
+
+
 @dataclass(frozen=True)
 class Ajuste:
     """Un modelo ajustado: la familia elegida, su dispersión y sus coeficientes."""
@@ -44,6 +48,7 @@ class Ajuste:
     familia: Literal["binomial negativa", "poisson"]
     alfa: float
     p_dispersion: float
+    # Si convergió la binomial negativa. El de Poisson converge siempre: si no, `ajustar` se detiene.
     converge: bool
     n: int
     coeficientes: pd.Series
@@ -175,6 +180,8 @@ def ajustar(
     poisson = sm.GLM(y, matriz, family=sm.families.Poisson(), exposure=exposicion).fit(
         tol=1e-10, maxiter=100
     )
+    if not poisson.converged:
+        raise NoConverge(f"el ajuste de Poisson no converge con {len(tabla)} filas")
     elegido, familia, alfa, p_dispersion = poisson, "poisson", 0.0, 1.0
     nb = _binomial_negativa(y, matriz, exposicion, poisson)
     if nb is not None:
@@ -188,7 +195,7 @@ def ajustar(
         familia=familia,
         alfa=alfa,
         p_dispersion=p_dispersion,
-        converge=bool(poisson.converged) and nb is not None,
+        converge=nb is not None,
         n=len(tabla),
         coeficientes=pd.Series(elegido.params, index=nombres),
         errores=pd.Series(elegido.bse, index=nombres),
@@ -204,7 +211,7 @@ def esperado(ajuste: Ajuste, tabla: pd.DataFrame) -> np.ndarray:
     return np.exp(lineal) * (1.0 if exposicion is None else exposicion)
 
 
-def varianza_del_saldo(propio, rival, medida: Medida, alfa: float = 0.0) -> np.ndarray:
+def varianza_del_saldo(propio, rival, medida: Medida, alfa: float) -> np.ndarray:
     """Varianza que el modelo espera de la anomalía del saldo en cada partido.
 
     Protocolo, sección 7, desde la versión 1.5. La de un recuento es lo esperado, con Poisson, y
@@ -221,14 +228,13 @@ def varianza_del_saldo(propio, rival, medida: Medida, alfa: float = 0.0) -> np.n
     return de_un_recuento(propio) + de_un_recuento(rival)
 
 
-def saldos(
-    tabla: pd.DataFrame, esperados: np.ndarray, medida: Medida, alfa: float = 0.0
-) -> pd.DataFrame:
+def saldos(tabla: pd.DataFrame, esperados: np.ndarray, medida: Medida, alfa: float) -> pd.DataFrame:
     """La anomalía del saldo de cada equipo en cada partido, con su varianza esperada.
 
     La anomalía de un recuento es lo observado menos lo esperado; la del saldo, la diferencia de
     las de sus dos recuentos, en el sentido de `medida.saldo`. En una medida sin saldo es la del
-    recuento propio. `alfa` es la dispersión del ajuste: cero si es de Poisson.
+    recuento propio. `alfa` es la dispersión del ajuste, cero si es de Poisson, y no tiene valor por
+    defecto: sin la de una binomial negativa la varianza esperada se queda corta.
     """
     base = tabla[["id_partido", "liga", "temporada", "fecha", "equipo", "rival", "arbitro"]].copy()
     base["propia"] = tabla["valor"].to_numpy() - esperados

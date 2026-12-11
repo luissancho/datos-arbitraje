@@ -6,12 +6,14 @@ import pandas as pd
 import pytest
 
 from arbitraje.elo import (
+    ArranqueTardio,
     TemporadaSinAnterior,
     clasificacion,
     elo_de_liga,
     elo_europeo,
     elo_final,
     esperado,
+    exigir_arranque,
 )
 from arbitraje.esquema import COLUMNAS_PARTIDOS, COLUMNAS_PARTIDOS_EUROPA
 
@@ -168,3 +170,28 @@ def test_partido_jugado_sin_goles_detiene():
         elo_de_liga(partidos)
     with pytest.raises(ValueError, match="sin goles"):
         elo_final(partidos)
+
+
+def test_el_elo_tiene_que_arrancar_en_1993():
+    """Protocolo, sección 6: el Elo arranca en 1993/94. Si falta esa temporada, cambia todo."""
+    with pytest.raises(ArranqueTardio, match="ES1"):
+        exigir_arranque(_liga([("ES1", 1994, "1994-09-01", "a", "b", 1, 0)]))
+
+
+def test_una_liga_que_arranca_tarde_detiene_aunque_las_demas_arranquen_bien():
+    partidos = _liga([
+        ("ES1", 1993, "1993-09-01", "a", "b", 1, 0),
+        ("EN1", 1995, "1995-09-01", "c", "d", 1, 0),
+    ])  # fmt: skip
+    with pytest.raises(ArranqueTardio, match="EN1"):
+        exigir_arranque(partidos)
+
+
+def test_con_todas_las_ligas_desde_1993_no_se_detiene():
+    partidos = _liga([
+        ("ES1", 1993, "1993-09-01", "a", "b", 1, 0),
+        ("ES1", 1994, "1994-09-01", "a", "b", 1, 0),
+        ("EN1", 1993, "1993-09-01", "c", "d", 1, 0),
+    ])  # fmt: skip
+    assert exigir_arranque(partidos) is None
+

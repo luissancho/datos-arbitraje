@@ -59,6 +59,11 @@ ALTERNATIVAS: dict[tuple[str, str, int], str] = {
     ("penaltis_favor", "ES1", 2023): "sportmonks_estadisticas",
 }
 ALTERNATIVOS = "recuentos_alternativos.parquet"
+# Amarillas y faltas de liga tomadas de la fuente del control europeo, para su robustez «misma
+# fuente en los dos lados» (protocolo, sección 14; plan 4, precisión 1). Tampoco entran en lo
+# consolidado: las amarillas salen de los eventos de Sportmonks y las faltas, de sus estadísticas.
+MISMA_FUENTE: dict[str, str] = {"amarillas": "sportmonks", "faltas": "sportmonks_estadisticas"}
+DE_MISMA_FUENTE = "recuentos_misma_fuente.parquet"
 # Fuentes de las que se leen recuentos: las principales y las de recambio.
 CON_RECUENTOS = tuple(sorted({*ELECCION.values(), *RECAMBIOS.values()}))
 # Fuente que completa el árbitro de una liga, y la primera temporada que ya no completa. En La
@@ -182,6 +187,21 @@ def alternativos(recuentos: dict[str, pd.DataFrame], partidos: pd.DataFrame) -> 
     return tabla
 
 
+def misma_fuente(recuentos: dict[str, pd.DataFrame], partidos: pd.DataFrame) -> pd.DataFrame:
+    """Los recuentos de `MISMA_FUENTE`, cada medida de su fuente, de los partidos consolidados."""
+    consolidados = set(partidos["id_partido"])
+    trozos = []
+    for medida, fuente in MISMA_FUENTE.items():
+        de_la_fuente = recuentos[fuente]
+        entra = (de_la_fuente["medida"] == medida) & de_la_fuente["id_partido"].isin(consolidados)
+        trozos.append(de_la_fuente[entra])
+    tabla = pd.concat(trozos, ignore_index=True)
+    tabla = tabla.sort_values(["id_partido", "medida", "equipo"], ignore_index=True)[list(COLUMNAS_RECUENTOS)]
+    if len(tabla):
+        validar_recuentos(tabla)
+    return tabla
+
+
 def resumen(partidos: pd.DataFrame, recuentos: pd.DataFrame) -> pd.DataFrame:
     """Por liga: partidos, cuántos llevan árbitro, cuántos no se jugaron y filas de cada medida.
 
@@ -217,6 +237,7 @@ def ejecutar(
     partidos.to_parquet(destino / "partidos.parquet", index=False)
     recuentos.to_parquet(destino / "recuentos.parquet", index=False)
     alternativos(de_las_fuentes, partidos).to_parquet(destino / ALTERNATIVOS, index=False)
+    misma_fuente(de_las_fuentes, partidos).to_parquet(destino / DE_MISMA_FUENTE, index=False)
     return partidos, recuentos, sin_partido(de_las_fuentes, partidos)
 
 
