@@ -1,0 +1,17 @@
+medida,fuente_a,fuente_b,periodo,lado,filas,suma_a,suma_b
+expulsiones,football_data,sportmonks,A,rival,1,1,0
+expulsiones,football_data,sportmonks,B,club,2,2,2
+expulsiones,football_data,sportmonks,B,rival,5,5,0
+expulsiones,football_data,sportmonks_estadisticas,A,club,2,2,0
+expulsiones,football_data,sportmonks_estadisticas,A,rival,5,5,0
+expulsiones,football_data,sportmonks_estadisticas,B,club,2,2,2
+expulsiones,football_data,sportmonks_estadisticas,B,rival,3,3,0
+expulsiones,football_data,transfermarkt_datasets,B,rival,1,1,0
+goles_penalti,sportmonks,kaggle_esd,A,club,1,0,1
+goles_penalti,sportmonks,transfermarkt_datasets,B,club,2,0,2
+goles_penalti,sportmonks,transfermarkt_datasets,B,rival,2,0,2
+penaltis_favor,sportmonks,kaggle_esd,A,club,2,1,1
+penaltis_favor,sportmonks,kaggle_esd,A,rival,2,2,0
+penaltis_favor,sportmonks,sportmonks_estadisticas,A,club,4,4,0
+penaltis_favor,sportmonks,sportmonks_estadisticas,B,club,4,1,3
+penaltis_favor,sportmonks,sportmonks_estadisticas,B,rival,5,3,4

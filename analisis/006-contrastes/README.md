@@ -227,12 +227,95 @@ Si aparece un fallo después del desvelado, se aplican las reglas de «Correccio
 
 ## Resultado
 
-Sin ejecutar.
+Ejecución única del 2026-12-11, con el código de la etiqueta `metodo-v1.0` (commit `afd7120`) y la sal ya publicada. `RESULTADOS.md` lleva la tabla entera y `resultados.csv`, todo lo que hay detrás de cada cifra: 97 filas, 21 contrastes y 76 repeticiones de robustez.
+
+**Lo primero: ningún contraste rechaza.** Ninguno de los 6 confirmatorios rechaza su hipótesis nula, ni antes ni después de corregir; tampoco ninguno de los 9 secundarios de liga ni de los 5 del control europeo que tienen valor p. No hay ningún contraste que rechace con efecto favorable al club. Con estos datos y este método, la sospecha que motiva el trabajo no queda respaldada.
+
+Lo que ese nulo no dice, que es la lectura fijada antes de mirar:
+
+- Los datos son compatibles con un trato normal y también con un efecto menor que el detectable 8 de cada 10 veces: en A, de 1,40 a 1,55 en penaltis y de 1,40 a 1,50 en expulsiones; en B, de 1,45 a 1,65 y de 1,65 a 1,75.
+- Quedan sin analizar los primeros años de los pagos: ninguna fuente autorizada da las expulsiones de La Liga antes de 2005/06 ni los penaltis, con los fallados, antes de 2006/07.
+- Un resultado nulo en C dice muy poco (de 2,05 a 2,50 en penaltis y de 2,60 a 2,80 en expulsiones), y en el control europeo, también.
+
+Los seis confirmatorios, con el signo positivo como el favorable al club, el efecto por partido y el valor p corregido con Holm entre los seis:
+
+- **A, penaltis (2006/07–2017/18).** 456 partidos en 12 temporadas; 109 club-temporadas de 17 clubes; banda 0,7. Efecto +0,0201 (de -0,0490 a +0,1021). p 0,4440; corregida 1,0000. Puesto: 6 de 18; p por clubes 0,4444.
+- **A, expulsiones (2005/06–2017/18).** 494 partidos en 13 temporadas; 110 club-temporadas de 18 clubes; banda 0,6. Efecto +0,0427 (de +0,0010 a +0,0867). p 0,0698; corregida 0,3492. Puesto: 2 de 19; p por clubes 0,1053. Es el más cercano al umbral de los seis y no lo cruza ni antes de corregir.
+- **B, penaltis (2018/19–2025/26).** 304 partidos en 8 temporadas; 104 club-temporadas de 18 clubes; banda 0,5. Efecto -0,0219 (de -0,0784 a +0,0261). p 0,5324; corregida 1,0000. Puesto: 15 de 19; p por clubes 0,5263. El signo es el desfavorable.
+- **B, expulsiones.** 304 partidos en 8 temporadas; 112 club-temporadas de 18 clubes; banda 0,5. Efecto +0,0239 (de -0,0295 a +0,0781). p 0,3940; corregida 1,0000. Puesto: 3 de 19; p por clubes 0,3158.
+- **C, penaltis.** 205 con veteranos, 99 con nuevos, 0 sin árbitro; permutaciones dentro de cada temporada. Efecto +0,0519 (de -0,0572 a +0,1485). p 0,4094; corregida 1,0000. Puesto: —.
+- **C, expulsiones.** 205 con veteranos, 99 con nuevos, 0 sin árbitro; permutaciones dentro de cada temporada. Efecto -0,1083 (de -0,2362 a -0,0003). p 0,0582; corregida 0,3492. Puesto: —. El signo es el contrario al del mecanismo que se contrastaba: menos expulsiones del rival con árbitros veteranos que con nuevos.
+
+Ni B ni C rechazan: es lo que el protocolo fijó como indicio de que no hay persistencia, dentro de lo que los datos permiten detectar.
+
+Secundarios de liga. Ninguno rechaza y los más extremos van en los dos sentidos:
+
+- `A-faltas-principal`: efecto +2,6885, p 0,0001 (optimista; decide el de clubes), corregida 0,1667, puesto 1 de 18; p por clubes 0,0556. El club es el más extremo de sus 18 en el sentido favorable.
+- `B-amarillas_por_falta-principal`: efecto -0,4599, p 0,0015 (optimista; decide el de clubes), corregida 0,1667, puesto 18 de 18; p por clubes 0,0556. El más extremo en el sentido desfavorable.
+- `B-penaltis_por_tiro-principal`: efecto -0,0491, p 0,0455, corregida 0,1667, puesto 19 de 19; p por clubes 0,0526. El más extremo en el sentido desfavorable.
+- Los otros seis: `A-amarillas_por_falta` (efecto -0,0899, p 0,4240 (optimista; decide el de clubes), corregida 0,7500, puesto 13 de 18; p por clubes 0,6667); `A-penaltis_por_tiro` (efecto +0,0272, p 0,1223, corregida 0,2751, puesto 2 de 18; p por clubes 0,1667); `B-faltas` (efecto +1,4180, p 0,0162 (optimista; decide el de clubes), corregida 0,3333, puesto 2 de 18; p por clubes 0,2222); `C-amarillas_por_falta` (efecto -0,3624, p 0,1535, corregida 0,2763, puesto —); `C-faltas` (efecto -0,3172, p 0,5895, corregida 0,7500, puesto —); `C-penaltis_por_tiro` (efecto -0,0005, p 0,9911, corregida 0,9911, puesto —).
+
+Control europeo, liga frente a Europa. Ninguno rechaza; se lee por el puesto y por el efecto:
+
+- `europa-B-expulsiones-principal`: 304 de liga en 8 temporadas y 85 europeos; 35 clubes comparables; efecto +0,1264, p 0,0278, corregida 0,1389, puesto 1 de 36. El club es el más extremo de todos en el sentido favorable, también en sus 4 repeticiones, y su valor p es el mínimo que admite el contraste. No rechaza: con la corrección tendría que ser el más extremo en 3 o más de los 5.
+- `europa-A-expulsiones-principal`: 494 de liga en 13 temporadas y 138 europeos; efecto -0,0431, p 0,2500, corregida 0,4167, puesto 32 de 36. En el periodo de los pagos el signo es el contrario.
+- `europa-A-penaltis-principal`: efecto -0,0115, p 0,7222, corregida 0,7647, puesto 24 de 36. `europa-B-penaltis-principal`: efecto +0,0161, p 0,7647, corregida 0,7647, puesto 11 de 34. `europa-B-amarillas_por_falta-principal`: efecto -0,3865, p 0,1667, corregida 0,4167, puesto 32 de 36.
+- `europa-A-amarillas_por_falta-principal`: descriptivo, con 8 clubes; efecto -0,0830, puesto 4 de 9.
+
+Robustez: de las 76 repeticiones, ninguna cambia el veredicto de su contraste y 4 cambian el signo del efecto: `B-penaltis-sin_publico` (+0,0014), `C-penaltis_por_tiro-sin_publico` (+0,0484), `C-penaltis_por_tiro-con_estadisticas` (+0,0082), `europa-B-penaltis-sin_elo` (-0,0783).
 
 ## Auditoría
 
-Sin ejecutar.
+Skill `auditoria-anomalia`, el 2026-12-11, sobre el resultado tal como salió. El resultado que se audita es un nulo, así que el crítico más duro puede venir de los dos lados: el que cree que el nulo esconde un efecto y el que querría leer como hallazgo los puestos extremos.
+
+1. **Reproducción.** `python analisis/006-contrastes/contrastes.py --fecha 2026-12-11`, repetido después del commit de los resultados, deja `git status` sin cambios: `RESULTADOS.md` y los cuatro CSV salen idénticos. Las entradas son las anotadas en `entradas.csv` y `python -m arbitraje.congelado comprobar` dice que el código es el de la etiqueta.
+2. **Segunda fuente.** `cotejo_del_club.csv` lleva las discrepancias entre fuentes en los partidos del club, por medida, periodo y lado (`suma_a` y `suma_b` son lo que cuenta cada fuente en las filas que discrepan):
+
+| medida | fuente_a | fuente_b | periodo | lado | filas | suma_a | suma_b |
+|---|---|---|---|---|---|---|---|
+| expulsiones | football_data | sportmonks | A | rival | 1 | 1 | 0 |
+| expulsiones | football_data | sportmonks | B | club | 2 | 2 | 2 |
+| expulsiones | football_data | sportmonks | B | rival | 5 | 5 | 0 |
+| expulsiones | football_data | sportmonks_estadisticas | A | club | 2 | 2 | 0 |
+| expulsiones | football_data | sportmonks_estadisticas | A | rival | 5 | 5 | 0 |
+| expulsiones | football_data | sportmonks_estadisticas | B | club | 2 | 2 | 2 |
+| expulsiones | football_data | sportmonks_estadisticas | B | rival | 3 | 3 | 0 |
+| expulsiones | football_data | transfermarkt_datasets | B | rival | 1 | 1 | 0 |
+| goles_penalti | sportmonks | kaggle_esd | A | club | 1 | 0 | 1 |
+| goles_penalti | sportmonks | transfermarkt_datasets | B | club | 2 | 0 | 2 |
+| goles_penalti | sportmonks | transfermarkt_datasets | B | rival | 2 | 0 | 2 |
+| penaltis_favor | sportmonks | kaggle_esd | A | club | 2 | 1 | 1 |
+| penaltis_favor | sportmonks | kaggle_esd | A | rival | 2 | 2 | 0 |
+| penaltis_favor | sportmonks | sportmonks_estadisticas | A | club | 4 | 4 | 0 |
+| penaltis_favor | sportmonks | sportmonks_estadisticas | B | club | 4 | 1 | 3 |
+| penaltis_favor | sportmonks | sportmonks_estadisticas | B | rival | 5 | 3 | 4 |
+
+   En expulsiones la fuente principal es football-data.co.uk. En todas las filas del lado del rival cuenta más expulsiones que la segunda fuente, y en el lado del club lo que cuenta de más es menos o nada. Si la segunda fuente tuviera razón en todas, el saldo del club en expulsiones sería menor, no mayor: las discrepancias no esconden un efecto favorable. En penaltis la principal son los eventos de Sportmonks y las discrepancias van en los dos sentidos; las repeticiones `sin_recambio` y `con_estadisticas` no cambian ningún veredicto.
+3. **Comparaciones múltiples.** El club, las medidas y los periodos estaban fijados en el protocolo: no se eligió ningún caso de una rejilla. Las tres familias son las fijadas antes de la etiqueta: Holm entre los 6 confirmatorios, Benjamini-Hochberg entre los 9 secundarios de liga y Benjamini-Hochberg entre los 5 del control europeo con valor p. Los tres contrastes con el valor p sin corregir más bajo quedan lejos del umbral una vez corregidos: `C-expulsiones` (0,0582 y 0,3492), `A-expulsiones` (0,0698 y 0,3492) y `europa-B-expulsiones` (0,0278 y 0,1389). Ninguno se destaca como hallazgo.
+4. **Especificaciones alternativas.** Las 76 repeticiones del bloque de robustez: sin las ligas y temporadas con fuente de recambio, sin 2019/20 ni 2020/21, sin la liga y temporada completada a mano, con los penaltis de La Liga 2023/24 de las estadísticas, con los tiros en el modelo, con el modelo ajustado sin los partidos del club, sin el Elo europeo, solo con la fase de grupos y, en las amarillas por falta del control europeo, con la misma fuente en los dos lados. Ninguna cambia un veredicto. Con los tiros en el modelo, el efecto de `A-expulsiones` pasa de +0,0427 a +0,0196 (p 0,4395) y el de `C-expulsiones`, de -0,1083 a -0,0740 (p 0,1391).
+5. **La explicación inocente más fuerte.** Como nada rechaza, se escribe para los tres puestos más extremos, que son los que alguien podría querer leer como señal:
+   - *Expulsiones y faltas del periodo A.* Un equipo que tiene el balón casi todo el partido y juega en campo contrario recibe más faltas y provoca más segundas amarillas y más faltas de último hombre. El modelo ajusta por la fuerza del equipo con el Elo, no por la posesión ni por el estilo. Los tiros son una medida pobre del dominio y, aun así, al meterlos en el modelo el efecto de `A-expulsiones` baja lo que dice el punto 4. En faltas, además, el contraste está mal calibrado: la nota de faltas de `RESULTADOS.md`.
+   - *Expulsiones del control europeo en B.* La diferencia es liga menos Europa y puede venir de cualquiera de los dos lados. En Europa son pocos partidos (304 de liga en 8 temporadas y 85 europeos) y muy pocas expulsiones: unas pocas tarjetas mueven la tasa, y el intervalo lo dice (de +0,0261 a +0,2224). El estado del marcador no está en el modelo, y a un rival que va por delante se le expulsa menos. Los dos lados salen de fuentes distintas, y la repetición con la misma fuente solo existe para las amarillas por falta. En el periodo A el mismo control tiene el signo contrario (-0,0431, puesto 32 de 36).
+   - *Los dos puestos más desfavorables de B* (amarillas por falta y penaltis por tiro) admiten la misma clase de explicación en el otro sentido: un equipo que tira mucho desde lejos tiene menos penaltis por tiro. Se publican igual que los favorables.
+   - Qué parte del efecto explican: solo puede decirse para los tiros, con las cifras del punto 4. Lo demás pediría cálculos nuevos, que serían exploratorios y esperan a su propio plan.
+6. **Vocabulario.** `pytest` pasa con `RESULTADOS.md` y este README escritos, incluidas las pruebas del vocabulario vetado. El texto no atribuye intención a nadie y un nulo no se presenta como prueba de nada: «no se rechaza» no es «no ocurrió».
+
+**Lo ya visto** (`docs/hechos-verificados.md`, sección 7). Ninguna cifra de `RESULTADOS.md` reproduce un recuento de esa lista: aquí no hay saldos en bruto. El control europeo en expulsiones toca la afirmación 15, que ya contraponía las expulsiones del club en España y en la Champions; lo que salga de él se presenta como comprobación de algo que ya circulaba, no como hallazgo.
+
+**Límites que se ven con el resultado delante,** y que no cambian nada del método:
+
+- En las secundarias marcadas como optimistas (faltas y amarillas por falta de A y de B) decide el valor p por clubes, y con 17 clubes comparables el más extremo se queda en 0,0556: esos cuatro contrastes no podían rechazar en ningún sentido. Se leen por el puesto.
+- El valor p de `A-expulsiones` (0,0698) está cerca de 0,05 y la nota «Nivel» dice con qué margen se lee. Su intervalo de remuestreo no contiene el cero; el intervalo y el valor p miden cosas distintas, y el que decide es el valor p frente a los comparables.
+- El Elo sale de los resultados. Si el trato arbitral hubiera movido resultados, parte de ese efecto estaría ya dentro de lo que el modelo espera: el contraste mide lo que se aparta de lo esperable para un equipo de su nivel, que es lo que dice la hipótesis.
 
 ## Veredicto
 
-Sin ejecutar.
+**Publicable con salvedades.** El resultado es contrario a la sospecha que motiva el trabajo: ninguno de los contrastes prerregistrados rechaza, se reproduce byte a byte y ninguna de las 76 repeticiones cambia un veredicto.
+
+Las salvedades tienen que ir en el propio hilo:
+
+1. No rechazar no es descartar: pasaría inadvertido un efecto menor que el detectable, que en A y B va de multiplicar por 1,40 a multiplicar por 1,75.
+2. Los primeros años de los pagos no se han podido analizar.
+3. C y el control europeo dicen muy poco.
+4. Los puestos extremos se cuentan en los dos sentidos y ninguno como hallazgo: el primero de 18 en faltas de A y el primero de 36 en expulsiones del control europeo de B, favorables; el último de 18 en amarillas por falta de B y el último de 19 en penaltis por tiro de B, desfavorables.
+5. Los contrastes confirmatorios son solo de penaltis y de expulsiones, en liga: es una parte del arbitraje, no todo.

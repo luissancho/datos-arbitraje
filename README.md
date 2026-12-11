@@ -1,6 +1,8 @@
 # datos-arbitraje: anomalías estadísticas en el arbitraje de las cinco grandes ligas
 
-> **Estado: protocolo v1.4 sellado el 10 de diciembre de 2026** (la versión 1.0 es del día 8 y las 1.1, 1.2 y 1.3, del día 9; lo que cambió está en [`DESVIACIONES.md`](DESVIACIONES.md)). Hay datos descargados y medidos por liga y temporada. Todavía no se ha calculado ningún resultado.
+> **Estado: los contrastes A, B y C se ejecutaron el 11 de diciembre de 2026 y ninguno rechaza.** Ninguno de los 6 contrastes confirmatorios rechaza su hipótesis nula, ni antes ni después de corregir por comparaciones múltiples; tampoco ninguno de los 9 secundarios de liga ni de los 5 del control europeo que tienen valor p. Con estos datos y este método, la sospecha que motiva el trabajo no queda respaldada. No rechazar no es descartar: pasaría inadvertido un efecto menor que el que el método puede detectar, y los primeros años de los pagos no se han podido analizar. La tabla entera está en [`RESULTADOS.md`](RESULTADOS.md); la auditoría, con sus salvedades, en [`analisis/006-contrastes/README.md`](analisis/006-contrastes/README.md).
+>
+> El protocolo es la versión 1.6, sellada el 10 de diciembre de 2026 (la 1.0 es del día 8; lo que cambió entre una y otra está en [`DESVIACIONES.md`](DESVIACIONES.md)). El método se congeló con la etiqueta `metodo-v1.0` el 11 de diciembre, antes de publicar la sal y de calcular nada con nombre. Quedan por hacer el análisis de árbitros y el barrido de las cinco ligas, los dos exploratorios.
 
 Investigación abierta sobre si el arbitraje en España durante el siglo XXI muestra anomalías estadísticas, con el caso Negreira como motivo, y cómo se comparan con las de la Premier League, la Bundesliga, la Serie A y la Ligue 1.
 
@@ -12,16 +14,18 @@ Investigación abierta sobre si el arbitraje en España durante el siglo XXI mue
 4. **Análisis a ciegas.** Equipos y árbitros se tratan con códigos anónimos hasta que el método está congelado.
 5. **Una anomalía no es una prueba.** Un resultado estadístico indica un trato distinto del esperable. No demuestra intención, causa ni delito. La causa judicial sigue abierta y rige la presunción de inocencia.
 
-## Sello del protocolo
+## Sello del protocolo y desvelado
 
 | | |
 |---|---|
-| Versión | 1.4 |
-| Etiqueta de git | `protocolo-v1.4` (las versiones anteriores llevan `protocolo-v1.0`, `protocolo-v1.1`, `protocolo-v1.2` y `protocolo-v1.3`) |
-| Huella SHA-256 de `PROTOCOLO.md` | `1c7cd42adc7a9b04c9994274f749bad10aa4cce8683b306e600b9566498a1e5c` |
+| Versión del protocolo | 1.6 |
+| Etiqueta de git | `protocolo-v1.6` (las versiones anteriores llevan de `protocolo-v1.0` a `protocolo-v1.5`) |
+| Huella SHA-256 de `PROTOCOLO.md` | `517cd32f940a42801fde9f4768f5a69b1251eb41535f4f75c04d7c4514379dad` |
 | Huella SHA-256 de la sal del análisis a ciegas | `d756c6a3f5bd5c7bfb8a17f5d2013196c9c32fbaef03acec112073caa29b3f3a` |
+| Método congelado | etiqueta `metodo-v1.0`, del 11 de diciembre de 2026 |
+| Sal | [`datos/sal.txt`](datos/sal.txt), publicada el 11 de diciembre de 2026, después de la etiqueta |
 
-Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella. La sal se publicará en el desvelado; su SHA-256, calculado sobre la cadena en UTF-8, debe dar la segunda.
+Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella y `shasum -a 256 datos/sal.txt`, la segunda. La huella de la sal está publicada desde el sello de la versión 1.0, el 8 de diciembre de 2026; la sal, desde el desvelado. Los códigos de equipo y de árbitro salen del nombre y de la sal (`arbitraje.ciego.codigo`), así que con ella cualquiera puede comprobar que no cambiaron. Las tablas cegadas no están en el repositorio; sus huellas, en [`datos/ciego/HUELLAS.csv`](datos/ciego/HUELLAS.csv).
 
 ## Qué se contrasta
 
