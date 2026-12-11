@@ -175,3 +175,35 @@ def total_de_liga(
         return Recuento(None, len(jugados), int(con_dato.sum()))
     total = valores.reindex(local).sum() + valores.reindex(visitante).sum()
     return Recuento(int(total), len(jugados), len(jugados))
+
+
+def racha(
+    partidos: pd.DataFrame, recuentos: pd.DataFrame, liga: str, ventana: Ventana, equipo: str
+) -> Recuento:
+    """La racha más larga de partidos seguidos sin penalti en contra que toca la ventana.
+
+    Recorre por fecha todos los partidos del equipo en la liga que traiga `partidos`. Si a alguno
+    le falta el dato, no hay cifra. Los partidos del resultado son los de la ventana.
+    """
+    temporadas = partidos.loc[partidos["liga"] == liga, "temporada"]
+    if temporadas.empty:
+        return Recuento(0, 0, 0)
+    entero = del_club(partidos, liga, Ventana(int(temporadas.min()), int(temporadas.max())), equipo)
+    dentro = entero["id_partido"].isin(del_club(partidos, liga, ventana, equipo)["id_partido"])
+    dentro = dentro.to_numpy()
+    valores = _valores(recuentos, "penaltis_favor", entero["id_partido"])
+    propio, ajeno = _de_cada_lado(entero, "equipo", "rival")
+    con_dato = propio.isin(valores.index) & ajeno.isin(valores.index)
+    en_la_ventana, con_dato_en_la_ventana = int(dentro.sum()), int((dentro & con_dato).sum())
+    if not con_dato.all():
+        return Recuento(None, en_la_ventana, con_dato_en_la_ventana)
+    mejor = actual = 0
+    toca = False
+    for sin_penalti, suyo in zip(valores.reindex(ajeno).to_numpy() == 0, dentro, strict=True):
+        if sin_penalti:
+            actual, toca = actual + 1, toca or bool(suyo)
+            continue
+        mejor = max(mejor, actual) if toca else mejor
+        actual, toca = 0, False
+    mejor = max(mejor, actual) if toca else mejor
+    return Recuento(mejor, en_la_ventana, con_dato_en_la_ventana)

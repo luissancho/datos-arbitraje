@@ -71,3 +71,31 @@ def test_los_partidos_del_club_van_por_fecha_y_con_su_rival():
 
 def test_total_de_liga():
     assert terceros.total_de_liga(P, R, "ES1", V) == Recuento(7, 3, 3)
+
+
+def historial(en_contra):
+    """Un partido de A por semana, cuatro por temporada desde 2014; `None` es un partido sin dato."""
+    filas, datos = [], []
+    for i, valor in enumerate(en_contra):
+        dia = date(2014, 1, 1) + timedelta(days=7 * i)
+        filas.append((f"p{i}", "ES1", 2014 + i // 4, dia, "A", "B", "jugado"))
+        if valor is not None:
+            datos += [(f"p{i}", "A", "penaltis_favor", 0, "f"), (f"p{i}", "B", "penaltis_favor", valor, "f")]
+    return partidos(*filas), recuentos(*datos)
+
+
+def test_la_racha_mas_larga_que_toca_la_ventana():
+    p, r = historial([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0])
+    assert terceros.racha(p, r, "ES1", Ventana(2014, 2014), "A") == Recuento(5, 4, 4)
+    assert terceros.racha(p, r, "ES1", Ventana(2015, 2015), "A") == Recuento(6, 4, 4)
+    assert terceros.racha(p, r, "ES1", Ventana(2017, 2017), "A") == Recuento(6, 4, 4)
+
+
+def test_la_racha_sin_un_dato_del_historial_no_tiene_cifra():
+    p, r = historial([1, 0, None, 0, 0, 1, 0, 0])
+    assert terceros.racha(p, r, "ES1", Ventana(2015, 2015), "A") == Recuento(None, 4, 4)
+
+
+def test_sin_ninguna_racha_en_la_ventana_la_cifra_es_cero():
+    p, r = historial([0, 0, 0, 0, 1, 1, 1, 1])
+    assert terceros.racha(p, r, "ES1", Ventana(2015, 2015), "A") == Recuento(0, 4, 4)
