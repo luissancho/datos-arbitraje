@@ -99,3 +99,80 @@ def test_la_racha_sin_un_dato_del_historial_no_tiene_cifra():
 def test_sin_ninguna_racha_en_la_ventana_la_cifra_es_cero():
     p, r = historial([0, 0, 0, 0, 1, 1, 1, 1])
     assert terceros.racha(p, r, "ES1", Ventana(2015, 2015), "A") == Recuento(0, 4, 4)
+
+
+@pytest.mark.parametrize(("tercero", "nuestra", "esperada"), [
+    (33, 33, "igual"), (0, 0, "igual"), (20, 19, "cercana"), (62, 64, "cercana"),
+    (10, 9, "distinta"), (9, 10, "distinta"), (3, 4, "distinta"), (0, 1, "distinta"),
+])
+def test_la_regla_del_diez_por_ciento(tercero, nuestra, esperada):
+    assert terceros.categoria(tercero, Recuento(nuestra, 114, 114), 114) == (esperada, "")
+
+
+def test_sin_veredicto_por_su_orden():
+    sin_dato = Recuento(None, 113, 112)
+    assert terceros.categoria(5, sin_dato, 114, entra=False) == ("sin_veredicto", "fuera_de_medida")
+    assert terceros.categoria(5, sin_dato, 114) == ("sin_veredicto", "incompleta")
+    otros_partidos = Recuento(5, 113, 113)
+    assert terceros.categoria(5, otros_partidos, 114, aproximado=True) == ("sin_veredicto", "ventana_distinta")
+    diez_temporadas = Recuento(5, 380, 380)
+    assert terceros.categoria(5, diez_temporadas, 380, aproximado=True) == ("sin_veredicto", "ventana_aproximada")
+    assert terceros.categoria(5, Recuento(5, 1139, 1139)) == ("igual", "")
+    assert terceros.categoria(5, Recuento(5, 1139, 1139), pd.NA) == ("igual", "")
+
+
+COLUMNAS = ["objetivo", "tercero", "url", "ventana", "liga", "clave", "etiqueta", "magnitud",
+            "cifra", "partidos_esperados", "ya_visto"]
+ENTEROS = {"cifra": "Int64", "partidos_esperados": "Int64", "ya_visto": "Int64"}
+ENTRAN = {"penaltis_favor": {("ES1", 2015), ("ES1", 2016), ("ES1", 2017)}}
+
+
+def test_el_calculo_entero_con_dos_fuentes():
+    objetivos = pd.DataFrame(
+        [
+            ("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_favor", 3, 3, pd.NA),
+            ("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_contra", 5, 3, 1),
+            ("o1", "Tercero", "https://x", "2015_2017", "ES1", "", "Liga", "penaltis_liga", 7, pd.NA, pd.NA),
+        ],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    codigos = {"A": "E-a", "B": "E-b", "C": "E-c"}
+    cifrado = terceros.Tablas(P.replace(codigos), R.replace(codigos))
+    otra = terceros.Tablas(P, R.assign(valor=R["valor"] + 1, fuente="otra"))
+    celdas, por_fuente, resumen = terceros.calcular(
+        objetivos, cifrado, lambda clave: f"E-{clave.lower()}", {"otra": otra}, ENTRAN
+    )
+    assert list(celdas.columns) == terceros.CELDAS
+    assert celdas["cifra_nuestra"].tolist() == [3, 4, 7]
+    assert celdas["diferencia"].tolist() == [0, -1, 0]
+    assert celdas["partidos"].tolist() == [3, 3, 3]
+    assert celdas["categoria"].tolist() == ["igual", "distinta", "igual"]
+    assert celdas["fuente_nuestra"].tolist() == ["f", "f", "f"]
+    assert list(por_fuente.columns) == terceros.POR_FUENTE
+    assert por_fuente.loc[por_fuente["fuente"] == "otra", "cifra"].tolist() == [6, 7, 13]
+    assert list(resumen.columns) == terceros.RESUMEN
+    assert resumen.iloc[0].tolist() == ["o1", "Tercero", 3, 2, 0, 1, 0, 1]
+
+
+def test_una_temporada_que_no_entra_en_la_medida_deja_la_celda_sin_veredicto():
+    objetivos = pd.DataFrame(
+        [("o1", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", "penaltis_favor", 3, 3, pd.NA)],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    solo_dos = {"penaltis_favor": {("ES1", 2015), ("ES1", 2016)}}
+    celdas, _, resumen = terceros.calcular(objetivos, terceros.Tablas(P, R), str, {}, solo_dos)
+    assert celdas[["cifra_nuestra", "categoria", "motivo"]].values.tolist() == [[3, "sin_veredicto", "fuera_de_medida"]]
+    assert resumen.iloc[0].tolist()[2:7] == [1, 0, 0, 0, 1]
+    assert pd.isna(resumen.loc[0, "mayor_diferencia"])
+
+
+def test_la_racha_se_recorre_solo_en_las_temporadas_que_entran():
+    p, r = historial([None, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0])
+    objetivos = pd.DataFrame(
+        [("o2", "Tercero", "https://x", "2015_2017", "ES1", "A", "AAA", terceros.RACHA, 5, pd.NA, pd.NA)],
+        columns=COLUMNAS,
+    ).astype(ENTEROS)
+    tablas = terceros.Tablas(p, r)
+    celdas, por_fuente, _ = terceros.calcular(objetivos, tablas, str, {"otra": tablas}, ENTRAN)
+    assert celdas[["cifra_nuestra", "partidos", "categoria"]].values.tolist() == [[5, 8, "igual"]]
+    assert por_fuente.empty

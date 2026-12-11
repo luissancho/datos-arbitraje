@@ -7,6 +7,7 @@ antes de leer ningún dato.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -207,3 +208,145 @@ def racha(
         actual, toca = 0, False
     mejor = max(mejor, actual) if toca else mejor
     return Recuento(mejor, en_la_ventana, con_dato_en_la_ventana)
+
+
+CELDAS = [
+    "objetivo", "tercero", "ventana", "liga", "clave", "etiqueta", "magnitud",
+    "cifra_tercero", "cifra_nuestra", "diferencia", "partidos", "partidos_con_dato",
+    "partidos_esperados", "fuente_nuestra", "categoria", "motivo", "ya_visto",
+]
+POR_FUENTE = [
+    "objetivo", "ventana", "liga", "clave", "magnitud", "fuente", "cifra", "partidos",
+    "partidos_con_dato",
+]
+RESUMEN = [
+    "objetivo", "tercero", "celdas", "iguales", "cercanas", "distintas", "sin_veredicto",
+    "mayor_diferencia",
+]
+
+
+def categoria(
+    cifra_tercero: int,
+    nuestra: Recuento,
+    partidos_esperados: int | None = None,
+    *,
+    aproximado: bool = False,
+    entra: bool = True,
+) -> tuple[str, str]:
+    """La categoría de una celda y, si queda sin veredicto, su motivo.
+
+    Con veredicto: `igual`; `distinta` si la menor es al menos un 10 % menor que la mayor, que es
+    la regla del cotejo del protocolo; `cercana` en otro caso.
+    """
+    if not entra:
+        return "sin_veredicto", "fuera_de_medida"
+    if nuestra.cifra is None:
+        return "sin_veredicto", "incompleta"
+    if not pd.isna(partidos_esperados) and nuestra.partidos != partidos_esperados:
+        return "sin_veredicto", "ventana_distinta"
+    if aproximado:
+        return "sin_veredicto", "ventana_aproximada"
+    menor, mayor = sorted((int(cifra_tercero), nuestra.cifra))
+    if menor == mayor:
+        return "igual", ""
+    return ("distinta" if 10 * menor <= 9 * mayor else "cercana"), ""
+
+
+@dataclass(frozen=True)
+class Tablas:
+    """Los partidos y los recuentos de una fuente, o de la capa de los contrastes."""
+
+    partidos: pd.DataFrame
+    recuentos: pd.DataFrame
+
+
+def _medida(magnitud: str) -> str:
+    return MAGNITUDES[magnitud][0] if magnitud in MAGNITUDES else "penaltis_favor"
+
+
+def _nuestro(tablas: Tablas, liga: str, ventana: Ventana, equipo: str, magnitud: str) -> Recuento:
+    if magnitud == DE_LIGA:
+        return total_de_liga(tablas.partidos, tablas.recuentos, liga, ventana)
+    if magnitud == RACHA:
+        return racha(tablas.partidos, tablas.recuentos, liga, ventana, equipo)
+    return recuento(tablas.partidos, tablas.recuentos, liga, ventana, equipo, magnitud)
+
+
+def _fuentes(tablas: Tablas, liga: str, ventana: Ventana, equipo: str, magnitud: str) -> str:
+    """Las fuentes de las filas de la medida en los partidos de la celda, unidas con `+`."""
+    if magnitud == DE_LIGA:
+        ids = _jugados(tablas.partidos, liga, ventana)["id_partido"]
+    else:
+        ids = del_club(tablas.partidos, liga, ventana, equipo)["id_partido"]
+    filas = tablas.recuentos
+    suyas = filas[(filas["medida"] == _medida(magnitud)) & filas["id_partido"].isin(ids)]
+    return "+".join(sorted(suyas["fuente"].unique()))
+
+
+def _solo(tablas: Tablas, entran: set[tuple[str, int]]) -> Tablas:
+    """Las mismas tablas, solo con los partidos de las ligas y temporadas que entran."""
+    partidos = tablas.partidos
+    pares = pd.MultiIndex.from_frame(partidos[["liga", "temporada"]])
+    return Tablas(partidos[pares.isin(list(entran))], tablas.recuentos)
+
+
+def _resumen(celdas: pd.DataFrame) -> pd.DataFrame:
+    filas = []
+    for (objetivo, tercero), suyas in celdas.groupby(["objetivo", "tercero"], sort=False):
+        cuantas = suyas["categoria"].value_counts()
+        con_veredicto = suyas.loc[suyas["categoria"] != "sin_veredicto", "diferencia"]
+        mayor = pd.NA if con_veredicto.empty else int(con_veredicto.abs().max())
+        filas.append((
+            objetivo, tercero, len(suyas), int(cuantas.get("igual", 0)),
+            int(cuantas.get("cercana", 0)), int(cuantas.get("distinta", 0)),
+            int(cuantas.get("sin_veredicto", 0)), mayor,
+        ))
+    return pd.DataFrame(filas, columns=RESUMEN).astype({"mayor_diferencia": "Int64"})
+
+
+def calcular(
+    objetivos: pd.DataFrame,
+    principal: Tablas,
+    equipo_de: Callable[[str], str],
+    fuentes: Mapping[str, Tablas],
+    entran: Mapping[str, set[tuple[str, int]]],
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Las celdas, el mismo recuento con cada fuente y el resumen por objetivo.
+
+    `equipo_de` da el identificador del club en `principal` a partir de su clave; en `fuentes`
+    se busca por la clave. `entran` dice, por medida, qué ligas y temporadas entran en ella.
+    """
+    con_penaltis = _solo(principal, entran["penaltis_favor"])
+    celdas, por_fuente = [], []
+    for fila in objetivos.itertuples(index=False):
+        ventana, medida = VENTANAS[fila.ventana], _medida(fila.magnitud)
+        temporadas = range(ventana.desde, ventana.hasta + 1)
+        entra = all((fila.liga, temporada) in entran[medida] for temporada in temporadas)
+        equipo = equipo_de(fila.clave) if fila.clave else ""
+        tablas = con_penaltis if fila.magnitud == RACHA else principal
+        nuestra = _nuestro(tablas, fila.liga, ventana, equipo, fila.magnitud)
+        clase, motivo = categoria(
+            fila.cifra, nuestra, fila.partidos_esperados,
+            aproximado=fila.objetivo in APROXIMADOS, entra=entra,
+        )
+        celdas.append((
+            fila.objetivo, fila.tercero, fila.ventana, fila.liga, fila.clave, fila.etiqueta,
+            fila.magnitud, fila.cifra, nuestra.cifra,
+            None if nuestra.cifra is None else nuestra.cifra - int(fila.cifra),
+            nuestra.partidos, nuestra.partidos_con_dato, fila.partidos_esperados,
+            _fuentes(tablas, fila.liga, ventana, equipo, fila.magnitud), clase, motivo,
+            fila.ya_visto,
+        ))
+        if fila.magnitud == RACHA:
+            continue
+        for nombre, suya in fuentes.items():
+            con_ella = _nuestro(suya, fila.liga, ventana, fila.clave, fila.magnitud)
+            if con_ella.partidos_con_dato:
+                por_fuente.append((
+                    fila.objetivo, fila.ventana, fila.liga, fila.clave, fila.magnitud, nombre,
+                    con_ella.cifra, con_ella.partidos, con_ella.partidos_con_dato,
+                ))
+    enteros = ["cifra_tercero", "cifra_nuestra", "diferencia", "partidos_esperados", "ya_visto"]
+    tabla = pd.DataFrame(celdas, columns=CELDAS).astype(dict.fromkeys(enteros, "Int64"))
+    otras = pd.DataFrame(por_fuente, columns=POR_FUENTE).astype({"cifra": "Int64"})
+    return tabla, otras, _resumen(tabla)
