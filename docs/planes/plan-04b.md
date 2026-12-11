@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute:** se ejecuta en la propia sesión, tarea a tarea, con la skill superpowers:executing-plans. Los pasos llevan casilla (`- [ ]`). Lee antes las decisiones de Luis y las precisiones: ninguna tarea las repite.
 
-**Estado:** escrito el 11 de diciembre de 2026, después de la ejecución única de los contrastes, y aprobado por Luis ese mismo día con la opción recomendada en las cinco decisiones (puerta 1). No se ha calculado nada.
+**Estado:** escrito el 11 de diciembre de 2026, después de la ejecución única de los contrastes, y aprobado por Luis ese mismo día con la opción recomendada en las cinco decisiones (puerta 1). **Completo el 11 de diciembre de 2026:** Luis pasó ese día las tres puertas; la ejecución única corrió de 16:35:27 a 16:35:38 con el código del commit `ca6763e`; el resultado y su auditoría están en el README del 007 y se subieron y fusionaron en `master` (fusión #12, commit `2e4dad2`). Lo que se decidió al ejecutar está en la adenda.
 
 **Objetivo:** decir, celda a celda, si las cifras en bruto de penaltis y expulsiones que publican Maketo Lari (un hilo) y Mister Chip (dos vídeos) coinciden con nuestros recuentos, y dejar dicho qué no se puede cotejar y por qué.
 
