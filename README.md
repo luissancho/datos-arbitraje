@@ -51,6 +51,7 @@ analisis/         una carpeta por análisis
 publicaciones/    cada hilo, con el commit que lo respalda
 docs/             diseño y planes
 tests/            pruebas automáticas
+fuera-de-protocolo/   lo que se pide fuera del protocolo; no son contrastes
 ```
 
 ## Ejecutar las pruebas

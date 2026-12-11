@@ -8,6 +8,9 @@ datos/ciego/*.parquet
 # Fase 3: Elo, tablas y anomalías por club y partido; solo se suben los agregados de analisis/
 datos/modelo/
 
+# Material de consulta de terceros (vídeos e hilos que se cotejan): no se sube
+files/
+
 # Secretos (la sal del análisis a ciegas vive aquí)
 .env
 
