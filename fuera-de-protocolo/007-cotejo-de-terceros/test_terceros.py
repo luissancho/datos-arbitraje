@@ -1,6 +1,6 @@
 """Los recuentos del cotejo de terceros, con tablas hechas a mano (plan 4b)."""
 
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import pytest
