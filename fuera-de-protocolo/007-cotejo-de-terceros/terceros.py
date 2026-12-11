@@ -16,7 +16,7 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class Ventana:
-    """Temporadas de `desde` a `hasta`, por su año de inicio; de la última, hasta `corte` incluido."""
+    """Temporadas de `desde` a `hasta`, por su año de inicio; de la última, hasta `corte`."""
 
     desde: int
     hasta: int
@@ -69,7 +69,8 @@ def cargar_objetivos(ruta: Path, claves: set[str]) -> pd.DataFrame:
             raise ObjetivoInvalido(f"{columna} lleva algo que no es un entero: {error}") from error
     repetidas = tabla[tabla.duplicated(CELDA, keep=False)]
     if not repetidas.empty:
-        raise ObjetivoInvalido(f"celdas repetidas: {repetidas[CELDA].drop_duplicates().values.tolist()}")
+        cuales = repetidas[CELDA].drop_duplicates().values.tolist()
+        raise ObjetivoInvalido(f"celdas repetidas: {cuales}")
     fallos = []
     for fila in tabla.itertuples(index=False):
         donde = f"{fila.objetivo}, {fila.etiqueta}, {fila.magnitud}"
@@ -86,3 +87,91 @@ def cargar_objetivos(ruta: Path, claves: set[str]) -> pd.DataFrame:
     if fallos:
         raise ObjetivoInvalido("; ".join(fallos))
     return tabla
+
+
+@dataclass(frozen=True)
+class Recuento:
+    """Una cifra nuestra con su denominador. Sin cifra si falta el dato de algún partido."""
+
+    cifra: int | None
+    partidos: int
+    partidos_con_dato: int
+
+
+class DatoRepetido(Exception):
+    """Dos filas del mismo partido, equipo y medida: sumarlas contaría dos veces."""
+
+
+def _jugados(partidos: pd.DataFrame, liga: str, ventana: Ventana) -> pd.DataFrame:
+    """Los partidos jugados de la liga en la ventana, con `fecha` como día."""
+    dia = pd.to_datetime(partidos["fecha"]).dt.date
+    dentro = (
+        (partidos["liga"] == liga)
+        & (partidos["estado"] == "jugado")
+        & partidos["temporada"].between(ventana.desde, ventana.hasta)
+    )
+    if ventana.corte is not None:
+        dentro &= (partidos["temporada"] < ventana.hasta) | (dia <= ventana.corte)
+    return partidos[dentro].assign(fecha=dia[dentro])
+
+
+def del_club(partidos: pd.DataFrame, liga: str, ventana: Ventana, equipo: str) -> pd.DataFrame:
+    """Los partidos jugados del equipo en la ventana, por fecha, cada uno con su rival."""
+    jugados = _jugados(partidos, liga, ventana)
+    lados = []
+    for propio, ajeno in (("local", "visitante"), ("visitante", "local")):
+        suyos = jugados[jugados[propio] == equipo]
+        comunes = suyos[["id_partido", "temporada", "fecha"]]
+        lados.append(comunes.assign(equipo=equipo, rival=suyos[ajeno].to_numpy()))
+    todos = pd.concat(lados, ignore_index=True)
+    return todos.sort_values(["fecha", "id_partido"], ignore_index=True)
+
+
+def _valores(recuentos: pd.DataFrame, medida: str, ids: pd.Series) -> pd.Series:
+    """El valor de la medida por partido y equipo, en los partidos dados. Sin fila no hay dato."""
+    suyas = recuentos[(recuentos["medida"] == medida) & recuentos["id_partido"].isin(ids)]
+    suyas = suyas.dropna(subset=["valor"])
+    if suyas.duplicated(["id_partido", "equipo"]).any():
+        raise DatoRepetido(f"hay filas repetidas de {medida} para un mismo partido y equipo")
+    return suyas.set_index(["id_partido", "equipo"])["valor"]
+
+
+def _de_cada_lado(tabla: pd.DataFrame, uno: str, otro: str) -> tuple[pd.MultiIndex, pd.MultiIndex]:
+    return (
+        pd.MultiIndex.from_frame(tabla[["id_partido", uno]]),
+        pd.MultiIndex.from_frame(tabla[["id_partido", otro]]),
+    )
+
+
+def recuento(
+    partidos: pd.DataFrame,
+    recuentos: pd.DataFrame,
+    liga: str,
+    ventana: Ventana,
+    equipo: str,
+    magnitud: str,
+) -> Recuento:
+    """La magnitud del club en la ventana. Un partido tiene dato si lo traen sus dos equipos."""
+    medida, de_quien = MAGNITUDES[magnitud]
+    suyos = del_club(partidos, liga, ventana, equipo)
+    valores = _valores(recuentos, medida, suyos["id_partido"])
+    propio, ajeno = _de_cada_lado(suyos, "equipo", "rival")
+    con_dato = propio.isin(valores.index) & ajeno.isin(valores.index)
+    if not con_dato.all():
+        return Recuento(None, len(suyos), int(con_dato.sum()))
+    filas = propio if de_quien == "equipo" else ajeno
+    return Recuento(int(valores.reindex(filas).sum()), len(suyos), len(suyos))
+
+
+def total_de_liga(
+    partidos: pd.DataFrame, recuentos: pd.DataFrame, liga: str, ventana: Ventana
+) -> Recuento:
+    """Los penaltis señalados en todos los partidos de la liga en la ventana."""
+    jugados = _jugados(partidos, liga, ventana)
+    valores = _valores(recuentos, "penaltis_favor", jugados["id_partido"])
+    local, visitante = _de_cada_lado(jugados, "local", "visitante")
+    con_dato = local.isin(valores.index) & visitante.isin(valores.index)
+    if not con_dato.all():
+        return Recuento(None, len(jugados), int(con_dato.sum()))
+    total = valores.reindex(local).sum() + valores.reindex(visitante).sum()
+    return Recuento(int(total), len(jugados), len(jugados))
