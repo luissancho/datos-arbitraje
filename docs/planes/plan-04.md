@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute con agentes:** SUB-SKILL OBLIGATORIA: superpowers:subagent-driven-development o superpowers:executing-plans, tarea a tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y, el 11 de diciembre, la puerta 2. Parte III hecha ese día: etiqueta `metodo-v1.0` sobre el commit `afd7120`. El plan espera la puerta 3.
+**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y, el 11 de diciembre, la puerta 2. Parte III hecha ese día: etiqueta `metodo-v1.0` sobre el commit `afd7120`. Puerta 3, primer visto bueno, también ese día: la sal está publicada (tarea 26). El plan espera el segundo visto bueno, el de la ejecución.
 
 **Objetivo:** dejar el método congelado con la etiqueta `metodo-v1.0`, publicar la sal y calcular, en una sola ejecución de código ya congelado, los contrastes A, B y C del protocolo v1.6, sus secundarios, el control europeo y sus repeticiones de robustez, con `RESULTADOS.md` escrito por el propio código.
 
@@ -988,3 +988,9 @@ La etiqueta irá sobre el último commit de `dev` anterior a ella, no sobre el d
 - **Tarea 24.** `dev` se subió dos veces (`0a9d95a` y `afd7120`), las dos con las pruebas de GitHub en verde. Fusión #6 en `master` (commit `d11e3d3`). Etiqueta anotada `metodo-v1.0` sobre `afd7120`, que es el último commit de `dev` anterior a ella. Contra GitHub, a las 09:17: la etiqueta apunta a `afd7120` y está dentro de `origin/master`.
 - **Tarea 25.** `ajuste.py`, `resumen.py` y `potencia.py` terminan sin errores y `git status` queda limpio. `python -m arbitraje.congelado comprobar`: código y entradas idénticos a la etiqueta.
 - **Después de la etiqueta** solo se han tocado `CLAUDE.md` y este plan, que no quedan congelados, en commits locales sin subir.
+
+## Adenda del 11 de diciembre: la sal
+
+- **Antes de la sal.** Luis dijo que había hecho las tres cosas pendientes; `DESVIACIONES.md` y `docs/hechos-verificados.md` no habían cambiado desde la etiqueta. Respondió además: el hilo de las reglas no sale antes del desvelado; no hay otra sesión abierta en la carpeta; y sí, publica la sal.
+- **Tarea 26.** `python -m arbitraje.desvelado sal` dio su frase y nada más. Commit `a81c829`, que solo lleva `datos/sal.txt`. `pytest tests/test_desvelado.py tests/test_sellado.py -v`: 22 pasan; la batería entera, 693. Push de `dev` a las 10:19 (con el commit del estado, `89be08e`), pruebas de GitHub en verde, fusión #7 en `master` (commit `bf391a3`). Contra GitHub, a las 10:21: el fichero de `master` es el mismo que el local y la etiqueta sigue en `afd7120`.
+- **Lo que no se ha hecho.** La ejecución única: espera el segundo visto bueno. No existe `analisis/006-contrastes/resultados.csv`.
