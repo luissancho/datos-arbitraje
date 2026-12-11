@@ -546,3 +546,47 @@ def texto(celdas: pd.DataFrame, contrastes: pd.DataFrame) -> str:
     for objetivo, suyas in celdas.groupby("objetivo", sort=False):
         lineas += [f"**{DESCRIPCIONES[objetivo]}.** {_frases(objetivo, suyas)}", ""]
     return "\n".join([*lineas, CIERRE])
+
+
+PUBLICADAS = ("n", "comparables", "efecto", "p corregida", "veredicto")
+
+
+def _de_la_fila(linea: str) -> list[str]:
+    """Las celdas de una fila de una tabla de Markdown."""
+    return [celda.strip() for celda in linea.strip().strip("|").split("|")]
+
+
+def cuadra_con_resultados(texto: str, resultados_md: str) -> None:
+    """Se detiene si una fila de contrastes del texto no dice lo que dice `RESULTADOS.md`.
+
+    Cada una de las cuatro tiene que tener en la tabla publicada una fila, y solo una, y coincidir
+    con ella columna a columna: efecto, partidos, comparables, probabilidad corregida y veredicto.
+    Las columnas se buscan por su nombre en la cabecera de esa tabla, no por su posición.
+    """
+    publicadas = resultados_md.splitlines()
+    for contraste in CONTRASTES:
+        marca = f"| {contraste} |"
+        nuestras = [linea for linea in texto.splitlines() if linea.startswith(marca)]
+        suyas = [numero for numero, linea in enumerate(publicadas) if linea.startswith(marca)]
+        if len(nuestras) != 1 or len(suyas) != 1:
+            raise FraseFalsa(f"{contraste} no tiene una fila, y solo una, aquí y en RESULTADOS.md")
+        cabeceras = [linea for linea in publicadas[: suyas[0]] if linea.startswith("| id |")]
+        nombres = _de_la_fila(cabeceras[-1]) if cabeceras else []
+        valores = _de_la_fila(publicadas[suyas[0]])
+        if len(nombres) != len(valores) or any(nombres.count(una) != 1 for una in PUBLICADAS):
+            raise FraseFalsa(f"{contraste}: la tabla de RESULTADOS.md no tiene las columnas que se citan")
+        publicado = dict(zip(nombres, valores, strict=True))
+        _, efecto, partidos, comparables, p_corregida, veredicto = _de_la_fila(nuestras[0])
+        distintas = [
+            columna
+            for columna, cuadra in (
+                ("efecto", publicado["efecto"] == efecto),
+                ("n", publicado["n"].startswith(f"{partidos} partidos")),
+                ("comparables", publicado["comparables"].startswith(f"{comparables};")),
+                ("p corregida", publicado["p corregida"] == p_corregida),
+                ("veredicto", publicado["veredicto"] == veredicto),
+            )
+            if not cuadra
+        ]
+        if distintas:
+            raise FraseFalsa(f"{contraste}: RESULTADOS.md no dice lo mismo en {distintas}")

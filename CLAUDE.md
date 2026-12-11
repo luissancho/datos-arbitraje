@@ -123,6 +123,10 @@ python -m arbitraje.desvelado nombres              # antes de la etiqueta: todo 
 python -m arbitraje.desvelado sal                  # el desvelado: escribe datos/sal.txt; solo con el visto bueno de Luis
 python analisis/006-contrastes/contrastes.py       # la ejecución única de los contrastes; solo tras el desvelado
 python analisis/006-contrastes/contrastes.py --fecha 2026-12-11   # la reproduce: no debe cambiar ningún fichero
+pytest fuera-de-protocolo                           # las pruebas de lo que está fuera de protocolo
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --ensayo   # ensayo mudo del cotejo de terceros; solo recuentos de celdas; pide el visto bueno de Luis
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py            # la ejecución única del cotejo; solo tras el ensayo y con el visto bueno de Luis
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha AAAA-MM-DD --commit XXXXXXX   # la reproduce: no debe cambiar ningún fichero
 ```
 
 ## Convenciones

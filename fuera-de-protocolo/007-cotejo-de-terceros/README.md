@@ -80,7 +80,17 @@ En los cuatro casos se publican igualmente nuestra cifra, si la hay, y los parti
 
 **El texto lo escribe el código,** con frases fijadas antes de ejecutar (`docs/planes/plan-04b.md`, anexo B). Lo que hay entre las dos marcas de «Resultado» no se escribe a mano.
 
-**Una sola ejecución,** precedida de un ensayo mudo que solo dice cuántas cifras hay y cuántas quedan sin veredicto por cada motivo. Si el ensayo da alguna `fuera_de_medida`, `incompleta` o `ventana_distinta`, se para y decide Luis, que ve esos recuentos y nada más. Lo que salga se publica entero.
+**Una sola ejecución,** precedida de un ensayo mudo. El ensayo hace el mismo cálculo en memoria, texto incluido, no escribe nada y solo dice cuántas cifras hay, cuántas tienen la nuestra y cuántas quedan sin veredicto por cada motivo. Si el ensayo da alguna `fuera_de_medida`, `incompleta` o `ventana_distinta`, se para y decide Luis, que ve esos recuentos y nada más. Lo que salga se publica entero.
+
+**Guardias.** El script se niega a ejecutar si el código o las entradas de los contrastes no son los de la etiqueta `metodo-v1.0`, o si en `fuera-de-protocolo/` hay cambios sin commit que no sean sus propias salidas. Escribe todo o nada, y nada si las cuatro filas de contrastes del texto no coinciden, columna a columna, con las de `RESULTADOS.md`, si alguna salida lleva un código de la capa cifrada o si el texto lleva vocabulario vetado.
+
+```bash
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --ensayo   # el ensayo mudo
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py            # la ejecución única
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha AAAA-MM-DD --commit XXXXXXX   # la reproduce: no debe cambiar ningún fichero
+```
+
+Escribe `celdas.csv` (una fila por cifra), `por_fuente.csv` (el mismo recuento con cada fuente), `resumen.csv` (el reparto por objetivo), `entradas.csv` (la huella de cada tabla leída) y lo que hay entre las dos marcas de «Resultado».
 
 **Fallos posteriores.** Si después de ejecutar aparece un fallo del código, se arregla con su prueba, la salida anterior queda en el historial de git y este README lleva su fe de erratas. Una discrepancia con un tercero no corrige nuestros datos ni repite ningún contraste.
 
