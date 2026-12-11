@@ -1,0 +1,140 @@
+objetivo,tercero,ventana,liga,clave,etiqueta,magnitud,cifra_tercero,cifra_nuestra,diferencia,partidos,partidos_con_dato,partidos_esperados,fuente_nuestra,categoria,motivo,ya_visto,fecha,commit
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-barcelona,FCB,expulsiones_propias,14,14,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-barcelona,FCB,expulsiones_rival,40,40,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-barcelona,FCB,penaltis_favor,64,64,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-barcelona,FCB,penaltis_contra,17,17,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-bilbao,ATH,expulsiones_propias,21,21,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-bilbao,ATH,expulsiones_rival,38,38,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-bilbao,ATH,penaltis_favor,47,47,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-bilbao,ATH,penaltis_contra,30,29,-1,250,250,250,sportmonks,cercana,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sevilla,SEV,expulsiones_propias,32,32,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sevilla,SEV,expulsiones_rival,41,40,-1,250,250,250,football_data,cercana,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sevilla,SEV,penaltis_favor,46,46,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sevilla,SEV,penaltis_contra,41,41,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-espanol,ESP,expulsiones_propias,26,26,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-espanol,ESP,expulsiones_rival,34,34,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-espanol,ESP,penaltis_favor,38,27,-11,250,250,250,sportmonks,distinta,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-espanol,ESP,penaltis_contra,37,30,-7,250,250,250,sportmonks,distinta,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sociedad,RSO,expulsiones_propias,23,23,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sociedad,RSO,expulsiones_rival,28,28,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sociedad,RSO,penaltis_favor,33,33,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-sociedad,RSO,penaltis_contra,40,40,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-madrid,ATM,expulsiones_propias,26,26,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-madrid,ATM,expulsiones_rival,28,28,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-madrid,ATM,penaltis_favor,38,38,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-ath-madrid,ATM,penaltis_contra,21,21,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-villarreal,VILL,expulsiones_propias,23,23,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-villarreal,VILL,expulsiones_rival,22,22,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-villarreal,VILL,penaltis_favor,27,38,11,250,250,250,sportmonks,distinta,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-villarreal,VILL,penaltis_contra,30,36,6,250,250,250,sportmonks,distinta,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-real-madrid,RM,expulsiones_propias,27,27,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-real-madrid,RM,expulsiones_rival,21,21,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-real-madrid,RM,penaltis_favor,59,59,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-real-madrid,RM,penaltis_contra,33,33,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-celta,CEL,expulsiones_propias,35,35,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-celta,CEL,expulsiones_rival,23,24,1,250,250,250,football_data,cercana,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-celta,CEL,penaltis_favor,35,34,-1,250,250,250,sportmonks,cercana,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-celta,CEL,penaltis_contra,39,39,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-valencia,VLC,expulsiones_propias,38,38,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-valencia,VLC,expulsiones_rival,23,23,0,250,250,250,football_data,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-valencia,VLC,penaltis_favor,43,43,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+hilo1,Maketo Lari,2013_2019_hasta_2020_02_03,ES1,ES-valencia,VLC,penaltis_contra,52,52,0,250,250,250,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-man-city,Manchester City,penaltis_favor,25,25,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-man-city,Manchester City,penaltis_contra,8,8,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-liverpool,Liverpool,penaltis_favor,13,13,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-liverpool,Liverpool,penaltis_contra,14,14,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-man-united,Manchester United,penaltis_favor,10,10,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-man-united,Manchester United,penaltis_contra,8,8,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-chelsea,Chelsea,penaltis_favor,12,12,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-chelsea,Chelsea,penaltis_contra,8,8,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-arsenal,Arsenal,penaltis_favor,13,13,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-arsenal,Arsenal,penaltis_contra,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-tottenham,Tottenham,penaltis_favor,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,EN1,EN-tottenham,Tottenham,penaltis_contra,7,7,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,DE1,DE-bayern-munich,Bayern,penaltis_favor,22,22,0,102,102,102,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,DE1,DE-bayern-munich,Bayern,penaltis_contra,9,9,0,102,102,102,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,DE1,DE-dortmund,Borussia Dortmund,penaltis_favor,19,19,0,102,102,102,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,DE1,DE-dortmund,Borussia Dortmund,penaltis_contra,9,9,0,102,102,102,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,FR1,FR-paris-sg,Paris Saint-Germain,penaltis_favor,27,27,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,FR1,FR-paris-sg,Paris Saint-Germain,penaltis_contra,11,11,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-juventus,Juventus,penaltis_favor,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-juventus,Juventus,penaltis_contra,9,9,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-milan,Milan,penaltis_favor,25,25,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-milan,Milan,penaltis_contra,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-inter,Inter,penaltis_favor,15,15,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-inter,Inter,penaltis_contra,14,14,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-roma,Roma,penaltis_favor,24,24,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-roma,Roma,penaltis_contra,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-lazio,Lazio,penaltis_favor,36,36,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-lazio,Lazio,penaltis_contra,27,27,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-napoli,Napoli,penaltis_favor,22,22,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,IT1,IT-napoli,Napoli,penaltis_contra,11,11,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-barcelona,Barcelona,penaltis_favor,33,33,0,114,114,114,sportmonks,igual,,1,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-barcelona,Barcelona,penaltis_contra,3,3,0,114,114,114,sportmonks,igual,,1,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-real-madrid,Real Madrid,penaltis_favor,27,27,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-real-madrid,Real Madrid,penaltis_contra,12,12,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-sevilla,Sevilla,penaltis_favor,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-sevilla,Sevilla,penaltis_contra,16,16,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-ath-madrid,Atlético de Madrid,penaltis_favor,15,15,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-ath-madrid,Atlético de Madrid,penaltis_contra,9,9,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-sociedad,Real Sociedad,penaltis_favor,14,14,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-sociedad,Real Sociedad,penaltis_contra,22,22,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-ath-bilbao,Athletic Club,penaltis_favor,21,21,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-ath-bilbao,Athletic Club,penaltis_contra,16,16,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-celta,Celta,penaltis_favor,15,15,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-celta,Celta,penaltis_contra,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-valencia,Valencia,penaltis_favor,19,19,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-valencia,Valencia,penaltis_contra,22,22,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-malaga,Málaga,penaltis_favor,15,15,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-malaga,Málaga,penaltis_contra,16,16,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-las-palmas,Las Palmas,penaltis_favor,19,19,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-las-palmas,Las Palmas,penaltis_contra,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-la-coruna,Deportivo,penaltis_favor,13,13,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-la-coruna,Deportivo,penaltis_contra,12,12,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-betis,Betis,penaltis_favor,9,9,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-betis,Betis,penaltis_contra,10,10,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-espanol,Espanyol,penaltis_favor,10,10,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2016_2018,Mister Chip,2015_2017,ES1,ES-espanol,Espanyol,penaltis_contra,14,14,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-levante,Levante,penaltis_favor,18,18,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-levante,Levante,penaltis_contra,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-valencia,Valencia,penaltis_favor,25,25,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-valencia,Valencia,penaltis_contra,25,24,-1,114,114,114,sportmonks,cercana,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-valladolid,Valladolid,penaltis_favor,21,21,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-valladolid,Valladolid,penaltis_contra,24,24,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-villarreal,Villarreal,penaltis_favor,30,30,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-villarreal,Villarreal,penaltis_contra,23,23,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-alaves,Alavés,penaltis_favor,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-alaves,Alavés,penaltis_contra,24,24,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-celta,Celta,penaltis_favor,23,23,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-celta,Celta,penaltis_contra,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-betis,Betis,penaltis_favor,26,26,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-betis,Betis,penaltis_contra,26,26,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-sociedad,Real Sociedad,penaltis_favor,27,27,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-sociedad,Real Sociedad,penaltis_contra,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-ath-bilbao,Athletic Club,penaltis_favor,22,22,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-ath-bilbao,Athletic Club,penaltis_contra,18,18,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-barcelona,Barcelona,penaltis_favor,23,23,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-barcelona,Barcelona,penaltis_contra,14,14,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-eibar,Eibar,penaltis_favor,27,27,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-eibar,Eibar,penaltis_contra,15,15,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-sevilla,Sevilla,penaltis_favor,20,20,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-sevilla,Sevilla,penaltis_contra,17,17,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-ath-madrid,Atlético de Madrid,penaltis_favor,19,19,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-ath-madrid,Atlético de Madrid,penaltis_contra,13,13,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-real-madrid,Real Madrid,penaltis_favor,23,23,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-real-madrid,Real Madrid,penaltis_contra,18,18,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-getafe,Getafe,penaltis_favor,18,18,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_2019_2021,Mister Chip,2018_2020,ES1,ES-getafe,Getafe,penaltis_contra,21,21,0,114,114,114,sportmonks,igual,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2015_2017,ES1,,La Liga,penaltis_liga,331,331,0,1140,1140,,sportmonks,igual,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2015_2017,DE1,,Bundesliga,penaltis_liga,277,270,-7,918,918,,sportmonks,cercana,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2015_2017,IT1,,Serie A,penaltis_liga,384,384,0,1140,1140,,sportmonks,igual,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2015_2017,FR1,,Ligue 1,penaltis_liga,346,346,0,1139,1139,,sportmonks,igual,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2015_2017,EN1,,Premier League,penaltis_liga,277,277,0,1140,1140,,sportmonks,igual,,,2026-12-11,ca6763e
+video1_totales,Mister Chip,2018_2020,ES1,,La Liga,penaltis_liga,420,419,-1,1140,1140,,sportmonks,cercana,,,2026-12-11,ca6763e
+video1_racha,Mister Chip,2015_2017,ES1,ES-barcelona,Barcelona,racha_sin_penalti_en_contra,78,78,0,114,114,,sportmonks,igual,,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-barcelona,Barcelona,expulsiones_propias,30,31,1,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-barcelona,Barcelona,expulsiones_rival,55,59,4,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-real-madrid,Real Madrid,expulsiones_propias,35,36,1,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-real-madrid,Real Madrid,expulsiones_rival,38,40,2,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-ath-madrid,Atlético de Madrid,expulsiones_propias,45,44,-1,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e
+video2,Mister Chip,2016_2025,ES1,ES-ath-madrid,Atlético de Madrid,expulsiones_rival,29,30,1,380,380,380,football_data,sin_veredicto,ventana_aproximada,,2026-12-11,ca6763e

@@ -108,5 +108,28 @@ Escribe `celdas.csv` (una fila por cifra), `por_fuente.csv` (el mismo recuento c
 ## Resultado
 
 <!-- cotejo:inicio -->
-Sin ejecutar.
+Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de ese nivel: eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). Los que cubren estos años:
+
+| Contraste | Periodo | Efecto en el saldo, por partido | Partidos | Comparables | p corregida | Veredicto |
+|---|---|---|---|---|---|---|
+| A-penaltis-principal | 2006/07–2017/18 | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 | no se rechaza |
+| A-expulsiones-principal | 2005/06–2017/18 | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 0,3492 | no se rechaza |
+| B-penaltis-principal | 2018/19–2025/26 | -0,0219 | 304 | 104 club-temporadas de 18 clubes | 1,0000 | no se rechaza |
+| B-expulsiones-principal | 2018/19–2025/26 | +0,0239 | 304 | 112 club-temporadas de 18 clubes | 1,0000 | no se rechaza |
+
+Lo que sigue solo dice si las cifras que circulan coinciden con nuestros recuentos. Que coincidan no las convierte en hallazgo y que no coincidan no corrige nuestros datos. Ninguna lleva probabilidad: su denominador son los partidos.
+
+**Maketo Lari, La Liga de 2013/14 al 3 de febrero de 2020: expulsiones y penaltis de diez clubes.** Cifras: 40. Iguales a nuestros recuentos: 32. Con menos de un 10 % de diferencia: 4. Con un 10 % o más: 4. Detalle de las de un 10 % o más: ESP, penaltis a favor: 38 según Maketo Lari y 27 en nuestros datos (250 partidos); ESP, penaltis en contra: 37 según Maketo Lari y 30 en nuestros datos (250 partidos); VILL, penaltis a favor: 27 según Maketo Lari y 38 en nuestros datos (250 partidos); VILL, penaltis en contra: 30 según Maketo Lari y 36 en nuestros datos (250 partidos).
+
+**Mister Chip, penaltis a favor y en contra de 2015/16 a 2017/18: 28 clubes de cinco ligas.** Cifras: 56. Iguales a nuestros recuentos: 56. Con menos de un 10 % de diferencia: 0. Con un 10 % o más: 0. Las cifras de Mister Chip para Barcelona son las del n.º 1 de «Lo ya visto»: cotejarlas es comprobar un dato ya publicado, no un hallazgo.
+
+**Mister Chip, penaltis a favor y en contra de 2018/19 a 2020/21: 15 clubes de La Liga.** Cifras: 30. Iguales a nuestros recuentos: 29. Con menos de un 10 % de diferencia: 1. Con un 10 % o más: 0.
+
+**Mister Chip, penaltis totales por liga.** Cifras: 6. Iguales a nuestros recuentos: 4. Con menos de un 10 % de diferencia: 2. Con un 10 % o más: 0.
+
+**Mister Chip, partidos de Liga seguidos del Barcelona sin penalti en contra.** Cifras: 1. Iguales a nuestros recuentos: 1. Con menos de un 10 % de diferencia: 0. Con un 10 % o más: 0.
+
+**Mister Chip, expulsiones propias y de rivales en «la última década»: Barcelona, Real Madrid y Atlético.** La ventana no es la misma: el vídeo cuenta hasta octubre de 2026 y nuestros datos acaban en 2025/26. En las diez temporadas de 2016/17 a 2025/26: Barcelona, expulsiones propias: 31 en 380 partidos, frente a 30 del vídeo; Barcelona, expulsiones del rival: 59 en 380 partidos, frente a 55 del vídeo; Real Madrid, expulsiones propias: 36 en 380 partidos, frente a 35 del vídeo; Real Madrid, expulsiones del rival: 40 en 380 partidos, frente a 38 del vídeo; Atlético de Madrid, expulsiones propias: 44 en 380 partidos, frente a 45 del vídeo; Atlético de Madrid, expulsiones del rival: 30 en 380 partidos, frente a 29 del vídeo.
+
+Lo que no se ha cotejado: el hilo de 2003 a 2021, que cuenta copas y años sin dato; los minutos en superioridad; y los penaltis proyectados por toques en el área. No tenemos esos datos.
 <!-- cotejo:fin -->
