@@ -133,3 +133,41 @@ Lo que sigue solo dice si las cifras que circulan coinciden con nuestros recuent
 
 Lo que no se ha cotejado: el hilo de 2003 a 2021, que cuenta copas y años sin dato; los minutos en superioridad; y los penaltis proyectados por toques en el área. No tenemos esos datos.
 <!-- cotejo:fin -->
+
+## Auditoría
+
+Skill `auditoria-anomalia`, 11 de diciembre de 2026, sobre la ejecución única: código del commit `ca6763e`, salidas en el `d0f5c71`. Está escrita a mano. Todas sus cifras están en `celdas.csv` o en `por_fuente.csv`.
+
+**Lo primero.** El cotejo no respalda la sospecha que motiva el trabajo y tampoco la contradice: no la mide. Que casi todas las cifras en bruto coincidan dice que contamos los mismos hechos que quienes las publican. Si son muchas o pocas para un equipo de ese nivel lo miden los contrastes, y ninguno rechaza.
+
+**1. Reproducción.** Repetida con `--fecha 2026-12-11 --commit ca6763e`: las cuatro tablas y este README salen con la misma huella. `python -m arbitraje.congelado comprobar` dice que el código y las entradas de los contrastes son los de `metodo-v1.0`. Límite: quien lea el repositorio no puede repetirla, porque las tablas no están en git. Están sus huellas, en `entradas.csv`.
+
+**2. Segunda fuente** (`por_fuente.csv`).
+
+- En expulsiones hay tres proveedores. Las del Barcelona en la ventana del hilo son 14 propias y 40 del rival con football-data.co.uk y con el volcado de Transfermarkt, y 14 y 39 con los eventos de Sportmonks (250 partidos).
+- En penaltis, de 2015/16 a 2017/18 solo los eventos de Sportmonks cubren todos los partidos: sus estadísticas traen el dato de 76 de los 114 del Barcelona, y el European Soccer Database, 38 partidos. Los 33 a favor y los 3 en contra del Barcelona (114 partidos) no tienen segunda fuente dentro de nuestras tablas. La segunda fuente es aquí el propio tercero: las 56 cifras de esa hoja son las nuestras. No sabemos de dónde saca él sus datos. Si su proveedor fuera el nuestro, coincidir diría menos.
+- De 2018/19 a 2020/21, los penaltis del Barcelona son 23 a favor y 14 en contra con los eventos, y 22 y 13 con las estadísticas (114 partidos). Los de toda La Liga, 419 con los eventos y 422 con las estadísticas (1.140 partidos); el vídeo dice 420.
+- Las cifras `cercana` de `celdas.csv` se quedan a una unidad, menos los penaltis de la Bundesliga de 2015/16 a 2017/18: 270 nuestros frente a 277 del vídeo (918 partidos).
+
+**3. Comparaciones múltiples.** No hay probabilidad que corregir: ninguna cifra del cotejo lleva valor p. Tampoco se eligió ningún caso. Las 139 cifras, las cuatro ventanas y la regla se fijaron antes de leer los datos, y se publican todas. Los cuatro contrastes de la entrada llevan la probabilidad corregida de `RESULTADOS.md`. El riesgo que queda está fuera del código: quien cite solo que «33 y 3 coinciden» elige el caso más llamativo de 139. Por eso el texto lo marca como dato ya visto.
+
+**4. Especificaciones alternativas.** No hay modelo que variar. La variante que cabe es la fuente, y con otra fuente algunas cifras cambian en pocas unidades. Las expulsiones del rival del Barcelona en las diez temporadas del vídeo de expulsiones son 59 con football-data.co.uk, 58 con el volcado de Transfermarkt, 56 con las estadísticas de Sportmonks y 53 con sus eventos (380 partidos); a Sportmonks le faltan expulsiones en 2017/18 (`analisis/002-cotejo-fuentes/`). No se ha probado ninguna ventana distinta de las fijadas.
+
+**5. La explicación inocente más fuerte.**
+
+- De que las cifras coincidan: son hechos públicos, y quien cuente con datos de partido llega a lo mismo. No dice nada del trato arbitral.
+- De las cifras en sí, como los 33 penaltis a favor y los 3 en contra (114 partidos): un equipo que domina pasa más tiempo en el área rival y menos en la suya. Es lo que los contrastes descuentan con el modelo y los comparables, y no rechazan. El cotejo no añade nada a eso.
+- De las cuatro cifras `distinta`, todas del hilo y en 250 partidos: nuestros penaltis del Espanyol, 27 a favor y 30 en contra, son los que el hilo da al Villarreal, y los nuestros del Villarreal, 38 y 36, están a una unidad de los que da al Espanyol, 38 y 37. Cabe que el hilo cruzara dos líneas y cabe que el error sea nuestro. Dos cosas apuntan a lo primero, sin zanjarlo. Las expulsiones de esos dos clubes, que en Sportmonks salen de los mismos eventos que los penaltis, no están cruzadas: las del Espanyol son 26 propias y 34 del rival con Sportmonks y con football-data.co.uk (250 partidos). Y la hoja de Mister Chip da las mismas cifras que tenemos para el Espanyol de 2015/16 a 2017/18, 10 y 14, y para el Villarreal de 2018/19 a 2020/21, 30 y 23 (114 partidos). No se corrige nada.
+- Del vídeo de expulsiones: sus cifras y las nuestras se separan entre una y cuatro unidades en 380 partidos, con una ventana que no es la misma.
+
+**6. Vocabulario.** Las pruebas del README pasan con el resultado y con esta sección, y ninguna frase atribuye intención. El texto dice que coincidir no convierte una cifra en hallazgo y que no coincidir no corrige nuestros datos. Cada cifra que cita lleva sus partidos. Las del Barcelona de 2015/16 a 2017/18 se presentan como comprobación del n.º 1 de «Lo ya visto».
+
+**Veredicto: publicable con salvedades.** Las cifras se sostienen como recuentos y el texto no les hace decir más. Las salvedades tienen que ir en lo que se publique:
+
+- Coincidir en el recuento no es respaldar la sospecha. Ningún contraste rechaza, y eso va lo primero.
+- No es un contraste: no hay modelo, ni comparables, ni probabilidad.
+- El autor conocía las cuatro fuentes antes de empezar y no estaban en «Lo ya visto». Todo el cotejo es comprobación de datos ya publicados.
+- No sabemos de dónde sacan sus datos los terceros.
+- Las cuatro cifras distintas no corrigen nada ni dicen quién se equivoca.
+- El vídeo de expulsiones queda sin veredicto: su ventana no es la nuestra.
+- El cotejo no dice por qué una cifra en bruto así no se convierte en rechazo. Eso pediría otro plan, exploratorio.
