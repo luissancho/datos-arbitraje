@@ -106,6 +106,14 @@ class DatoRepetido(Exception):
     """Dos filas del mismo partido, equipo y medida: sumarlas contaría dos veces."""
 
 
+class DatoNoNumerico(Exception):
+    """La columna `valor` no es numérica: sumarla daría una cifra sin sentido."""
+
+
+class PartidoRepetido(Exception):
+    """Un mismo partido sale dos veces en la tabla de partidos: contaría doble."""
+
+
 def _jugados(partidos: pd.DataFrame, liga: str, ventana: Ventana) -> pd.DataFrame:
     """Los partidos jugados de la liga en la ventana, con `fecha` como día."""
     dia = pd.to_datetime(partidos["fecha"]).dt.date
@@ -116,7 +124,10 @@ def _jugados(partidos: pd.DataFrame, liga: str, ventana: Ventana) -> pd.DataFram
     )
     if ventana.corte is not None:
         dentro &= (partidos["temporada"] < ventana.hasta) | (dia <= ventana.corte)
-    return partidos[dentro].assign(fecha=dia[dentro])
+    jugados = partidos[dentro].assign(fecha=dia[dentro])
+    if jugados["id_partido"].duplicated().any():
+        raise PartidoRepetido(f"hay partidos repetidos de {liga} en la tabla de partidos")
+    return jugados
 
 
 def del_club(partidos: pd.DataFrame, liga: str, ventana: Ventana, equipo: str) -> pd.DataFrame:
@@ -133,6 +144,8 @@ def del_club(partidos: pd.DataFrame, liga: str, ventana: Ventana, equipo: str) -
 
 def _valores(recuentos: pd.DataFrame, medida: str, ids: pd.Series) -> pd.Series:
     """El valor de la medida por partido y equipo, en los partidos dados. Sin fila no hay dato."""
+    if not pd.api.types.is_numeric_dtype(recuentos["valor"].dtype):
+        raise DatoNoNumerico("la columna `valor` de los recuentos no es numérica")
     suyas = recuentos[(recuentos["medida"] == medida) & recuentos["id_partido"].isin(ids)]
     suyas = suyas.dropna(subset=["valor"])
     if suyas.duplicated(["id_partido", "equipo"]).any():

@@ -209,6 +209,9 @@ def test_el_ensayo_no_escribe_ni_dice_ninguna_cifra_con_nombre(sitio, capsys):
     dicho = capsys.readouterr().out
     assert "Celdas: 4; con cifra: 4" in dicho
     assert "Sin veredicto: 0" in dicho
+    assert (
+        "Fuentes leídas: 1 de 5; faltan: sportmonks, sportmonks_estadisticas, transfermarkt_datasets, kaggle_esd"
+    ) in dicho
     for vetado in ("ES-", "UNO", "Liga", "Maketo", "igual", "cercana", "distinta"):
         assert vetado not in dicho
 
@@ -228,6 +231,15 @@ def test_el_ensayo_cuenta_los_motivos_sin_veredicto(sitio, capsys):
     (carpeta / "objetivos.csv").write_text(objetivos.replace("penaltis_favor,3,3,", "penaltis_favor,3,250,"), encoding="utf-8")
     assert _ejecutar(sitio, ensayo=True) == 0
     assert "Sin veredicto: 1 (ventana_distinta: 1)" in capsys.readouterr().out
+
+
+def test_el_ensayo_dice_cuando_ha_leido_todas_las_fuentes(sitio, capsys):
+    raiz, _ = sitio
+    for fuente in cotejo_de_terceros.FUENTES[1:]:
+        _tablas(raiz / "datos" / "intermedio" / fuente, CLAVES.get)
+    assert _ejecutar(sitio, ensayo=True) == 0
+    dicho = capsys.readouterr().out
+    assert "Fuentes leídas: 5 de 5\n" in dicho and "faltan" not in dicho
 
 
 def test_solo_se_admiten_cambios_sin_commit_en_las_propias_salidas():

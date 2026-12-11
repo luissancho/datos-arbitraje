@@ -17,8 +17,8 @@ commit. Calcula todo en memoria y solo al final escribe, todo o nada:
 - el texto de «Resultado» del README, entre sus dos marcas.
 
 Con `--ensayo` hace el mismo cálculo en memoria, texto incluido, y no escribe nada: solo dice
-cuántas celdas hay, cuántas tienen cifra y cuántas quedan sin veredicto por cada motivo. Se
-detiene donde se detendría la ejecución.
+cuántas celdas hay, cuántas tienen cifra, cuántas quedan sin veredicto por cada motivo y cuántas
+fuentes ha leído. Se detiene donde se detendría la ejecución.
 `--fecha` y `--commit` sirven para repetirla otro día: no debe cambiar ningún fichero.
 """
 
@@ -140,6 +140,9 @@ def ejecutar(
         veces = {motivo: int((sin["motivo"] == motivo).sum()) for motivo in terceros.MOTIVOS}
         motivos = ", ".join(f"{motivo}: {cuantas}" for motivo, cuantas in veces.items() if cuantas)
         agregados.decir(f"Sin veredicto: {len(sin)}" + (f" ({motivos})" if motivos else ""))
+        faltan = [fuente for fuente in FUENTES if fuente not in fuentes]
+        leidas = f"Fuentes leídas: {len(fuentes)} de {len(FUENTES)}"
+        agregados.decir(leidas + (f"; faltan: {', '.join(faltan)}" if faltan else ""))
         return 0
     nuevo = _con_resultado(readme, texto)
     with tempfile.TemporaryDirectory(dir=carpeta) as temporal:

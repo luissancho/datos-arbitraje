@@ -55,7 +55,7 @@ No se prueba ninguna otra ventana, salga lo que salga.
 
 **Por fuente.** El mismo recuento se repite con cada fuente del esquema común que traiga la medida: `football_data`, `sportmonks`, `sportmonks_estadisticas`, `transfermarkt_datasets` y `kaggle_esd`. Sirve para leer una discrepancia. No cambia el veredicto de ninguna cifra, que es siempre contra la de las tablas de los contrastes. La racha se calcula solo con estas. Una fuente da su cifra solo si trae los mismos partidos que la celda: si su columna `partidos` no es la de `celdas.csv`, la cifra queda vacía, porque no sería el mismo recuento. La cifra de una fuente va tal cual, también en las ligas y temporadas en que esa fuente no pasa el cotejo del protocolo (`analisis/002-cotejo-fuentes/no_aptas.csv`).
 
-**Partidos.** Cuentan los jugados. Un partido sin el dato de alguno de los dos equipos, o con el dato vacío, no cuenta como cero: deja la cifra sin calcular. Una fila repetida, del mismo partido, equipo y medida, en los partidos de alguna cifra detiene la ejecución.
+**Partidos.** Cuentan los jugados. Un partido sin el dato de alguno de los dos equipos, o con el dato vacío, no cuenta como cero: deja la cifra sin calcular. Una fila repetida, del mismo partido, equipo y medida, en los partidos de alguna cifra detiene la ejecución. También la detienen un partido repetido en la tabla de partidos y una columna de valores que no sea numérica.
 
 **Regla de coincidencia.** Es la del cotejo entre fuentes del protocolo (sección 4), aplicada a cada cifra: `igual` si las dos son la misma; `distinta` si la menor es al menos un 10 % menor que la mayor; `cercana` en otro caso. Con cifras pequeñas cualquier diferencia es `distinta`: 3 frente a 4 lo es.
 
@@ -80,7 +80,7 @@ En los cuatro casos se publican igualmente nuestra cifra, si la hay, y los parti
 
 **El texto lo escribe el código,** con frases fijadas antes de ejecutar (`docs/planes/plan-04b.md`, anexo B). Lo que hay entre las dos marcas de «Resultado» no se escribe a mano.
 
-**Una sola ejecución,** precedida de un ensayo mudo. El ensayo hace el mismo cálculo en memoria, texto incluido, no escribe nada y solo dice cuántas cifras hay, cuántas tienen la nuestra y cuántas quedan sin veredicto por cada motivo. Si el ensayo da alguna `fuera_de_medida`, `incompleta` o `ventana_distinta`, se para y decide Luis, que ve esos recuentos y nada más. Lo que salga se publica entero.
+**Una sola ejecución,** precedida de un ensayo mudo. El ensayo hace el mismo cálculo en memoria, texto incluido, no escribe nada y solo dice cuántas cifras hay, cuántas tienen la nuestra, cuántas quedan sin veredicto por cada motivo y cuántas de las cinco fuentes ha leído. Si el ensayo da alguna `fuera_de_medida`, `incompleta` o `ventana_distinta`, se para y decide Luis, que ve esos recuentos y nada más. Lo que salga se publica entero.
 
 **Guardias.** El script se niega a ejecutar si el código o las entradas de los contrastes no son los de la etiqueta `metodo-v1.0`, o si en `fuera-de-protocolo/` hay cambios sin commit que no sean sus propias salidas. Escribe todo o nada, y nada si las cuatro filas de contrastes del texto no coinciden, columna a columna, con las de `RESULTADOS.md`, si alguna salida lleva un código de la capa cifrada o si el texto lleva vocabulario vetado.
 

@@ -699,11 +699,14 @@ Ninguna cambia lo que Luis aprobó. Cada una dice qué cuesta si está mal.
 13. **Pruebas que faltaban.** El revisor cambió el código a propósito de 33 maneras y las pruebas solo veían 17. Ahora ven las 33: dato vacío, dato de un solo lado, corte con hora, ventanas fijadas, vídeo de expulsiones sin veredicto, cada columna de la comprobación contra `RESULTADOS.md`, código en el texto, fuente sin la medida y fuente de la celda. Las cifras que el texto da por escrito (diez clubes, 28 clubes de cinco ligas, 15 clubes, diez temporadas) quedan atadas a `objetivos.csv`.
 14. **Corregida una frase de la sección 8 de `docs/hechos-verificados.md`,** que decía que, como ningún contraste rechaza, ninguno había que presentarlo como comprobación. El criterio de la sección 12 del protocolo es reproducir una cifra ya vista, no rechazar.
 
-**Lo que la revisión señaló y se queda como está,** para que lo decida Luis antes de ejecutar:
+**Lo que Luis decidió en la puerta 2** (11 de diciembre de 2026), antes de leer ningún dato: dar por buenos los puntos 9 a 11; añadir dos guardias y una línea al ensayo, que la revisión había señalado como menores; subir `dev` con lo fijado, sin fusionar en `master`; y el ensayo mudo y, si sale limpio, la ejecución única.
 
-- Un `valor` que llegara como texto, o un `id_partido` repetido en la tabla de partidos, darían una cifra mal sin error. Las tablas las escribe nuestro propio esquema, que lo impide; la guardia sería una línea cada una.
+15. **Dos guardias más.** Una columna de valores que no sea numérica y un partido repetido en la tabla de partidos detienen la ejecución (`terceros.DatoNoNumerico`, `terceros.PartidoRepetido`): antes habrían dado una cifra mal sin error. Las tablas las escribe nuestro propio esquema, que lo impide; es cinturón y tirantes.
+16. **El ensayo dice cuántas de las cinco fuentes ha leído** y cuáles faltan. Una fuente cuya carpeta no exista se sigue saltando, pero ya no en silencio.
+
+**Lo que la revisión señaló y se queda como está:**
+
 - Si una temporada intermedia no entrara en la medida, la racha haría de puente sobre ella. Con el `tasas.csv` de hoy no pasa: La Liga entra en penaltis de 2006 a 2025 sin huecos.
-- Una fuente cuya carpeta no exista se salta sin decirlo, y el ensayo no dice cuántas leyó.
 - «La Liga» sale dos veces en los totales por liga y el detalle no dice la ventana; se distinguen por la cifra del tercero.
 - El último paso de la escritura mueve cinco ficheros uno a uno: un fallo del disco a mitad dejaría parte. Se arregla repitiendo.
 - `RESULTADOS.md` no está en `entradas.csv`. Se deja fuera a propósito: su columna `publicado` cambiará cuando salgan los hilos, y con ella dejaría de reproducirse la ejecución byte a byte.

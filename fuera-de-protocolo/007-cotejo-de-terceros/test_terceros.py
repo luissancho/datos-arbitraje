@@ -98,6 +98,26 @@ def test_una_fila_repetida_detiene():
         terceros.recuento(P, doble, "ES1", V, "A", "penaltis_favor")
 
 
+def test_un_valor_que_no_es_un_numero_detiene():
+    de_texto = R.astype({"valor": str})
+    with pytest.raises(terceros.DatoNoNumerico):
+        terceros.recuento(P, de_texto, "ES1", V, "A", "penaltis_favor")
+    with pytest.raises(terceros.DatoNoNumerico):
+        terceros.total_de_liga(P, de_texto, "ES1", V)
+
+
+def test_un_partido_repetido_detiene():
+    doble = pd.concat([P, P.iloc[[0]]], ignore_index=True)
+    with pytest.raises(terceros.PartidoRepetido):
+        terceros.recuento(doble, R, "ES1", V, "A", "penaltis_favor")
+    with pytest.raises(terceros.PartidoRepetido):
+        terceros.total_de_liga(doble, R, "ES1", V)
+    with pytest.raises(terceros.PartidoRepetido):
+        terceros.racha(doble, R, "ES1", V, "A")
+    de_otra_liga = pd.concat([P, P.iloc[[4]]], ignore_index=True)
+    assert terceros.recuento(de_otra_liga, R, "ES1", V, "A", "penaltis_favor") == Recuento(3, 3, 3)
+
+
 def test_un_club_que_no_jugo_en_la_ventana_no_tiene_partidos():
     assert terceros.recuento(P, R, "ES1", Ventana(2019, 2020), "A", "penaltis_favor") == Recuento(0, 0, 0)
 
