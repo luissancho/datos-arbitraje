@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute con agentes:** SUB-SKILL OBLIGATORIA: superpowers:subagent-driven-development o superpowers:executing-plans, tarea a tarea. Los pasos usan casillas (`- [ ]`) para el seguimiento.
 
-**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y aprobó la puerta 2 a falta de mirar la lista de los tres árbitros escasos: `dev` está subida, y la fusión y la etiqueta esperan a que la mire.
+**Estado:** aprobado por Luis el 10 de diciembre de 2026, con sus dieciocho precisiones, el destino de los pendientes y las decisiones menores. Partes I y II hechas ese día; Luis pasó la puerta 1 y, el 11 de diciembre, la puerta 2. Parte III hecha ese día: etiqueta `metodo-v1.0` sobre el commit `afd7120`. El plan espera la puerta 3.
 
 **Objetivo:** dejar el método congelado con la etiqueta `metodo-v1.0`, publicar la sal y calcular, en una sola ejecución de código ya congelado, los contrastes A, B y C del protocolo v1.6, sus secundarios, el control europeo y sus repeticiones de robustez, con `RESULTADOS.md` escrito por el propio código.
 
@@ -981,3 +981,10 @@ Luis aprobó la puerta 2 el 10 de diciembre y `dev` se subió ese día (commit `
 - **Sin decidir todavía,** y no bloquean la etiqueta porque `docs/` no queda congelado: la lista «Lo ya visto» de `docs/hechos-verificados.md` y si el hilo de las reglas sale antes del desvelado.
 
 La etiqueta irá sobre el último commit de `dev` anterior a ella, no sobre el de la tarea 23, que es lo que decía la tarea 24.
+
+## Adenda del 11 de diciembre: la parte III
+
+- **Árbitros escasos.** Luis estaba con el móvil y sin terminal. Claude le envió un fichero fuera de git, sin leerlo y sin mostrar nada por el terminal, con los tres árbitros, los seis nombres más parecidos de La Liga para cada uno y la lista completa de los 68 árbitros de La Liga. El script que lo hizo es de usar y tirar y no está versionado: no calcula nada del estudio. Luis respondió que ninguno de los tres existía ya: no hay duplicados.
+- **Tarea 24.** `dev` se subió dos veces (`0a9d95a` y `afd7120`), las dos con las pruebas de GitHub en verde. Fusión #6 en `master` (commit `d11e3d3`). Etiqueta anotada `metodo-v1.0` sobre `afd7120`, que es el último commit de `dev` anterior a ella. Contra GitHub, a las 09:17: la etiqueta apunta a `afd7120` y está dentro de `origin/master`.
+- **Tarea 25.** `ajuste.py`, `resumen.py` y `potencia.py` terminan sin errores y `git status` queda limpio. `python -m arbitraje.congelado comprobar`: código y entradas idénticos a la etiqueta.
+- **Después de la etiqueta** solo se han tocado `CLAUDE.md` y este plan, que no quedan congelados, en commits locales sin subir.
