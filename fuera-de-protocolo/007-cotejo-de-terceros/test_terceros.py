@@ -7,6 +7,8 @@ import pytest
 import terceros
 from terceros import Recuento, Ventana
 
+from arbitraje import contiene_vetado
+
 
 def partidos(*filas):
     columnas = ["id_partido", "liga", "temporada", "fecha", "local", "visitante", "estado"]
@@ -176,3 +178,115 @@ def test_la_racha_se_recorre_solo_en_las_temporadas_que_entran():
     celdas, por_fuente, _ = terceros.calcular(objetivos, tablas, str, {"otra": tablas}, ENTRAN)
     assert celdas[["cifra_nuestra", "partidos", "categoria"]].values.tolist() == [[5, 8, "igual"]]
     assert por_fuente.empty
+
+
+def celdas_a_mano(*filas):
+    """Celdas ya calculadas: objetivo, tercero, etiqueta, magnitud, tercero, nuestra, partidos,
+    partidos con dato, categoría, motivo y «ya visto»."""
+    completas = [
+        (objetivo, tercero, "v", "ES1", "ES-x", etiqueta, magnitud, suya, nuestra,
+         None if nuestra is None else nuestra - suya, jugados, con_dato, pd.NA, "f", clase, motivo, visto)
+        for objetivo, tercero, etiqueta, magnitud, suya, nuestra, jugados, con_dato, clase, motivo, visto in filas
+    ]
+    enteros = ["cifra_tercero", "cifra_nuestra", "diferencia", "partidos_esperados", "ya_visto"]
+    return pd.DataFrame(completas, columns=terceros.CELDAS).astype(dict.fromkeys(enteros, "Int64"))
+
+
+HILO = ("hilo1", "Maketo Lari")
+VIDEO2 = ("video2", "Mister Chip")
+TOTALES = ("video1_totales", "Mister Chip")
+CELDAS_A_MANO = celdas_a_mano(
+    (*HILO, "FCB", "penaltis_favor", 64, 64, 250, 250, "igual", "", 1),
+    (*HILO, "FCB", "penaltis_contra", 17, 18, 250, 250, "cercana", "", pd.NA),
+    (*HILO, "RM", "expulsiones_propias", 27, 20, 250, 250, "distinta", "", pd.NA),
+    (*HILO, "VLC", "expulsiones_rival", 23, None, 250, 249, "sin_veredicto", "incompleta", pd.NA),
+    (*TOTALES, "La Liga", "penaltis_liga", 331, 331, 1140, 1140, "igual", "", pd.NA),
+    (*TOTALES, "Serie A", "penaltis_liga", 384, 384, 1140, 1140, "igual", "", pd.NA),
+    (*VIDEO2, "Barcelona", "expulsiones_propias", 30, 28, 380, 380, "sin_veredicto", "ventana_aproximada", pd.NA),
+    (*VIDEO2, "Barcelona", "expulsiones_rival", 55, None, 380, 379, "sin_veredicto", "incompleta", pd.NA),
+)
+CONTRASTES = pd.DataFrame(
+    [
+        ("A-penaltis-principal", "0.020065418041775324", "456", "109", "17", "1.0", "no se rechaza"),
+        ("A-penaltis-sin_recambio", "0.5", "400", "100", "17", "", "no se rechaza"),
+        ("A-expulsiones-principal", "0.04274657885525745", "494", "110", "18", "0.3491650834916508", "no se rechaza"),
+        ("B-penaltis-principal", "-0.021920236635899096", "304", "104", "18", "1.0", "no se rechaza"),
+        ("B-expulsiones-principal", "0.023943623968383895", "304", "112", "18", "1.0", "no se rechaza"),
+        ("C-penaltis-descriptivo", "", "", "", "", "", "descriptivo"),
+    ],
+    columns=["id", "efecto", "partidos", "comparables", "clubes", "p_corregida", "veredicto"],
+)
+
+
+def test_el_texto_empieza_por_los_contrastes_que_no_rechazan():
+    texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
+    assert texto.startswith("Esto no es un contraste.")
+    assert texto.endswith("No tenemos esos datos.")
+    filas = [linea for linea in texto.splitlines() if linea.startswith("| ") and "-principal" in linea]
+    assert filas == [
+        "| A-penaltis-principal | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 1,0000 | no se rechaza |",
+        "| A-expulsiones-principal | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 0,3492 | no se rechaza |",
+        "| B-penaltis-principal | -0,0219 | 304 | 104 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
+        "| B-expulsiones-principal | +0,0239 | 304 | 112 club-temporadas de 18 clubes | 1,0000 | no se rechaza |",
+    ]
+    assert texto.index("ninguno rechaza") < texto.index("**Maketo Lari")
+
+
+def test_el_parrafo_de_un_objetivo_con_todo():
+    texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
+    assert (
+        "**Maketo Lari, La Liga de 2013/14 al 3 de febrero de 2020: expulsiones y penaltis de diez clubes.** "
+        "Cifras: 4. Iguales a nuestros recuentos: 1. Con menos de un 10 % de diferencia: 1. "
+        "Con un 10 % o más: 1. Detalle de las de un 10 % o más: RM, expulsiones propias: 27 según "
+        "Maketo Lari y 20 en nuestros datos (250 partidos). Sin veredicto: 1 (1 por partidos sin dato). "
+        "Las cifras de FCB reproducen el n.º 1 de «Lo ya visto»: son la comprobación de un dato ya "
+        "publicado, no un hallazgo.\n"
+    ) in texto
+
+
+def test_el_parrafo_de_un_objetivo_sin_diferencias_es_una_sola_frase():
+    texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
+    assert (
+        "**Mister Chip, penaltis totales por liga.** Cifras: 2. Iguales a nuestros recuentos: 2. "
+        "Con menos de un 10 % de diferencia: 0. Con un 10 % o más: 0.\n"
+    ) in texto
+
+
+def test_el_parrafo_del_video_de_expulsiones_no_da_veredicto():
+    texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
+    assert (
+        "**Mister Chip, expulsiones propias y de rivales en «la última década»: Barcelona, Real Madrid "
+        "y Atlético.** La ventana no es la misma: el vídeo cuenta hasta octubre de 2026 y nuestros datos "
+        "acaban en 2025/26. En las diez temporadas de 2016/17 a 2025/26: Barcelona, expulsiones propias: "
+        "28 en 380 partidos, frente a 30 del vídeo; Barcelona, expulsiones del rival: sin dato en 380 "
+        "partidos, frente a 55 del vídeo.\n"
+    ) in texto
+
+
+def test_los_parrafos_van_en_el_orden_de_los_objetivos_y_sin_vocabulario_vetado():
+    texto = terceros.texto(CELDAS_A_MANO, CONTRASTES)
+    orden = [texto.index("**Maketo Lari"), texto.index("penaltis totales por liga"), texto.index("última década")]
+    assert orden == sorted(orden)
+    assert contiene_vetado(texto) == []
+
+
+def test_sin_uno_de_los_cuatro_contrastes_no_hay_texto():
+    sin_uno = CONTRASTES[CONTRASTES["id"] != "B-expulsiones-principal"]
+    with pytest.raises(terceros.FaltaContraste):
+        terceros.texto(CELDAS_A_MANO, sin_uno)
+
+
+def test_si_algun_contraste_rechazara_la_primera_frase_seria_falsa_y_no_hay_texto():
+    con_rechazo = CONTRASTES.assign(veredicto=["no se rechaza"] * 5 + ["se rechaza"])
+    with pytest.raises(terceros.FraseFalsa):
+        terceros.texto(CELDAS_A_MANO, con_rechazo)
+
+
+def test_ninguna_salida_lleva_codigos_de_la_capa_ciega():
+    terceros.sin_codigos("ES-barcelona, 33 penaltis en 114 partidos")
+    terceros.sin_codigos(CELDAS_A_MANO)
+    with pytest.raises(terceros.LlevaCodigos):
+        terceros.sin_codigos("club E-0123456789")
+    con_codigo = CELDAS_A_MANO.assign(clave="E-0123456789")
+    with pytest.raises(terceros.LlevaCodigos):
+        terceros.sin_codigos(con_codigo)

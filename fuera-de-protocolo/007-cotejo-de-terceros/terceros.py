@@ -7,12 +7,15 @@ antes de leer ningún dato.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
+
+from arbitraje import ciego
 
 
 @dataclass(frozen=True)
@@ -350,3 +353,196 @@ def calcular(
     tabla = pd.DataFrame(celdas, columns=CELDAS).astype(dict.fromkeys(enteros, "Int64"))
     otras = pd.DataFrame(por_fuente, columns=POR_FUENTE).astype({"cifra": "Int64"})
     return tabla, otras, _resumen(tabla)
+
+
+# El texto del resultado, fijado antes de leer ningún dato (plan 4b, anexo B).
+CONTRASTES = (
+    "A-penaltis-principal",
+    "A-expulsiones-principal",
+    "B-penaltis-principal",
+    "B-expulsiones-principal",
+)
+NO_RECHAZAN = frozenset({"no se rechaza", "descriptivo"})
+DESCRIPCIONES = {
+    "hilo1": (
+        "Maketo Lari, La Liga de 2013/14 al 3 de febrero de 2020: "
+        "expulsiones y penaltis de diez clubes"
+    ),
+    "video1_2016_2018": (
+        "Mister Chip, penaltis a favor y en contra de 2015/16 a 2017/18: 28 clubes de cinco ligas"
+    ),
+    "video1_2019_2021": (
+        "Mister Chip, penaltis a favor y en contra de 2018/19 a 2020/21: 15 clubes de La Liga"
+    ),
+    "video1_totales": "Mister Chip, penaltis totales por liga",
+    "video1_racha": "Mister Chip, partidos de Liga seguidos del Barcelona sin penalti en contra",
+    "video2": (
+        "Mister Chip, expulsiones propias y de rivales en «la última década»: "
+        "Barcelona, Real Madrid y Atlético"
+    ),
+}
+EN_EL_TEXTO = {
+    "expulsiones_propias": "expulsiones propias",
+    "expulsiones_rival": "expulsiones del rival",
+    "penaltis_favor": "penaltis a favor",
+    "penaltis_contra": "penaltis en contra",
+    DE_LIGA: "penaltis de la liga",
+    RACHA: "partidos seguidos sin penalti en contra",
+}
+MOTIVOS = {
+    "fuera_de_medida": "una temporada que no entra en la medida",
+    "incompleta": "partidos sin dato",
+    "ventana_distinta": "no jugar el club los partidos que cuenta el tercero",
+    "ventana_aproximada": "una ventana que no podemos reproducir",
+}
+ENTRADA = (
+    "Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de "
+    "ese nivel: eso lo miden los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). "
+    "Los que cubren estos años:"
+)
+CABECERA_DE_CONTRASTES = (
+    "| Contraste | Efecto por partido | Partidos | Comparables | p corregida | Veredicto |\n"
+    "|---|---|---|---|---|---|"
+)
+PUENTE = (
+    "Lo que sigue solo dice si las cifras que circulan coinciden con nuestros recuentos. Que "
+    "coincidan no las convierte en hallazgo y que no coincidan no corrige nuestros datos. Ninguna "
+    "lleva probabilidad: su denominador son los partidos."
+)
+CIERRE = (
+    "Lo que no se ha cotejado: el hilo de 2003 a 2021, que cuenta copas y años sin dato; los "
+    "minutos en superioridad; y los penaltis proyectados por toques en el área. No tenemos esos "
+    "datos."
+)
+S_REPARTO = (
+    "Cifras: {n}. Iguales a nuestros recuentos: {i}. Con menos de un 10 % de diferencia: {c}. "
+    "Con un 10 % o más: {d}."
+)
+S_DETALLE = " Detalle de las de un 10 % o más: {lista}."
+S_DISTINTA = (
+    "{etiqueta}, {magnitud}: {suya} según {tercero} y {nuestra} en nuestros datos "
+    "({partidos} partidos)"
+)
+S_SIN = " Sin veredicto: {s} ({motivos})."
+S_APROXIMADO = (
+    "La ventana no es la misma: el vídeo cuenta hasta octubre de 2026 y nuestros datos acaban en "
+    "2025/26. En las diez temporadas de 2016/17 a 2025/26: {lista}."
+)
+S_DEL_VIDEO = "{etiqueta}, {magnitud}: {nuestra} en {partidos} partidos, frente a {suya} del vídeo"
+S_YA_VISTO = (
+    " Las cifras de {etiqueta} reproducen el n.º {k} de «Lo ya visto»: son la comprobación de un "
+    "dato ya publicado, no un hallazgo."
+)
+
+_CODIGO = re.compile(
+    rf"(?<![0-9A-Za-z])[{''.join(ciego.PREFIJOS.values())}]"
+    rf"-[0-9a-f]{{{ciego.LONGITUD}}}(?![0-9a-f])"
+)
+
+
+class FaltaContraste(Exception):
+    """La tabla de resultados no trae alguno de los contrastes que el texto cita."""
+
+
+class FraseFalsa(Exception):
+    """Una frase fijada diría de la tabla de resultados algo que la tabla no dice."""
+
+
+class LlevaCodigos(Exception):
+    """Una salida lleva códigos de la capa ciega."""
+
+
+def sin_codigos(texto_o_tabla: str | pd.DataFrame) -> None:
+    """Se detiene si un texto o una tabla llevan algo con forma de código de la capa ciega."""
+    if isinstance(texto_o_tabla, pd.DataFrame):
+        trozos = [str(columna) for columna in texto_o_tabla.columns]
+        for columna in texto_o_tabla.columns:
+            if not pd.api.types.is_numeric_dtype(texto_o_tabla[columna].dtype):
+                trozos += [str(valor) for valor in texto_o_tabla[columna]]
+    else:
+        trozos = [texto_o_tabla]
+    if any(_CODIGO.search(trozo) for trozo in trozos):
+        raise LlevaCodigos("la salida lleva códigos de la capa ciega")
+
+
+def _con_coma(valor: str, *, signo: bool = False) -> str:
+    """Cuatro decimales con coma, como escribe estas cifras `RESULTADOS.md`."""
+    return f"{float(valor):{'+' if signo else ''}.4f}".replace(".", ",")
+
+
+def _fila_del_contraste(contraste: str, fila: pd.Series) -> str:
+    partidos, cuantos, clubes = (int(float(fila[c])) for c in ("partidos", "comparables", "clubes"))
+    return (
+        f"| {contraste} | {_con_coma(fila['efecto'], signo=True)} | {partidos} "
+        f"| {cuantos} club-temporadas de {clubes} clubes "
+        f"| {_con_coma(fila['p_corregida'])} | {fila['veredicto']} |"
+    )
+
+
+def _frases(objetivo: str, suyas: pd.DataFrame) -> str:
+    tercero = suyas["tercero"].iloc[0]
+    if objetivo in APROXIMADOS:
+        lista = "; ".join(
+            S_DEL_VIDEO.format(
+                etiqueta=fila.etiqueta,
+                magnitud=EN_EL_TEXTO[fila.magnitud],
+                nuestra="sin dato" if pd.isna(fila.cifra_nuestra) else fila.cifra_nuestra,
+                partidos=fila.partidos,
+                suya=fila.cifra_tercero,
+            )
+            for fila in suyas.itertuples(index=False)
+        )
+        frases = S_APROXIMADO.format(lista=lista)
+    else:
+        cuantas = suyas["categoria"].value_counts()
+        frases = S_REPARTO.format(
+            n=len(suyas),
+            i=int(cuantas.get("igual", 0)),
+            c=int(cuantas.get("cercana", 0)),
+            d=int(cuantas.get("distinta", 0)),
+        )
+        distintas = suyas[suyas["categoria"] == "distinta"]
+        if not distintas.empty:
+            lista = "; ".join(
+                S_DISTINTA.format(
+                    etiqueta=fila.etiqueta,
+                    magnitud=EN_EL_TEXTO[fila.magnitud],
+                    suya=fila.cifra_tercero,
+                    tercero=tercero,
+                    nuestra=fila.cifra_nuestra,
+                    partidos=fila.partidos,
+                )
+                for fila in distintas.itertuples(index=False)
+            )
+            frases += S_DETALLE.format(lista=lista)
+        sin = suyas[suyas["categoria"] == "sin_veredicto"]
+        if not sin.empty:
+            veces = {dicho: int((sin["motivo"] == motivo).sum()) for motivo, dicho in MOTIVOS.items()}
+            motivos = ", ".join(f"{cuantas} por {dicho}" for dicho, cuantas in veces.items() if cuantas)
+            frases += S_SIN.format(s=len(sin), motivos=motivos)
+    vistas = suyas[suyas["ya_visto"].notna()]
+    for (etiqueta, numero), _ in vistas.groupby(["etiqueta", "ya_visto"], sort=False):
+        frases += S_YA_VISTO.format(etiqueta=etiqueta, k=int(numero))
+    return frases
+
+
+def texto(celdas: pd.DataFrame, contrastes: pd.DataFrame) -> str:
+    """El texto del resultado: primero los contrastes que no rechazan, después cada objetivo.
+
+    `contrastes` es la tabla de resultados del análisis 006, leída como texto. Se detiene si le
+    falta alguno de los cuatro contrastes que cita o si alguna de sus filas rechaza, porque la
+    primera frase sería falsa.
+    """
+    otros = sorted(set(contrastes["veredicto"]) - NO_RECHAZAN)
+    if otros:
+        raise FraseFalsa(f"la tabla de resultados trae veredictos que no son no rechazar: {otros}")
+    por_id = contrastes.set_index("id")
+    faltan = [contraste for contraste in CONTRASTES if contraste not in por_id.index]
+    if faltan:
+        raise FaltaContraste(", ".join(faltan))
+    lineas = [ENTRADA, "", CABECERA_DE_CONTRASTES]
+    lineas += [_fila_del_contraste(contraste, por_id.loc[contraste]) for contraste in CONTRASTES]
+    lineas += ["", PUENTE, ""]
+    for objetivo, suyas in celdas.groupby("objetivo", sort=False):
+        lineas += [f"**{DESCRIPCIONES[objetivo]}.** {_frases(objetivo, suyas)}", ""]
+    return "\n".join([*lineas, CIERRE])
