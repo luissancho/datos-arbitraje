@@ -1,10 +1,9 @@
 """El método de árbitros con tablas de saldos hechas a mano (plan 5, tareas 2 a 4)."""
 
-from datetime import date, timedelta
-
 import numpy as np
 import pandas as pd
 import pytest
+from datos_de_prueba import A1, A2, A3, E1, E2, E3, partido, sinteticos, tabla
 from metodo import (
     FusionInvalida,
     SinParejas,
@@ -19,38 +18,6 @@ from metodo import (
     parejas,
     permutaciones,
 )
-
-COLUMNAS = (
-    "id_partido", "liga", "temporada", "fecha", "equipo", "rival", "arbitro",
-    "anomalia", "esperado_propio", "esperado_rival", "varianza",
-)
-
-
-def codigo(prefijo: str, n: int) -> str:
-    return f"{prefijo}-{n:010d}"
-
-
-def partido(i, liga, temporada, local, visitante, arbitro, anomalia, *, dia=None, varianza=1.0):
-    """Las dos filas de un partido, con la anomalía del visitante de signo contrario."""
-    fecha = date(temporada, 9, 1) + timedelta(days=dia if dia is not None else i)
-    comunes = {
-        "id_partido": f"p{i}", "liga": liga, "temporada": temporada, "fecha": fecha,
-        "arbitro": arbitro, "esperado_propio": 0.5, "esperado_rival": 0.5, "varianza": varianza,
-    }
-    return [
-        {**comunes, "equipo": local, "rival": visitante, "anomalia": anomalia},
-        {**comunes, "equipo": visitante, "rival": local, "anomalia": -anomalia},
-    ]
-
-
-def tabla(partidos) -> pd.DataFrame:
-    filas = [fila for p in partidos for fila in p]
-    return pd.DataFrame(filas, columns=list(COLUMNAS))
-
-
-E1, E2, E3 = codigo("E", 1), codigo("E", 2), codigo("E", 3)
-A1, A2, A3 = codigo("A", 1), codigo("A", 2), codigo("A", 3)
-
 
 # --- Tarea 2: partidos que entran y parejas ---------------------------------------------------
 
@@ -152,27 +119,6 @@ def test_parejas_respeta_el_minimo():
 
 
 # --- Tarea 3: test colectivo ------------------------------------------------------------------
-
-
-def sinteticos(semilla: int, *, desvio: float = 0.0, temporadas=(2010, 2011, 2012, 2013)):
-    """Seis equipos y seis árbitros; cada equipo recibe diez veces por temporada a un rival y un
-    árbitro al azar. La anomalía no depende del árbitro, salvo `desvio` en los partidos que A1
-    dirige a E1, a favor de E1."""
-    rng = np.random.default_rng(semilla)
-    equipos = [codigo("E", n) for n in range(1, 7)]
-    jueces = [codigo("A", n) for n in range(1, 7)]
-    partidos, i = [], 0
-    for temporada in temporadas:
-        for local in equipos:
-            for _ in range(10):
-                visitante = rng.choice([e for e in equipos if e != local])
-                arbitro = rng.choice(jueces)
-                anomalia = rng.normal()
-                if arbitro == A1 and E1 in (local, visitante):
-                    anomalia += desvio if local == E1 else -desvio
-                partidos.append(partido(i, "ES1", temporada, local, visitante, arbitro, anomalia))
-                i += 1
-    return tabla(partidos).sample(frac=1.0, random_state=semilla).reset_index(drop=True)
 
 
 def tamanos_por_equipo_temporada(filas, asignacion):
