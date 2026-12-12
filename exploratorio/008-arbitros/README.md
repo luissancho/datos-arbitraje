@@ -107,6 +107,12 @@ Identidades (`candidatos.csv`, precisión 16): 128 claves tienen menos de 20 par
 
 Lo que tardan, sobre los datos reales: `--solo equilibrio`, 46 segundos; `--solo nivel`, 68 segundos; `--solo potencia`, 291 segundos (4 minutos y 51 segundos); las demás, menos de dos segundos.
 
+### Ensayo mudo
+
+`ensayo.py` hace el cálculo entero de la ejecución única, con 10.000 permutaciones, sobre los datos reales con los árbitros barajados dentro de cada liga y temporada, y escribe solo recuentos (`ensayo.csv`). Las tres medidas terminan en las cinco ligas, sin errores y sin filas incoherentes. Con los árbitros barajados, las parejas de 10 partidos o más no son las reales y su número cambia algo respecto de `suelo.csv`. El cálculo entero tardó 230 segundos.
+
+Con la Desviación 7, el test individual pasaría de 10.000 a 1.000.000 de permutaciones. Medido sobre los penaltis de la Serie A, la liga con más filas, con los árbitros barajados: 4,0 segundos con 10.000 permutaciones y 34,0 con 100.000, con 0,8 GB de memoria como máximo. Si la escala sigue así, serían unos 340 segundos por liga y medida y del orden de hora y media para las quince. Es una extrapolación, no una medida.
+
 ## Resultado
 
 Sin ejecutar.
