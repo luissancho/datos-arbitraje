@@ -585,3 +585,28 @@ Precisión 23. Se para, se anota antes de tocar nada y se clasifica con las cuat
 ## Después de este plan
 
 Con plan propio y con el visto bueno de Luis: el paso a nombre real y la réplica, si alguna pareja supera el listón; el barrido y las publicaciones (fase 6); el hilo de resultados.
+
+## Adenda: lo que Claude decidió al ejecutar la parte I (12 de diciembre de 2026)
+
+La parte I (tareas 1 a 11) se hizo solo con datos sintéticos, en commits locales de `dev`, sin push. Nada se ejecutó sobre los datos reales. Lo que el plan dejaba a quien construye, o que cambió al construir:
+
+**Para que Luis lo vea en la puerta 2:**
+
+1. **Frases de la lectura fijada que escribió Claude** porque el anexo las deja abiertas: la del efecto detectable cuando falta una cifra o faltan las dos; «ninguna destacada» cuando no se vería un defecto o nada; la que dice qué no se puede concluir; y la que dice que las parejas no se repiten en las robusteces. La frase del nulo de parejas se da por medida, con el tramo de 10 a 14 partidos y la razón como rango entre ligas. El sentido de una pareja («a favor» o «en contra del equipo») es el signo del efecto sin contraer, porque con τ² igual a cero el contraído es cero. Están en `lectura.py`; si no le gustan, se cambian antes de la etiqueta.
+2. **«Lo ya visto» por pareja:** la marca (seudónimo y número de la cifra) va a `.superpowers/ya_visto_parejas.csv`, fuera de git; el texto solo da el recuento. Si Luis la quiere en `parejas.csv`, es una columna más antes de la etiqueta.
+3. **Un contraste sin datos** (una liga o una repetición sin parejas) da «sin contraste» y no detiene la ejecución.
+
+**Lo demás:**
+
+- Se trabaja en `dev`, sin copia de trabajo aparte, porque los datos, fuera de git, viven en esta carpeta.
+- En `de_la_liga`, `filas` cuenta filas (dos por partido) y `antes_del_inicio` y `sin_arbitro` cuentan partidos. `cargar_fusiones` rechaza además una clave unida dos veces, una cadena de uniones y una cabecera distinta.
+- Las permutaciones se sacan sobre un orden canónico de las filas y no dependen del orden en que lleguen. «Igual o mayor» lleva un margen relativo de 1e-12 para el redondeo. El efecto colectivo es NaN si la media permutada es cero. `colectivo` admite la columna, para el equilibrio de la precisión 15.
+- En las mitades de la réplica, a igual fecha desempata el identificador del partido. Una liga y medida sin parejas de 10 da una tabla vacía en el individual y «sin contraste» en el colectivo.
+- `cobertura` parte de los saldos enteros. `candidatos` cuenta solo partidos jugados. La lista para Luis lleva, por cada pareja de claves, sus fechas y partidos y los tres nombres de la liga más parecidos.
+- La simulación sortea una vez por partido con `potencia_real._recuentos` y la familia y la dispersión del ajuste. Un motor genera una sola vez las permutaciones (las de `metodo`, con la misma semilla) y las aplica a todas las simulaciones; una prueba comprueba que da los mismos valores p y la misma réplica que `metodo`.
+- Sin efecto, «alguna destacada» se mide con el valor p aproximado por debajo de 0,05/m y la réplica, porque con 1.000 permutaciones el valor p no baja de 0,05/m. El efecto detectable individual simula solo los partidos del equipo de la pareja. Las rejillas van de 1,25 a 5 en el colectivo y de 1,25 a 10 en el individual, de 0,25 en 0,25, y de 0,8 a 0,1, de 0,05 en 0,05, en el defecto. El 10 % de las parejas se redondea a la mitad hacia arriba, con un mínimo de una.
+- La guardia de salida reúne las claves y los nombres de `arbitros.csv` y de `arbitros_a_mano.csv` y busca cada uno como subcadena exacta. Si un nombre coincide con un texto legítimo, la ejecución se para.
+- `congelado_arbitros` repite las dos órdenes de git de `congelado`, porque la de la fase 4 no admite otras rutas sin tocar código congelado.
+- `comprobaciones.py` pone la anomalía a cero antes de toda simulación y de todo equilibrio, y una prueba lo comprueba. El ensayo mudo hace un cálculo entero con los árbitros barajados dentro de cada liga y temporada y con nombres de identidad.
+- Las reglas de corrección para los árbitros están en `DESVIACIONES.md`: la tabla con las filas sustituidas lleva también `colectivo.csv` y `parejas.csv` con el nombre de su etiqueta, y las correcciones de árbitros van numeradas aparte.
+- En la tarea 10 el código se escribió antes que sus pruebas de punta a punta, que pasaron a la primera.

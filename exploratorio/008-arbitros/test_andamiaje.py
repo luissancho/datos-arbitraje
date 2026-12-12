@@ -32,3 +32,11 @@ def test_exploratorio_no_esta_en_lo_congelado():
 def test_fusiones_y_ya_visto_tienen_su_cabecera():
     assert FUSIONES.read_text().splitlines()[0] == "liga,codigo,codigo_al_que_se_une,motivo"
     assert YA_VISTO.read_text().splitlines()[0] == "numero,liga,clave_arbitro,clave_equipo,medida"
+
+
+def test_las_reglas_de_correccion_valen_para_los_arbitros():
+    raiz = CARPETA.parents[1]
+    texto = (raiz / "DESVIACIONES.md").read_text(encoding="utf-8")
+    reglas = texto.split("## Correcciones posteriores al desvelado")[1].split("\n## Desviación 1")[0]
+    for frase in ("Corrección N (árbitros)", "metodo-arbitros-v1.0.N", "RESULTADOS-ARBITROS.md"):
+        assert frase in reglas

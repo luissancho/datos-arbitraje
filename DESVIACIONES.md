@@ -48,6 +48,14 @@ Una corrección no añade línea a `PROTOCOLO.sha256`: la prueba automática sol
 
 Una petición fuera de protocolo que no cambia `PROTOCOLO.md` se anota al final de este registro como «Fuera de protocolo N», antes de ejecutarse. No añade línea a `PROTOCOLO.sha256` y no es una desviación ni una corrección.
 
+Las mismas reglas valen para el análisis de árbitros (`exploratorio/008-arbitros/`, plan 5, precisión 23). Se fijaron el 12 de diciembre de 2026, antes de la etiqueta `metodo-arbitros-v1.0` y antes de ver ningún resultado por árbitro o por pareja. Cambian tres cosas:
+
+- la etiqueta nueva es `metodo-arbitros-v1.0.N`, y la que cambia es `congelado_arbitros.ETIQUETA`, no `congelado.ETIQUETA`;
+- las filas sustituidas se conservan en `RESULTADOS-ARBITROS.md`, y `colectivo.csv` y `parejas.csv` originales se guardan con el nombre de su etiqueta;
+- la entrada se titula «Corrección N (árbitros)», con el mismo formato y numerada aparte.
+
+El análisis ya es exploratorio, así que en el caso 3 no hay contraste que pase a exploratorio: se dice que el cambio se decidió después de ver resultados y se publican los dos. Un fallo en lo congelado con `metodo-v1.0` sigue las reglas de arriba, no estas.
+
 Protocolo v1.0 sellado el 8 de diciembre de 2026.
 
 ## Desviación 1 — 2026-12-09
