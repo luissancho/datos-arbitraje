@@ -25,6 +25,12 @@ from arbitraje.desvelado import NOMBRE_DEL_CLUB
 from arbitraje.esquema import LIGAS
 from arbitraje.lectura import RECUENTO_FAVORABLE
 
+COLUMNAS_PARTE_II: dict[str, list[str]] = {
+    "equilibrio": ["liga", "medida", "partidos", "parejas", "efecto", "p"],
+    "nivel": ["liga", "medida", "alcance", "tramo", "parejas", "tasa", "alguna_destacada"],
+    "potencia": ["alcance", "liga", "medida", "escenario", "sentido", "al_50", "al_80"],
+    "suelo": ["medida", "parejas_10", "m", "n", "aislada_posible", "en_el_suelo"],
+}
 TITULO = "# Resultados exploratorios: árbitros"
 ENTRADA = (
     "Exploratorio. El análisis de árbitros es exploratorio por protocolo (sección 9): ningún "

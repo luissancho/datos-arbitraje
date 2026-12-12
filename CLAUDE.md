@@ -132,6 +132,13 @@ pytest fuera-de-protocolo                           # las pruebas de lo que est�
 python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --ensayo   # ensayo mudo del cotejo de terceros; solo recuentos de celdas; pide el visto bueno de Luis
 python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py            # la ejecución única del cotejo; solo tras el ensayo y con el visto bueno de Luis
 python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha AAAA-MM-DD --commit XXXXXXX   # la reproduce: no debe cambiar ningún fichero
+pytest exploratorio                                 # las pruebas de lo exploratorio (árbitros)
+python exploratorio/008-arbitros/comprobaciones.py   # cobertura, identidades, equilibrio, nivel, potencia y suelo; solo agregados; --solo NOMBRE repite una
+python exploratorio/008-arbitros/identidad.py lista  # claves candidatas a ser un mismo árbitro; la lista, fuera de git, la mira Luis
+python exploratorio/008-arbitros/ensayo.py           # ensayo mudo de los árbitros, con los árbitros barajados; solo recuentos
+python exploratorio/008-arbitros/congelado_arbitros.py comprobar   # el código es el de metodo-v1.0 y el de metodo-arbitros-v1.0
+python exploratorio/008-arbitros/ejecucion.py        # la ejecución única de los árbitros; solo tras la etiqueta y con el visto bueno de Luis
+python exploratorio/008-arbitros/ejecucion.py --fecha AAAA-MM-DD   # la reproduce: no debe cambiar ningún fichero
 ```
 
 ## Convenciones

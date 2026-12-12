@@ -388,29 +388,15 @@ def tasas_individual(
     return pd.DataFrame(salida, columns=["tramo", "parejas", "tasa", "alguna_destacada"])
 
 
-def _potencia_individual(filas, medida, familia, alfa, mascaras, razon, m, n_sim, semilla) -> float:
+def _potencia_individual(preparadas, medida, familia, alfa, razon, m, n_sim, semilla) -> float:
     """Proporción de parejas y simulaciones en que la pareja se destacaría."""
     exitos = 0
-    for equipo, mascara in mascaras:
-        del_equipo = filas[filas["equipo"] == equipo].reset_index(drop=True)
-        motor = Motor(del_equipo, n_perm=0, semilla=semilla)
+    for del_equipo, mascara, motor, q in preparadas:
         rng = np.random.default_rng(semilla)
         anomalias = _simular(del_equipo, medida, familia, alfa, rng, n_sim, mascara, razon)
         evaluacion = motor.evaluar(anomalias)
-        q = int(np.flatnonzero(_parejas_del_motor(del_equipo) == _pareja_de(del_equipo, mascara))[0])
         exitos += int(((evaluacion.p_aproximado[:, q] < Q / m) & evaluacion.replica[:, q]).sum())
-    return exitos / (len(mascaras) * n_sim)
-
-
-def _parejas_del_motor(filas: pd.DataFrame) -> np.ndarray:
-    """Las parejas de 10 o más en el orden del motor (el de `metodo.individual`)."""
-    tabla = metodo.parejas(filas, MIN_INDIVIDUAL)
-    return (tabla["arbitro"] + "|" + tabla["equipo"]).to_numpy()
-
-
-def _pareja_de(filas: pd.DataFrame, mascara: np.ndarray) -> str:
-    primera = filas.loc[mascara].iloc[0]
-    return f"{primera['arbitro']}|{primera['equipo']}"
+    return exitos / (len(preparadas) * n_sim)
 
 
 def detectable_individual(
@@ -427,17 +413,20 @@ def detectable_individual(
         return (None, None)
     rng = np.random.default_rng(semilla)
     elegidas = tabla.iloc[np.sort(rng.choice(len(tabla), min(MAX_PAREJAS, len(tabla)), replace=False))]
-    mascaras = []
+    preparadas = []
     for fila in elegidas.itertuples(index=False):
         del_equipo = filas[filas["equipo"] == fila.equipo].reset_index(drop=True)
-        mascaras.append((fila.equipo, (del_equipo["arbitro"] == fila.arbitro).to_numpy()))
+        mascara = (del_equipo["arbitro"] == fila.arbitro).to_numpy()
+        de_su_equipo = metodo.parejas(del_equipo, MIN_INDIVIDUAL)
+        q = int(np.flatnonzero((de_su_equipo["arbitro"] == fila.arbitro).to_numpy())[0])
+        preparadas.append((del_equipo, mascara, Motor(del_equipo, n_perm=0, semilla=semilla), q))
     rejilla = REJILLA_MAS if sentido == "mas" else REJILLA_MENOS
     hechas: dict[float, float] = {}
 
     def potencia_de(razon: float) -> float:
         if razon not in hechas:
             hechas[razon] = _potencia_individual(
-                filas, medida, familia, alfa, mascaras, razon, m, n_sim, semilla
+                preparadas, medida, familia, alfa, razon, m, n_sim, semilla
             )
         return hechas[razon]
 
