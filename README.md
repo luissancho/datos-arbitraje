@@ -54,6 +54,7 @@ publicaciones/    cada hilo, con el commit que lo respalda
 docs/             diseño y planes
 tests/            pruebas automáticas
 fuera-de-protocolo/   lo que se pide fuera del protocolo; no son contrastes
+exploratorio/   análisis exploratorios del protocolo; método congelado con etiqueta propia
 ```
 
 ## Ejecutar las pruebas
