@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from arbitraje import arbitros
+from arbitraje import arbitros, correccion
 
 MEDIDAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 MIN_COLECTIVO = 5
@@ -232,3 +232,123 @@ def colectivo(
         "efecto": observada / media if media > 0 else float("nan"),
         "p": (1 + _iguales_o_mayores(permutadas, observada)) / (n + 1),
     }
+
+
+# --- Análisis individual (precisiones 9 a 12) --------------------------------------------------
+
+
+def _medias_por_temporada(filas: pd.DataFrame) -> pd.Series:
+    """Anomalía media de cada equipo en cada temporada, con todos sus partidos con árbitro."""
+    return filas.groupby(["equipo", "temporada"])["anomalia"].mean()
+
+
+def _centro(filas: pd.DataFrame, mascara: np.ndarray, medias: pd.Series) -> float:
+    suyas = filas.loc[mascara, ["equipo", "temporada"]]
+    return float(medias.loc[pd.MultiIndex.from_frame(suyas)].mean())
+
+
+def centro(filas: pd.DataFrame, mascara: np.ndarray) -> float:
+    """Lo que vale en promedio, bajo la permutación, la anomalía media de las filas de
+    `mascara` (precisión 9): la media de la anomalía media del equipo en cada temporada,
+    ponderada por cuántas de esas filas caen en cada una."""
+    return _centro(filas, np.asarray(mascara, dtype=bool), _medias_por_temporada(filas))
+
+
+def _mitades(suyas: pd.DataFrame, medias: pd.Series) -> tuple[float, float]:
+    """Media menos centro en cada mitad de los partidos, por fecha (precisión 11)."""
+    ordenadas = suyas.sort_values(["fecha", "id_partido"], kind="stable")
+    corte = len(ordenadas) // 2
+    resultado = []
+    for mitad in (ordenadas.iloc[:corte], ordenadas.iloc[corte:]):
+        indice = pd.MultiIndex.from_frame(mitad[["equipo", "temporada"]])
+        resultado.append(float(mitad["anomalia"].mean() - medias.loc[indice].mean()))
+    return resultado[0], resultado[1]
+
+
+def individual(
+    filas: pd.DataFrame, *, n: int = N_INDIVIDUAL, semilla: int = SEMILLA
+) -> pd.DataFrame:
+    """Una fila por pareja con `MIN_INDIVIDUAL` partidos o más (precisiones 9 y 11).
+
+    Valor p bilateral, (1 + permutadas con |media − centro| ≥ la observada) / (n + 1), con la
+    misma permutación que el colectivo.
+    """
+    ind = _indices(filas)
+    casillas = ind.n_arbitros * ind.n_equipos
+    clave_de_fila = ind.arbitro * ind.n_equipos + ind.equipo
+    partidos = np.bincount(clave_de_fila, minlength=casillas)
+    elegidas = np.flatnonzero(partidos >= MIN_INDIVIDUAL)
+    columnas = [
+        "arbitro", "equipo", "partidos", "temporadas", "centro", "efecto_sin_contraer",
+        "varianza_media", "p", "mitad_1", "mitad_2", "replica",
+    ]
+    if len(elegidas) == 0:
+        return pd.DataFrame(columns=columnas)
+    medias = _medias_por_temporada(filas)
+    codigos = np.array(sorted(filas["arbitro"].unique()))
+    equipos = np.array(sorted(filas["equipo"].unique()))
+    centros = np.array([_centro(filas, clave_de_fila == k, medias) for k in elegidas])
+
+    def medias_de(asignaciones: np.ndarray) -> np.ndarray:
+        cuantas = asignaciones.shape[0]
+        clave = asignaciones * ind.n_equipos + ind.equipo[None, :]
+        desplazada = clave + (np.arange(cuantas) * casillas)[:, None]
+        sumas = np.bincount(
+            desplazada.ravel(), weights=np.tile(ind.anomalia, cuantas),
+            minlength=cuantas * casillas,
+        ).reshape(cuantas, casillas)
+        return sumas[:, elegidas] / partidos[elegidas]
+
+    observada = medias_de(ind.arbitro[None, :])[0]
+    distancia = np.abs(observada - centros)
+    margen = 1e-12 * np.maximum(1.0, distancia)
+    alcanzan = np.zeros(len(elegidas), dtype=np.int64)
+    for bloque in _permutar(ind, n, semilla, 500):
+        alcanzan += (np.abs(medias_de(bloque) - centros) >= distancia - margen).sum(axis=0)
+
+    salida = []
+    for posicion, k in enumerate(elegidas):
+        mascara = clave_de_fila == k
+        suyas = filas.loc[mascara]
+        mitad_1, mitad_2 = _mitades(suyas, medias)
+        salida.append({
+            "arbitro": codigos[k // ind.n_equipos],
+            "equipo": equipos[k % ind.n_equipos],
+            "partidos": int(partidos[k]),
+            "temporadas": int(suyas["temporada"].nunique()),
+            "centro": float(centros[posicion]),
+            "efecto_sin_contraer": float(observada[posicion] - centros[posicion]),
+            "varianza_media": float(suyas["varianza"].sum() / partidos[k] ** 2),
+            "p": (1 + int(alcanzan[posicion])) / (n + 1),
+            "mitad_1": mitad_1,
+            "mitad_2": mitad_2,
+            "replica": bool(np.sign(mitad_1) == np.sign(mitad_2) and mitad_1 != 0 and mitad_2 != 0),
+        })
+    return pd.DataFrame(salida, columns=columnas)
+
+
+def contraer(tabla: pd.DataFrame) -> pd.DataFrame:
+    """Contracción de Bayes empírico por liga y medida (precisión 10): añade `tau2` y `efecto`."""
+    tabla = tabla.copy()
+    grupos = [c for c in ("liga", "medida") if c in tabla.columns]
+    d2 = tabla["efecto_sin_contraer"] ** 2
+    if grupos:
+        media_d2 = d2.groupby([tabla[c] for c in grupos]).transform("mean")
+        media_v = tabla.groupby(grupos)["varianza_media"].transform("mean")
+    else:
+        media_d2 = pd.Series(d2.mean(), index=tabla.index)
+        media_v = pd.Series(tabla["varianza_media"].mean(), index=tabla.index)
+    tau2 = np.maximum(0.0, media_d2 - media_v)
+    tabla["tau2"] = tau2
+    peso = np.where(tau2 > 0, tau2 / (tau2 + tabla["varianza_media"]), 0.0)
+    tabla["efecto"] = tabla["efecto_sin_contraer"] * peso
+    return tabla
+
+
+def corregir(tabla: pd.DataFrame) -> pd.DataFrame:
+    """Benjamini-Hochberg con todas las filas en una sola familia (precisión 12): añade
+    `p_corregida` y `destacada` (p corregida menor que `Q`, estricto, y réplica)."""
+    tabla = tabla.copy()
+    tabla["p_corregida"] = correccion.benjamini_hochberg(tabla["p"].tolist())
+    tabla["destacada"] = (tabla["p_corregida"] < Q) & tabla["replica"].astype(bool)
+    return tabla

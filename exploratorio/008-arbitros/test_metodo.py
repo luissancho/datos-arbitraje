@@ -9,9 +9,13 @@ from metodo import (
     FusionInvalida,
     SinParejas,
     cargar_fusiones,
+    centro,
     colectivo,
+    contraer,
+    corregir,
     de_la_liga,
     dispersion,
+    individual,
     parejas,
     permutaciones,
 )
@@ -277,3 +281,151 @@ def test_sin_parejas_de_cinco_lanza_sin_parejas():
     filas = tabla([partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(4)])
     with pytest.raises(SinParejas):
         colectivo(filas, n=50)
+
+
+# --- Tarea 4: análisis individual -------------------------------------------------------------
+
+
+def test_el_centro_pondera_la_media_del_equipo_en_cada_temporada():
+    # E1 tiene media 1 en 2010 y -1 en 2011; la pareja de A1, 3 partidos en 2010 y 1 en 2011.
+    filas = tabla(
+        [partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(3)]
+        + [partido(3, "ES1", 2010, E1, E2, A2, 1.0)]
+        + [partido(4, "ES1", 2011, E1, E2, A1, -1.0)]
+        + [partido(i, "ES1", 2011, E1, E2, A2, -1.0) for i in range(5, 8)]
+    )
+    de_la_pareja = ((filas["arbitro"] == A1) & (filas["equipo"] == E1)).to_numpy()
+    assert centro(filas, de_la_pareja) == pytest.approx(0.5)
+
+
+def test_individual_solo_parejas_de_diez_y_sus_columnas():
+    resultado = individual(sinteticos(7), n=100)
+    assert (resultado["partidos"] >= 10).all() and len(resultado) > 0
+    assert list(resultado.columns) == [
+        "arbitro", "equipo", "partidos", "temporadas", "centro", "efecto_sin_contraer",
+        "varianza_media", "p", "mitad_1", "mitad_2", "replica",
+    ]
+    fila = resultado.iloc[0]
+    assert fila["varianza_media"] == pytest.approx(1.0 / fila["partidos"])
+
+
+def test_el_efecto_sin_contraer_es_la_media_menos_el_centro():
+    filas = sinteticos(7)
+    resultado = individual(filas, n=50)
+    fila = resultado.iloc[0]
+    de_la_pareja = ((filas["arbitro"] == fila["arbitro"]) & (filas["equipo"] == fila["equipo"]))
+    media = filas.loc[de_la_pareja, "anomalia"].mean()
+    assert fila["efecto_sin_contraer"] == pytest.approx(media - centro(filas, de_la_pareja.to_numpy()))
+
+
+def test_el_valor_p_es_bilateral():
+    filas = sinteticos(7, desvio=1.5)
+    al_reves = filas.assign(anomalia=-filas["anomalia"])
+    uno, otro = individual(filas, n=300), individual(al_reves, n=300)
+    assert uno["p"].tolist() == otro["p"].tolist()
+    assert (uno["efecto_sin_contraer"] == -otro["efecto_sin_contraer"]).all()
+
+
+def test_una_pareja_muy_desviada_tiene_p_pequeno():
+    resultado = individual(sinteticos(7, desvio=3.0, temporadas=range(2010, 2016)), n=500)
+    assert resultado.query("arbitro == @A1 and equipo == @E1")["p"].iloc[0] < 0.01
+
+
+def test_un_equipo_con_un_solo_arbitro_por_temporada_da_p_uno():
+    filas = tabla(
+        [partido(i, "ES1", 2010, E1, E2, A1, 0.3 * (i % 3)) for i in range(10)]
+        + [partido(i, "ES1", 2011, E1, E2, A2, -0.7 * (i % 2)) for i in range(10, 20)]
+    )
+    resultado = individual(filas, n=200)
+    assert (resultado["p"] == 1.0).all() and len(resultado) == 4
+
+
+def test_replica_con_mitades_por_fecha():
+    # 11 partidos de A1 con E1: los 5 primeros por fecha, a favor; los 6 últimos, en contra.
+    # Los identificadores van al revés que las fechas: la mitad la decide la fecha.
+    filas = tabla(
+        [partido(20 - k, "ES1", 2010, E1, E2, A1, 1.0, dia=k) for k in range(5)]
+        + [partido(20 - k, "ES1", 2010, E1, E2, A1, -1.0, dia=k) for k in range(5, 11)]
+        + [partido(30 + k, "ES1", 2010, E1, E2, A2, 0.0, dia=k) for k in range(11)]
+    )
+    fila = individual(filas, n=50).query("arbitro == @A1 and equipo == @E1").iloc[0]
+    assert fila["mitad_1"] == pytest.approx(1.0 + 1 / 22)
+    assert fila["mitad_2"] == pytest.approx(-1.0 + 1 / 22)
+    assert not fila["replica"]
+
+
+def test_replica_con_el_mismo_signo():
+    filas = tabla(
+        [partido(k, "ES1", 2010, E1, E2, A1, 1.0, dia=k) for k in range(10)]
+        + [partido(20 + k, "ES1", 2010, E1, E2, A2, -1.0, dia=k) for k in range(10)]
+    )
+    fila = individual(filas, n=50).query("arbitro == @A1 and equipo == @E1").iloc[0]
+    assert fila["replica"] and fila["mitad_1"] > 0 and fila["mitad_2"] > 0
+
+
+def test_un_cero_en_una_mitad_no_es_replica():
+    # Media de E1: 0. Los 5 primeros partidos de A1 valen 0: su mitad queda en cero.
+    filas = tabla(
+        [partido(k, "ES1", 2010, E1, E2, A1, 0.0, dia=k) for k in range(5)]
+        + [partido(k, "ES1", 2010, E1, E2, A1, 1.0, dia=k) for k in range(5, 11)]
+        + [partido(20 + k, "ES1", 2010, E1, E2, A2, -1.0, dia=k) for k in range(6)]
+    )
+    fila = individual(filas, n=50).query("arbitro == @A1 and equipo == @E1").iloc[0]
+    assert fila["mitad_1"] == 0.0
+    assert not fila["replica"]
+
+
+def _tabla_individual(**columnas):
+    n = len(next(iter(columnas.values())))
+    base = {"liga": ["ES1"] * n, "medida": ["penaltis"] * n}
+    return pd.DataFrame({**base, **columnas})
+
+
+def test_contraer_con_tau_cero_da_cero():
+    tabla_ = _tabla_individual(efecto_sin_contraer=[0.1, -0.1], varianza_media=[1.0, 1.0])
+    resultado = contraer(tabla_)
+    assert (resultado["tau2"] == 0).all() and (resultado["efecto"] == 0).all()
+
+
+def test_contraer_a_mano():
+    tabla_ = _tabla_individual(efecto_sin_contraer=[2.0, -2.0], varianza_media=[1.0, 3.0])
+    resultado = contraer(tabla_)
+    # tau2 = (4 + 4) / 2 - (1 + 3) / 2 = 2
+    assert resultado["tau2"].tolist() == [2.0, 2.0]
+    assert resultado["efecto"].tolist() == pytest.approx([2.0 * 2 / 3, -2.0 * 2 / 5])
+
+
+def test_contraer_acerca_mas_las_parejas_pequenas():
+    tabla_ = _tabla_individual(efecto_sin_contraer=[1.0, 1.0, 0.0], varianza_media=[0.1, 0.5, 0.1])
+    resultado = contraer(tabla_)
+    assert 0 < resultado["efecto"].iloc[1] < resultado["efecto"].iloc[0] < 1.0
+
+
+def test_contraer_va_por_liga_y_medida():
+    tabla_ = pd.DataFrame({
+        "liga": ["ES1", "ES1", "IT1", "IT1"],
+        "medida": ["penaltis"] * 4,
+        "efecto_sin_contraer": [2.0, -2.0, 0.1, -0.1],
+        "varianza_media": [1.0, 1.0, 1.0, 1.0],
+    })
+    assert contraer(tabla_)["tau2"].tolist() == [3.0, 3.0, 0.0, 0.0]
+
+
+def test_destacada_pide_correccion_y_replica():
+    tabla_ = _tabla_individual(p=[1e-5, 1e-5], replica=[False, True])
+    assert corregir(tabla_)["destacada"].tolist() == [False, True]
+
+
+def test_destacada_pide_p_corregida_estrictamente_menor():
+    tabla_ = _tabla_individual(p=[0.05], replica=[True])
+    resultado = corregir(tabla_)
+    assert resultado["p_corregida"].tolist() == [0.05]
+    assert resultado["destacada"].tolist() == [False]
+
+
+def test_todas_las_medidas_y_ligas_en_una_sola_familia():
+    tabla_ = pd.DataFrame({
+        "liga": ["ES1", "IT1"], "medida": ["penaltis", "expulsiones"],
+        "p": [0.01, 0.04], "replica": [True, True],
+    })
+    assert corregir(tabla_)["p_corregida"].tolist() == pytest.approx([0.02, 0.04])
