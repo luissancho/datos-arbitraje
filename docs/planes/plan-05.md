@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute:** en la propia sesión, tarea a tarea, con la skill superpowers:executing-plans o superpowers:subagent-driven-development. Los pasos llevan casilla (`- [ ]`). Lee antes las decisiones de Luis y las precisiones: ninguna tarea las repite.
 
-**Estado:** escrito el 12 de diciembre de 2026. Pendiente de la puerta 1: Luis aprueba el plan, sus decisiones y sus precisiones. No se ha escrito código ni se ha leído ningún dato.
+**Estado:** escrito el 12 de diciembre de 2026 y aprobado por Luis ese mismo día, con la opción recomendada en las seis decisiones (puerta 1). La desviación que se propone aparte se decide en la puerta 2. Lo que cambie al ejecutar va en las adendas.
 
 **Objetivo:** ejecutar, en una sola ejecución de código congelado con etiqueta propia, el análisis de árbitros de la sección 9 del protocolo v1.6: el test colectivo por liga y medida y el análisis individual de las parejas de árbitro y equipo, con su texto escrito por el código y sin tocar nada de lo congelado en `metodo-v1.0`.
 
