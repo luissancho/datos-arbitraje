@@ -18,14 +18,15 @@ import metodo
 import pandas as pd
 
 from arbitraje.agregados import exigir_agregado
+from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ
 
 INTERMEDIO = RAIZ / "datos" / "intermedio"
 EQUIVALENCIAS = RAIZ / "datos" / "equivalencias" / "arbitros.csv"
 CANDIDATOS = RAIZ / ".superpowers" / "arbitros_candidatos.csv"
 COLUMNAS_LISTA = [
-    "liga", "clave_1", "clave_2", "motivo", "primer_partido", "ultimo_partido", "partidos",
-    "parecidos",
+    "liga", "clave_1", "nombre_1", "clave_2", "nombre_2", "parecido", "motivo", "primer_partido",
+    "ultimo_partido", "partidos", "parecidos",
 ]
 MINIMO = 20
 CONTACTO = timedelta(days=365)
@@ -57,6 +58,17 @@ def cobertura(
                 })
     tabla = pd.DataFrame(filas).sort_values(["liga", "temporada", "medida"], ignore_index=True)
     return exigir_agregado(tabla)
+
+
+def huecos(cobertura: pd.DataFrame, umbral: float = 0.02) -> tuple[tuple[str, int], ...]:
+    """Ligas y temporadas en las que, en alguna medida, falta el árbitro en más del 2 % de los
+    partidos (plan 5, tarea 12), en el orden de las ligas y por temporada."""
+    if cobertura.empty:
+        return ()
+    fuera = cobertura[cobertura["sin_arbitro"] > umbral * cobertura["partidos"]]
+    pares = {(liga, int(temporada)) for liga, temporada in zip(fuera["liga"], fuera["temporada"], strict=True)}
+    orden = list(LIGAS)
+    return tuple(sorted(pares, key=lambda par: (orden.index(par[0]), par[1])))
 
 
 def por_tamano(filas_por_medida: Mapping[str, pd.DataFrame]) -> pd.DataFrame:
@@ -127,6 +139,10 @@ def recuento_de_candidatos(partidos: pd.DataFrame, minimo: int = MINIMO) -> pd.D
     return exigir_agregado(pd.DataFrame(filas, columns=["liga", "pocos_partidos", "semanas_disjuntas"]))
 
 
+def _parecido(uno: str, otro: str) -> float:
+    return round(difflib.SequenceMatcher(None, uno, otro).ratio(), 2)
+
+
 def _parecidos(clave: str, nombres: Mapping[str, str], cuantos: int = 3) -> str:
     """Los nombres de la liga más parecidos al de la clave, de más a menos."""
     propio = nombres.get(clave, clave)
@@ -136,7 +152,12 @@ def _parecidos(clave: str, nombres: Mapping[str, str], cuantos: int = 3) -> str:
 
 
 def lista(partidos: pd.DataFrame, equivalencias: pd.DataFrame) -> pd.DataFrame:
-    """La lista para Luis, con claves, fechas y los nombres más parecidos de su liga."""
+    """La lista para Luis, con claves, nombres, fechas y los nombres más parecidos de su liga.
+
+    En cada liga van primero las parejas de claves con los nombres más parecidos (`parecido`, de
+    0 a 1; con una sola clave, el del nombre más parecido de la liga). Solo ordena: ninguna clave
+    se casa por el nombre (precisión 16).
+    """
     filas = []
     for liga in sorted(partidos["liga"].dropna().unique()):
         carreras = _carreras(_jugados(partidos, liga))
@@ -144,8 +165,14 @@ def lista(partidos: pd.DataFrame, equivalencias: pd.DataFrame) -> pd.DataFrame:
         nombres = suyas.drop_duplicates("clave").set_index("clave")["nombre"].to_dict()
         for fila in candidatos(partidos, liga).itertuples(index=False):
             claves = [c for c in (fila.arbitro_1, fila.arbitro_2) if c]
+            nombre_1 = nombres.get(fila.arbitro_1, fila.arbitro_1)
+            nombre_2 = nombres.get(fila.arbitro_2, fila.arbitro_2) if fila.arbitro_2 else ""
+            otros = [n for c, n in nombres.items() if c != fila.arbitro_1]
+            parecido = (_parecido(nombre_1, nombre_2) if nombre_2
+                        else max((_parecido(nombre_1, n) for n in otros), default=0.0))
             filas.append({
-                "liga": liga, "clave_1": fila.arbitro_1, "clave_2": fila.arbitro_2,
+                "liga": liga, "clave_1": fila.arbitro_1, "nombre_1": nombre_1,
+                "clave_2": fila.arbitro_2, "nombre_2": nombre_2, "parecido": parecido,
                 "motivo": fila.motivo,
                 "primer_partido": " / ".join(
                     carreras.loc[c, "primero"].strftime("%Y-%m-%d") for c in claves),
@@ -154,7 +181,12 @@ def lista(partidos: pd.DataFrame, equivalencias: pd.DataFrame) -> pd.DataFrame:
                 "partidos": " / ".join(str(carreras.loc[c, "partidos"]) for c in claves),
                 "parecidos": _parecidos(fila.arbitro_1, nombres),
             })
-    return pd.DataFrame(filas, columns=COLUMNAS_LISTA)
+    tabla = pd.DataFrame(filas, columns=COLUMNAS_LISTA)
+    orden = tabla["liga"].map({liga: i for i, liga in enumerate(LIGAS)})
+    return (tabla.assign(_orden=orden)
+            .sort_values(["_orden", "parecido", "clave_1", "clave_2"], ascending=[True, False, True, True],
+                         kind="stable", ignore_index=True)
+            .drop(columns="_orden"))
 
 
 def _lista() -> int:

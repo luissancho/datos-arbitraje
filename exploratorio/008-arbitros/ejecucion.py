@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 import congelado_arbitros
+import identidad
 import lectura
 import metodo
 import pandas as pd
@@ -229,8 +230,9 @@ def _entradas(datos: Datos) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=COLUMNAS_ENTRADAS)
 
 
-def _cobertura(datos: Datos) -> tuple[int, int]:
-    """Partidos con árbitro que entran en alguna medida y los que quedan fuera por no tenerlo."""
+def _cobertura(datos: Datos) -> tuple[int, int, tuple[tuple[str, int], ...]]:
+    """Partidos con árbitro que entran en alguna medida, los que quedan fuera por no tenerlo y
+    las ligas y temporadas en las que falta en más del 2 % (plan 5, tarea 12)."""
     con, sin = set(), set()
     for medida in MEDIDAS:
         saldos = datos.saldos[(medida, "principal")]
@@ -239,7 +241,8 @@ def _cobertura(datos: Datos) -> tuple[int, int]:
             con |= set(filas["id_partido"])
             suyas = saldos[(saldos["liga"] == liga) & (saldos["temporada"] >= metodo.INICIO.get(liga, 0))]
             sin |= set(suyas.loc[suyas["arbitro"].isna(), "id_partido"])
-    return len(con), len(sin - con)
+    principales = {medida: datos.saldos[(medida, "principal")] for medida in MEDIDAS}
+    return len(con), len(sin - con), identidad.huecos(identidad.cobertura(principales, datos.fusiones))
 
 
 def _detectable(potencia: pd.DataFrame, liga: str, medida: str, escenario: str):

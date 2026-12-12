@@ -233,3 +233,16 @@ def test_repeticiones_del_modelo():
         ("penaltis", "con_tiros"): "saldos_liga_penaltis_principal_con_tiros.parquet",
         ("penaltis", "sin_publico"): "saldos_liga_penaltis_sin_publico.parquet",
     }
+
+
+def test_la_cobertura_lleva_las_temporadas_con_huecos(raiz):
+    datos = cargar(raiz)
+    assert ejecucion._cobertura(datos)[2] == ()
+    saldos = dict(datos.saldos)
+    for clave in [c for c in saldos if c[1] == "principal"]:
+        tabla = saldos[clave]
+        quitar = (tabla["liga"] == "ES1") & (tabla["temporada"] == 2010)
+        saldos[clave] = tabla.assign(arbitro=tabla["arbitro"].mask(quitar))
+    otros = ejecucion.Datos(**{**datos.__dict__, "saldos": saldos})
+    _con, sin, huecos = ejecucion._cobertura(otros)
+    assert huecos == (("ES1", 2010),) and sin > 0

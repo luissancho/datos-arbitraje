@@ -256,3 +256,12 @@ def test_decimales_con_coma():
 def test_cada_medida_tiene_su_recuento(medida):
     t = _texto(colectivo=_colectivo({"liga": "ES1", "medida": medida}))
     assert lectura.RECUENTO_FAVORABLE[medida] in t
+
+
+def test_la_nota_de_cobertura_dice_las_temporadas_con_huecos():
+    huecos = (("ES1", 2005), ("ES1", 2006), ("DE1", 2000))
+    t = texto(_colectivo({"liga": "ES1", "medida": "penaltis"}), _parejas(), _robustez(), _potencia(),
+              _nivel(), _equilibrio(), _suelo(), (0, 0), (33_000, 996, huecos))
+    assert ("Falta el árbitro en más del 2 % de los partidos de estas temporadas, que entran solo "
+            "con los que lo tienen: La Liga, 2005/06 y 2006/07; Bundesliga, 2000/01.") in t
+    assert "Falta el árbitro en más" not in _texto()

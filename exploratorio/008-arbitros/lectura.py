@@ -104,6 +104,10 @@ NOTAS: dict[str, str] = {
         "quedan fuera por no tenerlo. En la Premier League, desde 2009/10. Es el árbitro de campo: "
         "no hay fuente del árbitro de VAR."
     ),
+    "huecos": (
+        "Falta el árbitro en más del 2 % de los partidos de estas temporadas, que entran solo con "
+        "los que lo tienen: {lista}."
+    ),
     "asignacion": (
         "**Asignación de los árbitros.** Con lo que el modelo espera de cada partido, que no "
         "depende del árbitro, el test colectivo da {p_min} como valor p más bajo entre ligas y "
@@ -457,6 +461,26 @@ def _tabla_robustez_parejas(robustez: pd.DataFrame) -> str:
     return "\n".join(filas)
 
 
+def _temporada(temporada: int) -> str:
+    return f"{temporada}/{(temporada + 1) % 100:02d}"
+
+
+def _nota_cobertura(cobertura) -> str:
+    """La nota de cobertura y, si las hay, las ligas y temporadas con más del 2 % sin árbitro."""
+    partidos, sin_arbitro, *resto = cobertura
+    nota = NOTAS["cobertura"].format(partidos=_entero(partidos), sin_arbitro=_entero(sin_arbitro))
+    huecos = resto[0] if resto else ()
+    if not huecos:
+        return nota
+    por_liga: dict[str, list[int]] = {}
+    for liga, temporada in huecos:
+        por_liga.setdefault(liga, []).append(temporada)
+    lista = "; ".join(
+        f"{LIGAS[liga]}, {_y([_temporada(t) for t in temporadas])}" for liga, temporadas in por_liga.items()
+    )
+    return f"{nota} {NOTAS['huecos'].format(lista=lista)}"
+
+
 def texto(
     colectivo: pd.DataFrame,
     parejas: pd.DataFrame,
@@ -466,7 +490,7 @@ def texto(
     equilibrio: pd.DataFrame,
     suelo: pd.DataFrame,
     ya_visto: tuple[int, int],
-    cobertura: tuple[int, int],
+    cobertura: tuple[int, int] | tuple[int, int, Sequence[tuple[str, int]]],
     club: str = NOMBRE_DEL_CLUB,
 ) -> str:
     """El texto entero de `RESULTADOS-ARBITROS.md`."""
@@ -485,8 +509,7 @@ def texto(
         resumen(colectivo, parejas, club, suelo),
         "## Test colectivo",
         "\n".join([
-            "- " + NOTAS["cobertura"].format(
-                partidos=_entero(cobertura[0]), sin_arbitro=_entero(cobertura[1])),
+            "- " + _nota_cobertura(cobertura),
             "- " + _nota_asignacion(equilibrio),
             "- " + _nota_nivel(nivel),
         ]),

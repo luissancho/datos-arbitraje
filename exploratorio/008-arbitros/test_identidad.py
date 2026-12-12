@@ -160,9 +160,42 @@ def test_la_orden_lista_no_imprime_ninguna_clave(tmp_path, capsys, monkeypatch):
     assert salida.out.split()[0] == "1"
     lista = pd.read_csv(destino, keep_default_na=False)
     assert list(lista.columns) == [
-        "liga", "clave_1", "clave_2", "motivo", "primer_partido", "ultimo_partido", "partidos",
-        "parecidos",
+        "liga", "clave_1", "nombre_1", "clave_2", "nombre_2", "parecido", "motivo", "primer_partido",
+        "ultimo_partido", "partidos", "parecidos",
     ]
     fila = lista.iloc[0]
     assert (fila["clave_1"], fila["clave_2"], fila["motivo"]) == ("ES-ana-dos", "ES-ana-uno", "semanas_disjuntas")
     assert fila["parecidos"].split(";")[0].strip() == "Ana Uno"
+
+
+def test_huecos_son_las_temporadas_con_mas_del_dos_por_ciento_sin_arbitro():
+    from identidad import huecos
+
+    tabla = pd.DataFrame([
+        ("ES1", 2005, "penaltis", 100, 98, 2, 10),        # 2 %: no entra
+        ("ES1", 2006, "penaltis", 100, 97, 3, 10),        # 3 %: entra
+        ("DE1", 2001, "expulsiones", 100, 0, 100, 0),     # todo: entra
+        ("DE1", 2001, "penaltis", 100, 100, 0, 10),       # la misma temporada, otra medida
+        ("DE1", 2000, "expulsiones", 100, 50, 50, 5),
+    ], columns=["liga", "temporada", "medida", "partidos", "con_arbitro", "sin_arbitro", "arbitros"])
+    assert huecos(tabla) == (("ES1", 2006), ("DE1", 2000), ("DE1", 2001))
+    assert huecos(tabla.iloc[:1]) == ()
+
+
+def test_la_lista_pone_primero_los_nombres_mas_parecidos():
+    partidos = _partidos(
+        _de_un_arbitro("ES-a", "2015-01-05", 30),
+        _de_un_arbitro("ES-b", "2015-08-17", 30),
+        _de_un_arbitro("ES-c", "2015-01-05", 30),
+        _de_un_arbitro("ES-d", "2015-08-17", 30),
+        _de_un_arbitro("ES-otro", "2015-01-08", 120, cada="3D"),
+    )
+    equivalencias = pd.DataFrame({
+        "clave": ["ES-a", "ES-b", "ES-c", "ES-d", "ES-otro"], "liga": "ES1", "fuente": "f",
+        "nombre": ["Pedro Martínez", "Luisa Gómez", "Ana Ruiz", "Ana Ruíz", "Otro Señor"],
+    })
+    tabla = identidad.lista(partidos, equivalencias)
+    primera = tabla.iloc[0]
+    assert {primera["nombre_1"], primera["nombre_2"]} == {"Ana Ruiz", "Ana Ruíz"}
+    assert tabla["parecido"].is_monotonic_decreasing
+    assert 0 < tabla["parecido"].min() and tabla["parecido"].max() <= 1

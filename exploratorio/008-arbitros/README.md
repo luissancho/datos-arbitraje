@@ -81,6 +81,20 @@ Un nulo añade el efecto detectable 8 de cada 10 veces, con una sola pareja y co
 
 **Notas,** antes de las cifras: cobertura, asignación de los árbitros, suelo del valor p (si una pareja aislada no puede destacarse), contracción, lo ya visto y nivel. Sus frases exactas están en el anexo del plan 5 y en `lectura.py`.
 
+## Comprobaciones a ciegas
+
+Parte II del plan 5, sobre los datos reales y sin ningún resultado por árbitro ni por pareja: solo recuentos por liga, temporada y medida, y simulaciones con la anomalía puesta a cero. Las tablas están en esta carpeta y las escribe `comprobaciones.py`.
+
+### Cobertura e identidades
+
+**Lo primero: en 14 ligas y temporadas falta el árbitro en más del 2 % de los partidos de alguna medida** (`cobertura.csv`; entre paréntesis, la parte de los partidos sin árbitro en la medida en que más falta): La Liga, 2005/06 (87 %), 2006/07 (78 %), 2007/08 (77 %), 2009/10 (61 %) y 2011/12 (43 %); Bundesliga, 2000/01 (100 %), 2001/02 (100 %), 2003/04 (100 %) y 2004/05 (100 %); Serie A, 2009/10 (4 %); Ligue 1, 2005/06 (100 %), 2006/07 (100 %), 2007/08 (5 %) y 2008/09 (100 %). En La Liga ya se sabía: el análisis 001 dice que el árbitro de campo está completo desde 2012/13. Esas temporadas entran solo con los partidos que tienen árbitro, porque la permutación es dentro de cada equipo y temporada (precisión 1), y las que no tienen ninguno no aportan nada. La nota de cobertura de `RESULTADOS-ARBITROS.md` las nombra.
+
+En penaltis entran 33.201 partidos con árbitro de 34.599; en expulsiones, 33.993 de 37.723; en amarillas por falta, 33.604 de 36.266.
+
+Parejas de árbitro y equipo (`por_tamano.csv`): con 10 partidos o más, entre 481 y 533 por liga y medida, 7.607 en total; con 25 o más, entre 48 y 112.
+
+Identidades (`candidatos.csv`, precisión 16): 128 claves tienen menos de 20 partidos en su liga (17 en La Liga, 11 en Premier League, 6 en Bundesliga, 69 en Serie A y 25 en Ligue 1), y 2.599 parejas de claves nunca dirigen la misma semana natural con carreras que se tocan o se solapan (184 en La Liga, 129 en Premier League, 129 en Bundesliga, 1.660 en Serie A y 497 en Ligue 1). La lista es larga sobre todo en la Serie A, que es también la liga con más claves de menos de 20 partidos. La lista con nombres, 2.727 filas, está fuera de git (`.superpowers/arbitros_candidatos.csv`) y va ordenada en cada liga por lo que se parecen los dos nombres; Claude no la ha leído. Luis decide en la puerta 2 qué parejas de claves son un mismo árbitro.
+
 ## Resultado
 
 Sin ejecutar.
