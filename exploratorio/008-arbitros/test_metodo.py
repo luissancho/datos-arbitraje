@@ -7,9 +7,13 @@ import pandas as pd
 import pytest
 from metodo import (
     FusionInvalida,
+    SinParejas,
     cargar_fusiones,
+    colectivo,
     de_la_liga,
+    dispersion,
     parejas,
+    permutaciones,
 )
 
 COLUMNAS = (
@@ -141,3 +145,135 @@ def test_parejas_respeta_el_minimo():
     assert fila["varianza"] == pytest.approx(5.0)
     assert resultado.query("equipo == @E2")["media"].iloc[0] == pytest.approx(-0.2)
     assert np.isfinite(resultado["media"]).all()
+
+
+# --- Tarea 3: test colectivo ------------------------------------------------------------------
+
+
+def sinteticos(semilla: int, *, desvio: float = 0.0, temporadas=(2010, 2011, 2012, 2013)):
+    """Seis equipos y seis árbitros; cada equipo recibe diez veces por temporada a un rival y un
+    árbitro al azar. La anomalía no depende del árbitro, salvo `desvio` en los partidos que A1
+    dirige a E1, a favor de E1."""
+    rng = np.random.default_rng(semilla)
+    equipos = [codigo("E", n) for n in range(1, 7)]
+    jueces = [codigo("A", n) for n in range(1, 7)]
+    partidos, i = [], 0
+    for temporada in temporadas:
+        for local in equipos:
+            for _ in range(10):
+                visitante = rng.choice([e for e in equipos if e != local])
+                arbitro = rng.choice(jueces)
+                anomalia = rng.normal()
+                if arbitro == A1 and E1 in (local, visitante):
+                    anomalia += desvio if local == E1 else -desvio
+                partidos.append(partido(i, "ES1", temporada, local, visitante, arbitro, anomalia))
+                i += 1
+    return tabla(partidos).sample(frac=1.0, random_state=semilla).reset_index(drop=True)
+
+
+def tamanos_por_equipo_temporada(filas, asignacion):
+    arbitro = filas["arbitro"].to_numpy() if asignacion is None else asignacion
+    if asignacion is not None:
+        codigos = np.array(sorted(filas["arbitro"].unique()))
+        arbitro = codigos[asignacion]
+    vista = pd.DataFrame({"e": filas["equipo"], "t": filas["temporada"], "a": arbitro})
+    return vista.value_counts().sort_index().to_dict()
+
+
+def test_la_dispersion_a_mano():
+    # E1 tiene media 0; sus parejas, medias 1 y -1 con 5 partidos cada una. Las de E2, al revés.
+    filas = tabla(
+        [partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(5)]
+        + [partido(i, "ES1", 2010, E1, E2, A2, -1.0) for i in range(5, 10)]
+    )
+    assert dispersion(filas) == pytest.approx(1.0)
+
+
+def test_la_dispersion_solo_cuenta_las_parejas_del_minimo():
+    filas = tabla(
+        [partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(5)]
+        + [partido(i, "ES1", 2010, E1, E2, A2, -5.0) for i in range(5, 9)]
+    )
+    # Media de E1: (5 - 20) / 9; solo cuentan las parejas de A1, con medias 1 y -1.
+    media = (5 - 20) / 9
+    assert dispersion(filas) == pytest.approx(((1 - media) ** 2 + (-1 + media) ** 2) / 2)
+
+
+def test_la_permutacion_solo_baraja_dentro_de_equipo_y_temporada():
+    filas = sinteticos(3)
+    original = tamanos_por_equipo_temporada(filas, None)
+    vistas = 0
+    for bloque in permutaciones(filas, 50, 2026, bloque=20):
+        for asignacion in bloque:
+            assert tamanos_por_equipo_temporada(filas, asignacion) == original
+            vistas += 1
+    assert vistas == 50
+
+
+def test_la_permutacion_cambia_algo():
+    filas = sinteticos(3)
+    codigos = np.array(sorted(filas["arbitro"].unique()))
+    primera = next(iter(permutaciones(filas, 1, 2026)))[0]
+    assert (codigos[primera] != filas["arbitro"].to_numpy()).any()
+
+
+def test_cada_equipo_se_baraja_por_separado():
+    # Las dos filas de un mismo partido pueden recibir árbitros distintos al barajar.
+    filas = sinteticos(3)
+    distintos = 0
+    for bloque in permutaciones(filas, 5, 2026):
+        for asignacion in bloque:
+            por_partido = pd.Series(asignacion).groupby(filas["id_partido"].to_numpy()).nunique()
+            distintos += int((por_partido > 1).sum())
+    assert distintos > 0
+
+
+def test_una_temporada_con_un_solo_arbitro_no_cambia_y_p_es_uno():
+    # Cada temporada la dirige un solo árbitro: barajar no cambia nada.
+    filas = tabla(
+        [partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(5)]
+        + [partido(i, "ES1", 2011, E1, E2, A2, -1.0) for i in range(5, 10)]
+    )
+    resultado = colectivo(filas, n=200)
+    assert resultado["p"] == 1.0
+    assert resultado["efecto"] == pytest.approx(1.0)
+
+
+def test_sin_efecto_el_p_no_es_pequeno_y_con_efecto_si():
+    assert colectivo(sinteticos(7), n=500)["p"] > 0.05
+    assert colectivo(sinteticos(7, desvio=3.0), n=500)["p"] < 0.01
+
+
+def test_colectivo_da_sus_recuentos():
+    filas = sinteticos(7)
+    resultado = colectivo(filas, n=100)
+    assert resultado["partidos"] == filas["id_partido"].nunique()
+    assert resultado["equipos"] == 6 and resultado["arbitros"] == 6 and resultado["temporadas"] == 4
+    assert resultado["parejas"] == len(parejas(filas, 5))
+    assert resultado["dispersion"] == pytest.approx(dispersion(filas))
+    assert 1 / 101 <= resultado["p"] <= 1.0
+
+
+def test_misma_semilla_mismo_resultado():
+    filas = sinteticos(11)
+    assert colectivo(filas, n=300) == colectivo(filas, n=300)
+    assert colectivo(filas, n=300, semilla=1) != colectivo(filas, n=300)
+
+
+def test_el_bloque_no_cambia_el_resultado():
+    filas = sinteticos(11)
+    uno = [a for b in permutaciones(filas, 30, 2026, bloque=7) for a in b]
+    otro = [a for b in permutaciones(filas, 30, 2026, bloque=30) for a in b]
+    assert all((x == y).all() for x, y in zip(uno, otro, strict=True))
+
+
+def test_el_orden_de_las_filas_no_cambia_el_resultado():
+    filas = sinteticos(11)
+    barajadas = filas.sample(frac=1.0, random_state=5).reset_index(drop=True)
+    assert colectivo(barajadas, n=300) == colectivo(filas, n=300)
+
+
+def test_sin_parejas_de_cinco_lanza_sin_parejas():
+    filas = tabla([partido(i, "ES1", 2010, E1, E2, A1, 1.0) for i in range(4)])
+    with pytest.raises(SinParejas):
+        colectivo(filas, n=50)

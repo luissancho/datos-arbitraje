@@ -7,9 +7,11 @@ No ajusta ningún modelo ni lee ningún fichero salvo `fusiones.csv`.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from arbitraje import arbitros
@@ -29,6 +31,10 @@ CAMPOS_FUSION = ("liga", "codigo", "codigo_al_que_se_une", "motivo")
 
 class FusionInvalida(Exception):
     """`fusiones.csv` no se puede aplicar tal como está."""
+
+
+class SinParejas(Exception):
+    """Ninguna pareja llega al mínimo de partidos: la liga y medida queda sin contraste."""
 
 
 def cargar_fusiones(ruta: Path) -> dict[tuple[str, str], str]:
@@ -96,3 +102,133 @@ def parejas(filas: pd.DataFrame, minimo: int) -> pd.DataFrame:
     ).reset_index()
     tabla["media"] = tabla["suma"] / tabla["partidos"]
     return tabla[tabla["partidos"] >= minimo].reset_index(drop=True)
+
+
+# --- Permutación y test colectivo (precisiones 5 a 7) ------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Indices:
+    """Las filas en números: árbitro, equipo y bloque (equipo y temporada) de cada una.
+
+    `orden` pone las filas en un orden canónico (equipo, temporada, partido), que no depende de
+    cómo lleguen; las permutaciones se generan en ese orden y se devuelven en el de entrada.
+    """
+
+    arbitro: np.ndarray
+    equipo: np.ndarray
+    bloque: np.ndarray
+    anomalia: np.ndarray
+    n_arbitros: int
+    n_equipos: int
+    orden: np.ndarray
+
+
+def _indices(filas: pd.DataFrame, columna: str = "anomalia") -> _Indices:
+    arbitro, _ = pd.factorize(filas["arbitro"], sort=True)
+    equipo, equipos = pd.factorize(filas["equipo"], sort=True)
+    bloque, _ = pd.factorize(
+        pd.MultiIndex.from_arrays([filas["equipo"], filas["temporada"]]), sort=True
+    )
+    orden = np.lexsort((filas["id_partido"].to_numpy(), bloque))
+    return _Indices(
+        arbitro=arbitro.astype(np.int64),
+        equipo=equipo.astype(np.int64),
+        bloque=bloque.astype(np.int64),
+        anomalia=filas[columna].to_numpy(dtype=float),
+        n_arbitros=int(arbitro.max()) + 1 if len(arbitro) else 0,
+        n_equipos=len(equipos),
+        orden=orden,
+    )
+
+
+def _permutar(ind: _Indices, n: int, semilla: int, bloque: int) -> Iterator[np.ndarray]:
+    rng = np.random.default_rng(semilla)
+    filas = len(ind.arbitro)
+    bloque_canonico = ind.bloque[ind.orden]
+    arbitro_canonico = ind.arbitro[ind.orden]
+    hechas = 0
+    while hechas < n:
+        cuantas = min(bloque, n - hechas)
+        claves = bloque_canonico[None, :] + rng.random((cuantas, filas))
+        barajado = np.argsort(claves, axis=1, kind="stable")
+        salida = np.empty((cuantas, filas), dtype=np.int64)
+        salida[:, ind.orden] = arbitro_canonico[barajado]
+        yield salida
+        hechas += cuantas
+
+
+def permutaciones(
+    filas: pd.DataFrame, n: int, semilla: int, bloque: int = 500
+) -> Iterator[np.ndarray]:
+    """Bloques de hasta `bloque` permutaciones (precisión 6).
+
+    Cada permutación es, para cada fila, el índice de su árbitro (en el orden de los códigos)
+    tras barajar los árbitros entre las filas de un mismo equipo y temporada. Cada equipo se
+    baraja por separado: las dos filas de un partido pueden recibir árbitros distintos. Conserva
+    cuántos partidos dirige cada árbitro a cada equipo en cada temporada.
+    """
+    yield from _permutar(_indices(filas), n, semilla, bloque)
+
+
+def _dispersiones(ind: _Indices, asignaciones: np.ndarray, minimo: int) -> np.ndarray:
+    """La dispersión de la precisión 5 para cada fila de `asignaciones` (forma (b, filas))."""
+    casillas = ind.n_arbitros * ind.n_equipos
+    clave = asignaciones * ind.n_equipos + ind.equipo[None, :]
+    cuantas = asignaciones.shape[0]
+    desplazada = clave + (np.arange(cuantas) * casillas)[:, None]
+    sumas = np.bincount(
+        desplazada.ravel(), weights=np.tile(ind.anomalia, cuantas), minlength=cuantas * casillas
+    ).reshape(cuantas, casillas)
+    partidos = np.bincount(ind.arbitro * ind.n_equipos + ind.equipo, minlength=casillas)
+    entran = partidos >= minimo
+    if not entran.any():
+        raise SinParejas(f"ninguna pareja llega a {minimo} partidos")
+    media_equipo = np.bincount(ind.equipo, weights=ind.anomalia, minlength=ind.n_equipos)
+    media_equipo = media_equipo / np.bincount(ind.equipo, minlength=ind.n_equipos)
+    equipo_de = np.arange(casillas) % ind.n_equipos
+    medias = sumas[:, entran] / partidos[entran]
+    return ((medias - media_equipo[equipo_de[entran]]) ** 2).mean(axis=1)
+
+
+def dispersion(
+    filas: pd.DataFrame, arbitro: np.ndarray | None = None, minimo: int = MIN_COLECTIVO
+) -> float:
+    """Media, entre las parejas con `minimo` partidos o más, de (media de la pareja − media del
+    equipo)² (precisión 5). Con `arbitro`, la de esa asignación de árbitros a las filas."""
+    ind = _indices(filas)
+    asignacion = ind.arbitro if arbitro is None else np.asarray(arbitro, dtype=np.int64)
+    return float(_dispersiones(ind, asignacion[None, :], minimo)[0])
+
+
+def _iguales_o_mayores(permutadas: np.ndarray, observada: float) -> int:
+    """Cuántas permutadas igualan o superan la observada, con margen para el redondeo."""
+    margen = 1e-12 * max(1.0, abs(observada))
+    return int((permutadas >= observada - margen).sum())
+
+
+def colectivo(
+    filas: pd.DataFrame, *, n: int = N, semilla: int = SEMILLA, columna: str = "anomalia"
+) -> dict:
+    """El test colectivo de una liga y medida (precisiones 5 a 7).
+
+    Valor p de una cola, (1 + permutadas ≥ observada) / (n + 1); efecto, la observada entre la
+    media de las permutadas. `columna` permite aplicarlo a lo que espera el modelo (precisión 15).
+    """
+    ind = _indices(filas, columna)
+    observada = float(_dispersiones(ind, ind.arbitro[None, :], MIN_COLECTIVO)[0])
+    permutadas = np.concatenate(
+        [_dispersiones(ind, b, MIN_COLECTIVO) for b in _permutar(ind, n, semilla, 500)]
+    )
+    media = float(permutadas.mean())
+    partidos = np.bincount(ind.arbitro * ind.n_equipos + ind.equipo)
+    return {
+        "partidos": int(filas["id_partido"].nunique()),
+        "parejas": int((partidos >= MIN_COLECTIVO).sum()),
+        "equipos": ind.n_equipos,
+        "arbitros": ind.n_arbitros,
+        "temporadas": int(filas["temporada"].nunique()),
+        "dispersion": observada,
+        "efecto": observada / media if media > 0 else float("nan"),
+        "p": (1 + _iguales_o_mayores(permutadas, observada)) / (n + 1),
+    }
