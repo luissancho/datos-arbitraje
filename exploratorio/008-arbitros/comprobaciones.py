@@ -33,7 +33,7 @@ SALIDAS = (
     "cobertura", "por_tamano", "candidatos", "equilibrio", "nivel", "potencia", "suelo", "guardia",
 )
 COLUMNAS = lectura.COLUMNAS_PARTE_II
-SENTIDOS = ("mas", "menos")
+SENTIDOS = ("mas", "menos", "contra")
 
 
 def _sin_anomalia(filas: pd.DataFrame) -> pd.DataFrame:

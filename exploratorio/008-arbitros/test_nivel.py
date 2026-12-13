@@ -202,3 +202,37 @@ def test_primera_es_la_primera_de_la_rejilla_aunque_la_potencia_no_crezca():
     assert vistas == [1.0, 2.0]
     assert nivel._primera(lambda r: 0.0, [1.0, 2.0], (0.5, 0.8)) == (None, None)
     assert nivel._primera(lambda r: {1.0: 0.6, 2.0: 0.9}[r], [1.0, 2.0], (0.5, 0.8)) == (1.0, 2.0)
+
+
+@pytest.mark.parametrize("medida", ["penaltis", "expulsiones"])
+def test_en_contra_la_razon_va_al_recuento_que_perjudica(medida):
+    filas = liga_simulable(3)
+    equipo = min(filas["equipo"].unique())
+    mascara = (filas["equipo"] == equipo).to_numpy()
+    a_favor = nivel._simular(filas, medida, "poisson", 0.0, np.random.default_rng(0), 400, mascara, 4.0)
+    contra = nivel._simular(filas, medida, "poisson", 0.0, np.random.default_rng(0), 400, mascara, 4.0,
+                            a_favor=False)
+    assert a_favor[:, mascara].mean() > 0.05 and contra[:, mascara].mean() < -0.05
+    por_partido = pd.DataFrame(contra.T).groupby(filas["id_partido"].to_numpy()).sum()
+    assert (por_partido.abs().to_numpy() < 1e-9).all()
+
+
+def test_el_detectable_en_contra_usa_la_rejilla_de_mas_y_el_recuento_que_perjudica(monkeypatch):
+    vistas = {}
+    simular = nivel._simular
+
+    def espia(*args, a_favor=True, **kwargs):
+        vistas.setdefault("a_favor", a_favor)
+        return simular(*args, a_favor=a_favor, **kwargs)
+
+    def primera(potencia_de, rejilla, pedidas):
+        vistas["rejilla"] = tuple(rejilla)
+        potencia_de(rejilla[0])
+        return (None, None)
+
+    monkeypatch.setattr(nivel, "_simular", espia)
+    monkeypatch.setattr(nivel, "_primera", primera)
+    for tramo, _, _ in nivel.TRAMOS:
+        nivel.detectable_individual(liga_simulable(1), "penaltis", "poisson", 0.0, tramo=tramo,
+                                    sentido="contra", m=1, n_sim=5)
+    assert vistas == {"rejilla": nivel.REJILLA_MAS, "a_favor": False}

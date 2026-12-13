@@ -81,17 +81,21 @@ PAREJAS: dict[str, str] = {
     "ninguna destacada": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
         "sea normal: con {tramo} partidos solo se vería que {recuento} se multiplican por {mas} o "
-        "más, y un defecto solo si se multiplican por {menos} o menos."
+        "más, y que bajen, solo si se multiplican por {menos} o menos."
     ),
     "ninguna destacada sin defecto": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
         "sea normal: con {tramo} partidos solo se vería que {recuento} se multiplican por {mas} o "
-        "más, y un defecto no se vería."
+        "más, y que bajen no se vería."
     ),
     "ninguna destacada sin detectable": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
-        "sea normal: con {tramo} partidos no se vería ni que {recuento} se multiplicaran por 10, y "
-        "un defecto no se vería."
+        "sea normal: con {tramo} partidos no se vería ni que {recuento} se multiplicaran por 10, ni "
+        "que bajaran."
+    ),
+    "en contra": "En contra del equipo, solo se vería que {recuento} se multiplican por {contra} o más.",
+    "en contra sin detectable": (
+        "En contra del equipo, no se vería ni que {recuento} se multiplicaran por 10."
     ),
     "las demás": (
         "Las demás parejas, destacadas o no, están en `parejas.csv`. Que una pareja no se destaque "
@@ -163,6 +167,13 @@ CABECERA_ROBUSTEZ_PAREJAS = (
     "| Réplica | Destacada | Robustez |"
 )
 VACIO = "—"
+# El recuento que perjudica al equipo, para el efecto detectable en contra (decisión de Luis en la
+# puerta 2 del plan 5): el otro recuento del saldo.
+RECUENTO_EN_CONTRA: dict[str, str] = {
+    "penaltis": "los penaltis en contra",
+    "expulsiones": "las expulsiones propias",
+    "amarillas_por_falta": "las amarillas por falta propias",
+}
 TRAMO_DEL_NULO = ("10-14", "10 a 14")
 
 
@@ -351,15 +362,21 @@ def frase_ninguna_destacada(potencia: pd.DataFrame, medida: str) -> str:
     recuento = RECUENTO_FAVORABLE[medida]
     mas = _rango([_al_80(potencia, "individual", liga, medida, tramo, "mas") for liga in LIGAS])
     menos = _rango([_al_80(potencia, "individual", liga, medida, tramo, "menos") for liga in LIGAS])
+    contra = _rango([_al_80(potencia, "individual", liga, medida, tramo, "contra") for liga in LIGAS])
     if mas is None:
-        return PAREJAS["ninguna destacada sin detectable"].format(tramo=tramo_texto, recuento=recuento)
-    if menos is None:
-        return PAREJAS["ninguna destacada sin defecto"].format(
+        frase = PAREJAS["ninguna destacada sin detectable"].format(tramo=tramo_texto, recuento=recuento)
+    elif menos is None:
+        frase = PAREJAS["ninguna destacada sin defecto"].format(
             tramo=tramo_texto, recuento=recuento, mas=mas
         )
-    return PAREJAS["ninguna destacada"].format(
-        tramo=tramo_texto, recuento=recuento, mas=mas, menos=menos
-    )
+    else:
+        frase = PAREJAS["ninguna destacada"].format(
+            tramo=tramo_texto, recuento=recuento, mas=mas, menos=menos
+        )
+    en_contra = RECUENTO_EN_CONTRA[medida]
+    if contra is None:
+        return f"{frase} {PAREJAS['en contra sin detectable'].format(recuento=en_contra)}"
+    return f"{frase} {PAREJAS['en contra'].format(recuento=en_contra, contra=contra)}"
 
 
 def _nota_asignacion(equilibrio: pd.DataFrame) -> str:

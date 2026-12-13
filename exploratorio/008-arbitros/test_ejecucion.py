@@ -51,6 +51,12 @@ def test_las_comprobaciones_no_usan_la_anomalia(raiz):
     pd.testing.assert_frame_equal(uno["equilibrio"], dos["equilibrio"])
 
 
+def test_la_potencia_lleva_los_tres_sentidos(raiz):
+    tabla = pd.read_csv(raiz / ejecucion.CARPETA / "potencia.csv", keep_default_na=False)
+    individual = tabla[tabla["alcance"] == "individual"]
+    assert set(individual["sentido"]) == {"mas", "menos", "contra"}
+
+
 def test_el_suelo_cuenta_la_familia(raiz):
     tabla = pd.read_csv(raiz / ejecucion.CARPETA / "suelo.csv")
     assert tabla["medida"].tolist() == ["penaltis", "expulsiones", "amarillas_por_falta", "total"]

@@ -39,7 +39,7 @@ def _robustez():
     return pd.DataFrame(columns=list(TABLAS["robustez"]))
 
 
-def _potencia(una=4.0, diez=1.75, mas=3.0, menos=0.25):
+def _potencia(una=4.0, diez=1.75, mas=3.0, menos=0.25, contra=2.5):
     filas = []
     for liga in ("ES1", "EN1", "DE1", "IT1", "FR1"):
         for medida in ("penaltis", "expulsiones", "amarillas_por_falta"):
@@ -52,6 +52,8 @@ def _potencia(una=4.0, diez=1.75, mas=3.0, menos=0.25):
                               "escenario": tramo, "sentido": "mas", "al_50": 2.0, "al_80": mas})
                 filas.append({"alcance": "individual", "liga": liga, "medida": medida,
                               "escenario": tramo, "sentido": "menos", "al_50": 0.5, "al_80": menos})
+                filas.append({"alcance": "individual", "liga": liga, "medida": medida,
+                              "escenario": tramo, "sentido": "contra", "al_50": 2.0, "al_80": contra})
     return pd.DataFrame(filas)
 
 
@@ -170,13 +172,21 @@ def test_ninguna_destacada_lleva_la_frase_del_nulo_con_el_detectable():
     t = _texto()
     assert "Ninguna pareja supera la corrección y la réplica." in t
     assert "con 10 a 14 partidos solo se vería que los penaltis a favor se multiplican por 3 o más" in t
-    assert "y un defecto solo si se multiplican por 0,25 o menos" in t
+    assert "y que bajen, solo si se multiplican por 0,25 o menos." in t
+    assert ("En contra del equipo, solo se vería que los penaltis en contra se multiplican por 2,5 "
+            "o más.") in t
 
 
 def test_sin_defecto_detectable_lo_dice():
     t = texto(_colectivo({"liga": "ES1", "medida": "penaltis"}), _parejas(), _robustez(),
               _potencia(menos=None), _nivel(), _equilibrio(), _suelo(), (0, 0), (1, 0))
-    assert "y un defecto no se vería" in t
+    assert "y que bajen no se vería." in t
+
+
+def test_sin_detectable_en_contra_lo_dice():
+    t = texto(_colectivo({"liga": "ES1", "medida": "expulsiones"}), _parejas(), _robustez(),
+              _potencia(contra=None), _nivel(), _equilibrio(), _suelo(), (0, 0), (1, 0))
+    assert "En contra del equipo, no se vería ni que las expulsiones propias se multiplicaran por 10." in t
 
 
 def test_un_nulo_del_colectivo_lleva_su_detectable():

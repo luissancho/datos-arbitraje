@@ -55,6 +55,7 @@ def _simular(
     n_sim: int,
     con_efecto: np.ndarray | None = None,
     razon: float = 1.0,
+    a_favor: bool = True,
 ) -> np.ndarray:
     """Anomalías simuladas, (n_sim, filas). Un solo sorteo por partido; la otra fila del
     partido, si está, lleva la anomalía con el signo contrario."""
@@ -75,13 +76,15 @@ def _simular(
     a_favor_propio = saldo == "propio_menos_rival"
     por_propio = np.ones(len(canonica))
     por_rival = np.ones(len(canonica))
-    # El efecto multiplica lo esperado del recuento que favorece al equipo de la fila: su propio
-    # recuento si el saldo es propio menos rival, el del rival si es rival menos propio.
-    (por_propio if a_favor_propio else por_rival)[efecto[canonica]] *= razon
+    # El efecto multiplica lo esperado del recuento que favorece al equipo de la fila (su propio
+    # recuento si el saldo es propio menos rival, el del rival si es rival menos propio) o, con
+    # `a_favor` falso, el que lo perjudica: el otro de los dos.
+    al_propio = a_favor_propio if a_favor else not a_favor_propio
+    (por_propio if al_propio else por_rival)[efecto[canonica]] *= razon
     con_otra = otra >= 0
     del_otro = np.zeros(len(canonica), dtype=bool)
     del_otro[con_otra] = efecto[otra[con_otra]]
-    (por_rival if a_favor_propio else por_propio)[del_otro] *= razon
+    (por_rival if al_propio else por_propio)[del_otro] *= razon
     propio = _recuentos(mu_propio * por_propio, familia, alfa, rng, n_sim) - mu_propio
     rival = _recuentos(mu_rival * por_rival, familia, alfa, rng, n_sim) - mu_rival
     anomalia = (propio - rival) if a_favor_propio else (rival - propio)
@@ -389,12 +392,15 @@ def tasas_individual(
     return pd.DataFrame(salida, columns=["tramo", "parejas", "tasa", "alguna_destacada"])
 
 
-def _potencia_individual(preparadas, medida, familia, alfa, razon, m, n_sim, semilla) -> float:
+def _potencia_individual(
+    preparadas, medida, familia, alfa, razon, m, n_sim, semilla, a_favor: bool = True
+) -> float:
     """Proporción de parejas y simulaciones en que la pareja se destacaría."""
     exitos = 0
     for del_equipo, mascara, motor, q in preparadas:
         rng = np.random.default_rng(semilla)
-        anomalias = _simular(del_equipo, medida, familia, alfa, rng, n_sim, mascara, razon)
+        anomalias = _simular(del_equipo, medida, familia, alfa, rng, n_sim, mascara, razon,
+                             a_favor=a_favor)
         evaluacion = motor.evaluar(anomalias)
         exitos += int(((evaluacion.p_aproximado[:, q] < Q / m) & evaluacion.replica[:, q]).sum())
     return exitos / (len(preparadas) * n_sim)
@@ -402,7 +408,7 @@ def _potencia_individual(preparadas, medida, familia, alfa, razon, m, n_sim, sem
 
 def detectable_individual(
     filas: pd.DataFrame, medida: str, familia: str, alfa: float, *, tramo: str,
-    sentido: Literal["mas", "menos"], m: int, n_sim: int = N_SIM, semilla: int = SEMILLA,
+    sentido: Literal["mas", "menos", "contra"], m: int, n_sim: int = N_SIM, semilla: int = SEMILLA,
 ) -> tuple[float | None, float | None]:
     """La menor razón (o la mayor, en defecto) que destaca una pareja del tramo el 50 % y el
     80 % de las veces: p < 0,05/m con la aproximación normal y réplica. Hasta 20 parejas reales
@@ -421,13 +427,16 @@ def detectable_individual(
         de_su_equipo = metodo.parejas(del_equipo, MIN_INDIVIDUAL)
         q = int(np.flatnonzero((de_su_equipo["arbitro"] == fila.arbitro).to_numpy())[0])
         preparadas.append((del_equipo, mascara, Motor(del_equipo, n_perm=0, semilla=semilla), q))
-    rejilla = REJILLA_MAS if sentido == "mas" else REJILLA_MENOS
+    # «mas» y «menos» multiplican el recuento que favorece al equipo; «contra», por las mismas
+    # razones que «mas», el que lo perjudica (decisión de Luis en la puerta 2).
+    rejilla = REJILLA_MENOS if sentido == "menos" else REJILLA_MAS
+    a_favor = sentido != "contra"
     hechas: dict[float, float] = {}
 
     def potencia_de(razon: float) -> float:
         if razon not in hechas:
             hechas[razon] = _potencia_individual(
-                preparadas, medida, familia, alfa, razon, m, n_sim, semilla
+                preparadas, medida, familia, alfa, razon, m, n_sim, semilla, a_favor
             )
         return hechas[razon]
 
