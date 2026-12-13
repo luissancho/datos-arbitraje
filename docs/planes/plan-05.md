@@ -631,3 +631,12 @@ La parte II (tareas 12 a 16) se hizo sobre los datos reales, solo con recuentos 
 - La potencia individual se calcula con la aproximación normal, sin el suelo de las permutaciones, es decir, suponiendo la Desviación 7; el README lo dice.
 - Arreglos de la revisión, con su prueba, y repetidas las tareas 13 y 14: todas las tablas de las comprobaciones salen idénticas; el ensayo cuenta ahora las parejas por tramo. Nuevo `--solo guardia`: 0 choques de 964 claves y nombres.
 - Quedan como límite la semilla compartida entre recuentos, permutaciones y elección de parejas, y los tiempos medidos con un guion sin versionar.
+
+## Adenda: la Desviación 7 (13 de diciembre de 2026)
+
+Luis aprobó en la puerta 2 proponer la Desviación 7 y, de las tres formas de meterla que Claude le planteó, eligió sellar la versión 1.7 del protocolo sin tocar nada congelado. El sello (`PROTOCOLO.md`, `PROTOCOLO.sha256`, `DESVIACIONES.md` y el `README.md` de la raíz) va en un commit propio; la etiqueta `protocolo-v1.7` y la subida esperan a su visto bueno.
+
+- **`congelado comprobar` deja de estar en verde, y es lo correcto:** señala `PROTOCOLO.md` y `PROTOCOLO.sha256`, y solo esos dos. La regla global del plan («al acabar cada tarea, `congelado comprobar` en verde») se lee desde hoy como «sin más diferencias que esas dos».
+- **El 006 y el 007 se reproducen con el protocolo v1.6 puesto** (`git checkout metodo-v1.0 -- PROTOCOLO.md PROTOCOLO.sha256` y, después, `git checkout HEAD -- …`). Comprobado el 13 de diciembre: las dos ejecuciones salen idénticas byte a byte.
+- **Lo que Claude decidió:** `congelado_arbitros` exige el protocolo idéntico a `metodo-arbitros-v1.0`, no a `protocolo-v1.7`, para no depender de una etiqueta que aún no existe; como la del 008 irá después del sello, es el mismo protocolo. Si se equivoca, cuesta poco: una prueba y una línea.
+- **`metodo.N_INDIVIDUAL` pasa a 1.000.000,** con su prueba. Repetidas las tareas 13 y 14: en la 13 solo `suelo.csv` depende de ese número (el nivel usa sus propias 1.000 permutaciones y la potencia individual ya usaba la aproximación normal); m sigue en 7.607 y una pareja aislada ya puede destacarse. El ensayo mudo termina igual, con las mismas parejas por tramo, en 4.533,9 segundos en lugar de 229, con 1,08 GB de memoria como máximo.
