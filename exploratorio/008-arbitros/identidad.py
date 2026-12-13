@@ -3,7 +3,9 @@
 Las tablas que van a git son agregados por liga, temporada y medida: pasan por la guardia de
 `arbitraje.agregados`. La única salida con claves es la lista de candidatos a duplicado de la
 orden `lista`, que se escribe fuera de git para que Luis la mire; el terminal solo dice cuántas
-filas tiene. Ninguna clave se casa por el nombre: el parecido solo sirve para mirar.
+filas tiene. Ninguna clave se casa por el nombre: el parecido solo sirve para mirar. La orden
+`fusiones` pasa a `fusiones.csv`, con códigos, las parejas que Luis marca en esa lista como un
+mismo árbitro, y dice solo cuántas hay por liga.
 """
 
 from __future__ import annotations
@@ -14,10 +16,12 @@ import sys
 from collections.abc import Mapping
 from datetime import timedelta
 from itertools import combinations
+from pathlib import Path
 
 import metodo
 import pandas as pd
 
+from arbitraje import ciego
 from arbitraje.agregados import exigir_agregado
 from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ
@@ -29,6 +33,9 @@ COLUMNAS_LISTA = [
     "liga", "clave_1", "nombre_1", "clave_2", "nombre_2", "parecido", "motivo", "primer_partido",
     "ultimo_partido", "partidos", "parecidos",
 ]
+MARCA = "une_a"
+SI = frozenset({"sí", "si", "s", "x"})
+FUSIONES = Path(__file__).resolve().parent / "fusiones.csv"
 MINIMO = 20
 CONTACTO = timedelta(days=365)
 TRAMOS = (5, 10, 15, 25)
@@ -190,6 +197,84 @@ def lista(partidos: pd.DataFrame, equivalencias: pd.DataFrame) -> pd.DataFrame:
             .drop(columns="_orden"))
 
 
+class MarcaInvalida(ValueError):
+    """Una marca de Luis que no se entiende. El mensaje da la línea, nunca claves ni nombres."""
+
+
+def _normal(texto: str) -> str:
+    return " ".join(str(texto).split()).casefold()
+
+
+def _destino(valor: str, liga: str, equivalencias: pd.DataFrame, linea: int) -> str:
+    """La clave que Luis escribe, o la del nombre que escribe, en su liga."""
+    suyas = equivalencias[equivalencias["liga"] == liga]
+    if valor.strip() in set(suyas["clave"]):
+        return valor.strip()
+    claves = set(suyas.loc[suyas["nombre"].map(_normal) == _normal(valor), "clave"])
+    if len(claves) != 1:
+        cuantas = "ningún árbitro" if not claves else "más de una clave"
+        raise MarcaInvalida(f"línea {linea}: lo escrito en {MARCA} no da una clave de la liga ({cuantas})")
+    return claves.pop()
+
+
+def fusiones_de_la_lista(marcada: pd.DataFrame, equivalencias: pd.DataFrame, sal: str) -> pd.DataFrame:
+    """De la lista que marca Luis a las filas de `fusiones.csv`, con códigos (decisión D3).
+
+    En una pareja de semanas disjuntas, «sí» en `une_a` une la clave de menos partidos a la de
+    más (con los mismos, la primera a la segunda). En una clave de pocos partidos, `une_a` lleva
+    el nombre, o la clave, del árbitro de su liga con el que es el mismo. Una fila sin marca no une
+    nada. Lo que no se entiende, se repite o se encadena detiene, y solo dice la línea.
+    """
+    filas, origen = [], {}
+    for linea, fila in enumerate(marcada.fillna("").astype(str).itertuples(index=False), start=2):
+        marca = getattr(fila, MARCA).strip()
+        if not marca:
+            continue
+        if fila.motivo == "semanas_disjuntas":
+            if _normal(marca) not in SI:
+                raise MarcaInvalida(f"línea {linea}: en una pareja, {MARCA} solo admite «sí»")
+            partidos = [int(p) for p in fila.partidos.split("/")]
+            uno, otro = fila.clave_1, fila.clave_2
+            desde, hacia = (otro, uno) if partidos[1] < partidos[0] else (uno, otro)
+        elif fila.motivo == "pocos_partidos":
+            desde, hacia = fila.clave_1, _destino(marca, fila.liga, equivalencias, linea)
+        else:
+            raise MarcaInvalida(f"línea {linea}: motivo desconocido")
+        if desde == hacia:
+            raise MarcaInvalida(f"línea {linea}: una clave no se une a sí misma")
+        if (fila.liga, desde) in origen:
+            raise MarcaInvalida(f"línea {linea}: la clave ya se une a otra (línea {origen[(fila.liga, desde)]})")
+        origen[(fila.liga, desde)] = linea
+        filas.append({
+            "liga": fila.liga,
+            "codigo": ciego.codigo(desde, "arbitro", sal),
+            "codigo_al_que_se_une": ciego.codigo(hacia, "arbitro", sal),
+            "motivo": f"mismo árbitro según Luis, puerta 2 del plan 5 ({fila.motivo})",
+        })
+    tabla = pd.DataFrame(filas, columns=["liga", "codigo", "codigo_al_que_se_une", "motivo"])
+    unidas = set(zip(tabla["liga"], tabla["codigo"], strict=True))
+    if any((liga, destino) in unidas for liga, destino in zip(tabla["liga"], tabla["codigo_al_que_se_une"],
+                                                               strict=True)):
+        raise MarcaInvalida("una unión se encadena con otra: une las dos a la misma clave")
+    return tabla
+
+
+def _fusiones() -> int:
+    """Pasa las marcas de Luis a `fusiones.csv` y dice solo cuántas uniones hay por liga."""
+    marcada = pd.read_csv(CANDIDATOS, dtype=str, keep_default_na=False)
+    if MARCA not in marcada.columns:
+        print(f"la lista no lleva la columna {MARCA}: ninguna fusión")
+        marcada[MARCA] = ""
+    equivalencias = pd.read_csv(EQUIVALENCIAS, dtype=str)
+    tabla = fusiones_de_la_lista(marcada, equivalencias, ciego.cargar_sal())
+    tabla.to_csv(FUSIONES, index=False, lineterminator="\n")
+    metodo.cargar_fusiones(FUSIONES)
+    por_liga = tabla.groupby("liga").size()
+    detalle = ", ".join(f"{liga} {int(n)}" for liga, n in por_liga.items()) or "ninguna"
+    print(f"{len(tabla)} fusiones en {FUSIONES.name} ({detalle})")
+    return 0
+
+
 def _lista() -> int:
     """Escribe fuera de git los candidatos a duplicado y dice solo cuántos son."""
     columnas = ["liga", "temporada", "fecha", "estado", "arbitro"]
@@ -204,10 +289,13 @@ def _lista() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Identidades de los árbitros, a ciegas")
-    analizador.add_argument("orden", choices=("lista",))
-    analizador.parse_args(argv)
+    analizador.add_argument("orden", choices=("lista", "fusiones"))
+    orden = analizador.parse_args(argv).orden
     try:
-        return _lista()
+        return _lista() if orden == "lista" else _fusiones()
+    except (MarcaInvalida, metodo.FusionInvalida) as error:  # sus mensajes no llevan claves
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        return 1
     except Exception as error:  # noqa: BLE001 - el mensaje podría llevar una clave: solo el nombre
         print(type(error).__name__, file=sys.stderr)
         return 1

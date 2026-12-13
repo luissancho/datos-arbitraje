@@ -209,3 +209,121 @@ def test_un_error_de_la_lista_solo_dice_su_nombre(capsys, monkeypatch):
     assert identidad.main(["lista"]) == 1
     salida = capsys.readouterr()
     assert "ES-ana-uno" not in salida.out + salida.err and "KeyError" in salida.err
+
+
+# --- Las marcas de Luis a `fusiones.csv` (puerta 2, decisión D3) ---------------------------------
+
+SAL_PRUEBA = "sal-de-prueba"
+
+
+def _equivalencias():
+    return pd.DataFrame({
+        "clave": ["ES-ana-gil", "ES-ana-gil", "ES-bea-ruiz", "ES-carla-paz", "EN-dan-roe"],
+        "liga": ["ES1", "ES1", "ES1", "ES1", "EN1"],
+        "fuente": ["f1", "f2", "f1", "f1", "f1"],
+        "nombre": ["Ana Gil", "A. Gil", "Bea Ruiz", "Carla Paz", "Dan Roe"],
+    })
+
+
+def _marcada(*filas):
+    columnas = [*identidad.COLUMNAS_LISTA, identidad.MARCA]
+    base = dict.fromkeys(columnas, "")
+    return pd.DataFrame([{**base, **fila} for fila in filas], columns=columnas)
+
+
+def _codigo(clave):
+    from arbitraje import ciego
+    return ciego.codigo(clave, "arbitro", SAL_PRUEBA)
+
+
+def test_sin_marcas_no_hay_fusiones():
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz",
+                        "motivo": "semanas_disjuntas", "partidos": "12 / 300"})
+    tabla = identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA)
+    assert tabla.empty
+    assert tuple(tabla.columns) == ("liga", "codigo", "codigo_al_que_se_une", "motivo")
+
+
+def test_una_pareja_marcada_une_la_de_menos_partidos_a_la_de_mas():
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz",
+                        "motivo": "semanas_disjuntas", "partidos": "300 / 12", identidad.MARCA: "sí"})
+    tabla = identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA)
+    assert tabla[["liga", "codigo", "codigo_al_que_se_une"]].values.tolist() == [
+        ["ES1", _codigo("ES-bea-ruiz"), _codigo("ES-ana-gil")]]
+    assert "semanas_disjuntas" in tabla["motivo"].iloc[0]
+    # Ni claves ni nombres en lo que va a git.
+    texto = tabla.to_csv(index=False)
+    for prohibido in ("ES-ana-gil", "ES-bea-ruiz", "Ana Gil", "A. Gil", "Bea Ruiz"):
+        assert prohibido not in texto
+
+
+def test_con_los_mismos_partidos_se_une_la_primera_a_la_segunda():
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz",
+                        "motivo": "semanas_disjuntas", "partidos": "40 / 40", identidad.MARCA: "Sí"})
+    tabla = identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA)
+    assert tabla[["codigo", "codigo_al_que_se_une"]].values.tolist() == [
+        [_codigo("ES-ana-gil"), _codigo("ES-bea-ruiz")]]
+
+
+@pytest.mark.parametrize("destino", ["A. Gil", "ana gil", "ES-ana-gil"])
+def test_pocos_partidos_se_une_al_nombre_o_a_la_clave_que_escribe_luis(destino):
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-carla-paz", "motivo": "pocos_partidos",
+                        "partidos": "3", identidad.MARCA: destino})
+    tabla = identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA)
+    assert tabla[["codigo", "codigo_al_que_se_une"]].values.tolist() == [
+        [_codigo("ES-carla-paz"), _codigo("ES-ana-gil")]]
+
+
+@pytest.mark.parametrize("fila", [
+    # Una pareja con algo que no es «sí».
+    {"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz", "motivo": "semanas_disjuntas",
+     "partidos": "1 / 2", identidad.MARCA: "quizá"},
+    # Un nombre que no está en su liga (está en otra).
+    {"liga": "ES1", "clave_1": "ES-carla-paz", "motivo": "pocos_partidos", "partidos": "3",
+     identidad.MARCA: "Dan Roe"},
+    # Unirse a sí mismo.
+    {"liga": "ES1", "clave_1": "ES-carla-paz", "motivo": "pocos_partidos", "partidos": "3",
+     identidad.MARCA: "Carla Paz"},
+])
+def test_una_marca_que_no_se_entiende_detiene_y_dice_solo_la_linea(fila):
+    marcada = _marcada(fila)
+    with pytest.raises(identidad.MarcaInvalida) as error:
+        identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA)
+    mensaje = str(error.value)
+    assert "línea 2" in mensaje
+    for prohibido in ("ana", "bea", "carla", "dan", "gil", "paz", "quizá"):
+        assert prohibido not in mensaje.lower()
+
+
+def test_un_nombre_que_comparten_dos_claves_detiene():
+    equivalencias = pd.concat([_equivalencias(), pd.DataFrame({
+        "clave": ["ES-ana-gil-2"], "liga": ["ES1"], "fuente": ["f1"], "nombre": ["Ana Gil"]})])
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-carla-paz", "motivo": "pocos_partidos",
+                        "partidos": "3", identidad.MARCA: "Ana Gil"})
+    with pytest.raises(identidad.MarcaInvalida, match="línea 2"):
+        identidad.fusiones_de_la_lista(marcada, equivalencias, SAL_PRUEBA)
+
+
+def test_dos_uniones_de_la_misma_clave_o_encadenadas_detienen():
+    pareja = {"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz",
+              "motivo": "semanas_disjuntas", "partidos": "300 / 12", identidad.MARCA: "sí"}
+    # bea se une a ana y, además, ana a carla: cadena.
+    cadena = {"liga": "ES1", "clave_1": "ES-ana-gil", "motivo": "pocos_partidos", "partidos": "300",
+              identidad.MARCA: "Carla Paz"}
+    with pytest.raises(identidad.MarcaInvalida, match="encadena"):
+        identidad.fusiones_de_la_lista(_marcada(pareja, cadena), _equivalencias(), SAL_PRUEBA)
+    otra = {"liga": "ES1", "clave_1": "ES-bea-ruiz", "motivo": "pocos_partidos", "partidos": "12",
+            identidad.MARCA: "Carla Paz"}
+    with pytest.raises(identidad.MarcaInvalida, match="línea 3"):
+        identidad.fusiones_de_la_lista(_marcada(pareja, otra), _equivalencias(), SAL_PRUEBA)
+
+
+def test_lo_que_escribe_lo_lee_cargar_fusiones(tmp_path):
+    import metodo
+
+    marcada = _marcada({"liga": "ES1", "clave_1": "ES-ana-gil", "clave_2": "ES-bea-ruiz",
+                        "motivo": "semanas_disjuntas", "partidos": "300 / 12", identidad.MARCA: "sí"})
+    ruta = tmp_path / "fusiones.csv"
+    identidad.fusiones_de_la_lista(marcada, _equivalencias(), SAL_PRUEBA).to_csv(
+        ruta, index=False, lineterminator="\n")
+    assert metodo.cargar_fusiones(ruta) == {("ES1", _codigo("ES-bea-ruiz")): _codigo("ES-ana-gil")}
