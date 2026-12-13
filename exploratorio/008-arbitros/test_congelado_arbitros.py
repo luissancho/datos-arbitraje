@@ -34,6 +34,8 @@ def repo(tmp_path):
     (tmp_path / ".gitignore").write_text("datos/modelo/\n")
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "a.py").write_text("A = 1\n")
+    (tmp_path / "PROTOCOLO.md").write_text("Versión 1.6\n")
+    (tmp_path / "PROTOCOLO.sha256").write_text("huella-1.6\n")
     (tmp_path / "analisis" / "006-contrastes").mkdir(parents=True)
     (tmp_path / "analisis" / "006-contrastes" / "README.md").write_text("Lectura fijada.\n")
     (tmp_path / "datos" / "modelo").mkdir(parents=True)
@@ -45,6 +47,9 @@ def repo(tmp_path):
     (tmp_path / CARPETA / "metodo.py").write_text("N = 10_000\n")
     (tmp_path / CARPETA / "README.md").write_text("Sin ejecutar.\n")
     (tmp_path / CARPETA / "potencia.csv").write_text("liga\nES1\n")
+    # La Desviación 7 sella el protocolo v1.7 después de `metodo-v1.0` y antes del 008.
+    (tmp_path / "PROTOCOLO.md").write_text("Versión 1.7\n")
+    (tmp_path / "PROTOCOLO.sha256").write_text("huella-1.6\nhuella-1.7\n")
     _commit(tmp_path, "método de árbitros")
     _git(tmp_path, "tag", "-a", ETIQUETA, "-m", "método de árbitros")
     return tmp_path
@@ -62,6 +67,31 @@ def test_con_todo_igual_pasa_y_da_los_dos_commits(repo):
 def test_un_cambio_en_src_detiene_aunque_el_008_este_igual(repo):
     (repo / "src" / "a.py").write_text("A = 2\n")
     with pytest.raises(NoCongelado, match="src/a.py"):
+        exigir(repo)
+
+
+def test_el_protocolo_sellado_despues_de_la_fase_4_no_detiene(repo):
+    assert _git(repo, "diff", "--name-only", congelado.ETIQUETA, "--", "PROTOCOLO.md")
+    exigir(repo)
+
+
+@pytest.mark.parametrize("fichero", ["PROTOCOLO.md", "PROTOCOLO.sha256"])
+def test_un_cambio_del_protocolo_tras_la_etiqueta_de_arbitros_detiene(repo, fichero):
+    (repo / fichero).write_text("Versión 1.8\n")
+    _commit(repo)
+    with pytest.raises(NoCongelado, match=fichero):
+        exigir(repo)
+
+
+def test_un_cambio_sin_commit_del_protocolo_detiene(repo):
+    (repo / "PROTOCOLO.md").write_text("Versión 1.6\n")
+    with pytest.raises(NoCongelado, match="PROTOCOLO.md"):
+        exigir(repo)
+
+
+def test_una_entrada_de_la_fase_4_cambiada_detiene(repo):
+    pd.DataFrame({"valor": [1, 3]}).to_parquet(repo / "datos" / "modelo" / "s.parquet")
+    with pytest.raises(NoCongelado, match="s.parquet"):
         exigir(repo)
 
 

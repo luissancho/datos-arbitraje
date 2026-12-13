@@ -1,8 +1,13 @@
 """Las dos etiquetas del análisis de árbitros (plan 5, decisión D1, tarea 9).
 
 La ejecución única del 008 exige dos cosas antes de empezar: que el método de la fase 4 y sus
-entradas sigan siendo los de `metodo-v1.0` (`arbitraje.congelado.exigir`), y que la carpeta
-`exploratorio/` sea la de `metodo-arbitros-v1.0`, salvo lo que escribe la propia ejecución.
+entradas sigan siendo los de `metodo-v1.0`, y que la carpeta `exploratorio/` y el protocolo sean
+los de `metodo-arbitros-v1.0`, salvo lo que escribe la propia ejecución.
+
+El protocolo es la excepción. La Desviación 7 lo selló en la versión 1.7 después de
+`metodo-v1.0`, sin tocar nada congelado: `PROTOCOLO.md` y `PROTOCOLO.sha256` pueden diferir de
+`metodo-v1.0` y tienen que ser los de `metodo-arbitros-v1.0`. Todo lo demás de
+`arbitraje.congelado.CONGELADO`, y las entradas, siguen siendo los de `metodo-v1.0`.
 
 Uso:
     python exploratorio/008-arbitros/congelado_arbitros.py comprobar
@@ -19,7 +24,8 @@ from arbitraje.congelado import NoCongelado
 from arbitraje.manifiesto import RAIZ
 
 ETIQUETA = "metodo-arbitros-v1.0"
-CONGELADO = ("exploratorio",)
+PROTOCOLO = ("PROTOCOLO.md", "PROTOCOLO.sha256")
+CONGELADO = ("exploratorio", *PROTOCOLO)
 # Lo que la ejecución escribe dentro de `exploratorio/`. `RESULTADOS-ARBITROS.md` está fuera.
 LIBRES = frozenset(
     f"exploratorio/008-arbitros/{nombre}"
@@ -49,10 +55,19 @@ def fuera_de_la_etiqueta(raiz: Path = RAIZ, etiqueta: str = ETIQUETA) -> list[st
     return sorted(rutas - LIBRES)
 
 
+def _fase_4(raiz: Path) -> str:
+    """Como `arbitraje.congelado.exigir`, salvo el protocolo, que vigila la etiqueta del 008."""
+    rutas = [ruta for ruta in congelado.fuera_de_la_etiqueta(raiz) if ruta not in PROTOCOLO]
+    rutas += congelado.cambiadas(raiz)
+    if rutas:
+        raise NoCongelado(f"no coincide con la etiqueta {congelado.ETIQUETA}: {', '.join(rutas)}")
+    return _git(raiz, "rev-parse", "--short", f"{congelado.ETIQUETA}^{{commit}}").strip()
+
+
 def exigir(raiz: Path = RAIZ) -> tuple[str, str]:
-    """Se detiene si el método de la fase 4, sus entradas o el del 008 no son los de sus
-    etiquetas; devuelve los dos commits abreviados."""
-    fase_4 = congelado.exigir(raiz)
+    """Se detiene si el método de la fase 4, sus entradas, el del 008 o el protocolo no son los de
+    sus etiquetas; devuelve los dos commits abreviados."""
+    fase_4 = _fase_4(raiz)
     rutas = fuera_de_la_etiqueta(raiz)
     if rutas:
         raise NoCongelado(f"no coincide con la etiqueta {ETIQUETA}: {', '.join(rutas)}")
@@ -69,8 +84,8 @@ def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
         agregados.decir(str(error))
         return 1
     agregados.decir(
-        f"método de la fase 4 idéntico a {congelado.ETIQUETA} (commit {fase_4}) y el de árbitros "
-        f"a {ETIQUETA} (commit {arbitros})"
+        f"método de la fase 4 idéntico a {congelado.ETIQUETA} (commit {fase_4}), salvo el "
+        f"protocolo; el de árbitros y el protocolo, a {ETIQUETA} (commit {arbitros})"
     )
     return 0
 
