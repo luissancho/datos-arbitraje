@@ -391,3 +391,16 @@ def test_un_valor_no_finito_detiene_el_calculo():
     con_inf.loc[con_inf.index[0], "varianza"] = float("inf")
     with pytest.raises(NoFinito):
         individual(con_inf, n=20)
+
+
+def test_permutaciones_de_la_version_1_7():
+    # Desviación 7 (protocolo v1.7, sección 9): el individual, 1.000.000; el colectivo, 10.000.
+    import metodo
+    import nivel
+
+    assert metodo.N == 10_000
+    assert metodo.N_INDIVIDUAL == 1_000_000
+    # Con las 7.607 pruebas de `suelo.csv`, una pareja aislada puede destacarse; alcanza hasta 50.000.
+    assert nivel.aislada_posible(7_607, metodo.N_INDIVIDUAL)
+    assert nivel.aislada_posible(50_000, metodo.N_INDIVIDUAL)
+    assert not nivel.aislada_posible(50_001, metodo.N_INDIVIDUAL)

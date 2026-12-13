@@ -20,7 +20,8 @@ MEDIDAS = ("penaltis", "expulsiones", "amarillas_por_falta")
 MIN_COLECTIVO = 5
 MIN_INDIVIDUAL = 10
 N = 10_000
-N_INDIVIDUAL = 10_000
+# Desviación 7 (protocolo v1.7): con 10.000, una pareja aislada no podía superar la corrección.
+N_INDIVIDUAL = 1_000_000
 SEMILLA = 2026
 Q = 0.05
 ALFA = 0.05
