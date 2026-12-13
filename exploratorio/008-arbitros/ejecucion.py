@@ -13,6 +13,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -22,12 +23,14 @@ import congelado_arbitros
 import identidad
 import lectura
 import metodo
+import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 from metodo import MEDIDAS, N_INDIVIDUAL, N, Q, SinParejas
 from seudonimos import TABLAS, exigir, prohibidos_de, seudonimos
 
 from arbitraje import agregados, ciego, correccion, desvelado, mecanismo
+from arbitraje.congelado import NoCongelado
 from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ, huella
 
@@ -240,9 +243,19 @@ def _cobertura(datos: Datos) -> tuple[int, int, tuple[tuple[str, int], ...]]:
             filas, _ = metodo.de_la_liga(saldos, liga, datos.fusiones)
             con |= set(filas["id_partido"])
             suyas = saldos[(saldos["liga"] == liga) & (saldos["temporada"] >= metodo.INICIO.get(liga, 0))]
-            sin |= set(suyas.loc[suyas["arbitro"].isna(), "id_partido"])
+            vacio = suyas["arbitro"].isna() | (suyas["arbitro"].astype("string").str.strip() == "")
+            sin |= set(suyas.loc[vacio, "id_partido"])
     principales = {medida: datos.saldos[(medida, "principal")] for medida in MEDIDAS}
     return len(con), len(sin - con), identidad.huecos(identidad.cobertura(principales, datos.fusiones))
+
+
+def robustez_de_pareja(pareja: pd.Series, otra: pd.Series | None) -> str:
+    """«Se mantiene» si la pareja sigue destacada en la repetición y con el mismo sentido, el
+    signo del efecto (precisiones 12 y 13); «cambia» si no."""
+    if otra is None or not bool(otra["destacada"]):
+        return "cambia"
+    mismo = np.sign(float(pareja["efecto_sin_contraer"])) == np.sign(float(otra["efecto_sin_contraer"]))
+    return "se mantiene" if mismo else "cambia"
 
 
 def _detectable(potencia: pd.DataFrame, liga: str, medida: str, escenario: str):
@@ -292,6 +305,7 @@ def calcular_con(
 
     # Robustez del colectivo y de las parejas destacadas.
     por_repeticion: dict[str, dict[tuple[str, str], dict]] = {}
+    temporadas_de = {("principal", liga, medida): f["temporada"] for (liga, medida), f in filas_de.items()}
     robustez_parejas = []
     destacadas = familia[familia["destacada"]] if not familia.empty else familia
     for repeticion in repeticiones:
@@ -300,6 +314,7 @@ def calcular_con(
             for liga in LIGAS:
                 if (medida, repeticion) in datos.saldos:
                     filas = _de_la_liga(datos, medida, repeticion, liga)
+                    temporadas_de[(repeticion, liga, medida)] = filas["temporada"]
                     resultados[(liga, medida)] = _colectivo_de(filas, n)
                     if len(destacadas):
                         tablas.append(_individual_de(filas, liga, medida, n_individual))
@@ -334,7 +349,7 @@ def calcular_con(
                 filas_colectivo.append({
                     "id": f"{liga}-{medida}-{repeticion}", "fecha": fecha, "tipo": TIPO,
                     "liga": liga, "medida": medida, "repeticion": repeticion,
-                    "periodo": periodo(filas_de[(liga, medida)]["temporada"]),
+                    "periodo": periodo(temporadas_de[(repeticion, liga, medida)]),
                     "partidos": r.get("partidos"), "parejas": r.get("parejas"),
                     "equipos": r.get("equipos"), "arbitros": r.get("arbitros"),
                     "efecto": r.get("efecto"), "p": r.get("p"), "p_corregida": r.get("p_corregida"),
@@ -376,7 +391,8 @@ def calcular_con(
             "p": otra["p"] if otra is not None else None,
             "p_corregida": otra["p_corregida"] if otra is not None else None,
             "replica": bool(otra["replica"]) if otra is not None else False,
-            "destacada": destacada, "robustez": "se mantiene" if destacada else "cambia",
+            "destacada": destacada,
+            "robustez": robustez_de_pareja(pd.Series({"efecto_sin_contraer": d.efecto_sin_contraer}), otra),
             "commit": commit,
         })
     robustez = pd.DataFrame(filas_robustez, columns=list(TABLAS["robustez"]))
@@ -467,11 +483,21 @@ def main(
     analizador = argparse.ArgumentParser(description="Ejecución única del análisis de árbitros")
     analizador.add_argument("--fecha", default=date.today().isoformat())
     argumentos = analizador.parse_args(argv)
+    try:
+        return _ejecutar(raiz, argumentos.fecha, n, n_individual)
+    except NoCongelado as error:
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+    except Exception as error:  # noqa: BLE001 - el mensaje podría llevar un código: solo el nombre
+        print(type(error).__name__, file=sys.stderr)
+    return 1
+
+
+def _ejecutar(raiz: Path, fecha: str, n: int, n_individual: int) -> int:
     _, commit = congelado_arbitros.exigir(raiz)
     sal = ciego.cargar_sal()
     agregados.decir("código y entradas congelados; empieza el cálculo")
     datos = cargar(raiz)
-    calculadas = calcular(datos, sal, commit=commit, fecha=argumentos.fecha, n=n,
+    calculadas = calcular(datos, sal, commit=commit, fecha=fecha, n=n,
                           n_individual=n_individual, avisar=agregados.decir)
     salidas, tipos = salidas_de(raiz, calculadas)
     escribir_todo(salidas, tipos, datos.prohibidos)

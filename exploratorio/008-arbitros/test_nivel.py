@@ -1,6 +1,7 @@
 """Nivel, potencia, suelo y equilibrio de la asignación, con ligas sintéticas (plan 5, tarea 6)."""
 
 import metodo
+import nivel
 import numpy as np
 import pandas as pd
 import pytest
@@ -178,3 +179,26 @@ def test_equilibrio_usa_el_saldo_esperado_en_su_sentido():
     )
     assert isinstance(equilibrio(filas, "penaltis", n=50), dict)
     assert pd.notna(equilibrio(filas, "penaltis", n=50)["efecto"])
+
+
+def test_el_motor_se_detiene_con_un_valor_no_finito():
+    filas = liga_simulable(1)
+    motor = nivel.Motor(filas, n_perm=20)
+    anomalias = np.zeros((2, len(filas)))
+    anomalias[1, 3] = np.nan
+    with pytest.raises(metodo.NoFinito):
+        motor.evaluar(anomalias)
+
+
+def test_primera_es_la_primera_de_la_rejilla_aunque_la_potencia_no_crezca():
+    potencias = {1.0: 0.1, 2.0: 0.85, 3.0: 0.5, 4.0: 0.6, 5.0: 0.9}
+    vistas = []
+
+    def potencia_de(razon):
+        vistas.append(razon)
+        return potencias[razon]
+
+    assert nivel._primera(potencia_de, [1.0, 2.0, 3.0, 4.0, 5.0], (0.5, 0.8)) == (2.0, 2.0)
+    assert vistas == [1.0, 2.0]
+    assert nivel._primera(lambda r: 0.0, [1.0, 2.0], (0.5, 0.8)) == (None, None)
+    assert nivel._primera(lambda r: {1.0: 0.6, 2.0: 0.9}[r], [1.0, 2.0], (0.5, 0.8)) == (1.0, 2.0)

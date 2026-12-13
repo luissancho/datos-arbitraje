@@ -13,7 +13,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import identidad
@@ -23,12 +23,15 @@ import nivel
 import pandas as pd
 from ejecucion import CARPETA, Datos, _de_la_liga, _familia, cargar
 from metodo import MEDIDAS, MIN_COLECTIVO, MIN_INDIVIDUAL, Q, SinParejas
+from seudonimos import TABLAS
 
 from arbitraje import agregados
 from arbitraje.esquema import LIGAS
 from arbitraje.manifiesto import RAIZ
 
-SALIDAS = ("cobertura", "por_tamano", "candidatos", "equilibrio", "nivel", "potencia", "suelo")
+SALIDAS = (
+    "cobertura", "por_tamano", "candidatos", "equilibrio", "nivel", "potencia", "suelo", "guardia",
+)
 COLUMNAS = lectura.COLUMNAS_PARTE_II
 SENTIDOS = ("mas", "menos")
 
@@ -61,6 +64,40 @@ def suelo(filas: dict[tuple[str, str], pd.DataFrame], n: int = metodo.N_INDIVIDU
     return tabla[COLUMNAS["suelo"]]
 
 
+def _textos_fijos() -> list[str]:
+    """Todo texto que la ejecución única pone en una salida y no sale de los datos: frases y
+    cabeceras de la lectura, nombres de liga y de medida, columnas y seudónimos posibles."""
+    textos: list[str] = []
+
+    def reunir(valor) -> None:
+        if isinstance(valor, str):
+            textos.append(valor)
+        elif isinstance(valor, Mapping):
+            for v in valor.values():
+                reunir(v)
+        elif isinstance(valor, list | tuple):
+            for v in valor:
+                reunir(v)
+
+    for nombre in dir(lectura):
+        if nombre.isupper():
+            reunir(getattr(lectura, nombre))
+    reunir([*LIGAS.values(), *LIGAS, *MEDIDAS])
+    reunir([list(columnas) for columnas in TABLAS.values()])
+    reunir([f"{liga}-{i:02d}" for liga in LIGAS for i in range(1, 100)])
+    return textos
+
+
+def guardia(prohibidos: frozenset[str], equipos: pd.DataFrame) -> pd.DataFrame:
+    """Cuántas claves o nombres de árbitro (`prohibidos`) chocarían con un texto que la
+    ejecución única escribe sin que lleve identidad (un nombre de equipo, una frase fijada, un
+    nombre de liga, una columna o un seudónimo), o solo tienen cifras y signos y chocarían con
+    un número. Solo el recuento: con alguno, la guardia detendría la ejecución tras la etiqueta."""
+    juntos = "\n".join([*_textos_fijos(), *equipos["nombre"].dropna().astype(str)])
+    choques = sum(1 for p in prohibidos if p in juntos or not any(c.isalpha() for c in p))
+    return pd.DataFrame({"prohibidos": [len(prohibidos)], "choques": [choques]})
+
+
 def _contrastes(filas) -> int:
     """Cuántos colectivos tienen valor p: ligas y medidas con alguna pareja de 5 partidos."""
     return sum(1 for f in filas.values() if len(f) and len(metodo.parejas(f, MIN_COLECTIVO)))
@@ -86,6 +123,8 @@ def comprobar(
     if quiero("por_tamano"):
         por_medida = {m: pd.concat([filas[(liga, m)] for liga in LIGAS]) for m in MEDIDAS}
         salida["por_tamano"] = identidad.por_tamano(por_medida)
+    if quiero("guardia"):
+        salida["guardia"] = guardia(datos.prohibidos, datos.equipos)
     if quiero("candidatos"):
         salida["candidatos"] = identidad.recuento_de_candidatos(datos.partidos)
     tabla_suelo = suelo(filas)

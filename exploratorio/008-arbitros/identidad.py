@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import sys
 from collections.abc import Mapping
 from datetime import timedelta
 from itertools import combinations
@@ -205,7 +206,11 @@ def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(description="Identidades de los árbitros, a ciegas")
     analizador.add_argument("orden", choices=("lista",))
     analizador.parse_args(argv)
-    return _lista()
+    try:
+        return _lista()
+    except Exception as error:  # noqa: BLE001 - el mensaje podría llevar una clave: solo el nombre
+        print(type(error).__name__, file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

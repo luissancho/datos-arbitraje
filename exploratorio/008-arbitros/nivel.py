@@ -215,7 +215,7 @@ class Motor:
 
     def evaluar(self, anomalias: np.ndarray) -> Evaluacion:
         """Valores p y réplica de cada simulación: `anomalias` es (n_sim, filas)."""
-        anomalias = np.atleast_2d(np.asarray(anomalias, dtype=float))
+        anomalias = metodo.exigir_finitos(np.atleast_2d(np.asarray(anomalias, dtype=float)), "anomalia")
         n_sim = len(anomalias)
         media_equipo = np.asarray(self._equipos.T @ anomalias.T).T / self._por_equipo
         referencia = media_equipo[:, self._equipo_de][:, None, :]
@@ -310,19 +310,20 @@ def potencia_colectivo(
     return float((motor.evaluar(anomalias).p_colectivo < umbral).mean())
 
 
-def _primera(potencia_de, rejilla: Sequence[float], pedida: float) -> float | None:
-    """La primera razón de la rejilla que alcanza la potencia pedida, por bisección (la
-    potencia crece a lo largo de la rejilla); None si ni la última la alcanza."""
-    if potencia_de(rejilla[-1]) < pedida:
-        return None
-    bajo, alto = 0, len(rejilla) - 1
-    while bajo < alto:
-        medio = (bajo + alto) // 2
-        if potencia_de(rejilla[medio]) >= pedida:
-            alto = medio
-        else:
-            bajo = medio + 1
-    return float(rejilla[bajo])
+def _primera(
+    potencia_de, rejilla: Sequence[float], pedidas: Sequence[float]
+) -> tuple[float | None, ...]:
+    """Para cada potencia pedida, la primera razón de la rejilla que la alcanza (precisión 14),
+    recorriéndola en orden y sin suponer que la potencia crece; None si ninguna la alcanza."""
+    primeras: list[float | None] = [None] * len(pedidas)
+    for razon in rejilla:
+        potencia = potencia_de(razon)
+        for i, pedida in enumerate(pedidas):
+            if primeras[i] is None and potencia >= pedida:
+                primeras[i] = float(razon)
+        if all(p is not None for p in primeras):
+            break
+    return tuple(primeras)
 
 
 def _con_efecto(filas: pd.DataFrame, elegidas: pd.DataFrame) -> np.ndarray:
@@ -354,7 +355,7 @@ def detectable_colectivo(
             )
         return hechas[razon]
 
-    return tuple(_primera(potencia_de, REJILLA_COLECTIVO, pedida) for pedida in PEDIDAS)
+    return _primera(potencia_de, REJILLA_COLECTIVO, PEDIDAS)
 
 
 def _tramo(partidos: int) -> str:
@@ -430,7 +431,7 @@ def detectable_individual(
             )
         return hechas[razon]
 
-    return tuple(_primera(potencia_de, rejilla, pedida) for pedida in PEDIDAS)
+    return _primera(potencia_de, rejilla, PEDIDAS)
 
 
 # --- Suelo y equilibrio -------------------------------------------------------------------------

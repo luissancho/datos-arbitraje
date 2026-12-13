@@ -375,3 +375,19 @@ def test_todas_las_medidas_y_ligas_en_una_sola_familia():
         "p": [0.01, 0.04], "replica": [True, True],
     })
     assert corregir(tabla_)["p_corregida"].tolist() == pytest.approx([0.02, 0.04])
+
+
+def test_un_valor_no_finito_detiene_el_calculo():
+    from metodo import NoFinito, colectivo, individual
+
+    filas = sinteticos(1, temporadas=range(2010, 2016))
+    con_nan = filas.copy()
+    con_nan.loc[con_nan.index[0], "anomalia"] = float("nan")
+    with pytest.raises(NoFinito):
+        colectivo(con_nan, n=20)
+    with pytest.raises(NoFinito):
+        individual(con_nan, n=20)
+    con_inf = filas.copy()
+    con_inf.loc[con_inf.index[0], "varianza"] = float("inf")
+    with pytest.raises(NoFinito):
+        individual(con_inf, n=20)

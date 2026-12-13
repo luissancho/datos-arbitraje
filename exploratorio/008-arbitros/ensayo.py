@@ -24,7 +24,10 @@ from metodo import MEDIDAS, N_INDIVIDUAL, N
 from arbitraje import agregados
 from arbitraje.manifiesto import RAIZ
 
-COLUMNAS = ["medida", "ligas", "terminan", "errores", "incoherencias", "parejas_10", "segundos"]
+COLUMNAS = [
+    "medida", "ligas", "terminan", "errores", "incoherencias", "parejas_10_14", "parejas_15_24",
+    "parejas_25", "segundos",
+]
 
 
 def barajar(datos: Datos, semilla: int = 1) -> Datos:
@@ -83,7 +86,8 @@ def ensayar(datos: Datos, *, semilla: int = 1, n: int = N, n_individual: int = N
     for medida in MEDIDAS:
         if salidas is None:
             filas.append({"medida": medida, "ligas": 0, "terminan": False, "errores": error,
-                          "incoherencias": 0, "parejas_10": 0, "segundos": segundos})
+                          "incoherencias": 0, "parejas_10_14": 0, "parejas_15_24": 0,
+                          "parejas_25": 0, "segundos": segundos})
             continue
         colectivo = salidas["colectivo"][salidas["colectivo"]["medida"] == medida]
         parejas = salidas["parejas"][salidas["parejas"]["medida"] == medida]
@@ -93,7 +97,9 @@ def ensayar(datos: Datos, *, semilla: int = 1, n: int = N, n_individual: int = N
             "ligas": int(pd.to_numeric(principal["p"], errors="coerce").notna().sum()),
             "terminan": True, "errores": "",
             "incoherencias": _incoherencias(colectivo) + _incoherencias(parejas),
-            "parejas_10": len(parejas), "segundos": segundos,
+            "parejas_10_14": int(parejas["partidos"].between(10, 14).sum()),
+            "parejas_15_24": int(parejas["partidos"].between(15, 24).sum()),
+            "parejas_25": int((parejas["partidos"] >= 25).sum()), "segundos": segundos,
         })
     return agregados.exigir_agregado(pd.DataFrame(filas, columns=COLUMNAS))
 

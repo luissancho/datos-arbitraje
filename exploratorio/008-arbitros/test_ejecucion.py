@@ -147,7 +147,7 @@ def test_el_script_no_imprime_cifras_codigos_ni_nombres(raiz, capsys, monkeypatc
     assert (raiz / "RESULTADOS-ARBITROS.md").read_text(encoding="utf-8").startswith("# Resultados")
 
 
-def test_el_script_se_detiene_si_no_es_lo_congelado(raiz, monkeypatch, tmp_path):
+def test_el_script_se_detiene_si_no_es_lo_congelado(raiz, monkeypatch, tmp_path, capsys):
     def no_congelado(_raiz):
         raise NoCongelado("no coincide con la etiqueta")
 
@@ -156,8 +156,8 @@ def test_el_script_se_detiene_si_no_es_lo_congelado(raiz, monkeypatch, tmp_path)
 
     monkeypatch.setattr(congelado_arbitros, "exigir", no_congelado)
     monkeypatch.setattr(ciego, "cargar_sal", sin_sal)
-    with pytest.raises(NoCongelado):
-        ejecucion.main([], raiz=tmp_path)
+    assert ejecucion.main([], raiz=tmp_path) == 1
+    assert "NoCongelado: no coincide con la etiqueta" in capsys.readouterr().err
     assert not list(tmp_path.rglob("*"))
 
 
@@ -172,7 +172,8 @@ def test_el_ensayo_solo_escribe_recuentos_y_no_lee_la_sal(raiz, monkeypatch):
     assert list(tabla.columns) == COLUMNAS
     assert tabla["medida"].tolist() == ["penaltis", "expulsiones", "amarillas_por_falta"]
     assert tabla["terminan"].all() and (tabla["incoherencias"] == 0).all()
-    assert (tabla["errores"] == "").all() and (tabla["parejas_10"] > 0).all()
+    assert (tabla["errores"] == "").all() and (tabla["parejas_10_14"] > 0).all()
+    assert {"parejas_15_24", "parejas_25"} <= set(tabla.columns)
     agregados.exigir_agregado(tabla)
 
 
@@ -246,3 +247,85 @@ def test_la_cobertura_lleva_las_temporadas_con_huecos(raiz):
     otros = ejecucion.Datos(**{**datos.__dict__, "saldos": saldos})
     _con, sin, huecos = ejecucion._cobertura(otros)
     assert huecos == (("ES1", 2010),) and sin > 0
+
+
+def _con_un_arbitro_desviado(datos, cuanto=3.0):
+    """Los saldos con un árbitro por liga que suma `cuanto` a la anomalía de todos sus partidos."""
+    saldos = {}
+    for clave, tabla in datos.saldos.items():
+        primeros = tabla.dropna(subset=["arbitro"]).groupby("liga")["arbitro"].min()
+        desviado = tabla["arbitro"].isin(set(primeros))
+        saldos[clave] = tabla.assign(anomalia=tabla["anomalia"] + cuanto * desviado)
+    return ejecucion.Datos(**{**datos.__dict__, "saldos": saldos})
+
+
+@pytest.fixture(scope="module")
+def con_destacadas(raiz):
+    datos = _con_un_arbitro_desviado(cargar(raiz))
+    nombres = desvelado.nombres(datos.equipos, SAL)
+    return datos, calcular_con(datos, nombres, SAL, commit=COMMIT, fecha=FECHA, n=200, n_individual=2000)
+
+
+def test_el_camino_de_las_destacadas(con_destacadas, tmp_path):
+    datos, s = con_destacadas
+    assert s["parejas"]["destacada"].any()
+    assert len(s["robustez"]) > 0 and set(s["robustez"]["robustez"]) <= {"se mantiene", "cambia"}
+    assert s["robustez"]["seudonimo"].map(lambda x: bool(SEUDONIMO.match(x))).all()
+    rutas, tipos = salidas_de(tmp_path, s)
+    escribir_todo(rutas, tipos, datos.prohibidos)
+    assert "Desviación estadística en los partidos que dirigió" in s["texto"]
+
+
+def test_una_pareja_que_cambia_de_signo_cambia():
+    pareja = pd.Series({"efecto_sin_contraer": 0.4})
+    assert ejecucion.robustez_de_pareja(pareja, pd.Series({"destacada": True, "efecto_sin_contraer": 0.3})) == "se mantiene"
+    assert ejecucion.robustez_de_pareja(pareja, pd.Series({"destacada": True, "efecto_sin_contraer": -0.3})) == "cambia"
+    assert ejecucion.robustez_de_pareja(pareja, pd.Series({"destacada": False, "efecto_sin_contraer": 0.3})) == "cambia"
+    assert ejecucion.robustez_de_pareja(pareja, None) == "cambia"
+
+
+def test_cada_fila_de_robustez_dice_sus_temporadas(raiz):
+    datos = cargar(raiz)
+    saldos = dict(datos.saldos)
+    tabla = saldos[("penaltis", "sin_publico")]
+    ultima = int(tabla["temporada"].max())
+    saldos[("penaltis", "sin_publico")] = tabla[tabla["temporada"] < ultima]
+    otros = ejecucion.Datos(**{**datos.__dict__, "saldos": saldos})
+    s = calcular_con(otros, desvelado.nombres(datos.equipos, SAL), SAL, commit=COMMIT, fecha=FECHA,
+                     n=50, n_individual=50)
+    c = s["colectivo"].set_index("id")
+    assert c.loc["ES1-penaltis-principal", "periodo"] != c.loc["ES1-penaltis-sin_publico", "periodo"]
+    assert c.loc["ES1-penaltis-sin_publico", "periodo"].endswith(periodo(pd.Series([ultima - 1])).split("/")[0] + "/" + f"{ultima % 100:02d}")
+
+
+def test_un_error_solo_dice_su_nombre(raiz, capsys, monkeypatch):
+    def falla(*_a, **_k):
+        raise KeyError("A-0123456789")
+
+    monkeypatch.setattr(congelado_arbitros, "exigir", lambda _raiz: ("aaaaaaa", "bbbbbbb"))
+    monkeypatch.setattr(ciego, "cargar_sal", lambda: SAL)
+    monkeypatch.setattr(ejecucion, "calcular", falla)
+    assert ejecucion.main([], raiz=raiz) == 1
+    salida = capsys.readouterr()
+    assert "A-0123456789" not in salida.out + salida.err and "KeyError" in salida.err
+
+
+def test_la_cobertura_cuenta_las_cadenas_vacias_como_sin_arbitro(raiz):
+    datos = cargar(raiz)
+    saldos = dict(datos.saldos)
+    for clave in [c for c in saldos if c[1] == "principal"]:
+        tabla = saldos[clave]
+        vaciar = (tabla["liga"] == "ES1") & (tabla["temporada"] == 2010)
+        saldos[clave] = tabla.assign(arbitro=tabla["arbitro"].astype(object).mask(vaciar, ""))
+    otros = ejecucion.Datos(**{**datos.__dict__, "saldos": saldos})
+    _con, sin, huecos = ejecucion._cobertura(otros)
+    assert sin > 0 and huecos == (("ES1", 2010),)
+
+
+def test_la_guardia_cuenta_los_choques_con_los_textos_de_la_salida():
+    equipos = pd.DataFrame({"nombre": ["Real Club Celta de Vigo", "Athletic Club"]})
+    limpio = comprobaciones.guardia(frozenset({"Ana Uno", "ES-ana-uno"}), equipos)
+    assert limpio["choques"].tolist() == [0] and limpio["prohibidos"].tolist() == [2]
+    sucio = comprobaciones.guardia(frozenset({"—", "Celta", "12"}), equipos)
+    assert sucio["choques"].tolist() == [3]
+    agregados.exigir_agregado(sucio)

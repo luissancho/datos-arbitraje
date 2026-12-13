@@ -37,6 +37,17 @@ class SinParejas(Exception):
     """Ninguna pareja llega al mínimo de partidos: la liga y medida queda sin contraste."""
 
 
+class NoFinito(ValueError):
+    """Un valor no finito en lo que entra en un contraste: se detiene en vez de dar un valor p."""
+
+
+def exigir_finitos(valores: np.ndarray, que: str) -> np.ndarray:
+    """Los valores, si todos son finitos; si no, detiene el cálculo sin decir cuáles."""
+    if not np.isfinite(valores).all():
+        raise NoFinito(f"{que}: hay valores no finitos")
+    return valores
+
+
 def cargar_fusiones(ruta: Path) -> dict[tuple[str, str], str]:
     """De (liga, código) al código al que se une, según `fusiones.csv` (decisión D3).
 
@@ -135,7 +146,7 @@ def _indices(filas: pd.DataFrame, columna: str = "anomalia") -> _Indices:
         arbitro=arbitro.astype(np.int64),
         equipo=equipo.astype(np.int64),
         bloque=bloque.astype(np.int64),
-        anomalia=filas[columna].to_numpy(dtype=float),
+        anomalia=exigir_finitos(filas[columna].to_numpy(dtype=float), columna),
         n_arbitros=int(arbitro.max()) + 1 if len(arbitro) else 0,
         n_equipos=len(equipos),
         orden=orden,
@@ -273,6 +284,7 @@ def individual(
     Valor p bilateral, (1 + permutadas con |media − centro| ≥ la observada) / (n + 1), con la
     misma permutación que el colectivo.
     """
+    exigir_finitos(filas["varianza"].to_numpy(dtype=float), "varianza")
     ind = _indices(filas)
     casillas = ind.n_arbitros * ind.n_equipos
     clave_de_fila = ind.arbitro * ind.n_equipos + ind.equipo

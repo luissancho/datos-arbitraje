@@ -186,6 +186,8 @@ def _razon(valor: float) -> str:
 
 
 def _entero(valor: int) -> str:
+    if _falta(valor):
+        return VACIO
     return f"{int(valor):,}".replace(",", ".")
 
 

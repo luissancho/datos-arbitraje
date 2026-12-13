@@ -199,3 +199,13 @@ def test_la_lista_pone_primero_los_nombres_mas_parecidos():
     assert {primera["nombre_1"], primera["nombre_2"]} == {"Ana Ruiz", "Ana Ruíz"}
     assert tabla["parecido"].is_monotonic_decreasing
     assert 0 < tabla["parecido"].min() and tabla["parecido"].max() <= 1
+
+
+def test_un_error_de_la_lista_solo_dice_su_nombre(capsys, monkeypatch):
+    def falla(*_a, **_k):
+        raise KeyError("ES-ana-uno")
+
+    monkeypatch.setattr(identidad, "_lista", falla)
+    assert identidad.main(["lista"]) == 1
+    salida = capsys.readouterr()
+    assert "ES-ana-uno" not in salida.out + salida.err and "KeyError" in salida.err
