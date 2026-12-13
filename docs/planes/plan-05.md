@@ -610,3 +610,24 @@ La parte I (tareas 1 a 11) se hizo solo con datos sintéticos, en commits locale
 - `comprobaciones.py` pone la anomalía a cero antes de toda simulación y de todo equilibrio, y una prueba lo comprueba. El ensayo mudo hace un cálculo entero con los árbitros barajados dentro de cada liga y temporada y con nombres de identidad.
 - Las reglas de corrección para los árbitros están en `DESVIACIONES.md`: la tabla con las filas sustituidas lleva también `colectivo.csv` y `parejas.csv` con el nombre de su etiqueta, y las correcciones de árbitros van numeradas aparte.
 - En la tarea 10 el código se escribió antes que sus pruebas de punta a punta, que pasaron a la primera.
+
+## Adenda: la parte II (12 y 13 de diciembre de 2026)
+
+La parte II (tareas 12 a 16) se hizo sobre los datos reales, solo con recuentos y simulaciones y con la anomalía puesta a cero; en commits locales de `dev`, sin push. Nadie ha visto el estadístico de ninguna pareja ni el colectivo observado de ninguna liga. Lo que salió está en «Comprobaciones a ciegas» del README del 008; aquí, lo que Claude decidió y lo que Luis tiene que ver en la puerta 2.
+
+**Lo que no cuadra, para la puerta 2:**
+
+1. **El reparto de los árbitros no es al azar con lo que espera el modelo** en 8 de las 15 ligas y medidas (`equilibrio.csv`), y en las expulsiones de La Liga sale al revés. La precisión 15 lo deja como nota, sin cambiar el método; el nivel sin efecto no puede medir este riesgo, porque simula con el modelo, que por construcción acierta.
+2. **Una pareja aislada no cabe con 10.000 permutaciones:** m = 7.607 (`suelo.csv`). Es el caso de la Desviación 7.
+3. **El efecto detectable en contra solo baja el recuento que favorece al equipo** (precisión 14) y nunca sube el que lo perjudica: hallazgo importante de la revisión. Opciones: simular también ese sentido, o decirlo así en la frase del anexo («…y un defecto no se vería»).
+4. **Catorce ligas y temporadas con más del 2 % sin árbitro;** la nota de cobertura las nombra con una frase nueva de Claude.
+5. **La lista de candidatos a un mismo árbitro tiene 2.727 filas,** ordenadas en cada liga por lo que se parecen los dos nombres.
+
+**Frases que escribió Claude y que Luis tiene que ver,** además de las de la adenda de la parte I: la de los huecos de cobertura (`lectura.NOTAS["huecos"]`), las frases compuestas del resumen (`_colectivo_corto`, `_pareja_corta`) y la de «Parejas, {medida}: …».
+
+**Lo demás:**
+
+- La lista de candidatos lleva el nombre de cada clave y lo que se parecen (de 0 a 1), y va ordenada por eso; solo ordena, nada se casa por el nombre.
+- La potencia individual se calcula con la aproximación normal, sin el suelo de las permutaciones, es decir, suponiendo la Desviación 7; el README lo dice.
+- Arreglos de la revisión, con su prueba, y repetidas las tareas 13 y 14: todas las tablas de las comprobaciones salen idénticas; el ensayo cuenta ahora las parejas por tramo. Nuevo `--solo guardia`: 0 choques de 964 claves y nombres.
+- Quedan como límite la semilla compartida entre recuentos, permutaciones y elección de parejas, y los tiempos medidos con un guion sin versionar.
