@@ -2,7 +2,7 @@
 
 Exploratorio. El análisis de árbitros es exploratorio por protocolo (sección 9): ningún resultado de esta tabla se presenta como confirmación. Los contrastes confirmatorios están en `RESULTADOS.md`. Los árbitros van con seudónimo, y el seudónimo no impide identificarlos: este texto está escrito como si llevara su nombre. La fórmula es «desviación estadística en los partidos que dirigió» y no indica causa ni intención.
 
-Escrito por `exploratorio/008-arbitros/ejecucion.py` el 2026-12-15, con el commit 5f1aee0. Las tablas completas están en `exploratorio/008-arbitros/`.
+Escrito por `exploratorio/008-arbitros/ejecucion.py` el 2026-12-15, con el commit 809e6e3. Las tablas completas están en `exploratorio/008-arbitros/`.
 
 ## Resumen
 
@@ -83,9 +83,9 @@ Ninguna.
 - **Contracción.** El efecto de cada pareja se acerca a cero tanto más cuanto menos partidos tiene. El valor p y la réplica se calculan sin contraer. En La Liga (penaltis), La Liga (amarillas por falta), Premier League (penaltis), Premier League (expulsiones), Premier League (amarillas por falta), Bundesliga (penaltis), Bundesliga (expulsiones), Bundesliga (amarillas por falta), Serie A (penaltis), Serie A (expulsiones), Serie A (amarillas por falta), Ligue 1 (penaltis), Ligue 1 (expulsiones) y Ligue 1 (amarillas por falta), la variación entre parejas no supera la del azar y todos los efectos contraídos son cero.
 - **Lo ya visto.** El autor no conocía ninguna cifra sobre árbitros concretos antes de ver este resultado (sección 9 de `docs/hechos-verificados.md`). La hipótesis C y `RESULTADOS.md` ya estaban vistos.
 
-- Penaltis: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que los penaltis a favor se multiplican por 8,75 a 9,5, según la liga, y en alguna liga ni eso o más, y que bajen no se vería. En contra del equipo, solo se vería que los penaltis en contra se multiplican por 8,5 a 9,75, según la liga o más.
-- Expulsiones: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que las expulsiones del rival se multiplican por 9,5 a 10, según la liga, y en alguna liga ni eso o más, y que bajen no se vería. En contra del equipo, solo se vería que las expulsiones propias se multiplican por 9,25 a 10, según la liga, y en alguna liga ni eso o más.
-- Amarillas por falta: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que las amarillas por falta del rival se multiplican por 2,75 a 3,5, según la liga o más, y que bajen no se vería. En contra del equipo, solo se vería que las amarillas por falta propias se multiplican por 2,75 a 3,25, según la liga o más.
+- Penaltis: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que los penaltis a favor se multiplican por 8,75 a 9,5 o más, según la liga, y en alguna liga ni eso, y que bajen no se vería. En contra del equipo, solo se vería que los penaltis en contra se multiplican por 8,5 a 9,75 o más, según la liga.
+- Expulsiones: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que las expulsiones del rival se multiplican por 9,5 a 10 o más, según la liga, y en alguna liga ni eso, y que bajen no se vería. En contra del equipo, solo se vería que las expulsiones propias se multiplican por 9,25 a 10 o más, según la liga, y en alguna liga ni eso.
+- Amarillas por falta: Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja sea normal: con 10 a 14 partidos solo se vería que las amarillas por falta del rival se multiplican por 2,75 a 3,5 o más, según la liga, y que bajen no se vería. En contra del equipo, solo se vería que las amarillas por falta propias se multiplican por 2,75 a 3,25 o más, según la liga.
 
 Las demás parejas, destacadas o no, están en `parejas.csv`. Que una pareja no se destaque no indica que su trato sea normal.
 
