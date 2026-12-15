@@ -146,7 +146,7 @@ python exploratorio/008-arbitros/comprobaciones.py   # cobertura, identidades, e
 python exploratorio/008-arbitros/identidad.py lista  # claves candidatas a ser un mismo árbitro; la lista, fuera de git, la mira Luis
 python exploratorio/008-arbitros/identidad.py fusiones   # pasa a fusiones.csv, con códigos, lo que Luis marca en la columna une_a de esa lista; solo recuentos
 python exploratorio/008-arbitros/ensayo.py           # ensayo mudo de los árbitros, con los árbitros barajados; solo recuentos
-python exploratorio/008-arbitros/congelado_arbitros.py comprobar   # el código es el de metodo-v1.0 (salvo el protocolo) y el de metodo-arbitros-v1.0, con el protocolo
+python exploratorio/008-arbitros/congelado_arbitros.py comprobar   # el código es el de metodo-v1.0 (salvo el protocolo) y el de metodo-arbitros-v1.0.1 (Corrección 1), con el protocolo
 python exploratorio/008-arbitros/ejecucion.py        # la ejecución única de los árbitros; solo tras la etiqueta y con el visto bueno de Luis
 python exploratorio/008-arbitros/ejecucion.py --fecha AAAA-MM-DD   # la reproduce: no debe cambiar ningún fichero
 ```
