@@ -211,6 +211,13 @@ def test_lo_ya_visto_va_en_recuento_sin_decir_que_pareja():
     assert "ES1-01" not in nota
 
 
+def test_sin_ninguna_cifra_ya_vista_lo_dice_sin_recuentos():
+    t = _texto(ya_visto=None)
+    nota = next(linea for linea in t.splitlines() if "Lo ya visto." in linea)
+    assert "no conocía ninguna cifra sobre árbitros concretos" in nota
+    assert "tocan una pareja" not in nota
+
+
 def test_la_asignacion_dice_lo_que_ve():
     assert "no se ve que a unos árbitros les toquen" in _texto(equilibrio=_equilibrio(0.3))
     assert "puede deberse a eso" in _texto(equilibrio=_equilibrio(0.001))

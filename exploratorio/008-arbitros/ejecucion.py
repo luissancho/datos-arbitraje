@@ -198,12 +198,17 @@ def _veteranos(datos: Datos) -> set[str]:
     return {datos.fusiones.get(("ES1", codigo), codigo) for codigo in crudos}
 
 
-def _ya_visto(datos: Datos, sal: str | None, familia: pd.DataFrame) -> tuple[tuple[int, int], pd.DataFrame]:
+def _ya_visto(
+    datos: Datos, sal: str | None, familia: pd.DataFrame
+) -> tuple[tuple[int, int] | None, pd.DataFrame]:
     """Cuántas cifras ya vistas tocan una pareja destacada y cuántas una que no lo está, y la
-    marca por pareja (fuera de git)."""
+    marca por pareja (fuera de git). Sin ninguna cifra ya vista, `None` en vez del recuento."""
     marcas, destacadas, otras = [], 0, 0
-    if sal is None or datos.ya_visto.empty or familia.empty:
-        return (0, 0), pd.DataFrame(columns=["numero", "liga", "medida", "arbitro", "equipo"])
+    vacias = pd.DataFrame(columns=["numero", "liga", "medida", "arbitro", "equipo"])
+    if datos.ya_visto.empty:
+        return None, vacias
+    if sal is None or familia.empty:
+        return (0, 0), vacias
     for fila in datos.ya_visto.itertuples(index=False):
         arbitro = ciego.codigo(fila.clave_arbitro, "arbitro", sal)
         arbitro = datos.fusiones.get((fila.liga, arbitro), arbitro)

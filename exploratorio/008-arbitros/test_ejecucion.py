@@ -222,6 +222,12 @@ def test_lo_ya_visto_se_cuenta_y_se_marca_fuera_de_git(raiz, salidas):
     assert s["marcas"]["seudonimo"].map(lambda x: bool(SEUDONIMO.match(x))).all()
 
 
+def test_sin_cifras_ya_vistas_el_texto_dice_que_no_habia_ninguna(salidas):
+    texto = salidas["texto"]  # el accesorio carga `ya_visto.csv` solo con su cabecera
+    assert "no conocía ninguna cifra sobre árbitros concretos" in texto
+    assert "tocan una pareja destacada" not in texto
+
+
 def test_periodo():
     assert periodo(pd.Series([2005, 2025, 2010])) == "2005/06–2025/26"
     assert periodo(pd.Series([2009])) == "2009/10"

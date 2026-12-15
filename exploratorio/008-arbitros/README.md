@@ -27,8 +27,8 @@ Solo entradas ya congeladas en la fase 4; no se ajusta ningún modelo:
 | `analisis/004-elo-y-modelo/modelo.csv` | Familia y dispersión de cada recuento, para simular |
 | `analisis/003-tasas-base/tasas.csv` | Las ligas y temporadas que entran en cada medida |
 | `datos/ciego/partidos.parquet` | Árbitro, liga, temporada y fecha de cada partido, con códigos |
-| `exploratorio/008-arbitros/fusiones.csv` | Las claves que Luis decida que son un mismo árbitro (vacío hasta la puerta 2) |
-| `exploratorio/008-arbitros/ya_visto.csv` | Las cifras sobre árbitros concretos que Luis conocía (vacío hasta la puerta 2) |
+| `exploratorio/008-arbitros/fusiones.csv` | Las claves que Luis decida que son un mismo árbitro (vacío: en la puerta 2 no vio ninguna) |
+| `exploratorio/008-arbitros/ya_visto.csv` | Las cifras sobre árbitros concretos que Luis conocía (vacío: en la puerta 2 dijo que ninguna) |
 
 Es el árbitro de campo: no hay fuente del árbitro de VAR. Ninguna de las tablas de `datos/` está en git; la ejecución anota las huellas de las que lee.
 

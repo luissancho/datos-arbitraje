@@ -114,6 +114,12 @@ Cifras de terceros que el autor conocía antes del 8 de diciembre de 2026 y que 
 | 18 | Penaltis reales frente a los proyectados por toques en el área: el Barcelona, 33 a favor y 3 en contra y, en las tres temporadas siguientes, 23 y 14; 78 jornadas sin penalti en contra | Cinco ligas, 2015/16–2017/18, y La Liga, 2018/19–2020/21 | [Mister Chip](https://youtu.be/bl1nI7rVODw) |
 | 19 | Expulsiones propias y de rivales: Barcelona 30 y 55, Real Madrid 35 y 38, Atlético 45 y 29; minutos en superioridad e inferioridad | La Liga, «la última década», hasta octubre de 2026 | [Mister Chip](https://youtu.be/7yMFnfltZqM) |
 
+## 9. Lo ya visto sobre árbitros
+
+Cifras sobre árbitros concretos que el autor conocía antes de ver ningún resultado por árbitro o por pareja (plan 5, precisión 20). Si el análisis de árbitros reproduce alguna, se presenta como comprobación de un dato ya publicado y no como hallazgo.
+
+Luis dijo el 15 de diciembre de 2026, en la puerta 2 del plan 5 y antes de la etiqueta `metodo-arbitros-v1.0`, que no conoce ninguna. La lista está vacía y `exploratorio/008-arbitros/ya_visto.csv` lleva solo su cabecera. Ninguna cifra de las secciones 7 y 8 nombra a un árbitro.
+
 ## Pendiente antes de sellar el protocolo
 
 - Segunda fuente para las filas marcadas "(una fuente)".

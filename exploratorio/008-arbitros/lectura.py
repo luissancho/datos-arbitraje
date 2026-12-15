@@ -146,6 +146,11 @@ NOTAS: dict[str, str] = {
         "destacada y {k_otras} una que no lo está: se presentan como comprobación de datos ya "
         "publicados, no como hallazgo. La hipótesis C y `RESULTADOS.md` ya estaban vistos."
     ),
+    "ya_visto ninguna": (
+        "**Lo ya visto.** El autor no conocía ninguna cifra sobre árbitros concretos antes de ver "
+        "este resultado (sección 9 de `docs/hechos-verificados.md`). La hipótesis C y "
+        "`RESULTADOS.md` ya estaban vistos."
+    ),
 }
 NO_CONCLUIR = (
     "Que un test colectivo no se rechace o que una pareja no se destaque no indica que el trato "
@@ -508,7 +513,7 @@ def texto(
     nivel: pd.DataFrame,
     equilibrio: pd.DataFrame,
     suelo: pd.DataFrame,
-    ya_visto: tuple[int, int],
+    ya_visto: tuple[int, int] | None,
     cobertura: tuple[int, int] | tuple[int, int, Sequence[tuple[str, int]]],
     club: str = NOMBRE_DEL_CLUB,
 ) -> str:
@@ -537,7 +542,8 @@ def texto(
         "## Parejas",
     ]
     notas = [_nota_suelo(suelo), _nota_contraccion(parejas),
-             NOTAS["ya_visto"].format(k_destacadas=ya_visto[0], k_otras=ya_visto[1])]
+             NOTAS["ya_visto ninguna"] if ya_visto is None
+             else NOTAS["ya_visto"].format(k_destacadas=ya_visto[0], k_otras=ya_visto[1])]
     bloques.append("\n".join(f"- {n}" for n in notas if n))
     if len(destacadas):
         bloques += [_tabla_parejas(destacadas), PAREJAS["destacada"]]
