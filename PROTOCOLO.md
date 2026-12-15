@@ -1,8 +1,8 @@
 # Protocolo prerregistrado
 
-Versión 1.6 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
+Versión 1.7 · Autor: Luis Sancho · Repositorio: `github.com/luissancho/datos-arbitraje`
 
-Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. La versión 1.4, del 10 de diciembre de 2026, lleva la etiqueta `protocolo-v1.4`. La versión 1.5, del mismo día, lleva la etiqueta `protocolo-v1.5`. Esta es la versión 1.6, del mismo día, sellada con la etiqueta `protocolo-v1.6` antes de calcular ningún resultado por equipo ni por árbitro y antes de anunciar el trabajo. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
+Este documento fija qué se va a contrastar, con qué datos, con qué método y cómo se publicará, antes de calcular ningún resultado. La versión 1.0 se selló el 8 de diciembre de 2026 con la etiqueta de git `protocolo-v1.0`. La versión 1.1, del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.1`. La versión 1.2, del mismo día, lleva la etiqueta `protocolo-v1.2`. La versión 1.3, también del 9 de diciembre de 2026, lleva la etiqueta `protocolo-v1.3`. La versión 1.4, del 10 de diciembre de 2026, lleva la etiqueta `protocolo-v1.4`. La versión 1.5, del mismo día, lleva la etiqueta `protocolo-v1.5`. La versión 1.6, del mismo día, se selló con la etiqueta `protocolo-v1.6` antes de calcular ningún resultado por equipo ni por árbitro y antes de anunciar el trabajo; con ella se ejecutaron los contrastes A, B y C. Esta es la versión 1.7, del 13 de diciembre de 2026, sellada con la etiqueta `protocolo-v1.7` después de esos contrastes y antes de calcular ningún resultado por árbitro o por pareja de árbitro y equipo. Solo cambia el análisis individual de la sección 9. La huella de cada versión está en `PROTOCOLO.sha256` y lo que cambió de una a otra, en `DESVIACIONES.md`. Todo lo que cambie después se anota ahí también.
 
 ## 1. Declaración del autor
 
@@ -178,7 +178,7 @@ Exploratorio, y condicionado a que la fase 2 encuentre una fuente del árbitro d
 
 - Medidas: las dos principales y, donde existan las faltas por partido, las amarillas por falta.
 - Efecto estimado con contracción hacia cero según el tamaño de la muestra.
-- Valor p por la misma permutación.
+- Valor p por la misma permutación, repetida 1.000.000 de veces y con la misma semilla.
 - Corrección de Benjamini-Hochberg, q = 0,05, sobre todas las parejas y medidas.
 - Réplica: el efecto debe tener el mismo signo en las dos mitades de los partidos de la pareja, ordenados por fecha.
 
@@ -217,7 +217,7 @@ La sección 7 de `docs/hechos-verificados.md` lista las cifras sobre arbitraje q
 
 ## 13. Desviaciones y versiones
 
-- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. La versión 1.5 se sella con la etiqueta `protocolo-v1.5`. La versión 1.6 se sella con la etiqueta `protocolo-v1.6`. Las versiones anteriores siguen en el historial del repositorio.
+- La versión 1.0 se selló en la rama `master` con la etiqueta `protocolo-v1.0`. La versión 1.1 se sella con la etiqueta `protocolo-v1.1`. La versión 1.2 se sella con la etiqueta `protocolo-v1.2`. La versión 1.3 se sella con la etiqueta `protocolo-v1.3`. La versión 1.4 se sella con la etiqueta `protocolo-v1.4`. La versión 1.5 se sella con la etiqueta `protocolo-v1.5`. La versión 1.6 se sella con la etiqueta `protocolo-v1.6`. La versión 1.7 se sella con la etiqueta `protocolo-v1.7`. Las versiones anteriores siguen en el historial del repositorio.
 - `PROTOCOLO.sha256` guarda la huella de cada versión vigente.
 - Todo cambio posterior se anota antes en `DESVIACIONES.md`, con fecha, motivo y si se decidió antes o después de ver resultados.
 - Una prueba automática comprueba que la huella del protocolo coincide con la última registrada y que cada cambio tiene su anotación.

@@ -1,0 +1,16 @@
+liga,medida,parejas_5,parejas_10,parejas_15,parejas_25,partidos_en_parejas_10
+DE1,penaltis,802,505,322,112,9632
+EN1,penaltis,827,509,289,103,9747
+ES1,penaltis,932,505,276,89,8896
+FR1,penaltis,932,481,230,48,7886
+IT1,penaltis,1033,513,275,77,8745
+DE1,expulsiones,802,505,322,112,9632
+EN1,expulsiones,827,509,289,103,9747
+ES1,expulsiones,933,508,280,92,9013
+FR1,expulsiones,981,503,247,49,8295
+IT1,expulsiones,1086,533,281,78,9066
+DE1,amarillas_por_falta,802,505,322,112,9632
+EN1,amarillas_por_falta,827,509,289,103,9743
+ES1,amarillas_por_falta,933,508,280,92,9010
+FR1,amarillas_por_falta,981,501,247,49,8271
+IT1,amarillas_por_falta,1033,513,275,77,8743

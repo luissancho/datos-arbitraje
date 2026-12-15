@@ -2,7 +2,7 @@
 
 > **Estado: los contrastes A, B y C se ejecutaron el 11 de diciembre de 2026 y ninguno rechaza.** Ninguno de los 6 contrastes confirmatorios rechaza su hipótesis nula, ni antes ni después de corregir por comparaciones múltiples. Tampoco rechaza, una vez corregido, ninguno de los 9 secundarios de liga ni de los 5 del control europeo que tienen valor p. Con estos datos y este método, la sospecha que motiva el trabajo no queda respaldada. No rechazar no es descartar: pasaría inadvertido un efecto menor que el que el método puede detectar, y los primeros años de los pagos no se han podido analizar. La tabla entera está en [`RESULTADOS.md`](RESULTADOS.md); la auditoría, con sus salvedades, en [`analisis/006-contrastes/README.md`](analisis/006-contrastes/README.md).
 >
-> El protocolo es la versión 1.6, sellada el 10 de diciembre de 2026 (la 1.0 es del día 8; lo que cambió entre una y otra está en [`DESVIACIONES.md`](DESVIACIONES.md)). El método se congeló con la etiqueta `metodo-v1.0` el 11 de diciembre, antes de publicar la sal y de calcular nada con nombre. Quedan por hacer el análisis de árbitros y el barrido de las cinco ligas, los dos exploratorios.
+> El protocolo es la versión 1.7, sellada el 13 de diciembre de 2026 (la 1.0 es del día 8; lo que cambió entre una y otra está en [`DESVIACIONES.md`](DESVIACIONES.md)). Los contrastes A, B y C se hicieron con la versión 1.6, del 10 de diciembre; la 1.7 solo cambia el análisis de árbitros. El método se congeló con la etiqueta `metodo-v1.0` el 11 de diciembre, antes de publicar la sal y de calcular nada con nombre. Quedan por hacer el análisis de árbitros y el barrido de las cinco ligas, los dos exploratorios.
 >
 > Fuera de protocolo, el 11 de diciembre de 2026 se cotejaron con nuestros recuentos las cifras en bruto de penaltis y expulsiones que publican un hilo de Maketo Lari y dos vídeos de Mister Chip, que el autor conocía antes de empezar. No es un contraste y no cambia ninguno. Casi todas coinciden con nuestros recuentos: eso dice que contamos los mismos hechos, no que sean muchos o pocos para un equipo de ese nivel. El resultado y su auditoría, con sus salvedades, están en [`fuera-de-protocolo/007-cotejo-de-terceros/README.md`](fuera-de-protocolo/007-cotejo-de-terceros/README.md).
 
@@ -20,9 +20,9 @@ Investigación abierta sobre si el arbitraje en España durante el siglo XXI mue
 
 | | |
 |---|---|
-| Versión del protocolo | 1.6 |
-| Etiqueta de git | `protocolo-v1.6` (las versiones anteriores llevan de `protocolo-v1.0` a `protocolo-v1.5`) |
-| Huella SHA-256 de `PROTOCOLO.md` | `517cd32f940a42801fde9f4768f5a69b1251eb41535f4f75c04d7c4514379dad` |
+| Versión del protocolo | 1.7 |
+| Etiqueta de git | `protocolo-v1.7` (las versiones anteriores llevan de `protocolo-v1.0` a `protocolo-v1.6`) |
+| Huella SHA-256 de `PROTOCOLO.md` | `0970ec5f049d624928827b60a382b587f8e5b3ebb5d35ce101c397687c7c4f27` |
 | Huella SHA-256 de la sal del análisis a ciegas | `d756c6a3f5bd5c7bfb8a17f5d2013196c9c32fbaef03acec112073caa29b3f3a` |
 | Método congelado | etiqueta `metodo-v1.0`, del 11 de diciembre de 2026 |
 | Sal | [`datos/sal.txt`](datos/sal.txt), publicada el 11 de diciembre de 2026, después de la etiqueta |
@@ -54,6 +54,7 @@ publicaciones/    cada hilo, con el commit que lo respalda
 docs/             diseño y planes
 tests/            pruebas automáticas
 fuera-de-protocolo/   lo que se pide fuera del protocolo; no son contrastes
+exploratorio/   análisis exploratorios del protocolo; método congelado con etiqueta propia
 ```
 
 ## Ejecutar las pruebas
