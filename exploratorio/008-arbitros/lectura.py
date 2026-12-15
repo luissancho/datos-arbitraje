@@ -81,19 +81,20 @@ PAREJAS: dict[str, str] = {
     "ninguna destacada": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
         "sea normal: con {tramo} partidos solo se vería que {recuento} se multiplican por {mas} o "
-        "más, y que bajen, solo si se multiplican por {menos} o menos."
+        "más{donde_mas}, y que bajen, solo si se multiplican por {menos} o menos{donde_menos}."
     ),
     "ninguna destacada sin defecto": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
         "sea normal: con {tramo} partidos solo se vería que {recuento} se multiplican por {mas} o "
-        "más, y que bajen no se vería."
+        "más{donde_mas}, y que bajen no se vería."
     ),
     "ninguna destacada sin detectable": (
         "Ninguna pareja supera la corrección y la réplica. No indica que el trato de cada pareja "
         "sea normal: con {tramo} partidos no se vería ni que {recuento} se multiplicaran por 10, ni "
         "que bajaran."
     ),
-    "en contra": "En contra del equipo, solo se vería que {recuento} se multiplican por {contra} o más.",
+    "en contra": "En contra del equipo, solo se vería que {recuento} se multiplican por {contra} o "
+                 "más{donde_contra}.",
     "en contra sin detectable": (
         "En contra del equipo, no se vería ni que {recuento} se multiplicaran por 10."
     ),
@@ -350,15 +351,19 @@ def frase_detectable(potencia: pd.DataFrame, liga: str, medida: str) -> str:
     return DETECTABLE.format(recuento=recuento, una=_razon(una), diez=_razon(diez))
 
 
-def _rango(valores: Sequence[float | None]) -> str | None:
-    """Las razones de las ligas: una, o «a y b, según la liga»; None si ninguna liga la tiene."""
+def _rango(valores: Sequence[float | None]) -> tuple[str, str] | None:
+    """Las razones de las ligas, «a» o «a a b», y lo que va detrás de «o más» u «o menos»:
+    «, según la liga» si cambian y «, y en alguna liga ni eso» si a alguna le falta (Corrección 1
+    (árbitros)); None si ninguna liga la tiene."""
     con = sorted(v for v in valores if v is not None)
     if not con:
         return None
-    texto = _razon(con[0]) if con[0] == con[-1] else f"{_razon(con[0])} a {_razon(con[-1])}, según la liga"
+    cifra, detras = _razon(con[0]), ""
+    if con[0] != con[-1]:
+        cifra, detras = f"{_razon(con[0])} a {_razon(con[-1])}", ", según la liga"
     if len(con) < len(valores):
-        texto += ", y en alguna liga ni eso"
-    return texto
+        detras += ", y en alguna liga ni eso"
+    return cifra, detras
 
 
 def frase_ninguna_destacada(potencia: pd.DataFrame, medida: str) -> str:
@@ -372,16 +377,17 @@ def frase_ninguna_destacada(potencia: pd.DataFrame, medida: str) -> str:
         frase = PAREJAS["ninguna destacada sin detectable"].format(tramo=tramo_texto, recuento=recuento)
     elif menos is None:
         frase = PAREJAS["ninguna destacada sin defecto"].format(
-            tramo=tramo_texto, recuento=recuento, mas=mas
+            tramo=tramo_texto, recuento=recuento, mas=mas[0], donde_mas=mas[1]
         )
     else:
         frase = PAREJAS["ninguna destacada"].format(
-            tramo=tramo_texto, recuento=recuento, mas=mas, menos=menos
+            tramo=tramo_texto, recuento=recuento, mas=mas[0], donde_mas=mas[1], menos=menos[0],
+            donde_menos=menos[1],
         )
     en_contra = RECUENTO_EN_CONTRA[medida]
     if contra is None:
         return f"{frase} {PAREJAS['en contra sin detectable'].format(recuento=en_contra)}"
-    return f"{frase} {PAREJAS['en contra'].format(recuento=en_contra, contra=contra)}"
+    return f"{frase} {PAREJAS['en contra'].format(recuento=en_contra, contra=contra[0], donde_contra=contra[1])}"
 
 
 def _nota_asignacion(equilibrio: pd.DataFrame) -> str:

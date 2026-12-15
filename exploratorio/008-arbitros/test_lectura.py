@@ -282,3 +282,32 @@ def test_la_nota_de_cobertura_dice_las_temporadas_con_huecos():
     assert ("Falta el árbitro en más del 2 % de los partidos de estas temporadas, que entran solo "
             "con los que lo tienen: La Liga, 2005/06 y 2006/07; Bundesliga, 2000/01.") in t
     assert "Falta el árbitro en más" not in _texto()
+
+
+def _potencia_por_ligas(sentido, valores):
+    """La potencia de `_potencia` con la razón individual de un sentido distinta en cada liga."""
+    potencia = _potencia()
+    for liga, valor in valores.items():
+        filas = (potencia["alcance"] == "individual") & (potencia["liga"] == liga) & (
+            potencia["sentido"] == sentido)
+        potencia.loc[filas, "al_80"] = valor
+    return potencia
+
+
+@pytest.mark.parametrize("valores, cifra, detras", [
+    ({"ES1": 8.75, "EN1": 9.5, "DE1": 9.0, "IT1": 9.0, "FR1": None}, "8,75 a 9,5",
+     ", según la liga, y en alguna liga ni eso"),
+    ({"ES1": 2.75, "EN1": 3.5, "DE1": 3.0, "IT1": 3.0, "FR1": 3.0}, "2,75 a 3,5", ", según la liga"),
+    ({"ES1": 3.0, "EN1": 3.0, "DE1": 3.0, "IT1": 3.0, "FR1": None}, "3", ", y en alguna liga ni eso"),
+])
+@pytest.mark.parametrize("sentido, recuento, cola", [
+    ("mas", "los penaltis a favor se multiplican por", "o más"),
+    ("menos", "y que bajen, solo si se multiplican por", "o menos"),
+    ("contra", "los penaltis en contra se multiplican por", "o más"),
+])
+def test_con_la_razon_distinta_entre_ligas_o_mas_va_con_la_cifra(valores, cifra, detras, sentido,
+                                                                 recuento, cola):
+    """Corrección 1 (árbitros): «o más» y «o menos» siguen a la cifra; la liga, después."""
+    frase = lectura.frase_ninguna_destacada(_potencia_por_ligas(sentido, valores), "penaltis")
+    assert f"{recuento} {cifra} {cola}{detras}" in frase
+    assert f"{detras} {cola}" not in frase
