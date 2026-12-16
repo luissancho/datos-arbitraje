@@ -24,3 +24,6 @@ __pycache__/
 # Herramientas
 .superpowers/
 .DS_Store
+
+# PNG de los gráficos de los hilos: se rehacen con publicaciones/graficos.py --png
+publicaciones/graficos/*.png

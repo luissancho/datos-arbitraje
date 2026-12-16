@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2110" height="840" viewBox="0 0 2110 840" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Contrastes confirmatorios: las seis filas de RESULTADOS.md">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40.0" y="55.0" font-size="30" fill="#191919" text-anchor="start" font-weight="bold">Contrastes confirmatorios: las seis filas de RESULTADOS.md</text>
+<text x="270.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">A-penaltis-principal</text>
+<text x="570.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">A-expulsiones-principal</text>
+<text x="870.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">B-penaltis-principal</text>
+<text x="1170.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">B-expulsiones-principal</text>
+<text x="1470.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">C-penaltis-principal</text>
+<text x="1770.0" y="130.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">C-expulsiones-principal</text>
+<line x1="40.0" y1="142.0" x2="2070.0" y2="142.0" stroke="#666666" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="166.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">fecha</text>
+<text x="270.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<text x="570.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<text x="870.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<text x="1170.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<text x="1470.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<text x="1770.0" y="166.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2026-12-11</text>
+<line x1="40.0" y1="184.0" x2="2070.0" y2="184.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="202.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">tipo</text>
+<text x="270.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<text x="570.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<text x="870.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<text x="1170.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<text x="1470.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<text x="1770.0" y="202.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">confirmatorio</text>
+<line x1="40.0" y1="220.0" x2="2070.0" y2="220.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="238.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">hipótesis</text>
+<text x="270.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">A</text>
+<text x="570.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">A</text>
+<text x="870.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">B</text>
+<text x="1170.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">B</text>
+<text x="1470.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">C</text>
+<text x="1770.0" y="238.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">C</text>
+<line x1="40.0" y1="256.0" x2="2070.0" y2="256.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="274.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">medida</text>
+<text x="270.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">penaltis</text>
+<text x="570.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">expulsiones</text>
+<text x="870.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">penaltis</text>
+<text x="1170.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">expulsiones</text>
+<text x="1470.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">penaltis</text>
+<text x="1770.0" y="274.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">expulsiones</text>
+<line x1="40.0" y1="292.0" x2="2070.0" y2="292.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="310.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">periodo</text>
+<text x="270.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2006/07–2017/18</text>
+<text x="570.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2005/06–2017/18</text>
+<text x="870.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2018/19–2025/26</text>
+<text x="1170.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2018/19–2025/26</text>
+<text x="1470.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2018/19–2025/26</text>
+<text x="1770.0" y="310.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2018/19–2025/26</text>
+<line x1="40.0" y1="328.0" x2="2070.0" y2="328.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="346.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">n</text>
+<text x="270.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">456 partidos en 12 temporadas</text>
+<text x="570.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">494 partidos en 13 temporadas</text>
+<text x="870.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">304 partidos en 8 temporadas</text>
+<text x="1170.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">304 partidos en 8 temporadas</text>
+<text x="1470.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">205 con veteranos, 99 con</text>
+<text x="1470.0" y="368.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">nuevos, 0 sin árbitro</text>
+<text x="1770.0" y="346.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">205 con veteranos, 99 con</text>
+<text x="1770.0" y="368.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">nuevos, 0 sin árbitro</text>
+<line x1="40.0" y1="386.0" x2="2070.0" y2="386.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="404.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">comparables</text>
+<text x="270.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">109 club-temporadas de 17</text>
+<text x="270.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">clubes; banda 0,7</text>
+<text x="570.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">110 club-temporadas de 18</text>
+<text x="570.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">clubes; banda 0,6</text>
+<text x="870.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">104 club-temporadas de 18</text>
+<text x="870.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">clubes; banda 0,5</text>
+<text x="1170.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">112 club-temporadas de 18</text>
+<text x="1170.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">clubes; banda 0,5</text>
+<text x="1470.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">permutaciones dentro de cada</text>
+<text x="1470.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">temporada</text>
+<text x="1770.0" y="404.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">permutaciones dentro de cada</text>
+<text x="1770.0" y="426.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">temporada</text>
+<line x1="40.0" y1="444.0" x2="2070.0" y2="444.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="462.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">efecto</text>
+<text x="270.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">+0,0201</text>
+<text x="570.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">+0,0427</text>
+<text x="870.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">-0,0219</text>
+<text x="1170.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">+0,0239</text>
+<text x="1470.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">+0,0519</text>
+<text x="1770.0" y="462.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">-0,1083</text>
+<line x1="40.0" y1="480.0" x2="2070.0" y2="480.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="498.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">IC 95 %</text>
+<text x="270.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de -0,0490 a +0,1021</text>
+<text x="570.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de +0,0010 a +0,0867</text>
+<text x="870.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de -0,0784 a +0,0261</text>
+<text x="1170.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de -0,0295 a +0,0781</text>
+<text x="1470.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de -0,0572 a +0,1485</text>
+<text x="1770.0" y="498.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de -0,2362 a -0,0003</text>
+<line x1="40.0" y1="516.0" x2="2070.0" y2="516.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="534.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">p</text>
+<text x="270.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,4440</text>
+<text x="570.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,0698</text>
+<text x="870.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,5324</text>
+<text x="1170.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,3940</text>
+<text x="1470.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,4094</text>
+<text x="1770.0" y="534.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,0582</text>
+<line x1="40.0" y1="552.0" x2="2070.0" y2="552.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="570.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">p corregida</text>
+<text x="270.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">1,0000</text>
+<text x="570.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,3492</text>
+<text x="870.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">1,0000</text>
+<text x="1170.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">1,0000</text>
+<text x="1470.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">1,0000</text>
+<text x="1770.0" y="570.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">0,3492</text>
+<line x1="40.0" y1="588.0" x2="2070.0" y2="588.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="606.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">puesto entre placebos</text>
+<text x="270.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">6 de 18; p por clubes 0,4444</text>
+<text x="570.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">2 de 19; p por clubes 0,1053</text>
+<text x="870.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">15 de 19; p por clubes 0,5263</text>
+<text x="1170.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">3 de 19; p por clubes 0,3158</text>
+<text x="1470.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">—</text>
+<text x="1770.0" y="606.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">—</text>
+<line x1="40.0" y1="624.0" x2="2070.0" y2="624.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="642.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">detectable al 80 %</text>
+<text x="270.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 1,40 a 1,55</text>
+<text x="570.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 1,40 a 1,50</text>
+<text x="870.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 1,45 a 1,65</text>
+<text x="1170.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 1,65 a 1,75</text>
+<text x="1470.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 2,05 a 2,50</text>
+<text x="1770.0" y="642.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">de 2,60 a 2,80</text>
+<line x1="40.0" y1="660.0" x2="2070.0" y2="660.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="678.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">veredicto</text>
+<text x="270.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<text x="570.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<text x="870.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<text x="1170.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<text x="1470.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<text x="1770.0" y="678.0" font-size="15" fill="#191919" text-anchor="start" font-weight="bold">no se rechaza</text>
+<line x1="40.0" y1="696.0" x2="2070.0" y2="696.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="714.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">commit</text>
+<text x="270.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<text x="570.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<text x="870.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<text x="1170.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<text x="1470.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<text x="1770.0" y="714.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">afd7120</text>
+<line x1="40.0" y1="732.0" x2="2070.0" y2="732.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="750.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">publicado</text>
+<text x="270.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<text x="570.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<text x="870.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<text x="1170.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<text x="1470.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<text x="1770.0" y="750.0" font-size="15" fill="#191919" text-anchor="start" font-weight="normal">no</text>
+<line x1="40.0" y1="768.0" x2="2070.0" y2="768.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="40.0" y="815.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">Fuente: RESULTADOS.md.</text>
+</svg>
