@@ -5,7 +5,7 @@ fuentes: RESULTADOS.md, analisis/006-contrastes/README.md, docs/hechos-verificad
 respaldo: 4a0f7ec (ejecución única del 11 de diciembre de 2026, con el código de metodo-v1.0, afd7120)
 auditoria: analisis/006-contrastes/README.md, «Publicable con salvedades»
 salvedades: 001-1, 001-2, 001-3, 001-4, 001-5, 001-6, 001-7, 001-8, 001-9
-estado: borrador
+estado: aprobado
 url:
 
 ---

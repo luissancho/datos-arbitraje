@@ -5,7 +5,7 @@ fuentes: RESULTADOS-ARBITROS.md, exploratorio/008-arbitros/README.md, DESVIACION
 respaldo: 1d3fef9 (ejecución del 15 de diciembre de 2026 con la Corrección 1, código de metodo-arbitros-v1.0.1, 809e6e3)
 auditoria: exploratorio/008-arbitros/README.md, «Publicable con salvedades»
 salvedades: 004-1, 004-2, 004-3, 004-4, 004-5, 004-6, 004-7
-estado: borrador
+estado: aprobado
 url:
 
 ---

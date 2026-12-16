@@ -5,7 +5,7 @@ fuentes: PROTOCOLO.md, README.md, DESVIACIONES.md, publicaciones/fechas.csv
 respaldo: 54e2542 (protocolo-v1.6, con el que se hicieron los contrastes); afd7120 (metodo-v1.0); 00e9e97 (protocolo-v1.7, vigente)
 auditoria: analisis/006-contrastes/README.md, «Publicable con salvedades» (las salvedades de este hilo son las del anexo del plan 6, 000)
 salvedades: 000-1, 000-2, 000-3, 000-4, 000-5
-estado: borrador
+estado: aprobado
 url:
 
 ---

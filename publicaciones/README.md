@@ -6,11 +6,11 @@ Los hilos para X de lo que ya está auditado, cada uno con el commit que lo resp
 
 | Fichero | Bloque | Estado | URL |
 |---|---|---|---|
-| `000-las-reglas.md` | Reglas | Borrador | |
-| `001-contrastes-confirmatorios.md` | Confirmatorio | Borrador | |
-| `002-contrastes-secundarios.md` | Secundario | Borrador | |
-| `003-cotejo-de-terceros.md` | Fuera de protocolo | Borrador | |
-| `004-arbitros.md` | Exploratorio | Borrador | |
+| `000-las-reglas.md` | Reglas | Aprobado | |
+| `001-contrastes-confirmatorios.md` | Confirmatorio | Aprobado | |
+| `002-contrastes-secundarios.md` | Secundario | Aprobado | |
+| `003-cotejo-de-terceros.md` | Fuera de protocolo | Aprobado | |
+| `004-arbitros.md` | Exploratorio | Aprobado | |
 
 El `005` queda para el hilo del barrido (plan 6b). El 001 y el 002 salen el mismo día, uno detrás de otro.
 

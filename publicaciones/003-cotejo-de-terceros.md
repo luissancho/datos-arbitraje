@@ -5,7 +5,7 @@ fuentes: fuera-de-protocolo/007-cotejo-de-terceros/README.md, fuera-de-protocolo
 respaldo: d0f5c71 (ejecución única del 11 de diciembre de 2026, con el código de ca6763e)
 auditoria: fuera-de-protocolo/007-cotejo-de-terceros/README.md, «Publicable con salvedades»
 salvedades: 003-1, 003-2, 003-3, 003-4, 003-5, 003-6, 003-7
-estado: borrador
+estado: aprobado
 url:
 
 ---
