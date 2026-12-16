@@ -225,6 +225,19 @@ python analisis/006-contrastes/contrastes.py   # la ejecución única; admite --
 
 Si aparece un fallo después del desvelado, se aplican las reglas de «Correcciones posteriores al desvelado» de `DESVIACIONES.md`.
 
+Para reproducirla una vez publicado algún hilo, el 006, el 007 y el 008 van en este orden y la marca de lo publicado al final:
+
+```bash
+git checkout metodo-v1.0 -- PROTOCOLO.md PROTOCOLO.sha256          # el protocolo v1.6, con el que se hicieron el 006 y el 007
+python analisis/006-contrastes/contrastes.py --fecha 2026-12-11
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha 2026-12-11 --commit ca6763e
+git checkout HEAD -- PROTOCOLO.md PROTOCOLO.sha256                 # el protocolo vigente
+python exploratorio/008-arbitros/ejecucion.py --fecha 2026-12-15   # si toca; tarda hora y cuarto
+python publicaciones/marcar.py --aplicar                           # la columna publicado, desde publicaciones/publicados.csv
+```
+
+La ejecución escribe siempre «no» en la columna `publicado`. Lo publicado se anota en `publicaciones/publicados.csv`, y `marcar.py --aplicar` lo lleva otra vez a las tablas (plan 6, decisión D1). El orden importa: el 007 guarda entre sus entradas la huella de `analisis/006-contrastes/resultados.csv` tal como la escribió la ejecución, así que se reproduce antes de aplicar la marca; reproducirlo sobre la tabla ya marcada cambia su `entradas.csv`. Hecho todo, `git status` queda limpio. Se comprobó así, con un hilo de prueba, el 16 de diciembre de 2026.
+
 ## Resultado
 
 Ejecución única del 2026-12-11, con el código de la etiqueta `metodo-v1.0` (commit `afd7120`) y la sal ya publicada. `RESULTADOS.md` lleva la tabla entera y `resultados.csv`, todo lo que hay detrás de cada cifra: 97 filas, 21 contrastes y 76 repeticiones de robustez.

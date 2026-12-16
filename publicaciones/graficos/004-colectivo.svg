@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Exploratorio. Árbitros: el test colectivo de cada liga">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60.0" y="55.0" font-size="30" fill="#191919" text-anchor="start" font-weight="bold">Exploratorio. Árbitros: el test colectivo de cada liga</text>
+<text x="60.0" y="92.0" font-size="18" fill="#666666" text-anchor="start" font-weight="normal">Dispersión observada entre la media de las permutadas: vale uno si es la del azar. El eje empieza en cero.</text>
+<text x="60.0" y="154.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">penaltis</text>
+<line x1="300.0" y1="164.0" x2="300.0" y2="340.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="300.0" y="362.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="700.1" y1="164.0" x2="700.1" y2="340.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="700.1" y="362.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0,5</text>
+<line x1="1100.3" y1="164.0" x2="1100.3" y2="340.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1100.3" y="362.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">1</text>
+<line x1="1100.3" y1="164.0" x2="1100.3" y2="340.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="196.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">La Liga</text>
+<line x1="300.0" y1="190.0" x2="1048.9" y2="190.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1048.9" cy="190.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ES1-penaltis-principal: 0.9357457205870777</title></circle>
+<text x="120.0" y="226.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Premier League</text>
+<line x1="300.0" y1="220.0" x2="1076.2" y2="220.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1076.2" cy="220.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>EN1-penaltis-principal: 0.969876562530497</title></circle>
+<text x="120.0" y="256.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Bundesliga</text>
+<line x1="300.0" y1="250.0" x2="1061.1" y2="250.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1061.1" cy="250.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>DE1-penaltis-principal: 0.9510588384702353</title></circle>
+<text x="120.0" y="286.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Serie A</text>
+<line x1="300.0" y1="280.0" x2="1047.6" y2="280.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1047.6" cy="280.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>IT1-penaltis-principal: 0.9341685232443229</title></circle>
+<text x="120.0" y="316.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Ligue 1</text>
+<line x1="300.0" y1="310.0" x2="1120.4" y2="310.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1120.4" cy="310.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>FR1-penaltis-principal: 1.0251184846753225</title></circle>
+<text x="60.0" y="414.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">expulsiones</text>
+<line x1="300.0" y1="424.0" x2="300.0" y2="600.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="300.0" y="622.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="700.1" y1="424.0" x2="700.1" y2="600.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="700.1" y="622.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0,5</text>
+<line x1="1100.3" y1="424.0" x2="1100.3" y2="600.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1100.3" y="622.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">1</text>
+<line x1="1100.3" y1="424.0" x2="1100.3" y2="600.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="456.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">La Liga</text>
+<line x1="300.0" y1="450.0" x2="1101.5" y2="450.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1101.5" cy="450.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ES1-expulsiones-principal: 1.0015525481157208</title></circle>
+<text x="120.0" y="486.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Premier League</text>
+<line x1="300.0" y1="480.0" x2="994.8" y2="480.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="994.8" cy="480.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>EN1-expulsiones-principal: 0.8681621649255222</title></circle>
+<text x="120.0" y="516.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Bundesliga</text>
+<line x1="300.0" y1="510.0" x2="1124.9" y2="510.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1124.9" cy="510.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>DE1-expulsiones-principal: 1.0307869957926932</title></circle>
+<text x="120.0" y="546.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Serie A</text>
+<line x1="300.0" y1="540.0" x2="1132.7" y2="540.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1132.7" cy="540.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>IT1-expulsiones-principal: 1.040469941072165</title></circle>
+<text x="120.0" y="576.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Ligue 1</text>
+<line x1="300.0" y1="570.0" x2="993.8" y2="570.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="993.8" cy="570.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>FR1-expulsiones-principal: 0.866978174746531</title></circle>
+<text x="60.0" y="674.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">amarillas por falta</text>
+<line x1="300.0" y1="684.0" x2="300.0" y2="860.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="300.0" y="882.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="700.1" y1="684.0" x2="700.1" y2="860.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="700.1" y="882.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0,5</text>
+<line x1="1100.3" y1="684.0" x2="1100.3" y2="860.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1100.3" y="882.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">1</text>
+<line x1="1100.3" y1="684.0" x2="1100.3" y2="860.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="716.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">La Liga</text>
+<line x1="300.0" y1="710.0" x2="1154.8" y2="710.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1154.8" cy="710.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>ES1-amarillas_por_falta-principal: 1.0681595399612174</title></circle>
+<text x="120.0" y="746.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Premier League</text>
+<line x1="300.0" y1="740.0" x2="1019.9" y2="740.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1019.9" cy="740.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>EN1-amarillas_por_falta-principal: 0.8995735168813057</title></circle>
+<text x="120.0" y="776.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Bundesliga</text>
+<line x1="300.0" y1="770.0" x2="1263.0" y2="770.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1263.0" cy="770.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>DE1-amarillas_por_falta-principal: 1.203292915730727</title></circle>
+<text x="1279.0" y="776.0" font-size="16" fill="#191919" text-anchor="start" font-weight="bold">se rechaza</text>
+<text x="120.0" y="806.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Serie A</text>
+<line x1="300.0" y1="800.0" x2="1093.3" y2="800.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1093.3" cy="800.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>IT1-amarillas_por_falta-principal: 0.9912427180257466</title></circle>
+<text x="120.0" y="836.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Ligue 1</text>
+<line x1="300.0" y1="830.0" x2="1165.6" y2="830.0" stroke="#e6e6e6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1165.6" cy="830.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>FR1-amarillas_por_falta-principal: 1.0816332532223503</title></circle>
+<text x="60.0" y="950.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">Exploratorio. Fuente: exploratorio/008-arbitros/colectivo.csv.</text>
+</svg>

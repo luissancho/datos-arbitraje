@@ -15,3 +15,4 @@ jobs:
       - run: pytest -v
       - run: pytest -v fuera-de-protocolo
       - run: pytest -v exploratorio
+      - run: pytest -v publicaciones

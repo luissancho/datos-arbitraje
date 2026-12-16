@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1360" viewBox="0 0 1600 1360" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Secundario. Control europeo: el club entre sus comparables">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60.0" y="55.0" font-size="30" fill="#191919" text-anchor="start" font-weight="bold">Secundario. Control europeo: el club entre sus comparables</text>
+<text x="60.0" y="92.0" font-size="18" fill="#666666" text-anchor="start" font-weight="normal">Un punto por club; en azul, FC Barcelona. Diferencia tipificada entre liga y Europa; la línea negra es el cero.</text>
+<text x="60.0" y="231.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">A · penaltis</text>
+<text x="60.0" y="255.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 35 comparables</text>
+<line x1="575.9" y1="165.0" x2="575.9" y2="275.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="297.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="165.0" x2="940.0" y2="275.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="297.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="165.0" x2="1304.1" y2="275.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="297.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="165.0" x2="940.0" y2="275.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1245.1" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>St Etienne: 1.6761685702563305</title></circle>
+<circle cx="1240.7" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lille: 1.6517787580495558</title></circle>
+<circle cx="1227.3" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: 1.5780521171449098</title></circle>
+<circle cx="1173.2" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Marseille: 1.281007316525121</title></circle>
+<circle cx="1137.0" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Milan: 1.0824575929902105</title></circle>
+<circle cx="1126.9" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Fiorentina: 1.0267007576776055</title></circle>
+<circle cx="1119.0" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: 0.983285138736421</title></circle>
+<circle cx="1111.5" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lyon: 0.9420382715816086</title></circle>
+<circle cx="1075.0" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Tottenham: 0.7415758850629097</title></circle>
+<circle cx="1064.3" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lazio: 0.6829553866764941</title></circle>
+<circle cx="1035.0" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Monaco: 0.5218747078562492</title></circle>
+<circle cx="1028.9" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bordeaux: 0.4884194568137869</title></circle>
+<circle cx="984.2" cy="211.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: 0.2425625364651615</title></circle>
+<circle cx="978.7" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Chelsea: 0.21263769085888876</title></circle>
+<circle cx="971.8" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Bilbao: 0.1746503001238208</title></circle>
+<circle cx="960.0" cy="211.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: 0.1097143820763906</title></circle>
+<circle cx="956.8" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: 0.09255541778580552</title></circle>
+<circle cx="950.1" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Inter: 0.055504149166276974</title></circle>
+<circle cx="940.3" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Villareal: 0.0014197220449340602</title></circle>
+<circle cx="932.3" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Stuttgart: -0.04220310150844023</title></circle>
+<circle cx="910.8" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Wolfsburg: -0.1602362105850596</title></circle>
+<circle cx="906.1" cy="197.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: -0.1865022129370995</title></circle>
+<circle cx="901.1" cy="253.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Hamburg: -0.21374324129447386</title></circle>
+<circle cx="859.9" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>M&#x27;Gladbach: -0.4402417549280085</title></circle>
+<circle cx="843.1" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Napoli: -0.5323855646324376</title></circle>
+<circle cx="824.2" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Valencia: -0.6359200740891914</title></circle>
+<circle cx="807.5" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Werder Bremen: -0.7279109131493713</title></circle>
+<circle cx="797.8" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Leverkusen: -0.7811486255257146</title></circle>
+<circle cx="766.4" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Schalke 04: -0.9534880596720781</title></circle>
+<circle cx="743.3" cy="239.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: -1.0805214013505264</title></circle>
+<circle cx="741.3" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: -1.0917685136459787</title></circle>
+<circle cx="724.8" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Liverpool: -1.1822466184846405</title></circle>
+<circle cx="665.3" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sevilla: -1.5088805326757901</title></circle>
+<circle cx="646.7" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man United: -1.611219218164887</title></circle>
+<circle cx="595.1" cy="225.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Roma: -1.8944941299242521</title></circle>
+<circle cx="898.7" cy="225.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: -0.22670050679430384</title></circle>
+<text x="898.7" y="181.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="421.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">A · expulsiones</text>
+<text x="60.0" y="445.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 35 comparables</text>
+<line x1="575.9" y1="355.0" x2="575.9" y2="465.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="487.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="355.0" x2="940.0" y2="465.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="487.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="355.0" x2="1304.1" y2="465.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="487.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="355.0" x2="940.0" y2="465.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1340.3" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: 2.199058165341869</title></circle>
+<circle cx="1304.7" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Inter: 2.0036294094214386</title></circle>
+<circle cx="1296.5" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Tottenham: 1.9583494509251063</title></circle>
+<circle cx="1226.7" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Fiorentina: 1.5748570661079737</title></circle>
+<circle cx="1114.1" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man United: 0.9561375197576567</title></circle>
+<circle cx="1073.2" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Udinese: 0.7315527323970799</title></circle>
+<circle cx="1066.4" cy="401.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: 0.6941147302876354</title></circle>
+<circle cx="1063.9" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>St Etienne: 0.6807213442583508</title></circle>
+<circle cx="1054.8" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Marseille: 0.630831020886344</title></circle>
+<circle cx="1048.2" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Leverkusen: 0.5943131211421694</title></circle>
+<circle cx="1028.6" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lille: 0.4869459133931305</title></circle>
+<circle cx="1019.8" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Stuttgart: 0.43860114953206253</title></circle>
+<circle cx="1010.6" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: 0.38788104082069186</title></circle>
+<circle cx="991.5" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Napoli: 0.28270538470611917</title></circle>
+<circle cx="982.0" cy="401.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: 0.23068232384308424</title></circle>
+<circle cx="974.3" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Liverpool: 0.1883544735979608</title></circle>
+<circle cx="972.6" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: 0.17884040009335342</title></circle>
+<circle cx="949.1" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: 0.05011926055961583</title></circle>
+<circle cx="927.5" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: -0.06885288939541484</title></circle>
+<circle cx="922.6" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Werder Bremen: -0.09565793969262938</title></circle>
+<circle cx="911.9" cy="401.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sevilla: -0.15427680640007993</title></circle>
+<circle cx="904.1" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Chelsea: -0.19740061256297517</title></circle>
+<circle cx="901.5" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lazio: -0.21145831142372346</title></circle>
+<circle cx="867.0" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>M&#x27;Gladbach: -0.4011958102529178</title></circle>
+<circle cx="859.9" cy="401.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Valencia: -0.44013854706634986</title></circle>
+<circle cx="856.0" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Wolfsburg: -0.4615799373916836</title></circle>
+<circle cx="848.9" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Villareal: -0.5004763365411842</title></circle>
+<circle cx="835.4" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Milan: -0.5745573190515296</title></circle>
+<circle cx="818.0" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Bilbao: -0.6703061927158754</title></circle>
+<circle cx="812.3" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bordeaux: -0.701565306558018</title></circle>
+<circle cx="791.5" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Hamburg: -0.8157291223646375</title></circle>
+<circle cx="675.9" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: -1.4508072674775117</title></circle>
+<circle cx="633.4" cy="429.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Schalke 04: -1.6845622099379132</title></circle>
+<circle cx="625.9" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Roma: -1.7256837795926805</title></circle>
+<circle cx="610.7" cy="415.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lyon: -1.8090585789708642</title></circle>
+<circle cx="758.0" cy="415.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: -0.9996967569195649</title></circle>
+<text x="758.0" y="385.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="611.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">A · amarillas por falta</text>
+<text x="60.0" y="635.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 8 comparables</text>
+<line x1="575.9" y1="545.0" x2="575.9" y2="655.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="677.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="545.0" x2="940.0" y2="655.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="677.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="545.0" x2="1304.1" y2="655.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="677.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="545.0" x2="940.0" y2="655.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1048.6" cy="605.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: 0.5965959764029323</title></circle>
+<circle cx="999.7" cy="619.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: 0.3277546188250371</title></circle>
+<circle cx="991.4" cy="605.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: 0.2820946580643363</title></circle>
+<circle cx="889.6" cy="633.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: -0.2766283618451597</title></circle>
+<circle cx="789.8" cy="619.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: -0.8250223657445027</title></circle>
+<circle cx="778.0" cy="605.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: -0.8897585343040646</title></circle>
+<circle cx="736.8" cy="605.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: -1.116314691389384</title></circle>
+<circle cx="696.9" cy="605.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: -1.3356656092182158</title></circle>
+<circle cx="896.6" cy="605.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: -0.2382979970057516</title></circle>
+<text x="896.6" y="589.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="801.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">B · penaltis</text>
+<text x="60.0" y="825.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 33 comparables</text>
+<line x1="575.9" y1="735.0" x2="575.9" y2="845.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="867.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="735.0" x2="940.0" y2="845.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="867.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="735.0" x2="1304.1" y2="845.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="867.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="735.0" x2="940.0" y2="845.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1216.2" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sevilla: 1.5173495479310783</title></circle>
+<circle cx="1185.1" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Betis: 1.3464867481985197</title></circle>
+<circle cx="1141.8" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ein Frankfurt: 1.1087609245507672</title></circle>
+<circle cx="1106.7" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Leverkusen: 0.9158557043760902</title></circle>
+<circle cx="1085.5" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Milan: 0.799455618728533</title></circle>
+<circle cx="1072.9" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: 0.729881936696644</title></circle>
+<circle cx="1056.0" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: 0.6371419487151597</title></circle>
+<circle cx="1024.7" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: 0.4655574310696415</title></circle>
+<circle cx="1017.9" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: 0.4280081832897316</title></circle>
+<circle cx="1007.4" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: 0.3699925118553037</title></circle>
+<circle cx="969.7" cy="823.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lyon: 0.16340777428091732</title></circle>
+<circle cx="963.1" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Roma: 0.12687770931906747</title></circle>
+<circle cx="943.0" cy="823.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Fiorentina: 0.016718006073529725</title></circle>
+<circle cx="942.2" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lazio: 0.012104155043211506</title></circle>
+<circle cx="930.3" cy="781.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man United: -0.05345867417180306</title></circle>
+<circle cx="930.2" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Atalanta: -0.053760724178351545</title></circle>
+<circle cx="923.8" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Villareal: -0.08880920204546909</title></circle>
+<circle cx="910.9" cy="781.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Chelsea: -0.1599677468590348</title></circle>
+<circle cx="901.7" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Freiburg: -0.2103651131845248</title></circle>
+<circle cx="900.4" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lille: -0.2177314757813452</title></circle>
+<circle cx="878.3" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Inter: -0.3390600804915303</title></circle>
+<circle cx="862.8" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: -0.42402189135981455</title></circle>
+<circle cx="857.0" cy="823.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>RB Leipzig: -0.45568609289587053</title></circle>
+<circle cx="857.0" cy="781.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: -0.4560058818833829</title></circle>
+<circle cx="848.2" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Liverpool: -0.5044567994919111</title></circle>
+<circle cx="845.1" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sociedad: -0.5216026423759069</title></circle>
+<circle cx="804.4" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: -0.7447201580204115</title></circle>
+<circle cx="800.5" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Monaco: -0.7664940154985891</title></circle>
+<circle cx="731.3" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Tottenham: -1.1464864055376252</title></circle>
+<circle cx="723.4" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Napoli: -1.1901421928230553</title></circle>
+<circle cx="663.8" cy="809.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Rennes: -1.517475463589112</title></circle>
+<circle cx="663.5" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>West Ham: -1.5191103823507388</title></circle>
+<circle cx="611.4" cy="795.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Marseille: -1.8053769471185632</title></circle>
+<circle cx="976.2" cy="795.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: 0.19872169044661833</title></circle>
+<text x="976.2" y="765.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="991.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">B · expulsiones</text>
+<text x="60.0" y="1015.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 35 comparables</text>
+<line x1="575.9" y1="925.0" x2="575.9" y2="1035.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="1057.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="925.0" x2="940.0" y2="1035.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="1057.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="925.0" x2="1304.1" y2="1035.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="1057.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="925.0" x2="940.0" y2="1035.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1234.6" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ein Frankfurt: 1.6182612985749805</title></circle>
+<circle cx="1149.7" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Nice: 1.1520168499365755</title></circle>
+<circle cx="1104.3" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: 0.902411128435619</title></circle>
+<circle cx="1082.3" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Rennes: 0.7818966280636648</title></circle>
+<circle cx="1073.7" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Villareal: 0.7346072846805816</title></circle>
+<circle cx="1033.5" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man United: 0.5134655454421749</title></circle>
+<circle cx="1016.9" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Leverkusen: 0.4226641939883575</title></circle>
+<circle cx="989.8" cy="971.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lazio: 0.27337739706275593</title></circle>
+<circle cx="986.6" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: 0.25619046781395505</title></circle>
+<circle cx="986.3" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: 0.2544615151270874</title></circle>
+<circle cx="972.8" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: 0.18017858533112568</title></circle>
+<circle cx="966.7" cy="971.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Inter: 0.14651087733947768</title></circle>
+<circle cx="960.9" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>West Ham: 0.11487202861001199</title></circle>
+<circle cx="955.1" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Tottenham: 0.08284522215355394</title></circle>
+<circle cx="947.7" cy="971.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sevilla: 0.04226296484862385</title></circle>
+<circle cx="945.9" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Roma: 0.03254648197353802</title></circle>
+<circle cx="941.9" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: 0.01059743797460487</title></circle>
+<circle cx="919.0" cy="971.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Aston Villa: -0.11512723761930274</title></circle>
+<circle cx="915.6" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Napoli: -0.13401457520122648</title></circle>
+<circle cx="913.6" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: -0.14476540933110202</title></circle>
+<circle cx="876.0" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lyon: -0.3518089586946903</title></circle>
+<circle cx="864.0" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Freiburg: -0.41731955654526154</title></circle>
+<circle cx="818.7" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Betis: -0.6660930878171951</title></circle>
+<circle cx="811.6" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Liverpool: -0.7055059488670425</title></circle>
+<circle cx="794.1" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Monaco: -0.8016103553239373</title></circle>
+<circle cx="790.6" cy="971.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>RB Leipzig: -0.8208811433975024</title></circle>
+<circle cx="779.2" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sociedad: -0.8833587896352542</title></circle>
+<circle cx="778.9" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Chelsea: -0.8852677130699658</title></circle>
+<circle cx="735.8" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: -1.1217284408991817</title></circle>
+<circle cx="730.4" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Atalanta: -1.1515628554464217</title></circle>
+<circle cx="699.9" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: -1.3187274033021394</title></circle>
+<circle cx="655.3" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lille: -1.5642552046756504</title></circle>
+<circle cx="572.6" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Marseille: -2.0180850511188324</title></circle>
+<circle cx="559.4" cy="999.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Milan: -2.0908452289296284</title></circle>
+<circle cx="550.1" cy="985.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Fiorentina: -2.1418874638535135</title></circle>
+<circle cx="1391.2" cy="985.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: 2.478440678199038</title></circle>
+<text x="1391.2" y="955.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="1181.0" font-size="18" fill="#191919" text-anchor="start" font-weight="bold">B · amarillas por falta</text>
+<text x="60.0" y="1205.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">el club y 35 comparables</text>
+<line x1="575.9" y1="1115.0" x2="575.9" y2="1225.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="575.9" y="1247.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="940.0" y1="1115.0" x2="940.0" y2="1225.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="940.0" y="1247.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1304.1" y1="1115.0" x2="1304.1" y2="1225.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1304.1" y="1247.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="940.0" y1="1115.0" x2="940.0" y2="1225.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="1447.1" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Inter: 2.7857149690912015</title></circle>
+<circle cx="1164.2" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Milan: 1.2314543331945775</title></circle>
+<circle cx="1105.3" cy="1161.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Villareal: 0.9080685534150834</title></circle>
+<circle cx="1096.7" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Fiorentina: 0.8607661727380795</title></circle>
+<circle cx="1093.8" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Aston Villa: 0.844857935976424</title></circle>
+<circle cx="1077.8" cy="1161.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sevilla: 0.7568801752313896</title></circle>
+<circle cx="1076.6" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Juventus: 0.7501499319060917</title></circle>
+<circle cx="1073.6" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Real Madrid: 0.7340607638861388</title></circle>
+<circle cx="1062.8" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Atalanta: 0.6743292076430284</title></circle>
+<circle cx="1037.5" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man City: 0.5356336972148436</title></circle>
+<circle cx="1027.0" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Napoli: 0.477819108010811</title></circle>
+<circle cx="1015.2" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>West Ham: 0.41334275175877105</title></circle>
+<circle cx="986.9" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Roma: 0.2577411314225784</title></circle>
+<circle cx="966.6" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lyon: 0.14591565658866035</title></circle>
+<circle cx="957.4" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lazio: 0.09549194306376414</title></circle>
+<circle cx="935.1" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Tottenham: -0.026740520489656035</title></circle>
+<circle cx="921.2" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Rennes: -0.10331042039201473</title></circle>
+<circle cx="920.2" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Sociedad: -0.10855780091111383</title></circle>
+<circle cx="910.9" cy="1203.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Liverpool: -0.15996853603662373</title></circle>
+<circle cx="906.3" cy="1161.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Nice: -0.1853851625658886</title></circle>
+<circle cx="901.0" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ein Frankfurt: -0.2142078764631939</title></circle>
+<circle cx="899.1" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Man United: -0.22456725507399256</title></circle>
+<circle cx="873.0" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Betis: -0.3680567136711079</title></circle>
+<circle cx="863.4" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Freiburg: -0.420993234105383</title></circle>
+<circle cx="860.0" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Arsenal: -0.439579171273621</title></circle>
+<circle cx="843.4" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Marseille: -0.5308059588041129</title></circle>
+<circle cx="807.6" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Monaco: -0.7271051486621487</title></circle>
+<circle cx="777.9" cy="1189.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Bayern Munich: -0.8904578337536898</title></circle>
+<circle cx="773.3" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Lille: -0.915507415673634</title></circle>
+<circle cx="750.1" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Leverkusen: -1.0434710531153415</title></circle>
+<circle cx="705.4" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>RB Leipzig: -1.2886798754888051</title></circle>
+<circle cx="652.6" cy="1203.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Paris SG: -1.578987286735373</title></circle>
+<circle cx="584.0" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Ath Madrid: -1.9558498929872663</title></circle>
+<circle cx="555.7" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Dortmund: -2.1109602835588013</title></circle>
+<circle cx="535.8" cy="1175.0" r="6" fill="#a3a3a3" stroke="#ffffff" stroke-width="2" data-club="no"><title>Chelsea: -2.220351993402489</title></circle>
+<circle cx="657.7" cy="1175.0" r="9" fill="#257de0" stroke="#ffffff" stroke-width="2" data-club="si"><title>FC Barcelona: -1.5508000705620886</title></circle>
+<text x="657.7" y="1145.0" font-size="15" fill="#191919" text-anchor="middle" font-weight="bold">FC Barcelona</text>
+<text x="60.0" y="1330.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">Signo positivo: favorable al club. A · amarillas por falta es descriptivo. Fuente: analisis/006-contrastes/descriptivo_europa.csv.</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="890" viewBox="0 0 1600 890" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Secundario. Secundarias de liga: efecto e intervalo">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60.0" y="55.0" font-size="30" fill="#191919" text-anchor="start" font-weight="bold">Secundario. Secundarias de liga: efecto e intervalo</text>
+<text x="60.0" y="92.0" font-size="18" fill="#666666" text-anchor="start" font-weight="normal">Nueve contrastes; la línea negra es el cero. Cada medida, en su escala.</text>
+<text x="60.0" y="154.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">amarillas por falta</text>
+<line x1="316.6" y1="164.0" x2="316.6" y2="310.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="316.6" y="332.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-0,8</text>
+<line x1="544.8" y1="164.0" x2="544.8" y2="310.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="544.8" y="332.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-0,6</text>
+<line x1="772.9" y1="164.0" x2="772.9" y2="310.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="772.9" y="332.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-0,4</text>
+<line x1="1001.0" y1="164.0" x2="1001.0" y2="310.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1001.0" y="332.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-0,2</text>
+<line x1="1229.1" y1="164.0" x2="1229.1" y2="310.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1229.1" y="332.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1229.1" y1="164.0" x2="1229.1" y2="310.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="196.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis A</text>
+<line x1="975.8" y1="190.0" x2="1268.3" y2="190.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1126.5" cy="190.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>A-amarillas_por_falta-principal: -0,0899</title></circle>
+<text x="1282.3" y="196.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,0899</text>
+<text x="120.0" y="236.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis B</text>
+<line x1="371.7" y1="230.0" x2="1006.1" y2="230.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="704.6" cy="230.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>B-amarillas_por_falta-principal: -0,4599</title></circle>
+<text x="1020.1" y="236.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,4599</text>
+<text x="120.0" y="276.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis C</text>
+<line x1="587.9" y1="270.0" x2="1234.9" y2="270.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="815.8" cy="270.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>C-amarillas_por_falta-principal: -0,3624</title></circle>
+<text x="1248.9" y="276.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,3624</text>
+<text x="60.0" y="384.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">faltas</text>
+<line x1="668.2" y1="394.0" x2="668.2" y2="540.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="668.2" y="562.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1043.3" y1="394.0" x2="1043.3" y2="540.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1043.3" y="562.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">2</text>
+<line x1="668.2" y1="394.0" x2="668.2" y2="540.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="426.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis A</text>
+<line x1="1070.2" y1="420.0" x2="1268.3" y2="420.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="1172.4" cy="420.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>A-faltas-principal: +2,6885</title></circle>
+<text x="1282.3" y="426.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">+2,6885</text>
+<text x="120.0" y="466.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis B</text>
+<line x1="739.2" y1="460.0" x2="1121.5" y2="460.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="934.1" cy="460.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>B-faltas-principal: +1,4180</title></circle>
+<text x="1135.5" y="466.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">+1,4180</text>
+<text x="120.0" y="506.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis C</text>
+<line x1="371.7" y1="500.0" x2="871.1" y2="500.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="608.7" cy="500.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>C-faltas-principal: -0,3172</title></circle>
+<text x="885.1" y="506.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,3172</text>
+<text x="60.0" y="614.0" font-size="20" fill="#191919" text-anchor="start" font-weight="bold">penaltis por tiro</text>
+<line x1="418.8" y1="624.0" x2="418.8" y2="770.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="418.8" y="792.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">-0,1</text>
+<line x1="818.6" y1="624.0" x2="818.6" y2="770.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="818.6" y="792.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0</text>
+<line x1="1218.4" y1="624.0" x2="1218.4" y2="770.0" stroke="#e6e6e6" stroke-width="1" stroke-linecap="round"/>
+<text x="1218.4" y="792.0" font-size="14" fill="#666666" text-anchor="middle" font-weight="normal">0,1</text>
+<line x1="818.6" y1="624.0" x2="818.6" y2="770.0" stroke="#191919" stroke-width="1.5" stroke-linecap="round"/>
+<text x="120.0" y="656.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis A</text>
+<line x1="726.9" y1="650.0" x2="1188.2" y2="650.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="927.3" cy="650.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>A-penaltis_por_tiro-principal: +0,0272</title></circle>
+<text x="1202.2" y="656.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">+0,0272</text>
+<text x="120.0" y="696.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis B</text>
+<line x1="481.3" y1="690.0" x2="750.1" y2="690.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="622.4" cy="690.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>B-penaltis_por_tiro-principal: -0,0491</title></circle>
+<text x="764.1" y="696.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,0491</text>
+<text x="120.0" y="736.0" font-size="17" fill="#191919" text-anchor="start" font-weight="normal">Hipótesis C</text>
+<line x1="371.7" y1="730.0" x2="1268.3" y2="730.0" stroke="#257de0" stroke-width="2" stroke-linecap="round"/>
+<circle cx="816.4" cy="730.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"><title>C-penaltis_por_tiro-principal: -0,0005</title></circle>
+<text x="1282.3" y="736.0" font-size="16" fill="#191919" text-anchor="start" font-weight="normal">-0,0005</text>
+<text x="60.0" y="860.0" font-size="15" fill="#666666" text-anchor="start" font-weight="normal">Efecto por partido e intervalo del 95 %. Signo positivo: favorable al club; en C, con árbitros veteranos frente a nuevos. Fuente: RESULTADOS.md y analisis/006-contrastes/resultados.csv.</text>
+</svg>
