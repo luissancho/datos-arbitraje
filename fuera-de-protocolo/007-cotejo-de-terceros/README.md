@@ -171,3 +171,18 @@ Skill `auditoria-anomalia`, 11 de diciembre de 2026, sobre la ejecución única:
 - Las cuatro cifras distintas no corrigen nada ni dicen quién se equivoca.
 - El vídeo de expulsiones queda sin veredicto: su ventana no es la nuestra.
 - El cotejo no dice por qué una cifra en bruto así no se convierte en rechazo. Eso pediría otro plan, exploratorio.
+
+## Cómo se reproduce
+
+Una vez publicado algún hilo, el 006, el 007 y el 008 se reproducen en este orden y la marca de lo publicado va al final:
+
+```bash
+git checkout metodo-v1.0 -- PROTOCOLO.md PROTOCOLO.sha256          # el protocolo v1.6, con el que se hicieron el 006 y el 007
+python analisis/006-contrastes/contrastes.py --fecha 2026-12-11
+python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha 2026-12-11 --commit ca6763e
+git checkout HEAD -- PROTOCOLO.md PROTOCOLO.sha256                 # el protocolo vigente
+python exploratorio/008-arbitros/ejecucion.py --fecha 2026-12-15   # si toca; tarda hora y cuarto
+python publicaciones/marcar.py --aplicar                           # la columna publicado, desde publicaciones/publicados.csv
+```
+
+La ejecución escribe siempre «no» en la columna `publicado`. Lo publicado se anota en `publicaciones/publicados.csv`, y `marcar.py --aplicar` lo lleva otra vez a las tablas (plan 6, decisión D1). El orden importa: el 007 guarda entre sus entradas la huella de `analisis/006-contrastes/resultados.csv` tal como la escribió la ejecución, así que se reproduce antes de aplicar la marca; reproducirlo sobre la tabla ya marcada cambia su `entradas.csv`. Hecho todo, `git status` queda limpio. Se comprobó así, con un hilo de prueba, el 16 de diciembre de 2026.

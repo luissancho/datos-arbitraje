@@ -153,6 +153,11 @@ python exploratorio/008-arbitros/ensayo.py           # ensayo mudo de los árbit
 python exploratorio/008-arbitros/congelado_arbitros.py comprobar   # el código es el de metodo-v1.0 (salvo el protocolo) y el de metodo-arbitros-v1.0.1 (Corrección 1), con el protocolo
 python exploratorio/008-arbitros/ejecucion.py        # la ejecución única de los árbitros; solo tras la etiqueta y con el visto bueno de Luis
 python exploratorio/008-arbitros/ejecucion.py --fecha AAAA-MM-DD   # la reproduce: no debe cambiar ningún fichero
+python publicaciones/comprobar.py NNN               # comprueba un hilo: cabecera, largo, cifras contra sus fuentes, vocabulario y enlaces; --todos, todos
+python publicaciones/marcar.py --hilo NNN --fecha AAAA-MM-DD --url URL   # solo cuando Luis dice que el hilo ha salido: lo anota y marca sus filas
+python publicaciones/marcar.py --aplicar             # después de reproducir: rehace la columna publicado desde publicaciones/publicados.csv
+pytest publicaciones                                 # las pruebas de publicaciones/
+# Reproducir con hilos ya publicados, en este orden: el 006 y el 007 con el protocolo v1.6, el protocolo vigente, el 008 si toca y al final marcar.py --aplicar
 ```
 
 ## Convenciones
