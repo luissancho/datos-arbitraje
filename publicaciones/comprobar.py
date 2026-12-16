@@ -53,20 +53,28 @@ MESES = (
     "octubre", "noviembre", "diciembre",
 )
 
-ENLACE = re.compile(r"https?://\S+")
-DOMINIO = re.compile(r"(?<![\w@/.])(?:[\w-]+\.)+(?:com|org|net|io|dev|app)(?:/\S*)?", re.IGNORECASE)
+PUNTUACION = ".,;:!?)»"
+ENLACE = re.compile(r"https?://\S*[^\s" + re.escape(PUNTUACION) + "]")
+DOMINIO = re.compile(
+    r"(?<![\w@/.])(?:[\w-]+\.)+(?:com|org|net|io|dev|app)(?:/\S*[^\s" + re.escape(PUNTUACION)
+    + "])?", re.IGNORECASE,
+)
 NUESTRO = re.compile(
-    re.escape(REPOSITORIO) + r"/(?:commit|tree|blob)/(?P<sha>[0-9a-f]{7,40})(?:/(?P<ruta>[^\s)»]*))?"
+    re.escape(REPOSITORIO)
+    + r"/(?:commit|tree|blob)/(?P<sha>[0-9a-f]{7,40})(?:/(?P<ruta>[^\s#?]+))?(?:[#?]\S*)?"
 )
 NUMERACION = re.compile(r"^(\d+)/\s")
 FECHA = re.compile(r"\b(\d{1,2}) de (" + "|".join(MESES) + r")(?: de (\d{4}))?\b", re.IGNORECASE)
 TEMPORADA = re.compile(r"(?<!\d)\d{4}/\d{2}(?!\d)")
 HORA = re.compile(r"(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)")
 HEXADECIMAL = re.compile(r"(?<![\w])[0-9a-f]{7,40}(?![\w])")
+ETIQUETA = re.compile(r"(?<![\w.-])[a-z]+(?:-[a-z]+)*-v\d+(?:\.\d+)*(?![\w-]|\.\d)")
+VERSION = re.compile(r"(?<![\w.])(?:v|versión\s)(\d+(?:\.\d+)+)(?!\w|\.\d)", re.IGNORECASE)
 NUMERO = re.compile(
     r"(?<![\w.,/:\-−])(?P<signo>[-−])?(?P<entero>\d{1,3}(?:\.\d{3})+|\d+)(?:,(?P<dec>\d+))?"
     r"(?P<pct>\s?%)?(?![\w/:]|[.,]\d)"
 )
+CIFRA_SUELTA = re.compile(r"\S*\d\S*")
 
 
 @dataclass
@@ -136,6 +144,8 @@ class Fuentes:
             else:
                 self.markdown += texto + "\n"
         self._redondeadas: dict[int, set[Decimal]] = {}
+        self.exactas = {c.normalize() for c in self.celdas}
+        self.enteras = {c for c in self.celdas if c == c.to_integral_value()}
 
     def _en_celdas(self, valor: Decimal, decimales: int) -> bool:
         if decimales not in self._redondeadas:
@@ -152,20 +162,35 @@ class Fuentes:
             r"(?<!\d)", r"(?!\d)")
         return re.search(antes + re.escape(_normaliza(texto)) + despues, en) is not None
 
-    def numero(self, signo: str, entero: str, dec: str | None, pct: bool) -> bool:
-        escrito = ("-" if signo else "") + entero + ("," + dec if dec else "")
-        variantes = {escrito}
-        if dec is None:
-            variantes.add(("-" if signo else "") + entero.replace(".", ""))
-        else:
-            variantes.add(escrito.replace(",", "."))
-        if any(self.literal(v, self.markdown) for v in variantes):
-            return True
+    def _en_markdown(self, forma: str, negativo: bool, pct: bool) -> bool:
+        """`forma` escrita igual en un Markdown, con su signo y sin ser trozo de otra cosa:
+        ni de un número, ni de una temporada, una hora o una fecha, ni un porcentaje si la
+        cifra del hilo no lo es."""
+        antes = r"(?<![\d/:])(?<!\d[.,])" + ("-" if negativo else r"(?<!-)")
+        despues = r"(?![\d/:]|[.,]\d|-\d)" + ("" if pct else r"(?!\s?%)")
+        return re.search(antes + re.escape(forma) + despues, self.markdown) is not None
+
+    def numero(self, signo: str, entero: str, dec: str | None, pct: bool) -> str | None:
+        """«exacta» si la cifra está tal cual; «redondeo» si solo casa redondeando una celda;
+        None si no está. Un entero solo casa con una celda entera, y un porcentaje, con su
+        fracción o escrito igual."""
+        negativo = bool(signo)
+        plano = entero.replace(".", "")
+        formas = {entero + ("," + dec if dec else "")}
+        formas.add(plano if dec is None else f"{plano}.{dec}")
+        if pct:
+            formas = {f + s for f in formas for s in (" %", "%", " %")}
+        if any(self._en_markdown(f, negativo, pct) for f in formas):
+            return "exacta"
         decimales = len(dec) if dec else 0
-        valor = Decimal(("-" if signo else "") + entero.replace(".", "") + "." + (dec or "0"))
-        if self._en_celdas(valor, decimales):
-            return True
-        return pct and self._en_celdas(valor / 100, decimales + 2)
+        valor = Decimal(("-" if negativo else "") + plano + "." + (dec or "0"))
+        if pct:
+            valor, decimales = valor / 100, decimales + 2
+        elif dec is None:
+            return "exacta" if valor in self.enteras else None
+        if valor in self.exactas:
+            return "exacta"
+        return "redondeo" if self._en_celdas(valor, decimales) else None
 
 
 def _normaliza(texto: str) -> str:
@@ -181,9 +206,17 @@ def _decimal(texto: str) -> Decimal | None:
         return None
 
 
-def cifras(tuit: str, fuentes: Fuentes, es_commit) -> list[str]:
-    """Las cifras del tuit que no están en las fuentes, tal como las escribe el tuit."""
-    faltan = []
+@dataclass
+class Lectura:
+    faltan: list[str]
+    redondeadas: list[str]
+    ilegibles: list[str]
+
+
+def cifras(tuit: str, fuentes: Fuentes, es_commit, es_etiqueta) -> Lectura:
+    """Las cifras del tuit que no están en las fuentes, las que solo casan redondeando y lo que
+    lleva dígitos y no se puede leer como cifra, tal como lo escribe el tuit."""
+    lectura = Lectura([], [], [])
     texto = NUMERACION.sub("", _normaliza(tuit), count=1)
     texto = ENLACE.sub(" ", texto)
     texto = DOMINIO.sub(" ", texto)
@@ -191,25 +224,38 @@ def cifras(tuit: str, fuentes: Fuentes, es_commit) -> list[str]:
         mes = MESES.index(m.group(2).lower()) + 1
         iso = (m.group(3) or "") + f"-{mes:02d}-{int(m.group(1)):02d}"
         if iso not in fuentes.crudo:
-            faltan.append(m.group(0))
+            lectura.faltan.append(m.group(0))
     texto = FECHA.sub(" ", texto)
     for patron in (TEMPORADA, HORA):
         for m in patron.finditer(texto):
             if not fuentes.literal(m.group(0), fuentes.crudo, estricto=False):
-                faltan.append(m.group(0))
+                lectura.faltan.append(m.group(0))
         texto = patron.sub(" ", texto)
     texto = HEXADECIMAL.sub(lambda m: " " if es_commit(m.group(0)) else m.group(0), texto)
+    for m in ETIQUETA.finditer(texto):
+        if not es_etiqueta(m.group(0)):
+            lectura.faltan.append(f"etiqueta {m.group(0)}")
+    texto = ETIQUETA.sub(" ", texto)
+    for m in VERSION.finditer(texto):
+        if not fuentes.literal(m.group(1), fuentes.crudo, estricto=False):
+            lectura.faltan.append(m.group(0))
+    texto = VERSION.sub(" ", texto)
     for m in NUMERO.finditer(texto):
-        entero, dec = m.group("entero"), m.group("dec")
+        entero, dec, pct = m.group("entero"), m.group("dec"), bool(m.group("pct"))
         plano = entero.replace(".", "")
         if dec is None and int(plano) <= 10:
             continue
-        es_anio = dec is None and len(plano) == 4 and plano[:2] in ("19", "20")
+        es_anio = entero == plano and len(plano) == 4 and plano[:2] in ("19", "20") and not pct
         if es_anio and fuentes.literal(plano, fuentes.crudo, estricto=False):
             continue
-        if not fuentes.numero(m.group("signo") or "", entero, dec, bool(m.group("pct"))):
-            faltan.append(m.group(0).strip())
-    return faltan
+        casa = fuentes.numero(m.group("signo") or "", entero, dec, pct)
+        if casa is None:
+            lectura.faltan.append(m.group(0).strip())
+        elif casa == "redondeo":
+            lectura.redondeadas.append(m.group(0).strip())
+    texto = NUMERO.sub(" ", texto)
+    lectura.ilegibles = CIFRA_SUELTA.findall(texto)
+    return lectura
 
 
 def _git(raiz: Path, *args: str) -> subprocess.CompletedProcess:
@@ -218,8 +264,13 @@ def _git(raiz: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
-def comprobar(ruta: Path, raiz: Path = RAIZ, remoto: str = REMOTO, traer: bool = True) -> list[str]:
-    """Todo lo que falla en el hilo de `ruta`; vacío si está limpio."""
+def comprobar(
+    ruta: Path, raiz: Path = RAIZ, remoto: str = REMOTO, traer: bool = True,
+    avisos: list[str] | None = None,
+) -> list[str]:
+    """Todo lo que falla en el hilo de `ruta`; vacío si está limpio. En `avisos`, si se da, lo
+    que el revisor tiene que mirar: las cifras que solo casan redondeando una celda."""
+    avisos = [] if avisos is None else avisos
     if traer:
         _git(raiz, "fetch", "-q", "origin")
     texto = ruta.read_text(encoding="utf-8")
@@ -240,7 +291,9 @@ def comprobar(ruta: Path, raiz: Path = RAIZ, remoto: str = REMOTO, traer: bool =
 
     rutas = []
     for nombre in (n.strip() for n in c.get("fuentes", "").split(",") if n.strip()):
-        if (raiz / nombre).is_file():
+        if nombre.startswith("publicaciones/") and nombre != "publicaciones/fechas.csv":
+            fallos.append(f"fuente {nombre}: un fichero de publicaciones/ no puede ser fuente")
+        elif (raiz / nombre).is_file():
             rutas.append(raiz / nombre)
         else:
             fallos.append(f"fuente {nombre}: no existe")
@@ -255,6 +308,9 @@ def comprobar(ruta: Path, raiz: Path = RAIZ, remoto: str = REMOTO, traer: bool =
     def es_commit(sha: str) -> bool:
         return _git(raiz, "rev-parse", "-q", "--verify", f"{sha}^{{commit}}").returncode == 0
 
+    def es_etiqueta(nombre: str) -> bool:
+        return _git(raiz, "rev-parse", "-q", "--verify", f"refs/tags/{nombre}").returncode == 0
+
     respaldo = HEXADECIMAL.search(c.get("respaldo", ""))
     if c.get("respaldo") and not respaldo:
         fallos.append("respaldo: no nombra ningún commit")
@@ -268,10 +324,21 @@ def comprobar(ruta: Path, raiz: Path = RAIZ, remoto: str = REMOTO, traer: bool =
         caracteres = largo(tuit)
         if caracteres > MAXIMO:
             fallos.append(f"tuit {n}: {caracteres} caracteres (máximo {MAXIMO})")
-        for cifra in cifras(tuit, fuentes, es_commit):
+        lectura = cifras(tuit, fuentes, es_commit, es_etiqueta)
+        for cifra in lectura.faltan:
             fallos.append(f"tuit {n}: la cifra «{cifra}» no está en las fuentes")
-        for enlace in NUESTRO.finditer(tuit):
-            sha, sub = enlace.group("sha"), (enlace.group("ruta") or "").rstrip(".,;:")
+        for cifra in lectura.ilegibles:
+            fallos.append(f"tuit {n}: «{cifra}» no se puede leer como cifra; escríbela de otro modo")
+        for cifra in lectura.redondeadas:
+            avisos.append(f"tuit {n}: «{cifra}» solo casa redondeando una celda")
+        for url in ENLACE.findall(tuit):
+            if not url.startswith(REPOSITORIO) or url == REPOSITORIO:
+                continue
+            enlace = NUESTRO.fullmatch(url)
+            if enlace is None:
+                fallos.append(f"tuit {n}: el enlace {url} no va por commit")
+                continue
+            sha, sub = enlace.group("sha"), enlace.group("ruta") or ""
             if not (es_commit(sha) and en_master(sha)):
                 fallos.append(f"tuit {n}: el enlace a {sha} no está en {remoto}")
             elif sub and _git(raiz, "cat-file", "-e", f"{sha}:{sub}").returncode != 0:
@@ -327,7 +394,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("di qué hilo comprobar")
     malos = 0
     for i, ruta in enumerate(rutas):
-        fallos = comprobar(ruta, traer=i == 0)
+        avisos: list[str] = []
+        fallos = comprobar(ruta, traer=i == 0, avisos=avisos)
+        for aviso in avisos:
+            print(f"{ruta.name}: aviso, {aviso}")
         if fallos:
             malos += 1
             print(f"{ruta.name}: {len(fallos)} fallos")

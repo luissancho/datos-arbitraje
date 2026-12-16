@@ -234,7 +234,8 @@ def filas_confirmatorias(raiz: Path):
     filas = [f for f in _tablas_md(raiz) if f.get("tipo") == "confirmatorio"]
     if len(filas) != 6:
         raise ErrorGrafico(f"{MD}: hay {len(filas)} filas confirmatorias, no 6")
-    campos = [c for c in filas[0] if c != "id"]
+    # Sin «publicado»: la imagen va en el hilo y diría «no» de lo que se está publicando.
+    campos = [c for c in filas[0] if c not in ("id", "publicado")]
     ancho_etiqueta, ancho_col, x0 = 230, 300, 40
     lineas_por_campo = [
         max(len(_envolver(f[c], 30)) for f in filas) for c in campos

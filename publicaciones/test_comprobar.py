@@ -15,8 +15,15 @@ CABECERA = {
     "estado": "borrador",
     "url": "",
 }
-TABLA = "id,p,partidos,periodo\nA,0.069834512,456,2006/07–2017/18\nB,-0.12049,7607,2018/19\n"
-MARKDOWN = "Ningún contraste rechaza. El valor p de A es 0,0698 en 456 partidos; 1 de 18.\n"
+TABLA = (
+    "id,p,partidos,periodo\nA,0.069834512,456,2006/07–2017/18\nB,-0.12049,7607,2018/19\n"
+    "C,33.4,12,2018/19\n"
+)
+MARKDOWN = (
+    "Ningún contraste rechaza. El valor p de A es 0,0698 en 456 partidos; 1 de 18.\n"
+    "El efecto de D es -0,5555. Temporada 2016/17, a las 10:25:19, en 48 partidos; el 25 %.\n"
+    "Protocolo, versión 1.7.\n"
+)
 
 
 def git(raiz, *args):
@@ -39,6 +46,7 @@ def repo(tmp_path):
     git(tmp_path, "commit", "-q", "-m", "dentro")
     dentro = git(tmp_path, "rev-parse", "--short=7", "HEAD")
     git(tmp_path, "update-ref", "refs/remotes/origin/master", "HEAD")
+    git(tmp_path, "tag", "metodo-v1.0")
     (tmp_path / "otro.txt").write_text("x\n", encoding="utf-8")
     git(tmp_path, "add", "otro.txt")
     git(tmp_path, "commit", "-q", "-m", "fuera")
@@ -47,7 +55,7 @@ def repo(tmp_path):
     return tmp_path, dentro, fuera
 
 
-def hilo(repo, *tuits, quitar=(), **cambios):
+def hilo(repo, *tuits, quitar=(), avisos=None, **cambios):
     raiz, dentro, _ = repo
     cabecera = {**CABECERA, **cambios}
     cabecera["respaldo"] = cabecera["respaldo"].format(dentro=dentro)
@@ -57,7 +65,7 @@ def hilo(repo, *tuits, quitar=(), **cambios):
     texto = "\n".join(lineas) + "\n\n---\n\n" + cuerpo + "\n\n## Comprobaciones\n\n- Nada.\n"
     ruta = raiz / "publicaciones" / "009-prueba.md"
     ruta.write_text(texto, encoding="utf-8")
-    return comprobar.comprobar(ruta, raiz, traer=False)
+    return comprobar.comprobar(ruta, raiz, traer=False, avisos=avisos)
 
 
 PRIMERO = "Ningún contraste confirmatorio rechaza."
@@ -224,3 +232,77 @@ def test_los_tuits_van_numerados(repo):
     ruta.write_text(ruta.read_text(encoding="utf-8").replace("2/ Segundo", "Segundo"),
                     encoding="utf-8")
     assert any("numer" in f for f in comprobar.comprobar(ruta, raiz, traer=False))
+
+
+# Arreglos de la revisión final de la parte I.
+
+def test_el_signo_cuenta_tambien_en_el_markdown(repo):
+    assert hilo(repo, PRIMERO, "El efecto de D es −0,5555.") == []
+    for cifra in ("0,5555", "+0,5555"):
+        assert any("0,5555" in f for f in hilo(repo, PRIMERO, f"El efecto de D es {cifra}.")), cifra
+
+
+@pytest.mark.parametrize("texto", ["De 1,40-1,99.", "Uno de 1/99.", "Con p:0,07.", "Por 1,99x.",
+                                   "El 99º.", "Un valor de 0.0698."])
+def test_una_cifra_que_no_se_puede_leer_falla(repo, texto):
+    assert any("no se puede leer" in f for f in hilo(repo, PRIMERO, texto)), texto
+
+
+def test_un_entero_no_casa_con_un_trozo_de_temporada_ni_de_hora(repo):
+    for texto in ("Son 17 clubes.", "Son 19 clubes.", "Son 25 clubes."):
+        assert any("no está" in f for f in hilo(repo, PRIMERO, texto)), texto
+
+
+def test_un_entero_no_casa_con_una_celda_decimal(repo):
+    assert any("33" in f for f in hilo(repo, PRIMERO, "Son 33 partidos."))
+
+
+def test_un_porcentaje_solo_vale_como_fraccion_o_escrito_igual(repo):
+    assert any("48 %" in f for f in hilo(repo, PRIMERO, "El 48 %."))
+    assert hilo(repo, PRIMERO, "El 25 %.") == []
+
+
+def test_un_numero_con_punto_de_miles_no_es_un_anio(repo):
+    assert any("2.018" in f for f in hilo(repo, PRIMERO, "Son 2.018 partidos."))
+
+
+def test_las_etiquetas_se_buscan_en_el_repositorio(repo):
+    assert hilo(repo, PRIMERO, "Con la etiqueta metodo-v1.0.") == []
+    assert any("metodo-v9.9" in f for f in hilo(repo, PRIMERO, "Con la etiqueta metodo-v9.9."))
+
+
+def test_la_version_se_busca_en_las_fuentes(repo):
+    assert hilo(repo, PRIMERO, "Es la versión 1.7.") == []
+    assert any("1.8" in f for f in hilo(repo, PRIMERO, "Es la versión 1.8."))
+
+
+def test_lo_que_casa_solo_redondeando_da_un_aviso(repo):
+    avisos = []
+    assert hilo(repo, PRIMERO, "Redondeada, 0,07.", avisos=avisos) == []
+    assert any("0,07" in a for a in avisos)
+    avisos = []
+    assert hilo(repo, PRIMERO, "Es 0,0698.", avisos=avisos) == []
+    assert avisos == []
+
+
+def test_la_puntuacion_tras_un_enlace_cuenta_aparte():
+    enlace = f"{URL}/commit/0123456789abcdef0123456789abcdef01234567"
+    assert comprobar.largo(f"Ver {enlace}.") == 4 + 23 + 1
+    assert comprobar.largo(f"(ver {enlace})") == 5 + 23 + 1
+
+
+def test_un_enlace_al_repositorio_va_por_commit(repo):
+    fallos = hilo(repo, PRIMERO, f"{URL}/blob/master/RESULTADOS.md")
+    assert any("por commit" in f for f in fallos)
+
+
+def test_un_ancla_no_cuenta_como_ruta(repo):
+    _, dentro, _ = repo
+    assert hilo(repo, PRIMERO, f"{URL}/blob/{dentro}/RESULTADOS.md#resumen") == []
+
+
+def test_un_fichero_de_publicaciones_no_es_fuente(repo):
+    raiz, _, _ = repo
+    (raiz / "publicaciones" / "otro.md").write_text("0,4444\n", encoding="utf-8")
+    fallos = hilo(repo, PRIMERO, fuentes="RESULTADOS.md, publicaciones/otro.md")
+    assert any("publicaciones/otro.md" in f for f in fallos)

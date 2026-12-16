@@ -169,3 +169,8 @@ def test_los_puntos_de_un_panel_no_se_tapan(raiz):
 def test_el_panel_dice_cuantos_comparables_tiene(raiz):
     svg, _ = graficos.dibujar("002-europa", raiz)
     assert svg.count("el club y 3 comparables") == 6
+
+
+def test_las_filas_no_llevan_la_columna_publicado(raiz):
+    svg, _ = graficos.dibujar("001-filas", raiz)
+    assert ">publicado<" not in svg and ">commit<" in svg
