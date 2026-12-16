@@ -1,0 +1,34 @@
+tipo,nombre,titulo,commit,fusion,hora_fusion
+fusion,#1,Dev,987155c,#1,2026-12-09T11:09:35Z
+fusion,#2,Dev,c33f053,#2,2026-12-09T13:35:20Z
+fusion,#3,Dev,0abcd41,#3,2026-12-09T15:14:59Z
+fusion,#4,Dev,4a7915c,#4,2026-12-10T11:36:58Z
+fusion,#5,Dev,aa47597,#5,2026-12-10T18:16:56Z
+fusion,#6,Dev,d11e3d3,#6,2026-12-11T08:17:38Z
+fusion,#7,Dev,bf391a3,#7,2026-12-11T09:21:40Z
+fusion,#8,Dev,fe78a64,#8,2026-12-11T09:51:57Z
+fusion,#9,"Estado: fase 4 en GitHub, comprobada",5cb1b24,#9,2026-12-11T10:00:49Z
+fusion,#10,Dev,14ac6e8,#10,2026-12-11T10:21:11Z
+fusion,#11,Dev,6c6dffa,#11,2026-12-11T10:25:10Z
+fusion,#12,"Cotejo de cifras de terceros (análisis 007, fuera de protocolo)",2e4dad2,#12,2026-12-11T16:12:26Z
+fusion,#13,"Plan 4b: cierre, enlace al 007 en el README y estado",f3d7f1b,#13,2026-12-11T16:20:44Z
+fusion,#14,Árbitros: método listo para la etiqueta metodo-arbitros-v1.0,5c0a6c8,#14,2026-12-15T19:29:12Z
+fusion,#15,"Árbitros: resultado, Corrección 1, auditoría y cierre del plan 5",82018d2,#15,2026-12-16T08:21:05Z
+fusion,#16,"Estado: plan 5 subido, fusionado y comprobado contra GitHub",f9bfa4f,#16,2026-12-16T09:41:38Z
+fusion,#17,"Fase 6: planes 6 (publicaciones) y 6b (barrido), aprobados en la puerta 1",60f1341,#17,2026-12-16T14:09:24Z
+fusion,#18,Estado: planes de la fase 6 en master (fusión #17),aee5ece,#18,2026-12-16T14:17:49Z
+etiqueta,metodo-arbitros-v1.0,,5f1aee0,#14,2026-12-15T19:29:12Z
+etiqueta,metodo-arbitros-v1.0.1,,809e6e3,#15,2026-12-16T08:21:05Z
+etiqueta,metodo-v1.0,,afd7120,#6,2026-12-11T08:17:38Z
+etiqueta,protocolo-v1.0,,c15c30e,#1,2026-12-09T11:09:35Z
+etiqueta,protocolo-v1.1,,14cea04,#1,2026-12-09T11:09:35Z
+etiqueta,protocolo-v1.2,,9876f8b,#2,2026-12-09T13:35:20Z
+etiqueta,protocolo-v1.3,,d2805d2,#3,2026-12-09T15:14:59Z
+etiqueta,protocolo-v1.4,,7312682,#4,2026-12-10T11:36:58Z
+etiqueta,protocolo-v1.5,,a86c0ec,#5,2026-12-10T18:16:56Z
+etiqueta,protocolo-v1.6,,54e2542,#5,2026-12-10T18:16:56Z
+etiqueta,protocolo-v1.7,,00e9e97,#14,2026-12-15T19:29:12Z
+hito,la sal (datos/sal.txt),,a81c829,#7,2026-12-11T09:21:40Z
+hito,la ejecución única de los contrastes (006),,4a0f7ec,#8,2026-12-11T09:51:57Z
+hito,la ejecución única del cotejo de terceros (007),,d0f5c71,#12,2026-12-11T16:12:26Z
+hito,la ejecución de los árbitros con la Corrección 1 (008),,1d3fef9,#15,2026-12-16T08:21:05Z
