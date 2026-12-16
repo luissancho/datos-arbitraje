@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute:** en la propia sesión, tarea a tarea, con la skill superpowers:executing-plans. Los pasos llevan casilla (`- [ ]`). Lee antes las decisiones de Luis y las precisiones: ninguna tarea las repite.
 
-**Estado:** escrito el 16 de diciembre de 2026; pendiente de la puerta 1. Antes de escribirlo, Luis decidió con la opción recomendada dos cosas que el plan ya no pregunta: la fase 6 se parte en dos planes, este (publicaciones) y el 6b (`docs/planes/plan-06b.md`, el barrido de la sección 8, con su propio hilo), y el hilo de las reglas va aparte y el primero, diciendo sin rodeos que sale después de los resultados. Lo que cambie al ejecutar va en las adendas.
+**Estado:** escrito el 16 de diciembre de 2026 y aprobado por Luis ese mismo día, con la opción recomendada en todas sus decisiones (puerta 1). Antes de escribirlo, Luis decidió con la opción recomendada dos cosas que el plan ya no pregunta: la fase 6 se parte en dos planes, este (publicaciones) y el 6b (`docs/planes/plan-06b.md`, el barrido de la sección 8, con su propio hilo), y el hilo de las reglas va aparte y el primero, diciendo sin rodeos que sale después de los resultados. Lo que cambie al ejecutar va en las adendas.
 
 **Objetivo:** redactar, revisar y dejar listos para que Luis los publique en X los hilos de lo que ya está auditado: las reglas, los contrastes del 006 (confirmatorio y secundario, en hilos distintos), el cotejo de terceros del 007 y los árbitros del 008. Y anotar cada publicación cuando Luis diga que ha salido, sin romper la reproducción byte a byte de las ejecuciones.
 
