@@ -281,3 +281,31 @@ Tareas 1 a 5 hechas, en commits locales de `dev` (`ba7549e` a `afffe7d`), sin pu
 7. **Las horas de `fechas.csv` son cotas superiores.** `en_master` es la hora de la primera fusión en `master` que contiene el commit (para una etiqueta, la de su contenido, no la de la etiqueta); `primera_subida`, la de la prueba de GitHub más antigua de ese commit, que puede venir de la subida de una etiqueta. El hilo 000 tiene que decirlo así y usar, para cada cosa, la menor de las dos.
 
 **Revisión aparte de la parte I:** «listo con arreglos», ningún crítico. Arreglado, cada cosa con su prueba primero: el signo en un Markdown, las cifras que no se leían, el redondeo demasiado permisivo, lo que `fechas.csv` afirmaba de más, la puntuación tras un enlace, los enlaces por rama, los ficheros de `publicaciones/` como fuente y la columna `publicado` en la imagen. Se quedan como límite, para el revisor de la tarea 11: un commit mal escrito sin enlace no se señala; del `respaldo` solo se mira el primer commit; `comprobar.py` no ve bloques mezclados ni comprueba que `salvedades` nombre todas las del anexo ni que exista «Comprobaciones»; una fecha sin año casa con cualquier año; un `git fetch` fallido no avisa; y `marcar.py` no valida el formato de `--fecha` ni de `--url`.
+
+## Adenda: partes II y III, ejecutadas el 16 de diciembre de 2026
+
+Tareas 6 a 11 hechas, en commits locales de `dev` (`639ba7d` a `cdcf081`), sin push. Los cinco hilos están en `publicaciones/` en estado «borrador» y `comprobar.py --todos` los da limpios: cabecera, largo, cifras contra sus fuentes, vocabulario y enlaces. Pasan las 693 pruebas, las 88 de `publicaciones`, las 82 de `fuera-de-protocolo` y las 185 de `exploratorio`. `congelado comprobar` señala solo `PROTOCOLO.md` y `PROTOCOLO.sha256`, y `congelado_arbitros.py comprobar` está en verde. `fechas.csv` se rehizo antes de escribir el 000 y no cambió. No se ha calculado ninguna cifra: todas están en las tablas y los README publicados.
+
+**Revisión aparte (tarea 11).** El revisor no había escrito los hilos. Cotejó cada cifra con su fila y no encontró ninguna de otra fila o columna, ni ninguna salvedad del anexo que faltara. Su veredicto fue «listo con arreglos» en los cinco: un hallazgo crítico, 12 importantes y 15 menores, todos de prosa. Se arreglaron en el texto todos menos el enlace a `fechas.csv`, que espera a que esté en `master`. Ninguna tabla cambia. Lo más importante:
+
+- En el 003, la frase final («no me faltan datos que otros tengan») contradecía el tuit 12 («No tengo esos datos»). Ahora dice «en penaltis y expulsiones no me faltan recuentos que otros tengan».
+- En el 000, el hilo contesta ya la objeción del cambio de estadístico: las desviaciones 1 a 6 se decidieron antes de ver ningún resultado por equipo.
+- En el 001, las repeticiones de las expulsiones de A se dan en los dos sentidos (con los tiros y con el modelo ajustado sin el club). «Ni B ni C rechazan» lleva su cláusula de potencia en el mismo tuit.
+- En el 002, la afirmación 17 se presenta como añadida después del desvelado, y el intervalo de las expulsiones europeas de B se dice tal cual: ancho y sin el cero.
+- En el 004, «69 parejas» pasa a ser «23 parejas en ninguna medida» y «7.607 parejas», «7.607 pruebas de pareja y medida». La pareja del Barcelona en penaltis lleva su efecto y su réplica en las dos mitades. La potencia del colectivo se dice con la frase entera de su lectura.
+
+**Lo que Claude decidió al escribir, y Luis tiene que ver en la puerta 2:**
+
+1. **004, tuit 16.** Dice la regla de la sección 9 del protocolo: el nombre real solo se usa con una pareja que se destaque y después de ofrecerle réplica, y ninguna se destaca. La salvedad 004-7 del anexo y el README del 008 dicen «el paso a nombre real y el ofrecimiento de réplica son de Luis y quedan fuera». El revisor advirtió que, en un hilo, eso se leería como una amenaza de nombrar. El anexo y el README no se tocan.
+2. **Las huellas del protocolo y de la sal no van escritas.** El tuit 11 del 000 enlaza el README por commit, porque `comprobar.py` no puede leer una huella de 64 caracteres. Por la misma razón, el tuit del 004 sobre las parejas del Barcelona no lleva su seudónimo.
+3. **Las horas del 000 enlazan los commits de fusión** (#5 a #8), que firma GitHub con la hora de su servidor. `fechas.csv` va nombrado sin enlace hasta que esté en `master`.
+4. **El 003 enlaza `RESULTADOS.md` por commit, no el hilo 001** (D7), porque el 001 todavía no tiene dirección. Al publicarlo, se puede sacar como respuesta al 001 o añadirle su dirección.
+5. **Imágenes.** Cada imagen va como una línea «[Imagen: NNN-nombre]» en su tuit. No es texto que se publique, y su PNG se hace con `graficos.py --png`.
+6. **En las secundarias optimistas, el hilo da el valor p por clubes,** que es el que decide. El optimista queda en la tabla, y el hilo dice dónde. En C se da solo la p corregida.
+7. **«Sólo» con tilde en los tuits,** por la voz de `estilo-luis-sancho`. Fuera de los tuits, «solo», como en el resto del repositorio.
+8. **Las explicaciones inocentes** se presentan como «una explicación inocente posible», no como la explicación.
+
+**Límites del comprobador que se vieron al escribir:**
+
+- No lee una cifra seguida de dos puntos («0,0556:», «3:»), así que esas frases se reescribieron.
+- `pytest` con `publicaciones` y `exploratorio` en la misma orden choca por el nombre `test_andamiaje.py`. Por separado, como en GitHub, pasan.
