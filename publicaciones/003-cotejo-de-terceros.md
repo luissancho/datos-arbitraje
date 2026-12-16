@@ -34,7 +34,7 @@ De sus 40 cifras, 32 son iguales a mis recuentos, 4 se quedan a menos de un 10 %
 
 ---
 
-6/ ¿Se cruzaron dos líneas en el hilo o el error es mío? No lo sé, y no corrijo nada. Dos cosas apuntan a lo primero, sin zanjarlo: las expulsiones de esos dos clubes no están cruzadas, y la hoja de Mister Chip da para ellos lo mismo que yo en otros años.
+6/ ¿Se cruzaron dos líneas en el hilo o fallo yo? No lo sé y no corrijo nada. Dos cosas apuntan a lo primero, sin zanjarlo: sus expulsiones no están cruzadas, y la hoja de Mister Chip da lo mismo que yo para el Espanyol en 2015/16–2017/18 y el Villarreal en 2018/19–2020/21.
 
 ---
 
@@ -53,7 +53,7 @@ De 2015/16 a 2017/18, 28 clubes de cinco ligas: 56 cifras, las 56 iguales a mis 
 
 👉 De 2018/19 a 2020/21, 15 clubes de La Liga: 30 cifras, 29 iguales y 1 a menos de un 10 %.
 👉 Penaltis totales por liga: 6 cifras, 4 iguales y 2 a menos de un 10 %.
-👉 Las 78 jornadas del Barcelona sin penalti en contra: igual.
+👉 Los 78 partidos de Liga seguidos del Barcelona sin penalti en contra: igual.
 
 ---
 
@@ -80,13 +80,13 @@ En las diez temporadas de 2016/17 a 2025/26 (380 partidos), lo suyo y lo mío se
 
 ---
 
-15/ La explicación inocente de un 33 a 3 es que un equipo que domina pasa más tiempo en el área rival y menos en la suya. ¿Por qué una cifra en bruto así no se convierte en rechazo? Este cotejo no lo dice. Eso pediría otro plan, exploratorio, y no está hecho.
+15/ Una explicación inocente posible de un 33 a 3 es que un equipo que domina pasa más tiempo en el área rival y menos en la suya. ¿Por qué una cifra en bruto así no se convierte en rechazo? Este cotejo no lo dice. Eso pediría otro plan, exploratorio, y no está hecho.
 
 ---
 
-16/ En definitiva, no me faltan datos que otros tengan. La diferencia con quien ve una anomalía es de pregunta y de método, no de recuento.
+16/ En definitiva, en penaltis y expulsiones no me faltan recuentos que otros tengan. La diferencia con quien ve una anomalía es de pregunta y de método.
 
-Una anomalía estadística no prueba intención ni delito, y rige la presunción de inocencia. Todo aquí 👇
+Una anomalía estadística no prueba intención ni delito; rige la presunción de inocencia. Todo aquí 👇
 https://github.com/luissancho/datos-arbitraje/tree/aee5ece/fuera-de-protocolo/007-cotejo-de-terceros
 
 ## Comprobaciones
@@ -95,7 +95,7 @@ https://github.com/luissancho/datos-arbitraje/tree/aee5ece/fuera-de-protocolo/00
 - Tuit 2: salvedad 003-3; `docs/hechos-verificados.md`, sección 8; README del 007, «Datos».
 - Tuit 3: README del 007, «Datos» (139 cifras) y «Resultado» (las tres clases); salvedad 003-2.
 - Tuit 4: README del 007, «Resultado», bloque de Maketo Lari (40, 32, 4 y 4), y la dirección del hilo, de «Datos». D4: con nombre y enlace, sin mención.
-- Tuits 5 y 6: README del 007, «Resultado» y «Auditoría», punto 5; salvedad 003-5.
+- Tuits 5 y 6: README del 007, «Resultado» y «Auditoría», punto 5 (el Espanyol de 2015/16 a 2017/18, 10 y 14, y el Villarreal de 2018/19 a 2020/21, 30 y 23); salvedad 003-5.
 - Tuit 7: README del 007, «Resultado» (56 y 56) y «Auditoría», punto 2 (33 a favor y 3 en contra en 114 partidos).
 - Tuit 8: README del 007, «Resultado» («Las cifras de Mister Chip para Barcelona son las del n.º 1 de «Lo ya visto»») y «Auditoría», punto 3; `docs/hechos-verificados.md`, sección 7, n.º 1.
 - Tuit 9: README del 007, «Resultado» (30, 29 y 1; 6, 4 y 2; la racha, 1 de 1); «78 jornadas», de «Datos» y «Límites» (la racha se lee como partidos de Liga seguidos).
@@ -104,4 +104,4 @@ https://github.com/luissancho/datos-arbitraje/tree/aee5ece/fuera-de-protocolo/00
 - Tuit 13: README del 007, «Auditoría», punto 2; salvedad 003-4.
 - Tuit 14: README del 007, «Auditoría», «Lo primero» y punto 5; salvedad 003-1.
 - Tuit 15: README del 007, «Auditoría», punto 5, y salvedad 003-7.
-- Tuit 16: «Lo que el cotejo deja claro» del estado de `CLAUDE.md` (plan 4b, parte II); `README.md`, regla 5.
+- Tuit 16: README del 007, «Resultado» (las cifras en bruto de penaltis y expulsiones son, casi todas, nuestros recuentos) y «Auditoría», «Lo primero» y punto 5; lo que no se coteja por falta de datos (minutos en superioridad, toques en el área) queda fuera de la frase, que habla solo de penaltis y expulsiones; `README.md`, regla 5.

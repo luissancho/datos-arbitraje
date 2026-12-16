@@ -10,7 +10,7 @@ url:
 
 ---
 
-1/ Voy a contar las reglas de mi trabajo sobre el arbitraje y el FC Barcelona. Lo digo sin rodeos: este hilo sale después de los resultados, no hubo anuncio previo. Que las reglas son anteriores no lo pruebo con mi palabra, sino con las horas que pone GitHub, y te las enlazo 🧵
+1/ Voy a contar las reglas de mi trabajo sobre el arbitraje y el FC Barcelona, y lo digo sin rodeos: este hilo sale después de los resultados (ningún contraste rechaza, en el siguiente hilo) y no hubo anuncio previo. Que las reglas son anteriores lo prueban las horas de GitHub 🧵
 
 ---
 
@@ -44,7 +44,7 @@ Seis contrastes bilaterales, α = 0,05, corregidos con Holm entre los seis. Mide
 
 ---
 
-7/ El método, en llano. Un modelo calcula lo esperable de cada partido con la liga y la temporada, quién juega en casa y el nivel de los dos equipos (un Elo hecho solo con resultados). La anomalía es lo observado menos lo esperado.
+7/ El método, en llano. Un modelo calcula lo esperable de cada partido con la liga y la temporada, quién juega en casa y el nivel de los dos equipos (un Elo hecho sólo con resultados). La anomalía es lo observado menos lo esperado.
 
 ---
 
@@ -65,7 +65,7 @@ https://github.com/luissancho/datos-arbitraje/blob/aee5ece/README.md
 
 ---
 
-12/ Ahora el orden, con la hora que pone GitHub al fusionar en master (hora de Madrid):
+12/ Ahora el orden, con la hora que pone el servidor de GitHub (hora de Madrid):
 
 👉 10 de diciembre, 19:16: el protocolo v1.6, con el que se hicieron los contrastes 👇
 https://github.com/luissancho/datos-arbitraje/commit/aa47597
@@ -91,7 +91,7 @@ Cada hora es un «como tarde»: dice que a esa hora ya era público, no que no l
 
 ---
 
-16/ Lo que cambió después de sellar está en DESVIACIONES.md, cada cambio con si se decidió antes o después de ver resultados. La versión 1.7 se selló después de los contrastes A, B y C y solo toca el análisis de árbitros 👇
+16/ ¿Y los cambios de última hora? Las seis primeras desviaciones, entre ellas los dos cambios de estadístico, se decidieron antes de ver ningún resultado por equipo. La versión 1.7 se selló después de A, B y C y sólo toca los árbitros 👇
 https://github.com/luissancho/datos-arbitraje/blob/00e9e97/DESVIACIONES.md
 
 ---
@@ -117,7 +117,7 @@ En definitiva, las reglas se fijaron primero y los resultados llegaron después.
 
 ## Comprobaciones
 
-- Tuit 1, «no hubo anuncio previo»: precisión 12 del plan 6 y salvedad 000-1.
+- Tuit 1, «no hubo anuncio previo»: precisión 12 del plan 6 y salvedad 000-1. «Ningún contraste rechaza»: remite al veredicto del 001 sin citar sus cifras (precisión 8).
 - Tuit 2: la pregunta es la de `PROTOCOLO.md`, sección 1, y la frase final la de «Pregunta que motiva el trabajo» de `CLAUDE.md`.
 - Tuits 3 a 6: `PROTOCOLO.md`, sección 3 (hipótesis, periodos, contrastes primarios, «Cómo se leerá cada resultado» y «Qué indicaría que no hay persistencia»); las medidas, sección 5.
 - Tuit 7: `PROTOCOLO.md`, sección 6 (variables del modelo, Elo solo con resultados, anomalía).
@@ -125,10 +125,10 @@ En definitiva, las reglas se fijaron primero y los resultados llegaron después.
 - Tuit 9: `PROTOCOLO.md`, secciones 8, 9 y 14.
 - Tuit 10: `PROTOCOLO.md`, sección 11.
 - Tuit 11: `PROTOCOLO.md`, sección 10; `README.md`, «Sello del protocolo y desvelado» (la huella de la sal está publicada desde el sello de la versión 1.0). `datos/sal.sha256` en el commit `c15c30e` (`protocolo-v1.0`) da la misma huella que hoy.
-- Tuits 12 a 14: `publicaciones/fechas.csv`. Protocolo v1.6: fusión #5, `en_master_madrid` 2026-12-10 19:16. `metodo-v1.0`: fusión #6, 2026-12-11 09:17; `primera_subida_madrid` 2026-12-11 00:55. La sal: `primera_subida_madrid` 10:19, fusión #7 a las 10:21. El 006: fusión #8, 10:51. Los cuatro commits enlazados son los de fusión, hechos por GitHub, y la fecha que muestra GitHub en cada uno es la del servidor (`git log --format='%cn %cI'` da «GitHub» y esas horas). Las horas son cotas superiores (adenda del plan 6, decisión 7).
+- Tuits 12 a 14: `publicaciones/fechas.csv`. Las dos columnas son horas del servidor de GitHub: `en_master` es la hora de la fusión que firma GitHub, y `primera_subida`, la hora en que GitHub creó la primera ejecución de las pruebas de ese commit (`gh run list --commit`), que arranca al subirlo. Protocolo v1.6: fusión #5, `en_master_madrid` 2026-12-10 19:16. `metodo-v1.0`: fusión #6, 2026-12-11 09:17; `primera_subida_madrid` 2026-12-11 00:55. La sal: `primera_subida_madrid` 10:19, fusión #7 a las 10:21. El 006: fusión #8, 10:51. Los cuatro commits enlazados son los de fusión, hechos por GitHub, y la fecha que muestra GitHub en cada uno es la del servidor (`git log --format='%cn %cI'` da «GitHub» y esas horas). Las horas son cotas superiores (adenda del plan 6, decisión 7).
 - Tuit 14: `publicaciones/fechas.csv` no lleva enlace porque todavía no está en `master`; cuando lo esté, antes de publicar, se puede enlazar por commit.
 - Tuit 15: precisión 12 y salvedad 000-1.
-- Tuit 16: `DESVIACIONES.md` y `PROTOCOLO.md`, cabecera («sellada con la etiqueta `protocolo-v1.7` después de esos contrastes […] Solo cambia el análisis individual de la sección 9»).
+- Tuit 16: `DESVIACIONES.md`, desviaciones 1 a 6 («Se decidió antes o después de ver resultados: antes. […] No se ha calculado ni mirado ningún resultado por equipo ni por árbitro»; la 5 y la 6 son los dos cambios de estadístico) y la 7 («después de los contrastes A, B y C»); `PROTOCOLO.md`, cabecera («sellada con la etiqueta `protocolo-v1.7` después de esos contrastes […] Solo cambia el análisis individual de la sección 9»).
 - Tuit 17: `PROTOCOLO.md`, sección 8, y la decisión D6 del plan 6; «no será ciego a los nombres», decisión de Luis antes de los planes de la fase 6 (`CLAUDE.md`, estado).
 - Tuits 18 y 19: salvedades 000-2, 000-3 y 000-4; `PROTOCOLO.md`, secciones 1 y 3; `README.md`, «Sello del protocolo y desvelado».
 - Tuit 20: salvedad 000-5; `README.md`, regla 5.

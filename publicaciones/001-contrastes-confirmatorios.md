@@ -10,7 +10,7 @@ url:
 
 ---
 
-1/ Ninguno de los seis contrastes confirmatorios rechaza, ni antes ni después de corregir. Penaltis y expulsiones del FC Barcelona en Liga: 456 y 494 partidos en la época de los pagos, 304 después. La sospecha que motiva el trabajo no queda respaldada con estos datos 🧵
+1/ Ninguno de los seis contrastes confirmatorios rechaza, ni antes ni después de corregir. Penaltis y expulsiones del FC Barcelona en Liga: 456 y 494 partidos de los años de los pagos con dato, 304 después. La sospecha que motiva el trabajo no queda respaldada con estos datos 🧵
 
 ---
 
@@ -68,11 +68,11 @@ No se rechaza.
 
 ---
 
-9/ El efecto con su intervalo, los seis juntos y con la línea del cero 👇
+9/ Los seis efectos con su intervalo y la línea del cero 👇
 
 [Imagen: 001-efecto]
 
-Ni B ni C rechazan. Es lo que dejé fijado como indicio de que no hay persistencia, dentro de lo que los datos permiten detectar.
+Ni B ni C rechazan: es el indicio fijado de que no hay persistencia, dentro de lo que se puede detectar. En B se escaparía un efecto menor que el detectable, y C sólo vería efectos mucho mayores.
 
 ---
 
@@ -84,11 +84,11 @@ Ni B ni C rechazan. Es lo que dejé fijado como indicio de que no hay persistenc
 
 ---
 
-12/ ¿Y las expulsiones de A, con p 0,0698? Está cerca de 0,05 sin cruzarlo. Su intervalo no contiene el cero, pero el que decide es el valor p frente a los comparables. Y sin ningún efecto, estos contrastes rechazaron entre 0,0300 y 0,0720 de las veces, según el club.
+12/ ¿Y las expulsiones de A, p 0,0698? Cerca de 0,05, sin cruzarlo. Su intervalo no contiene el cero (el de C tampoco, en el otro sentido), pero decide el valor p frente a los comparables. Sin efecto, en la simulación rechazaron entre 0,0300 y 0,0720 de las veces, según el club.
 
 ---
 
-13/ Con los tiros en el modelo el efecto de las expulsiones de A pasa de +0,0427 a +0,0196, con p 0,4395. La explicación inocente: un equipo que domina provoca más segundas amarillas y más faltas de último hombre, y el modelo mide el nivel con el Elo, no la posesión ni el estilo.
+13/ Las repeticiones de las expulsiones de A van en los dos sentidos: con los tiros, +0,0196 (p 0,4395); con el modelo ajustado sin el club, +0,0446 (p 0,0568). Ninguna sustituye a la principal. Una explicación inocente posible: quien domina provoca más segundas amarillas.
 
 ---
 
@@ -112,7 +112,7 @@ Ni B ni C rechazan. Es lo que dejé fijado como indicio de que no hay persistenc
 
 ---
 
-18/ Una anomalía estadística no prueba intención ni delito, y aquí ningún contraste señala una. La causa judicial sigue abierta y rige la presunción de inocencia.
+18/ Una anomalía estadística no prueba intención ni delito, y aquí ningún contraste rechaza. La causa judicial sigue abierta y rige la presunción de inocencia.
 
 La ejecución, la tabla y la auditoría, con sus salvedades 👇
 https://github.com/luissancho/datos-arbitraje/commit/4a0f7ec
@@ -127,13 +127,13 @@ https://github.com/luissancho/datos-arbitraje/tree/aee5ece/analisis/006-contrast
 - Tuit 1: `RESULTADOS.md`, resumen («Contrastes que rechazan con efecto favorable: Ninguno») y filas confirmatorias (456, 494 y 304 partidos); README del 006, «Resultado» («Ninguno de los 6 confirmatorios rechaza su hipótesis nula, ni antes ni después de corregir» y «la sospecha que motiva el trabajo no queda respaldada»).
 - Tuit 2: `RESULTADOS.md`, sección «Confirmatorio» (signo, Holm entre los seis). La imagen es `publicaciones/graficos/001-filas` (las seis filas completas de `RESULTADOS.md`, sin la columna `publicado`), hecha con `graficos.py --png`; la línea «[Imagen: …]» no es texto del tuit.
 - Tuits 3 a 8: las seis filas de `RESULTADOS.md`, columna a columna. Tuit 8, el signo: README del 006, «Resultado», y la fe de erratas 2 (el saldo, no uno de los dos recuentos); «el valor p más bajo de los seis»: fe de erratas 1.
-- Tuit 9: la imagen es `publicaciones/graficos/001-efecto`; «Ni B ni C rechazan»: nota de `RESULTADOS.md` y README del 006.
+- Tuit 9: la imagen es `publicaciones/graficos/001-efecto`; «Ni B ni C rechazan» y lo que sigue: nota «Ni B ni C rechazan» de `RESULTADOS.md`.
 - Tuit 10: salvedad 001-1 (README del 006, «Veredicto», 1).
 - Tuit 11: nota «Hipótesis C» de `RESULTADOS.md`; salvedad 001-3.
-- Tuit 12: salvedades 001-9 y 001-5; README del 006, «Límites que se ven con el resultado delante», y nota «Nivel» de `RESULTADOS.md`.
-- Tuit 13: README del 006, «Auditoría», puntos 4 y 5.
+- Tuit 12: salvedades 001-9 y 001-5; README del 006, «Límites que se ven con el resultado delante», y nota «Nivel» de `RESULTADOS.md` (el nivel de un club concreto puede no ser 0,05). El intervalo de `C-expulsiones-principal` va de -0,2362 a -0,0003.
+- Tuit 13: sección «Robustez» de `RESULTADOS.md`, filas `A-expulsiones-con_tiros` (+0,0196, p 0,4395) y `A-expulsiones-sin_club` (+0,0446, p 0,0568); «nunca como sustituto», `PROTOCOLO.md`, sección 6; la explicación, README del 006, «Auditoría», punto 5.
 - Tuit 14: README del 006, «Auditoría», punto 4, y «Resultado» (repeticiones; `B-penaltis-sin_publico`, +0,0014, la única del bloque confirmatorio que cambia el signo). Las repeticiones de los seis están en la sección «Robustez» de `RESULTADOS.md`.
 - Tuits 15 y 16: salvedades 001-2, 001-4, 001-8 y 001-7.
 - Tuit 17: salvedad 001-6; `docs/hechos-verificados.md`, sección 8.
-- Tuit 18: README del 006, «Auditoría», punto 6; `README.md`, regla 5. «Ningún contraste señala una»: ningún contraste rechaza.
+- Tuit 18: README del 006, «Auditoría», punto 6; `README.md`, regla 5. 
 - Tuit 19: regla 7 de `CLAUDE.md`; el 002 es otro bloque y aquí no se cita ninguna de sus cifras.
