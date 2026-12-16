@@ -6,7 +6,7 @@ Los hilos para X de lo que ya está auditado, cada uno con el commit que lo resp
 
 | Fichero | Bloque | Estado | URL |
 |---|---|---|---|
-| `000-las-reglas.md` | Reglas | Por escribir | |
+| `000-las-reglas.md` | Reglas | Borrador | |
 | `001-contrastes-confirmatorios.md` | Confirmatorio | Por escribir | |
 | `002-contrastes-secundarios.md` | Secundario | Por escribir | |
 | `003-cotejo-de-terceros.md` | Fuera de protocolo | Por escribir | |
