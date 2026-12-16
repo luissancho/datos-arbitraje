@@ -127,12 +127,47 @@ Queda como límite: la misma semilla arranca los recuentos simulados, las permut
 
 ## Resultado
 
-Sin ejecutar.
+Ejecución única del 15 de diciembre de 2026 con la etiqueta `metodo-arbitros-v1.0`, y repetida entera ese día con `metodo-arbitros-v1.0.1` por la Corrección 1 (árbitros) de `DESVIACIONES.md`: tres frases del nulo de parejas salían mal compuestas. Frente a la original solo cambian esas frases y el commit (`809e6e3`); las tablas de la original se guardan como `colectivo-metodo-arbitros-v1.0.csv` y `parejas-metodo-arbitros-v1.0.csv`. Todo está en `RESULTADOS-ARBITROS.md` y en las tablas de esta carpeta.
+
+**Lo primero: nada respalda la sospecha que motiva el trabajo.** En La Liga, el test colectivo no se rechaza en ninguna medida: penaltis, 6.604 partidos, 932 parejas y 68 árbitros, p corregida 0,9964; expulsiones, 6.654, 933 y 68, p corregida 0,9964; amarillas por falta, 6.652, 933 y 68, p corregida 0,4385. Los comparables son 10.000 permutaciones de los árbitros entre los partidos de cada equipo y temporada, y la corrección, Benjamini-Hochberg entre las 15 ligas y medidas. Ninguna de las 69 parejas del FC Barcelona (23 por medida) se destaca.
+
+**Lo demás, en cualquier sentido y con cualquier club.** De las 7.607 parejas de las cinco ligas no se destaca ninguna: la p corregida más baja es 0,4640, con 1.000.000 de permutaciones y una sola familia de Benjamini-Hochberg. El test colectivo se rechaza en un solo caso, las amarillas por falta de la Bundesliga: 6.422 partidos, 802 parejas y 54 árbitros; la dispersión entre parejas es 1,203 veces la del azar, p 0,0002 y p corregida 0,0030. No dice qué árbitros ni qué equipos, ni indica causa ni intención. Las otras 14 ligas y medidas no se rechazan, y las 45 repeticiones de robustez mantienen todos los veredictos.
+
+**Lo que no se puede concluir.** La potencia es baja. El nulo del colectivo de La Liga solo descarta efectos grandes o repartidos entre muchas parejas, y el de las parejas dice muy poco: con 10 a 14 partidos, una pareja solo se destacaría si sus penaltis a favor se multiplicaran por 8,75 a 9,5 o más, según la liga (`RESULTADOS-ARBITROS.md`).
 
 ## Auditoría
 
-Sin ejecutar.
+Skill `auditoria-anomalia`, el 16 de diciembre de 2026, sobre el resultado con la Corrección 1. Se audita un nulo con un solo rechazo colectivo que no señala a nadie, así que el crítico puede venir de los dos lados: el que cree que el nulo esconde un efecto y el que querría leer como hallazgo las parejas más extremas. El seudónimo no protege: este texto se ha revisado como si llevara los nombres.
+
+1. **Reproducción.** La ejecución original se repitió con `--fecha 2026-12-15` y sus salidas salieron idénticas byte a byte. La repetida con la Corrección 1 también: `python exploratorio/008-arbitros/ejecucion.py --fecha 2026-12-15` deja `RESULTADOS-ARBITROS.md`, las cuatro tablas y la marca de «Lo ya visto» idénticos. `congelado_arbitros.py comprobar` dice que el código es el de `metodo-v1.0` (salvo el protocolo) y el de `metodo-arbitros-v1.0.1`.
+2. **Segunda fuente.** El plan la pide para las parejas destacadas, y no hay ninguna. El único rechazo es colectivo, en las amarillas por falta de la Bundesliga, y su fuente principal, football-data.co.uk, está cotejada partido a partido en `analisis/002-cotejo-fuentes/cotejo.csv`: con los eventos de Sportmonks, en 21 temporadas desde 2005/06, coincide el recuento de amarillas en entre 0,8072 y 0,9706 de los partidos comunes, según la temporada; con el volcado de Transfermarkt, en 14, entre 0,9281 y 0,9820. Las amarillas por falta no tienen repetición con otra fuente en el colectivo.
+3. **Comparaciones múltiples.** Nada se eligió de una rejilla: las dos familias son las fijadas antes de la etiqueta. El colectivo, Benjamini-Hochberg entre las 15 ligas y medidas; el individual, una sola familia de Benjamini-Hochberg con las 7.607 parejas de 10 partidos o más de las tres medidas y las cinco ligas, y una pareja se destaca solo si además tiene réplica en las dos mitades de sus partidos. Con 1.000.000 de permutaciones (Desviación 7) una pareja aislada podía destacarse (`suelo.csv`); ninguna lo hace.
+4. **Especificaciones alternativas.** Las 45 repeticiones del colectivo (sin las temporadas sin público, sin las de fuente de recambio, sin la liga y temporada completada a mano, con los penaltis de La Liga 2023/24 de las estadísticas y, en penaltis y expulsiones, con los tiros en el modelo) mantienen todos los veredictos. El rechazo de la Bundesliga se mantiene sin público: efecto 1,257, p corregida 0,0015. No hay parejas destacadas que repetir.
+5. **La explicación inocente más fuerte.**
+   - **El rechazo de la Bundesliga en amarillas por falta.** Aplicado a lo que el modelo espera, que no depende del árbitro, el mismo test da en esa liga y medida p 0,0351 (`equilibrio.csv`; por debajo de 0,05 en 8 de las 15 ligas y medidas): a unos árbitros les tocan con un mismo equipo partidos de otra clase que a otros. Eso solo pesa en la anomalía si el modelo se equivoca según la clase de partido, y el análisis 004 mostró que el modelo de tarjetas no acierta en los partidos muy desiguales. Además, un árbitro que saca más tarjetas por falta a los dos equipos mueve el saldo de un equipo que comete más faltas que sus rivales, sin trato distinto a nadie. Es una medida secundaria, no confirmatoria, y el test no dice qué parejas aportan la dispersión.
+   - **Las parejas más extremas, en los dos sentidos.** Ninguna se destaca y ninguna es un hallazgo. Sin ningún efecto, una pareja quedó por debajo de 0,05 sin corregir entre 0,0467 y 0,0537 de las veces en la simulación: con 7.607 pruebas, valores p sin corregir bajos son lo esperable. Las de valor p más bajo:
+     - a favor del equipo, en las cinco ligas: IT1-039 con Fiorentina, expulsiones: 11 partidos, efecto sin contraer +0,504 de saldo por partido (mitades +0,574 y +0,446), p 0,0001 y p corregida 0,4640; el equilibrio de la asignación en Serie A y esa medida da p 0,0001;
+     - en contra del equipo, en las cinco ligas: IT1-113 con Chievo, expulsiones: 12 partidos, efecto sin contraer -0,527 de saldo por partido (mitades -0,552 y -0,503), p 0,0003 y p corregida 0,8484; el equilibrio de la asignación en Serie A y esa medida da p 0,0001;
+     - del FC Barcelona, a favor: ES1-53 con FC Barcelona, penaltis: 12 partidos, efecto sin contraer +0,422 de saldo por partido (mitades +0,444 y +0,400), p 0,0031 y p corregida 0,8484; el equilibrio de la asignación en La Liga y esa medida da p 0,8558;
+     - del FC Barcelona, en contra: ES1-12 con FC Barcelona, expulsiones: 12 partidos, efecto sin contraer -0,265 de saldo por partido (mitades -0,276 y -0,254), p 0,0334 y p corregida 0,8975; el equilibrio de la asignación en La Liga y esa medida da p 1,0000.
+
+     Con tan pocos partidos, un par de penaltis o de expulsiones mueven la media de la pareja, y la réplica en las dos mitades no basta sin la corrección. Del estilo de un árbitro con un equipo concreto en tan pocos partidos no se puede separar el azar.
+6. **Vocabulario.** `arbitraje.contiene_vetado` no encuentra nada en `RESULTADOS-ARBITROS.md` ni en este README. La fórmula es la fijada, «desviación estadística en los partidos que dirigió», y ningún texto atribuye intención.
+
+**«Lo ya visto».** El autor no conocía ninguna cifra sobre árbitros concretos (sección 9 de `docs/hechos-verificados.md`): no hay nada que cotejar y la marca por pareja, fuera de git, está vacía. Sí conocía los contrastes A, B y C y `RESULTADOS.md`.
+
+**Simetría.** `parejas.csv` publica las 7.607 parejas, de todos los clubes y en los dos sentidos, destacadas o no, y el colectivo, las 15 ligas y medidas.
 
 ## Veredicto
 
-Sin ejecutar.
+**Publicable con salvedades.** Contra la sospecha que motiva el trabajo: en La Liga ningún test colectivo se rechaza y ninguna pareja del FC Barcelona se destaca. El único rechazo, el colectivo de amarillas por falta de la Bundesliga, no señala a nadie y tiene una explicación inocente que no se puede descartar.
+
+Las salvedades tienen que ir en lo que se publique:
+
+- es exploratorio por protocolo: nada de aquí confirma ni descarta nada;
+- no rechazar no es descartar: la potencia es baja, y el nulo de las parejas dice muy poco;
+- el rechazo de la Bundesliga no dice qué árbitros ni qué equipos, ni indica causa ni intención, y puede deberse a la asignación de los árbitros o a lo que el modelo no recoge;
+- las parejas más extremas se dan en los dos sentidos y ninguna como hallazgo;
+- es el árbitro de campo: no hay fuente del árbitro de VAR, y la Premier League entra desde 2009/10;
+- tres frases del texto se corrigieron después de ver el resultado (Corrección 1 (árbitros)), sin cambiar ninguna cifra ni ningún veredicto;
+- el seudónimo no protege a nadie: el paso a nombre real y el ofrecimiento de réplica son de Luis y quedan fuera.

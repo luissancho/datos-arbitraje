@@ -2,11 +2,12 @@
 
 La ejecución única del 008 exige dos cosas antes de empezar: que el método de la fase 4 y sus
 entradas sigan siendo los de `metodo-v1.0`, y que la carpeta `exploratorio/` y el protocolo sean
-los de `metodo-arbitros-v1.0`, salvo lo que escribe la propia ejecución.
+los de `ETIQUETA` (`metodo-arbitros-v1.0.1` desde la Corrección 1 (árbitros)), salvo lo que
+escribe la propia ejecución.
 
 El protocolo es la excepción. La Desviación 7 lo selló en la versión 1.7 después de
 `metodo-v1.0`, sin tocar nada congelado: `PROTOCOLO.md` y `PROTOCOLO.sha256` pueden diferir de
-`metodo-v1.0` y tienen que ser los de `metodo-arbitros-v1.0`. Todo lo demás de
+`metodo-v1.0` y tienen que ser los de `ETIQUETA`. Todo lo demás de
 `arbitraje.congelado.CONGELADO`, y las entradas, siguen siendo los de `metodo-v1.0`.
 
 Uso:
@@ -23,7 +24,7 @@ from arbitraje import agregados, congelado
 from arbitraje.congelado import NoCongelado
 from arbitraje.manifiesto import RAIZ
 
-ETIQUETA = "metodo-arbitros-v1.0"
+ETIQUETA = "metodo-arbitros-v1.0.1"  # Corrección 1 (árbitros), DESVIACIONES.md
 PROTOCOLO = ("PROTOCOLO.md", "PROTOCOLO.sha256")
 CONGELADO = ("exploratorio", *PROTOCOLO)
 # Lo que la ejecución escribe dentro de `exploratorio/`. `RESULTADOS-ARBITROS.md` está fuera.
