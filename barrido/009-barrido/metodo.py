@@ -39,6 +39,10 @@ class Opciones:
     sin_icc_en_una: bool = False
 
 
+# Las opciones del protocolo tal como está escrito.
+PROTOCOLO = Opciones()
+
+
 class SinTemporadas(Exception):
     """A la celda no le queda ninguna temporada: pasa en una repetición que quita las suyas."""
 
@@ -72,7 +76,7 @@ def celda(
     desde: int,
     hasta: int,
     *,
-    opciones: Opciones = Opciones(),
+    opciones: Opciones = PROTOCOLO,
 ) -> dict:
     """El contraste de una celda, con el valor p que decide y su suelo.
 
