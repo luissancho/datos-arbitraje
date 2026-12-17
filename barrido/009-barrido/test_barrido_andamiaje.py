@@ -77,3 +77,11 @@ def test_la_capa_sintetica_tiene_descensos_y_temporadas_fuera(capa):
     fuera = tasas[(tasas["medida"] == "faltas") & ~tasas["entra"]]
     assert len(fuera) > 0
     assert set(saldos["liga"]) == {"ES1", "EN1"}
+
+
+def test_las_reglas_de_correccion_valen_para_el_barrido():
+    texto = (RAIZ / "DESVIACIONES.md").read_text(encoding="utf-8")
+    reglas = texto.split("## Correcciones posteriores al desvelado")[1].split("\n## Desviación 1")[0]
+    for frase in ("Corrección N (barrido)", "metodo-barrido-v1.0.N", "congelado_barrido.ETIQUETA",
+                  "RESULTADOS-BARRIDO.md", "celdas.csv"):  # fmt: skip
+        assert frase in reglas
