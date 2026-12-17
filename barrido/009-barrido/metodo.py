@@ -27,6 +27,8 @@ SEMILLA = placebos.SEMILLA
 Q = 0.05
 ICC_LIMITE = placebos.ICC_LIMITE
 SIN_CONTRASTE = "sin contraste"
+DESTACADA = "se destaca"
+NO_DESTACADA = "no se destaca"
 SENTIDOS = ("favorable", "desfavorable")
 
 
@@ -152,7 +154,8 @@ def corregir(celdas: pd.DataFrame, q: float = Q) -> pd.DataFrame:
     """Añade la p corregida de Benjamini-Hochberg, si se destaca y en qué sentido.
 
     Una sola familia con todas las celdas con valor p. Se destaca si la p corregida es menor que
-    q; el sentido es el signo del efecto. Una celda sin valor p no lleva ninguna de las tres.
+    q; el sentido es el signo del efecto. Una celda sin valor p no lleva ninguna de las tres y
+    conserva su veredicto («sin contraste»); las demás llevan `DESTACADA` o `NO_DESTACADA`.
     """
     valores = [None if pd.isna(v) else float(v) for v in celdas["p_decide"]]
     corregidas = correccion.benjamini_hochberg(valores)
@@ -165,7 +168,13 @@ def corregir(celdas: pd.DataFrame, q: float = Q) -> pd.DataFrame:
         se_destaca = corregida < q
         destacada.append(se_destaca)
         sentido.append((SENTIDOS[0] if float(efecto) > 0 else SENTIDOS[1]) if se_destaca else None)
+    veredicto = celdas["veredicto"] if "veredicto" in celdas else pd.Series(None, index=celdas.index)
+    veredicto = [
+        anterior if marca is None else (DESTACADA if marca else NO_DESTACADA)
+        for anterior, marca in zip(veredicto, destacada, strict=True)
+    ]
     return celdas.assign(
+        veredicto=pd.Series(veredicto, index=celdas.index, dtype=object),
         p_corregida=[np.nan if c is None else c for c in corregidas],
         destacada=pd.Series(destacada, index=celdas.index, dtype=object),
         sentido=pd.Series(sentido, index=celdas.index, dtype=object),

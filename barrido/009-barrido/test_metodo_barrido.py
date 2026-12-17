@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 from metodo import (
+    DESTACADA,
+    NO_DESTACADA,
     Opciones,
     SinTemporadas,
     a_la_vez,
@@ -178,3 +180,13 @@ def test_opcion_iv_sin_la_regla_de_la_correlacion_en_las_de_una_temporada():
     tres = celda(club_temporadas, dominios, E0, 2011, 2013, opciones=Opciones(n=200, sin_icc_en_una=True))
     assert not una["por_clubes"] and una["p_decide"] == una["p"]
     assert tres["por_clubes"]
+
+
+def test_corregir_pone_el_veredicto_y_respeta_sin_contraste():
+    filas = pd.DataFrame({
+        "p_decide": [0.0001, None, 0.9],
+        "efecto": [0.3, None, 0.1],
+        "veredicto": [None, "sin contraste", None],
+    })  # fmt: skip
+    corregidas = corregir(filas)
+    assert corregidas["veredicto"].tolist() == [DESTACADA, "sin contraste", NO_DESTACADA]
