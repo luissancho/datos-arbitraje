@@ -16,3 +16,4 @@ jobs:
       - run: pytest -v fuera-de-protocolo
       - run: pytest -v exploratorio
       - run: pytest -v publicaciones
+      - run: pytest -v barrido

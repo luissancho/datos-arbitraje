@@ -27,3 +27,6 @@ __pycache__/
 
 # PNG de los gráficos de los hilos: se rehacen con publicaciones/graficos.py --png
 publicaciones/graficos/*.png
+
+# Barrido: la decisión de qué valor p decide en cada celda, con códigos (plan 6b, precisión 13)
+datos/barrido/
