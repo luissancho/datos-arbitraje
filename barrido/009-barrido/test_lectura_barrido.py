@@ -249,6 +249,7 @@ def test_lo_que_no_se_puede_concluir_cuenta_sin_contraste_y_las_que_no_podian(me
     cuarta = _lista_bajo(_texto(celdas), 3)
     assert lectura.SIN_CONTRASTE_N.format(n="1", celdas="celda") in cuarta
     assert lectura.NO_PODIAN.format(n="1", celdas="celda") in cuarta
+    assert "no podían destacarse solas" in lectura.NO_PODIAN
 
 
 def _notas(texto: str) -> str:
@@ -301,6 +302,8 @@ def test_lo_ya_visto_cuenta_cifras_sin_decir_celdas():
     assert "2 coinciden con una celda destacada y 1 con una que no lo está" in notas
     sin = _notas(_texto(_celdas(_celda())))
     assert lectura.NOTAS["ya_visto ninguna"] in sin
+    una = _notas(_texto(_celdas(_destacada("Club A", 0.3, ya_visto="1"), _celda())))
+    assert "1 coincide con una celda destacada y 0 con una que no lo está" in una
 
 
 def test_la_nota_del_nivel_da_el_rango_de_las_celdas_sin_efecto():

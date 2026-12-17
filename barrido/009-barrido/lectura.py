@@ -96,8 +96,8 @@ SIN_CONTRASTE_N = (
     "`celdas.csv`."
 )
 NO_PODIAN = (
-    "{n} {celdas} con valor p no podían destacarse, por su suelo: véanse las notas del suelo y del "
-    "valor p por clubes."
+    "{n} {celdas} con valor p no podían destacarse solas, por su suelo: véanse las notas del suelo y "
+    "del valor p por clubes."
 )
 LAS_DEMAS = (
     "Las demás celdas, destacadas o no, están en `celdas.csv`. Que una celda no se destaque no indica "
@@ -150,7 +150,7 @@ NOTAS: dict[str, str] = {
     "puesto": "**Puesto.** " + PUESTO,
     "ya_visto": (
         "**Lo ya visto.** De las cifras de clubes que el autor conocía (secciones 7, 8 y 10 de "
-        "`docs/hechos-verificados.md`), {k_destacadas} coinciden con una celda destacada y {k_otras} "
+        "`docs/hechos-verificados.md`), {k_destacadas} {coinciden} con una celda destacada y {k_otras} "
         "con una que no lo está: se presentan como comprobación de datos ya publicados, no como "
         "hallazgo. Los contrastes A, B y C y el análisis de árbitros ya estaban vistos."
     ),
@@ -396,7 +396,10 @@ def _nota_ya_visto(celdas: pd.DataFrame) -> str:
     k_destacadas, k_otras = _cifras(celdas.loc[destacada, "ya_visto"]), _cifras(celdas.loc[~destacada, "ya_visto"])
     if k_destacadas + k_otras == 0:
         return NOTAS["ya_visto ninguna"]
-    return NOTAS["ya_visto"].format(k_destacadas=_entero(k_destacadas), k_otras=_entero(k_otras))
+    return NOTAS["ya_visto"].format(
+        k_destacadas=_entero(k_destacadas), k_otras=_entero(k_otras),
+        coinciden="coincide" if k_destacadas == 1 else "coinciden",
+    )  # fmt: skip
 
 
 def _nota_nivel(nivel: pd.DataFrame) -> str:
