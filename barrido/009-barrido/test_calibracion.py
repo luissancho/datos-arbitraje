@@ -279,3 +279,39 @@ def test_las_sumas_por_club_y_temporada_son_las_de_placebos(capa):
     simulador = _simulador(capa, "penaltis")
     esperadas = placebos.por_club_temporada(sustituir(saldos, simulador, 0))["suma"].to_numpy()
     assert np.array_equal(simulador.sumas([0])[0], esperadas)
+
+
+def test_calibrar_saca_los_indices_de_cada_combinacion_una_vez_y_los_suelta(montaje, monkeypatch):
+    """Con un millón de conjuntos (opción ii), los índices de una combinación de comparables y
+    tamaño ocupan decenas de MB: la calibración los saca una vez por medida y combinación, los
+    usa en todas sus celdas y simulaciones, y no guarda más de una combinación a la vez."""
+    import functools
+
+    import calibracion
+
+    _, rejilla, dominios, decide, simuladores = montaje
+    opciones = Opciones(n=N_PRUEBA)
+    preparadas = preparar(rejilla, simuladores, dominios, decide, opciones)
+    original = calibracion.indices.__wrapped__
+    sacadas, mayor = [], [0]
+
+    @functools.cache
+    def espia(comparables, tamano, n=calibracion.N, semilla=calibracion.SEMILLA):
+        sacadas.append((comparables, tamano))
+        return original(comparables, tamano, n, semilla)
+
+    def con_tamano(*argumentos, **nombrados):
+        salida = espia(*argumentos, **nombrados)
+        mayor[0] = max(mayor[0], espia.cache_info().currsize)
+        return salida
+
+    con_tamano.cache_clear = espia.cache_clear
+    monkeypatch.setattr(calibracion, "indices", con_tamano)
+    p = calibrar(preparadas, simuladores, 3, opciones=opciones, trozo=2)
+    combinaciones = {(c.medida, len(c.comparables), c.tamano) for c in preparadas if c.decide == "conjuntos"}
+    assert len(sacadas) == len(combinaciones)
+    assert mayor[0] == 1
+    assert espia.cache_info().currsize == 0
+    monkeypatch.undo()
+    calibracion.indices.cache_clear()
+    assert np.array_equal(p, calibrar(preparadas, simuladores, 3, opciones=opciones, trozo=25))

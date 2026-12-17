@@ -343,17 +343,26 @@ def calibrar(
     trozo: int = TROZO,
     avisar: Callable[[str], None] | None = None,
 ) -> np.ndarray:
-    """El valor p que decide en cada celda y conjunto simulado: (celdas, n_sim)."""
+    """El valor p que decide en cada celda y conjunto simulado: (celdas, n_sim).
+
+    Por medida, las celdas van agrupadas por su combinación de comparables y tamaño: los índices
+    de los conjuntos de una combinación se sacan una vez, sirven a todas sus celdas y simulaciones
+    y se sueltan antes de la siguiente. Con un millón de conjuntos (opción ii) ocupan decenas de MB
+    cada una y no caben todas a la vez. El orden no cambia ningún valor p.
+    """
     p = np.empty((len(preparadas), n_sim))
-    por_medida: dict[str, list[int]] = {}
+    por_medida: dict[str, dict[tuple | None, list[int]]] = {}
     for posicion, preparada in enumerate(preparadas):
-        por_medida.setdefault(preparada.medida, []).append(posicion)
-    for medida, posiciones in por_medida.items():
-        for inicio in range(0, n_sim, trozo):
-            simulaciones = range(inicio, min(inicio + trozo, n_sim))
-            sumas = simuladores[medida].sumas(simulaciones)
-            for posicion in posiciones:
-                p[posicion, simulaciones.start : simulaciones.stop] = valores_p(preparadas[posicion], sumas, opciones)
+        combinacion = (len(preparada.comparables), preparada.tamano) if preparada.decide == "conjuntos" else None
+        por_medida.setdefault(preparada.medida, {}).setdefault(combinacion, []).append(posicion)
+    for medida, combinaciones in por_medida.items():
+        sumas = simuladores[medida].sumas(range(n_sim))
+        for posiciones in combinaciones.values():
+            for inicio in range(0, n_sim, trozo):
+                tramo = slice(inicio, min(inicio + trozo, n_sim))
+                for posicion in posiciones:
+                    p[posicion, tramo] = valores_p(preparadas[posicion], sumas[tramo], opciones)
+            indices.cache_clear()
         if avisar:
             avisar(f"calibrada {medida}")
     return p
