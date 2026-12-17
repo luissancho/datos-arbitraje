@@ -126,3 +126,28 @@ def test_la_tabla_de_potencia(capa):
     # El rango solo sale entre tres celdas o más.
     pocas = tabla[tabla["con_detectable"] < 3]
     assert pocas["detectable_min"].isna().all() and pocas["detectable_max"].isna().all()
+
+
+def test_con_la_opcion_iv_la_potencia_sigue_la_decision_de_la_ejecucion(capa, monkeypatch):
+    """Con `sin_icc_en_una`, una celda de una temporada marcada por clubes decide por conjuntos."""
+    import potencia as modulo
+
+    saldos = {"penaltis": pd.read_parquet(capa / "datos" / "modelo" / "saldos_liga_penaltis_principal.parquet")}
+    rejilla = celdas(saldos, tasas())
+    dominios = pd.read_parquet(capa / "datos" / "modelo" / "dominio.parquet")
+    tablas = {m: placebos.por_club_temporada(s) for m, s in saldos.items()}
+    decide = decidir(rejilla, tablas, dominios).assign(por_clubes=True)
+    modelo = pd.read_csv(capa / "analisis" / "004-elo-y-modelo" / "modelo.csv")
+    vistas = []
+
+    def espia(tabla, dominios, equipo, desde, hasta, alfa, *, por_clubes, opciones):
+        vistas.append((hasta - desde + 1, por_clubes))
+        return math.inf
+
+    monkeypatch.setattr(modulo, "umbral", espia)
+    potencia_de_la_rejilla(
+        rejilla, saldos, tablas, dominios, decide, {"penaltis": familia_de(modelo, "penaltis")}, m=50,
+        opciones=Opciones(n=200, sin_icc_en_una=True), n_sim=2, max_celdas=2,
+    )  # fmt: skip
+    assert {v for v, _ in vistas} == {1, 3, 5}
+    assert all(por_clubes == (ventana > 1) for ventana, por_clubes in vistas)

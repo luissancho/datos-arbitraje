@@ -35,7 +35,7 @@ import metodo
 import nombres
 import pandas as pd
 import rejilla
-from calibracion import CLAVES_CELDA, COLUMNAS_CALIBRACION, COLUMNAS_NIVEL, _decide
+from calibracion import CLAVES_CELDA, COLUMNAS_CALIBRACION, COLUMNAS_NIVEL, N_SIM, _decide
 from metodo import COLUMNAS_OPCIONES, PROTOCOLO, SIN_CONTRASTE, Opciones
 from potencia import COLUMNAS as COLUMNAS_POTENCIA
 
@@ -165,10 +165,12 @@ def comprobar_decision(celdas: pd.DataFrame, decide: pd.DataFrame, opciones: Opc
             raise Incoherente("en una celda decide otro valor p que el decidido")
 
 
-def comprobar_parte_ii(parte_ii: Mapping[str, pd.DataFrame], opciones: Opciones, m: int | None = None) -> None:
-    """Se detiene si `calibracion.csv`, `nivel.csv` o `potencia.csv` no se hicieron con `opciones`
-    o, dado m, si la fila total de la calibración o del nivel no tiene m celdas: así no se publica
-    la calibración de una opción candidata ni la de otra familia de celdas."""
+def comprobar_parte_ii(parte_ii: Mapping[str, pd.DataFrame], opciones: Opciones, m: int | None = None,
+                       n_sim: int = N_SIM) -> None:  # fmt: skip
+    """Se detiene si `calibracion.csv`, `nivel.csv` o `potencia.csv` no se hicieron con `opciones`,
+    si la calibración no tiene `n_sim` conjuntos simulados o, dado m, si la fila total de la
+    calibración o del nivel no tiene m celdas: así no se publica la calibración de una opción
+    candidata, la de la pasada corta que mide el tiempo ni la de otra familia de celdas."""
     for nombre, tabla in parte_ii.items():
         if tabla.empty or not set(COLUMNAS_OPCIONES) <= set(tabla.columns):
             raise Incoherente(f"{nombre}.csv no dice con qué opciones se hizo")
@@ -176,6 +178,8 @@ def comprobar_parte_ii(parte_ii: Mapping[str, pd.DataFrame], opciones: Opciones,
                 and (tabla["puesto_en_una"].map(lectura._bool) == opciones.puesto_en_una).all()
                 and (tabla["sin_icc_en_una"].map(lectura._bool) == opciones.sin_icc_en_una).all()):  # fmt: skip
             raise Incoherente(f"{nombre}.csv se hizo con otras opciones")
+        if nombre == "calibracion" and not (pd.to_numeric(tabla["n_sim"]) == n_sim).all():
+            raise Incoherente(f"{nombre}.csv no tiene {n_sim} conjuntos simulados")
         if m is not None and nombre in ("calibracion", "nivel"):
             total = tabla[tabla["medida"].astype(str) == "total"]
             if len(total) != 1 or int(total["celdas"].iloc[0]) != m:
@@ -312,19 +316,19 @@ def _con_nombre(celdas: pd.DataFrame, robustez: pd.DataFrame, de_codigo: Mapping
 
 
 def calcular_con(datos: Datos, de_codigo: Mapping[str, str], sal: str | None, *, commit: str, fecha: str,
-                 opciones: Opciones = PROTOCOLO, comprobar: bool = True,
+                 opciones: Opciones = PROTOCOLO, comprobar: bool = True, n_sim: int = N_SIM,
                  avisar: Callable[[str], None] | None = None) -> dict[str, pd.DataFrame | str]:  # fmt: skip
     """El cálculo entero, en memoria: las dos tablas con nombre y el texto. Sin sal, no marca lo ya
     visto (el ensayo).
 
     Antes de calcular ninguna celda, comprueba que las tablas de la parte II se hicieron con
     `opciones` y que toda fila de `ya_visto.csv` es una celda de la rejilla."""
-    comprobar_parte_ii(datos.parte_ii, opciones)
+    comprobar_parte_ii(datos.parte_ii, opciones, n_sim=n_sim)
     claves = datos.equipos["clave"]
     if sal:
         nombres.marcar_ya_visto(la_rejilla(datos), datos.ya_visto, sal, claves)
     celdas = principales(datos, opciones, comprobar=comprobar, avisar=avisar)
-    comprobar_parte_ii(datos.parte_ii, opciones, m=int(pd.to_numeric(celdas["p_decide"]).notna().sum()))
+    comprobar_parte_ii(datos.parte_ii, opciones, m=int(pd.to_numeric(celdas["p_decide"]).notna().sum()), n_sim=n_sim)
     robustez = repeticiones(datos, celdas, opciones, avisar=avisar)
     marcas = nombres.marcar_ya_visto(celdas, datos.ya_visto, sal, claves) if sal else pd.Series(None, index=celdas.index)
     celdas = celdas.assign(ya_visto=marcas)
@@ -337,10 +341,10 @@ def calcular_con(datos: Datos, de_codigo: Mapping[str, str], sal: str | None, *,
 
 
 def calcular(datos: Datos, sal: str, *, commit: str, fecha: str, opciones: Opciones = PROTOCOLO,
-             avisar: Callable[[str], None] | None = None) -> dict[str, pd.DataFrame | str]:  # fmt: skip
+             n_sim: int = N_SIM, avisar: Callable[[str], None] | None = None) -> dict[str, pd.DataFrame | str]:  # fmt: skip
     """El cálculo entero, con los nombres de club que da la sal."""
     return calcular_con(datos, desvelado.nombres(datos.equipos, sal), sal, commit=commit, fecha=fecha,
-                        opciones=opciones, avisar=avisar)  # fmt: skip
+                        opciones=opciones, n_sim=n_sim, avisar=avisar)  # fmt: skip
 
 
 # --- Escritura ------------------------------------------------------------------------------------
@@ -373,10 +377,12 @@ def escribir_todo(salidas: Mapping[Path, str]) -> None:
 
 
 def ejecutar(raiz: Path, *, sal: str, commit: str, fecha: str, opciones: Opciones = PROTOCOLO,
-             medidas: Sequence[str] = tuple(MEDIDAS), avisar: Callable[[str], None] | None = None) -> None:  # fmt: skip
+             medidas: Sequence[str] = tuple(MEDIDAS), n_sim: int = N_SIM,
+             avisar: Callable[[str], None] | None = None) -> None:  # fmt: skip
     """Lee, calcula y escribe, sin comprobar las etiquetas: eso lo hace `main`."""
     datos = cargar(raiz, medidas=medidas)
-    escribir_todo(salidas_de(raiz, calcular(datos, sal, commit=commit, fecha=fecha, opciones=opciones, avisar=avisar)))
+    calculadas = calcular(datos, sal, commit=commit, fecha=fecha, opciones=opciones, n_sim=n_sim, avisar=avisar)
+    escribir_todo(salidas_de(raiz, calculadas))
 
 
 def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:

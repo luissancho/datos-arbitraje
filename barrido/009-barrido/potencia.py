@@ -21,7 +21,7 @@ from functools import partial
 
 import numpy as np
 import pandas as pd
-from calibracion import CLAVES_CELDA, recuentos
+from calibracion import CLAVES_CELDA, _decide, recuentos
 from metodo import PROTOCOLO, SEMILLA, Opciones, Q
 from rejilla import VENTANAS
 
@@ -187,7 +187,8 @@ def potencia_de_la_rejilla(
             esperados = del_club[(del_club["equipo"] == celda.equipo) & del_club["temporada"].between(celda.desde, celda.hasta)]
             suyo = umbral(
                 tablas[medida], dominios, celda.equipo, celda.desde, celda.hasta, Q / m,
-                por_clubes=bool(decision["por_clubes"]), opciones=opciones,
+                por_clubes=_decide(bool(decision["por_clubes"]), int(celda.ventana), opciones) == "clubes",
+                opciones=opciones,
             )  # fmt: skip
             for sentido, valores in detectables.items():
                 de_la_razon = partial(

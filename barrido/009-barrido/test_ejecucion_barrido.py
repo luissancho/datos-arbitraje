@@ -47,12 +47,15 @@ def _desviar(raiz, clave=DESVIADO, efecto=EFECTO):
         tabla.to_parquet(ruta, index=False)
 
 
+N_SIM = 4  # conjuntos simulados de la calibración de prueba
+
+
 def _parte_ii(raiz):
     argumentos = ["--n", str(OPCIONES.n), "--medidas", *MEDIDAS]
     for solo in ("rejilla", "suelo", "decide"):
         assert comprobaciones.main(["--solo", solo, *argumentos], raiz=raiz) == 0
     for solo in ("calibracion", "potencia"):
-        assert comprobaciones.main(["--solo", solo, "--n-sim", "4", "--max-celdas", "3", *argumentos], raiz=raiz) == 0
+        assert comprobaciones.main(["--solo", solo, "--n-sim", str(N_SIM), "--max-celdas", "3", *argumentos], raiz=raiz) == 0
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +74,7 @@ def montada(capa, tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def ejecutada(montada):
-    ejecucion.ejecutar(montada, sal=SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, medidas=MEDIDAS)
+    ejecucion.ejecutar(montada, sal=SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, medidas=MEDIDAS, n_sim=N_SIM)
     return montada
 
 
@@ -211,10 +214,10 @@ def test_una_fila_de_ya_visto_que_no_es_una_celda_detiene_antes_de_calcular(mont
     otra = pd.DataFrame([("9", "ES1", DESVIADO, "penaltis", "2015-2016")], columns=datos.ya_visto.columns)
     _sin_calcular(monkeypatch)
     with pytest.raises(ValueError, match="fila 9 de ya_visto.csv no coincide"):
-        ejecucion.calcular_con(replace(datos, ya_visto=otra), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+        ejecucion.calcular_con(replace(datos, ya_visto=otra), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, n_sim=N_SIM)
     ajena = pd.DataFrame([("5", "ES1", "ES-barca", "penaltis", "2015-2017")], columns=datos.ya_visto.columns)
     with pytest.raises(ValueError, match="fila 5 de ya_visto.csv lleva una clave"):
-        ejecucion.calcular_con(replace(datos, ya_visto=ajena), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+        ejecucion.calcular_con(replace(datos, ya_visto=ajena), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, n_sim=N_SIM)
 
 
 @pytest.mark.parametrize("nombre", ["calibracion", "nivel", "potencia"])
@@ -231,11 +234,11 @@ def test_unas_tablas_de_la_parte_ii_con_otras_opciones_detienen_antes_de_calcula
     otras = {**datos.parte_ii, nombre: datos.parte_ii[nombre].assign(n=10_000)}
     _sin_calcular(monkeypatch)
     with pytest.raises(ejecucion.Incoherente, match=nombre):
-        ejecucion.calcular_con(replace(datos, parte_ii=otras), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+        ejecucion.calcular_con(replace(datos, parte_ii=otras), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, n_sim=N_SIM)
     sin_columna = {**datos.parte_ii, nombre: datos.parte_ii[nombre].drop(columns=["sin_icc_en_una"])}
     with pytest.raises(ejecucion.Incoherente, match=nombre):
         ejecucion.calcular_con(replace(datos, parte_ii=sin_columna), {}, SAL, commit=COMMIT, fecha=FECHA,
-                               opciones=OPCIONES)  # fmt: skip
+                               opciones=OPCIONES, n_sim=N_SIM)  # fmt: skip
 
 
 def test_una_calibracion_de_otra_familia_detiene(montada):
@@ -245,7 +248,7 @@ def test_una_calibracion_de_otra_familia_detiene(montada):
         tabla.loc[tabla["medida"] == "total", "celdas"] = 1
         with pytest.raises(ejecucion.Incoherente, match=nombre):
             ejecucion.calcular_con(replace(datos, parte_ii={**datos.parte_ii, nombre: tabla}), {}, SAL,
-                                   commit=COMMIT, fecha=FECHA, opciones=OPCIONES)  # fmt: skip
+                                   commit=COMMIT, fecha=FECHA, opciones=OPCIONES, n_sim=N_SIM)  # fmt: skip
 
 
 def test_las_comprobaciones_solo_dicen_el_nombre_del_error(monkeypatch, capsys, tmp_path):
@@ -263,7 +266,7 @@ def test_con_la_misma_fecha_se_reproduce_byte_a_byte(ejecutada):
     rutas = [ejecutada / ejecucion.RESULTADOS, ejecutada / ejecucion.CARPETA / "celdas.csv",
              ejecutada / ejecucion.CARPETA / "robustez.csv"]  # fmt: skip
     antes = [ruta.read_bytes() for ruta in rutas]
-    ejecucion.ejecutar(ejecutada, sal=SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, medidas=MEDIDAS)
+    ejecucion.ejecutar(ejecutada, sal=SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES, medidas=MEDIDAS, n_sim=N_SIM)
     assert [ruta.read_bytes() for ruta in rutas] == antes
 
 
@@ -337,7 +340,7 @@ def test_las_repeticiones_salen_de_modelo_csv(capa):
 @pytest.fixture(scope="module")
 def ensayado(montada):
     datos = ejecucion.cargar(montada, medidas=MEDIDAS)
-    return datos, ensayo.ensayar(datos, opciones=OPCIONES)
+    return datos, ensayo.ensayar(datos, opciones=OPCIONES, n_sim=N_SIM)
 
 
 def test_el_ensayo_solo_da_recuentos(ensayado):
@@ -352,7 +355,7 @@ def test_el_ensayo_solo_da_recuentos(ensayado):
 def test_el_ensayo_no_lee_la_anomalia_real(ensayado):
     datos, tabla = ensayado
     revuelta = {clave: saldos.assign(anomalia=saldos["anomalia"] * -7 + 3) for clave, saldos in datos.saldos.items()}
-    otra = ensayo.ensayar(replace(datos, saldos=revuelta), opciones=OPCIONES)
+    otra = ensayo.ensayar(replace(datos, saldos=revuelta), opciones=OPCIONES, n_sim=N_SIM)
     columnas = [c for c in ensayo.COLUMNAS if c != "segundos"]
     pd.testing.assert_frame_equal(otra[columnas], tabla[columnas])
 
@@ -364,7 +367,7 @@ def test_el_ensayo_cuenta_un_error_por_su_nombre(ensayado, monkeypatch):
         raise ZeroDivisionError("E-0123456789")
 
     monkeypatch.setattr(ensayo.ejecucion, "calcular_con", fallar)
-    tabla = ensayo.ensayar(datos, opciones=OPCIONES)
+    tabla = ensayo.ensayar(datos, opciones=OPCIONES, n_sim=N_SIM)
     assert (tabla["errores"] == "ZeroDivisionError").all() and not tabla["terminan"].any()
 
 
@@ -386,3 +389,14 @@ def test_con_varias_medidas_las_celdas_siguen_el_orden_de_la_rejilla(capa, monke
     columnas = ["liga", "equipo", "medida", "ventana", "desde"]
     assert celdas[columnas].values.tolist() == ejecucion.la_rejilla(datos)[columnas].values.tolist()
     assert celdas["medida"].nunique() == 5 and celdas["medida"].iloc[0] != celdas["medida"].iloc[-1]
+
+
+def test_una_calibracion_con_otro_numero_de_conjuntos_simulados_detiene(montada):
+    """Que no se publique la pasada de 10 conjuntos con que se mide el tiempo (precisión 11)."""
+    datos = ejecucion.cargar(montada, medidas=MEDIDAS)
+    ejecucion.comprobar_parte_ii(datos.parte_ii, OPCIONES, n_sim=N_SIM)
+    with pytest.raises(ejecucion.Incoherente, match="calibracion"):
+        ejecucion.comprobar_parte_ii(datos.parte_ii, OPCIONES)
+    otra = {**datos.parte_ii, "calibracion": datos.parte_ii["calibracion"].assign(n_sim=10)}
+    with pytest.raises(ejecucion.Incoherente, match="calibracion"):
+        ejecucion.comprobar_parte_ii(otra, OPCIONES, n_sim=N_SIM)

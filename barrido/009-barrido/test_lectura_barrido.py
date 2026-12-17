@@ -478,3 +478,11 @@ def test_periodo():
     assert lectura.periodo(2015, 2015) == "2015/16"
     assert lectura.periodo(2015, 2017) == "2015/16–2017/18"
     assert lectura.periodo(1999, 2000) == "1999/00–2000/01"
+
+
+def test_con_19_clubes_el_minimo_es_0_05_y_no_puede_destacarse_en_ningun_sentido():
+    """1/20 es 0,05 y la regla es estricta: ni sola ni en grupo (precisión 15)."""
+    notas = _notas(_texto(_celdas(
+        _celda(por_clubes=True, clubes=19, p_decide=0.5, minimo=1 / 20, podia_destacar=False), _celda(),
+    )))  # fmt: skip
+    assert "no baja de 0,0500: esa celda no podía destacarse en ningún sentido." in notas

@@ -429,8 +429,9 @@ def _nota_por_clubes(celdas: pd.DataFrame) -> str | None:
     n_no = int(no_podian.sum())
     if n_no == 0:
         return None
-    # Ni en grupo: el valor p mínimo de cada una de esas celdas, 1/(clubes + 1), pasa de q.
-    ni_en_grupo = 1 / (float(clubes[no_podian].max()) + 1) > Q
+    # Ni en grupo: el valor p mínimo de cada una de esas celdas, 1/(clubes + 1), no baja de q, y la
+    # regla es estricta (con 19 clubes, 1/20 es 0,05).
+    ni_en_grupo = 1 / (float(clubes[no_podian].max()) + 1) >= Q
     if n_no == len(suyas):
         cuantas = POR_CLUBES["la única" if n_no == 1 else "todas"]
     else:

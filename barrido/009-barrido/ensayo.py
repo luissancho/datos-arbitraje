@@ -24,7 +24,7 @@ from pathlib import Path
 import ejecucion
 import numpy as np
 import pandas as pd
-from calibracion import Simulador, familia_de, sustituir
+from calibracion import N_SIM, Simulador, familia_de, sustituir
 from ejecucion import CARPETA, Datos
 from metodo import DESTACADA, PROTOCOLO, SIN_CONTRASTE, Opciones
 
@@ -62,14 +62,14 @@ def incoherencias(tabla: pd.DataFrame) -> pd.Series:
     return con_p & malas
 
 
-def ensayar(datos: Datos, *, i: int = 0, opciones: Opciones = PROTOCOLO) -> pd.DataFrame:
+def ensayar(datos: Datos, *, i: int = 0, opciones: Opciones = PROTOCOLO, n_sim: int = N_SIM) -> pd.DataFrame:
     """Recuentos del ensayo, una fila por medida y ventana de la rejilla."""
     simulados = simular(datos, i)
     inicio = time.perf_counter()
     try:
         salidas = ejecucion.calcular_con(
             simulados, _nombres_de_mentira(simulados), None, commit="ensayo", fecha="ensayo",
-            opciones=opciones, comprobar=False,
+            opciones=opciones, comprobar=False, n_sim=n_sim,
         )  # fmt: skip
         error = ""
     except Exception as excepcion:  # noqa: BLE001 - el ensayo cuenta el error por su nombre
