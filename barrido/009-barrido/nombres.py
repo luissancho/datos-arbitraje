@@ -13,7 +13,7 @@ equivalencias, que es su nombre, no su código cegado.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -38,6 +38,10 @@ TABLAS: dict[str, tuple[str, ...]] = {"celdas": CELDAS, "robustez": ROBUSTEZ}
 
 class SinNombre(Exception):
     """Algún club no tiene nombre en las equivalencias."""
+
+
+class YaVistoMal(ValueError):
+    """Una fila de `ya_visto.csv` no se puede usar. El mensaje dice su número, nunca un código."""
 
 
 def nombrar(codigos: pd.Series, nombres: Mapping[str, str]) -> pd.Series:
@@ -84,25 +88,37 @@ def _temporadas(texto: str) -> tuple[int, int]:
     partes = texto.split("-")
     desde, hasta = int(partes[0]), int(partes[-1])
     if len(partes) > 2 or hasta < desde:
-        raise ValueError(f"temporadas mal escritas en ya_visto.csv: {texto}")
+        raise YaVistoMal(f"temporadas mal escritas en ya_visto.csv: {texto}")
     return desde, hasta
 
 
-def marcar_ya_visto(celdas: pd.DataFrame, ya_visto: pd.DataFrame, sal: str) -> pd.Series:
+def marcar_ya_visto(celdas: pd.DataFrame, ya_visto: pd.DataFrame, sal: str, claves: Iterable[str]) -> pd.Series:
     """El número de las cifras ya vistas que coinciden con cada celda, o None.
 
     Coinciden la liga, el club, la medida y exactamente la primera y la última temporada. Si dos
-    cifras caen en la misma celda, van las dos, separadas por coma.
+    cifras caen en la misma celda, van las dos, separadas por coma. Toda fila de `ya_visto.csv` es
+    una celda de la rejilla (D6): se detiene si su clave no está en las equivalencias (`claves`) o
+    si no coincide con ninguna celda, para que una cifra conocida no salga como hallazgo nuevo. Los
+    mensajes dicen el número de la fila, nunca un código.
     """
+    conocidas = set(claves)
     marcas: dict[tuple, list[str]] = {}
     for fila in ya_visto.itertuples(index=False):
         if fila.medida not in MEDIDAS:
-            raise ValueError(f"medida desconocida en ya_visto.csv: {fila.medida}")
+            raise YaVistoMal(f"medida desconocida en ya_visto.csv: {fila.medida}")
+        if fila.clave_equipo not in conocidas:
+            raise YaVistoMal(f"la fila {fila.numero} de ya_visto.csv lleva una clave de equipo que no está en las equivalencias")
         clave = (fila.liga, ciego.codigo(fila.clave_equipo, "equipo", sal), fila.medida, *_temporadas(fila.temporadas))
         marcas.setdefault(clave, []).append(str(fila.numero))
     columnas = (celdas["liga"], celdas["equipo"], celdas["medida"], celdas["desde"], celdas["hasta"])
-    salida = []
+    salida, usadas = [], set()
     for liga, equipo, medida, desde, hasta in zip(*columnas, strict=True):
-        numeros = marcas.get((liga, equipo, medida, int(desde), int(hasta)))
+        clave = (liga, equipo, medida, int(desde), int(hasta))
+        numeros = marcas.get(clave)
+        if numeros:
+            usadas.add(clave)
         salida.append(", ".join(numeros) if numeros else None)
+    for clave, numeros in marcas.items():
+        if clave not in usadas:
+            raise YaVistoMal(f"la fila {numeros[0]} de ya_visto.csv no coincide con ninguna celda de la rejilla")
     return pd.Series(salida, index=celdas.index, dtype=object)

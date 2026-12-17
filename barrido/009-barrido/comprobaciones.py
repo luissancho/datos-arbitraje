@@ -23,6 +23,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -33,7 +34,7 @@ import pandas as pd
 import potencia
 import rejilla
 from ejecucion import CARPETA, DECIDE, PRINCIPAL, Datos
-from metodo import Opciones, Q, a_la_vez
+from metodo import Opciones, Q, a_la_vez, con_opciones
 
 from arbitraje import agregados, placebos
 from arbitraje.manifiesto import RAIZ
@@ -107,8 +108,8 @@ def ejecutar(raiz: Path, solo: str, *, opciones: Opciones, n_sim: int | None, ma
         p = calibracion.calibrar(preparadas, simuladores, n_sim or calibracion.N_SIM, opciones=opciones,
                                  avisar=agregados.decir)  # fmt: skip
         tabla_calibracion, tabla_nivel = calibracion.resumir(preparadas, p)
-        _escribir(raiz, f"calibracion{sufijo}.csv", tabla_calibracion, inicio)
-        _escribir(raiz, f"nivel{sufijo}.csv", tabla_nivel, inicio)
+        _escribir(raiz, f"calibracion{sufijo}.csv", con_opciones(tabla_calibracion, opciones), inicio)
+        _escribir(raiz, f"nivel{sufijo}.csv", con_opciones(tabla_nivel, opciones), inicio)
     elif solo == "potencia":
         decide = _decide(datos)
         tabla = potencia.potencia_de_la_rejilla(
@@ -117,7 +118,7 @@ def ejecutar(raiz: Path, solo: str, *, opciones: Opciones, n_sim: int | None, ma
             m=int((~decide["sin_contraste"]).sum()), opciones=opciones, n_sim=n_sim or potencia.N_SIM,
             max_celdas=max_celdas, avisar=agregados.decir,
         )  # fmt: skip
-        _escribir(raiz, f"potencia{sufijo}.csv", tabla, inicio)
+        _escribir(raiz, f"potencia{sufijo}.csv", con_opciones(tabla, opciones), inicio)
 
 
 def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
@@ -132,8 +133,12 @@ def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
     analizador.add_argument("--sufijo", default="", help="para las tablas de una opción candidata")
     a = analizador.parse_args(argv)
     opciones = Opciones(n=a.n, puesto_en_una=a.puesto_en_una, sin_icc_en_una=a.sin_icc_en_una)
-    ejecutar(raiz, a.solo, opciones=opciones, n_sim=a.n_sim, max_celdas=a.max_celdas, medidas=a.medidas,
-             sufijo=a.sufijo)  # fmt: skip
+    try:
+        ejecutar(raiz, a.solo, opciones=opciones, n_sim=a.n_sim, max_celdas=a.max_celdas, medidas=a.medidas,
+                 sufijo=a.sufijo)  # fmt: skip
+    except Exception as error:  # noqa: BLE001 - el mensaje podría llevar un código: solo el nombre
+        print(type(error).__name__, file=sys.stderr)
+        return 1
     return 0
 
 

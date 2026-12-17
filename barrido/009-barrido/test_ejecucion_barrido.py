@@ -153,7 +153,7 @@ def test_las_destacadas_se_repiten_con_los_tiros(ejecutada):
     destacadas = celdas[celdas["veredicto"] == DESTACADA]
     con_tiros = robustez[robustez["repeticion"] == "con_tiros"]
     assert len(con_tiros) == len(destacadas)
-    assert set(robustez["robustez"]) <= {"se mantiene", "cambia"}
+    assert set(robustez["robustez"]) <= {"se mantiene", "cambia", "sin contraste"}
 
 
 def test_una_ventana_con_una_temporada_afectada_se_repite(ejecutada):
@@ -178,6 +178,17 @@ def test_una_repeticion_sin_temporadas_queda_sin_contraste(ejecutada):
     assert len(vacias)
     assert (vacias["veredicto"] == SIN_CONTRASTE).all() and (vacias["motivo"] == "SinTemporadas").all()
     assert (vacias["quedan"] == 0).all()
+    # No cuenta como un cambio de la conclusión: la variante no deja nada que comparar.
+    assert (vacias["robustez"] == "sin contraste").all()
+
+
+def test_la_columna_robustez_distingue_las_que_quedan_sin_contraste():
+    principal = pd.Series({"veredicto": DESTACADA, "efecto": 0.3})
+    assert ejecucion._robustez(principal, pd.Series({"veredicto": DESTACADA, "efecto": 0.2})) == "se mantiene"
+    assert ejecucion._robustez(principal, pd.Series({"veredicto": "no se destaca", "efecto": 0.2})) == "cambia"
+    assert ejecucion._robustez(principal, pd.Series({"veredicto": SIN_CONTRASTE, "efecto": None})) == "sin contraste"
+    sin = pd.Series({"veredicto": SIN_CONTRASTE, "efecto": None})
+    assert ejecucion._robustez(sin, sin) == "se mantiene"
 
 
 def test_lo_ya_visto_marca_la_celda_exacta(ejecutada):
@@ -186,6 +197,66 @@ def test_lo_ya_visto_marca_la_celda_exacta(ejecutada):
     assert set(marcadas["ya_visto"]) == {"7", "8"}
     fila = marcadas[marcadas["ya_visto"] == "7"].iloc[0]
     assert (fila["club"], fila["temporadas"]) == ("Club ES 1", "2015/16–2017/18")
+
+
+def _sin_calcular(monkeypatch):
+    def calcular(*argumentos, **opciones):
+        raise AssertionError("calculó alguna celda")
+
+    monkeypatch.setattr(ejecucion.metodo, "celda", calcular)
+
+
+def test_una_fila_de_ya_visto_que_no_es_una_celda_detiene_antes_de_calcular(montada, monkeypatch):
+    datos = ejecucion.cargar(montada, medidas=MEDIDAS)
+    otra = pd.DataFrame([("9", "ES1", DESVIADO, "penaltis", "2015-2016")], columns=datos.ya_visto.columns)
+    _sin_calcular(monkeypatch)
+    with pytest.raises(ValueError, match="fila 9 de ya_visto.csv no coincide"):
+        ejecucion.calcular_con(replace(datos, ya_visto=otra), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+    ajena = pd.DataFrame([("5", "ES1", "ES-barca", "penaltis", "2015-2017")], columns=datos.ya_visto.columns)
+    with pytest.raises(ValueError, match="fila 5 de ya_visto.csv lleva una clave"):
+        ejecucion.calcular_con(replace(datos, ya_visto=ajena), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+
+
+@pytest.mark.parametrize("nombre", ["calibracion", "nivel", "potencia"])
+def test_las_tablas_de_la_parte_ii_dicen_con_que_opciones_se_hicieron(montada, nombre):
+    tabla = pd.read_csv(montada / ejecucion.CARPETA / f"{nombre}.csv")
+    assert list(tabla.columns[-3:]) == ["n", "puesto_en_una", "sin_icc_en_una"]
+    assert (tabla["n"] == OPCIONES.n).all()
+    assert not tabla["puesto_en_una"].any() and not tabla["sin_icc_en_una"].any()
+
+
+@pytest.mark.parametrize("nombre", ["calibracion", "nivel", "potencia"])
+def test_unas_tablas_de_la_parte_ii_con_otras_opciones_detienen_antes_de_calcular(montada, monkeypatch, nombre):
+    datos = ejecucion.cargar(montada, medidas=MEDIDAS)
+    otras = {**datos.parte_ii, nombre: datos.parte_ii[nombre].assign(n=10_000)}
+    _sin_calcular(monkeypatch)
+    with pytest.raises(ejecucion.Incoherente, match=nombre):
+        ejecucion.calcular_con(replace(datos, parte_ii=otras), {}, SAL, commit=COMMIT, fecha=FECHA, opciones=OPCIONES)
+    sin_columna = {**datos.parte_ii, nombre: datos.parte_ii[nombre].drop(columns=["sin_icc_en_una"])}
+    with pytest.raises(ejecucion.Incoherente, match=nombre):
+        ejecucion.calcular_con(replace(datos, parte_ii=sin_columna), {}, SAL, commit=COMMIT, fecha=FECHA,
+                               opciones=OPCIONES)  # fmt: skip
+
+
+def test_una_calibracion_de_otra_familia_detiene(montada):
+    datos = ejecucion.cargar(montada, medidas=MEDIDAS)
+    for nombre in ("calibracion", "nivel"):
+        tabla = datos.parte_ii[nombre].copy()
+        tabla.loc[tabla["medida"] == "total", "celdas"] = 1
+        with pytest.raises(ejecucion.Incoherente, match=nombre):
+            ejecucion.calcular_con(replace(datos, parte_ii={**datos.parte_ii, nombre: tabla}), {}, SAL,
+                                   commit=COMMIT, fecha=FECHA, opciones=OPCIONES)  # fmt: skip
+
+
+def test_las_comprobaciones_solo_dicen_el_nombre_del_error(monkeypatch, capsys, tmp_path):
+    def fallar(*argumentos, **opciones):
+        raise KeyError("E-0123456789")
+
+    monkeypatch.setattr(comprobaciones, "ejecutar", fallar)
+    assert comprobaciones.main(["--solo", "suelo"], raiz=tmp_path) == 1
+    salida = capsys.readouterr()
+    assert "E-0123456789" not in salida.out + salida.err
+    assert salida.err.strip() == "KeyError"
 
 
 def test_con_la_misma_fecha_se_reproduce_byte_a_byte(ejecutada):

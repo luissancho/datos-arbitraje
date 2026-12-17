@@ -43,6 +43,14 @@ class Opciones:
 
 # Las opciones del protocolo tal como está escrito.
 PROTOCOLO = Opciones()
+# Las columnas con que `calibracion.csv`, `nivel.csv` y `potencia.csv` dicen con qué opciones se
+# hicieron; la ejecución se detiene si no son las suyas.
+COLUMNAS_OPCIONES = ("n", "puesto_en_una", "sin_icc_en_una")
+
+
+def con_opciones(tabla: pd.DataFrame, opciones: Opciones) -> pd.DataFrame:
+    """La tabla con las columnas de `COLUMNAS_OPCIONES` al final."""
+    return tabla.assign(n=opciones.n, puesto_en_una=opciones.puesto_en_una, sin_icc_en_una=opciones.sin_icc_en_una)
 
 
 class SinTemporadas(Exception):

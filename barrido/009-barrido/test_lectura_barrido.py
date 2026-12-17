@@ -52,7 +52,7 @@ def _nivel(minimo=0.031, maximo=0.064):
     return pd.DataFrame(filas, columns=["medida", "ventana", "decide", "celdas", "tasa", "dentro"])
 
 
-def _potencia(favor=(1.5, 2.25), contra=(1.75, 2.5), sin_liga=False):
+def _potencia(favor=(1.5, 2.25), contra=(1.75, 2.5), sin_liga=False, llegan=2):
     filas = []
     for medida in MEDIDAS:
         for ventana in (1, 3, 5):
@@ -61,7 +61,7 @@ def _potencia(favor=(1.5, 2.25), contra=(1.75, 2.5), sin_liga=False):
                 for sentido in sentidos:
                     bajo, alto = favor if sentido == "favor" else contra
                     if sin_liga and i == 1:
-                        filas.append((medida, ventana, liga, sentido, 20, 2, None, None))
+                        filas.append((medida, ventana, liga, sentido, 20, llegan, None, None))
                     else:
                         filas.append((medida, ventana, liga, sentido, 20, 20, bajo, alto - 0.25 * i))
     return pd.DataFrame(filas, columns=["medida", "ventana", "liga", "sentido", "celdas", "con_detectable",
@@ -232,24 +232,64 @@ def test_una_medida_y_ventana_con_alguna_destacada_no_lleva_la_frase_del_nulo():
 
 
 def test_si_a_una_liga_le_falta_el_detectable_lo_dice_detras_de_o_mas():
-    cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=_potencia(sin_liga=True)), 3)
+    cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=_potencia(sin_liga=True, llegan=0)), 3)
     assert "se multiplican por 2,25 o más, y en alguna liga ni eso, y en contra" in cuarta
+
+
+def test_una_liga_sin_rango_porque_llegan_menos_de_tres_celdas_no_es_ni_eso():
+    cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=_potencia(sin_liga=True, llegan=2)), 3)
+    assert "se multiplican por 2,25 o más, y en alguna liga ni eso salvo en una o dos celdas, y en contra" in cuarta
+    assert "2,25 o más, y en alguna liga ni eso, y en contra" not in cuarta
+
+
+def test_una_liga_sin_celdas_con_contraste_no_cuenta():
+    potencia = _potencia(sin_liga=True, llegan=0)
+    potencia.loc[potencia["liga"] == "EN1", "celdas"] = 0
+    cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=potencia), 3)
+    assert "se multiplican por 2,25 o más, y en contra" in cuarta
 
 
 def test_sin_ningun_detectable_ni_multiplicandose_por_5():
     potencia = _potencia()
     potencia[["detectable_min", "detectable_max"]] = None
+    potencia["con_detectable"] = 0
     cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=potencia), 3)
     assert ("con 3 temporadas no se vería ni que los penaltis a favor se multiplicaran por 5, y en contra, "
             "ni que los penaltis en contra se multiplicaran por 5.") in cuarta  # fmt: skip
+
+
+def test_sin_rango_en_ninguna_liga_pero_con_alguna_celda_que_llega_lo_dice():
+    potencia = _potencia()
+    potencia[["detectable_min", "detectable_max"]] = None
+    potencia["con_detectable"] = 1
+    cuarta = _lista_bajo(_texto(_celdas(_celda()), potencia=potencia), 3)
+    assert ("con 3 temporadas no se vería ni que los penaltis a favor se multiplicaran por 5, salvo en una o "
+            "dos celdas de alguna liga, y en contra, ni que los penaltis en contra se multiplicaran por 5, "
+            "salvo en una o dos celdas de alguna liga.") in cuarta  # fmt: skip
+
+
+def test_si_a_potencia_le_falta_una_medida_y_ventana_se_detiene():
+    potencia = _potencia()
+    potencia = potencia[~((potencia["medida"] == "penaltis") & (potencia["ventana"] == 3))]
+    with pytest.raises(ValueError, match="potencia.csv"):
+        _texto(_celdas(_celda()), potencia=potencia)
+
+
+def test_una_fila_de_potencia_con_tres_celdas_que_llegan_y_sin_rango_se_detiene():
+    potencia = _potencia()
+    potencia[["detectable_min", "detectable_max"]] = None
+    with pytest.raises(ValueError, match="potencia.csv"):
+        _texto(_celdas(_celda()), potencia=potencia)
 
 
 def test_lo_que_no_se_puede_concluir_cuenta_sin_contraste_y_las_que_no_podian(mezcla):
     celdas = pd.concat([mezcla, _celdas(_celda(podia_destacar=False))], ignore_index=True)
     cuarta = _lista_bajo(_texto(celdas), 3)
     assert lectura.SIN_CONTRASTE_N.format(n="1", celdas="celda") in cuarta
-    assert lectura.NO_PODIAN.format(n="1", celdas="celda") in cuarta
-    assert "no podían destacarse solas" in lectura.NO_PODIAN
+    assert "1 celda con valor p no podía destacarse solas, por su suelo" in cuarta
+    assert "destacarse solas" in lectura.NO_PODIAN
+    dos = pd.concat([celdas, _celdas(_celda(podia_destacar=False))], ignore_index=True)
+    assert "2 celdas con valor p no podían destacarse solas" in _lista_bajo(_texto(dos), 3)
 
 
 def _notas(texto: str) -> str:
@@ -281,10 +321,32 @@ def test_la_nota_por_clubes_dice_cuantas_y_su_suelo():
         _celda(),
     )
     notas = _notas(_texto(celdas))
+    # Con 40 clubes el mínimo, 1/41, queda por debajo de 0,05: en grupo sí podrían destacarse.
     assert ("En 2 celdas decide el valor p por clubes, porque las temporadas de un mismo club se parecen "
             "entre sí; con entre 17 y 40 clubes comparables no baja de 0,0244: esas celdas no podían "
-            "destacarse en ningún sentido.") in notas  # fmt: skip
+            "destacarse solas.") in notas  # fmt: skip
+    assert "en ningún sentido" not in notas
     assert "En 0 celdas" not in _notas(_texto(_celdas(_celda())))
+
+
+def test_la_nota_por_clubes_dice_en_ningun_sentido_solo_si_ni_en_grupo_podian():
+    celdas = _celdas(
+        _celda(por_clubes=True, clubes=17, p_decide=0.5, minimo=1 / 18, podia_destacar=False),
+        _celda(por_clubes=True, clubes=12, p_decide=0.5, minimo=1 / 13, podia_destacar=False),
+        _celda(),
+    )
+    notas = _notas(_texto(celdas))
+    assert ("con entre 12 y 17 clubes comparables no baja de 0,0556: esas celdas no podían destacarse en "
+            "ningún sentido.") in notas  # fmt: skip
+    algunas = _celdas(
+        _celda(por_clubes=True, clubes=17, p_decide=0.5, minimo=1 / 18, podia_destacar=False),
+        _celda(por_clubes=True, clubes=40, p_decide=0.5, minimo=1 / 41, podia_destacar=True),
+    )
+    notas = _notas(_texto(algunas))
+    assert "no baja de 0,0244: 1 de esas celdas no podía destacarse en ningún sentido." in notas
+    una = _notas(_texto(_celdas(_celda(por_clubes=True, clubes=17, p_decide=0.5, minimo=1 / 18, podia_destacar=False))))
+    assert "En 1 celda decide el valor p por clubes" in una
+    assert "no baja de 0,0556: esa celda no podía destacarse en ningún sentido." in una
 
 
 def test_la_nota_de_una_temporada_y_por_clubes_solo_si_hay_alguna():
@@ -324,11 +386,66 @@ def test_la_robustez_cuenta_las_repeticiones_que_cambian_la_conclusion():
          "veredicto": NO_DESTACADA},
     )  # fmt: skip
     seccion = _seccion(_texto(celdas, robustez), "## Robustez")
-    assert lectura.ROBUSTEZ.format(n="2", cambian="1", signo="1") in seccion
+    assert ("De 2 repeticiones de robustez, 1 cambia entre destacarse y no destacarse, 1 cambia el signo del "
+            "efecto de una celda destacada y 0 quedan sin contraste") in seccion  # fmt: skip
     assert "con_tiros" in seccion and "sin_publico" not in seccion
     vacia = _seccion(_texto(celdas), "## Robustez")
-    assert lectura.ROBUSTEZ.format(n="0", cambian="0", signo="0") in vacia
+    assert ("De 0 repeticiones de robustez, 0 cambian entre destacarse y no destacarse, 0 cambian el signo "
+            "del efecto de una celda destacada y 0 quedan sin contraste") in vacia  # fmt: skip
     assert lectura.NINGUNA in vacia
+
+
+def test_la_robustez_cuenta_aparte_las_sin_contraste_y_solo_lista_las_que_tocan_una_destacada():
+    celdas = _celdas(_destacada("Club A", 0.3), _celda(club="Club B"))
+    base = {"tipo": "exploratorio", "liga": "ES1", "medida": "penaltis", "ventana": 3,
+            "temporadas": "2015/16–2017/18", "quedan": 3, "partidos": 100, "comparables": 240, "fecha": "2026-12-20",
+            "commit": "abc1234", "publicado": "no", "motivo": None, "robustez": None}  # fmt: skip
+    vacia = {"efecto": None, "p_decide": None, "p_corregida": None, "veredicto": SIN_CONTRASTE,
+             "motivo": "SinTemporadas", "quedan": 0, "partidos": 0}  # fmt: skip
+    robustez = _robustez(
+        {**base, "club": "Club A", "repeticion": "sin_publico", **vacia},
+        {**base, "club": "Club A", "repeticion": "con_tiros", "efecto": 0.25, "p_decide": 0.0001,
+         "p_corregida": 0.002, "veredicto": DESTACADA},
+        {**base, "club": "Club B", "repeticion": "sin_publico", **vacia},
+        {**base, "club": "Club B", "repeticion": "sin_recambio", "efecto": -0.02, "p_decide": 0.7,
+         "p_corregida": 0.9, "veredicto": NO_DESTACADA},
+        {**base, "club": "Club B", "repeticion": "con_estadisticas", "efecto": 0.3, "p_decide": 0.00001,
+         "p_corregida": 0.001, "veredicto": DESTACADA},
+    )  # fmt: skip
+    seccion = _seccion(_texto(celdas, robustez), "## Robustez")
+    assert ("De 5 repeticiones de robustez, 1 cambia entre destacarse y no destacarse, 0 cambian el signo "
+            "del efecto de una celda destacada y 2 quedan sin contraste") in seccion  # fmt: skip
+    una = _robustez({**base, "club": "Club B", "repeticion": "sin_publico", **vacia})
+    assert "y 1 queda sin contraste" in _seccion(_texto(celdas, una), "## Robustez")
+    filas = [x for x in seccion.splitlines() if x.startswith("| ") and "Club" in x]
+    assert len(filas) == 2
+    assert "Club A" in filas[0] and "sin_publico" in filas[0]
+    assert "Club B" in filas[1] and "con_estadisticas" in filas[1]
+
+
+def test_una_destacada_que_reproduce_una_cifra_ya_vista_se_presenta_como_comprobacion():
+    celdas = _celdas(
+        _destacada(BARCA, 0.3, ya_visto="7"), _destacada("Club A", 0.3, ya_visto="1, 18"),
+        _destacada("Club B", 0.2),
+    )  # fmt: skip
+    texto = _texto(celdas)
+    segunda = _lista_bajo(texto, 1)
+    assert ("Coincide con la cifra ya vista n.º 7 de `ya_visto.csv`: es una comprobación de datos ya "
+            "publicados, no un hallazgo.") in segunda  # fmt: skip
+    destacadas = _seccion(texto, "## Celdas destacadas").split("\n\n")
+    de_a = next(x for x in destacadas if "Club A" in x)
+    assert "Coincide con las cifras ya vistas n.º 1 y 18 de `ya_visto.csv`" in de_a
+    de_b = next(x for x in destacadas if "Club B" in x)
+    assert "ya vista" not in de_b
+    tercera = _lista_bajo(texto, 2)
+    assert "cifras ya vistas n.º 1 y 18" in tercera
+
+
+def test_la_media_de_la_calibracion_no_se_redondea_a_cero(mezcla):
+    texto = _texto(mezcla, calibracion=_calibracion(media=0.004, alguna=0.004))
+    assert "superaron la corrección menos de 0,01 celdas de media" in texto
+    assert "superaron la corrección 0 celdas" not in texto
+    assert "superaron la corrección 0 celdas" in _texto(mezcla, calibracion=_calibracion(media=0.0, alguna=0.0))
 
 
 def test_el_texto_no_lleva_codigos_ni_vocabulario_vetado(mezcla):
@@ -338,6 +455,7 @@ def test_el_texto_no_lleva_codigos_ni_vocabulario_vetado(mezcla):
     fijado = " ".join([
         lectura.ENTRADA, lectura.HALLAZGOS, lectura.MISMOS_PARTIDOS, lectura.LAS_DEMAS,
         *lectura.DESTACADAS.values(), *lectura.NOTAS.values(), *lectura.NULO.values(),
+        *lectura.YA_VISTO_CELDA.values(), *lectura.POR_CLUBES.values(), lectura.ROBUSTEZ,
     ]).lower()  # fmt: skip
     for palabra in VOCABULARIO_VETADO:
         assert palabra not in fijado

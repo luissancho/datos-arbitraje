@@ -36,7 +36,7 @@ import nombres
 import pandas as pd
 import rejilla
 from calibracion import CLAVES_CELDA, COLUMNAS_CALIBRACION, COLUMNAS_NIVEL, _decide
-from metodo import PROTOCOLO, SIN_CONTRASTE, Opciones
+from metodo import COLUMNAS_OPCIONES, PROTOCOLO, SIN_CONTRASTE, Opciones
 from potencia import COLUMNAS as COLUMNAS_POTENCIA
 
 from arbitraje import agregados, ciego, desvelado, placebos
@@ -52,11 +52,16 @@ CON_TIROS = "con_tiros"
 SECCION_4 = ("sin_recambio", "sin_publico", "sin_completadas", "con_estadisticas")
 REPETICIONES = (*SECCION_4, CON_TIROS)
 TIPO = "exploratorio"
-PARTE_II = {"calibracion": COLUMNAS_CALIBRACION, "nivel": COLUMNAS_NIVEL, "potencia": COLUMNAS_POTENCIA}
+PARTE_II = {
+    nombre: (*columnas, *COLUMNAS_OPCIONES)
+    for nombre, columnas in (("calibracion", COLUMNAS_CALIBRACION), ("nivel", COLUMNAS_NIVEL),
+                             ("potencia", COLUMNAS_POTENCIA))
+}  # fmt: skip
 
 
 class Incoherente(Exception):
-    """El valor p que decide en una celda no es el que dijo `decide.parquet`."""
+    """El valor p que decide en una celda no es el que dijo `decide.parquet`, o las tablas de la
+    parte II no son las del método que se ejecuta."""
 
 
 @dataclass(frozen=True)
@@ -160,6 +165,23 @@ def comprobar_decision(celdas: pd.DataFrame, decide: pd.DataFrame, opciones: Opc
             raise Incoherente("en una celda decide otro valor p que el decidido")
 
 
+def comprobar_parte_ii(parte_ii: Mapping[str, pd.DataFrame], opciones: Opciones, m: int | None = None) -> None:
+    """Se detiene si `calibracion.csv`, `nivel.csv` o `potencia.csv` no se hicieron con `opciones`
+    o, dado m, si la fila total de la calibración o del nivel no tiene m celdas: así no se publica
+    la calibración de una opción candidata ni la de otra familia de celdas."""
+    for nombre, tabla in parte_ii.items():
+        if tabla.empty or not set(COLUMNAS_OPCIONES) <= set(tabla.columns):
+            raise Incoherente(f"{nombre}.csv no dice con qué opciones se hizo")
+        if not ((pd.to_numeric(tabla["n"]) == opciones.n).all()
+                and (tabla["puesto_en_una"].map(lectura._bool) == opciones.puesto_en_una).all()
+                and (tabla["sin_icc_en_una"].map(lectura._bool) == opciones.sin_icc_en_una).all()):  # fmt: skip
+            raise Incoherente(f"{nombre}.csv se hizo con otras opciones")
+        if m is not None and nombre in ("calibracion", "nivel"):
+            total = tabla[tabla["medida"].astype(str) == "total"]
+            if len(total) != 1 or int(total["celdas"].iloc[0]) != m:
+                raise Incoherente(f"{nombre}.csv no tiene en total las celdas con valor p")
+
+
 def principales(datos: Datos, opciones: Opciones = PROTOCOLO, *, comprobar: bool = True,
                 avisar: Callable[[str], None] | None = None) -> pd.DataFrame:  # fmt: skip
     """Todas las celdas, con su contraste, su suelo y su corrección, en el orden de la rejilla."""
@@ -215,10 +237,14 @@ def _celda_repetida(tabla: pd.DataFrame, dominios: pd.DataFrame, fila, opciones:
 
 
 def _robustez(principal: pd.Series, repetida: pd.Series) -> str:
-    """«Se mantiene» si el veredicto y el signo del efecto son los de la principal; «cambia» si no."""
+    """«Se mantiene» si el veredicto y el signo del efecto son los de la principal; «sin contraste»
+    si la repetición se queda sin contraste y la principal no (la variante quita todas sus
+    temporadas, o sus comparables); «cambia» si no."""
     def signo(valor):
         return None if pd.isna(valor) else (float(valor) > 0) - (float(valor) < 0)
 
+    if repetida["veredicto"] == SIN_CONTRASTE and principal["veredicto"] != SIN_CONTRASTE:
+        return "sin contraste"
     mismo = principal["veredicto"] == repetida["veredicto"] and signo(principal["efecto"]) == signo(repetida["efecto"])
     return "se mantiene" if mismo else "cambia"
 
@@ -289,10 +315,18 @@ def calcular_con(datos: Datos, de_codigo: Mapping[str, str], sal: str | None, *,
                  opciones: Opciones = PROTOCOLO, comprobar: bool = True,
                  avisar: Callable[[str], None] | None = None) -> dict[str, pd.DataFrame | str]:  # fmt: skip
     """El cálculo entero, en memoria: las dos tablas con nombre y el texto. Sin sal, no marca lo ya
-    visto (el ensayo)."""
+    visto (el ensayo).
+
+    Antes de calcular ninguna celda, comprueba que las tablas de la parte II se hicieron con
+    `opciones` y que toda fila de `ya_visto.csv` es una celda de la rejilla."""
+    comprobar_parte_ii(datos.parte_ii, opciones)
+    claves = datos.equipos["clave"]
+    if sal:
+        nombres.marcar_ya_visto(la_rejilla(datos), datos.ya_visto, sal, claves)
     celdas = principales(datos, opciones, comprobar=comprobar, avisar=avisar)
+    comprobar_parte_ii(datos.parte_ii, opciones, m=int(pd.to_numeric(celdas["p_decide"]).notna().sum()))
     robustez = repeticiones(datos, celdas, opciones, avisar=avisar)
-    marcas = nombres.marcar_ya_visto(celdas, datos.ya_visto, sal) if sal else pd.Series(None, index=celdas.index)
+    marcas = nombres.marcar_ya_visto(celdas, datos.ya_visto, sal, claves) if sal else pd.Series(None, index=celdas.index)
     celdas = celdas.assign(ya_visto=marcas)
     tabla_celdas, tabla_robustez = _con_nombre(celdas, robustez, de_codigo, commit=commit, fecha=fecha)
     texto = lectura.texto(
@@ -354,7 +388,7 @@ def main(argv: list[str] | None = None, raiz: Path = RAIZ) -> int:
         sal = ciego.cargar_sal()
         agregados.decir("código y entradas congelados; empieza el cálculo")
         ejecutar(raiz, sal=sal, commit=commit, fecha=argumentos.fecha, avisar=agregados.decir)
-    except congelado_barrido.NoCongelado as error:
+    except (congelado_barrido.NoCongelado, nombres.YaVistoMal) as error:
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return 1
     except Exception as error:  # noqa: BLE001 - el mensaje podría llevar un código: solo el nombre

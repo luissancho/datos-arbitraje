@@ -17,6 +17,7 @@ from arbitraje import agregados, desvelado
 
 E1 = codigo("ES-club1")
 BARCELONA = codigo("ES-barcelona")
+CLAVES = set(equivalencias()["clave"])
 
 
 def _nombres():
@@ -72,24 +73,33 @@ def _ya_visto(*filas):
 
 def test_una_celda_que_coincide_en_club_medida_y_temporadas_lleva_su_numero():
     ya_visto = _ya_visto(("1", "ES1", "ES-barcelona", "penaltis", "2015-2017"))
-    assert marcar_ya_visto(_celdas(), ya_visto, SAL).tolist() == ["1", None, None, None]
+    assert marcar_ya_visto(_celdas(), ya_visto, SAL, CLAVES).tolist() == ["1", None, None, None]
 
 
-def test_una_celda_que_solo_solapa_no_lleva_numero():
-    ya_visto = _ya_visto(("2", "ES1", "ES-barcelona", "penaltis", "2014-2016"))
-    assert marcar_ya_visto(_celdas(), ya_visto, SAL).tolist() == [None, None, None, None]
+def test_una_fila_que_solo_solapa_no_marca_ninguna_celda_y_se_detiene():
+    # La celda de 2015 solapa con 2015-2017 y no lleva número (la prueba de arriba); una fila que
+    # no coincide exactamente con ninguna celda no puede marcar nada: se detiene.
+    ya_visto = _ya_visto(("1", "ES1", "ES-barcelona", "penaltis", "2015-2017"), ("2", "ES1", "ES-barcelona", "penaltis", "2014-2016"))
+    with pytest.raises(ValueError, match="fila 2 de ya_visto.csv no coincide con ninguna celda"):
+        marcar_ya_visto(_celdas(), ya_visto, SAL, CLAVES)
+
+
+def test_una_clave_que_no_esta_en_las_equivalencias_se_detiene():
+    ya_visto = _ya_visto(("3", "ES1", "ES-barca", "penaltis", "2015-2017"))
+    with pytest.raises(ValueError, match="fila 3 de ya_visto.csv lleva una clave de equipo que no está"):
+        marcar_ya_visto(_celdas(), ya_visto, SAL, CLAVES)
 
 
 def test_una_sola_temporada_se_escribe_sin_guion():
     ya_visto = _ya_visto(("7", "ES1", "ES-barcelona", "penaltis", "2015"))
-    assert marcar_ya_visto(_celdas(), ya_visto, SAL).tolist() == [None, "7", None, None]
+    assert marcar_ya_visto(_celdas(), ya_visto, SAL, CLAVES).tolist() == [None, "7", None, None]
 
 
 def test_dos_cifras_de_la_misma_celda_van_juntas():
     ya_visto = _ya_visto(
         ("1", "ES1", "ES-barcelona", "penaltis", "2015-2017"), ("18", "ES1", "ES-barcelona", "penaltis", "2015-2017")
     )
-    assert marcar_ya_visto(_celdas(), ya_visto, SAL).tolist()[0] == "1, 18"
+    assert marcar_ya_visto(_celdas(), ya_visto, SAL, CLAVES).tolist()[0] == "1, 18"
 
 
 def test_ya_visto_se_lee_como_texto_y_comprueba_su_cabecera(tmp_path):
@@ -103,6 +113,6 @@ def test_ya_visto_se_lee_como_texto_y_comprueba_su_cabecera(tmp_path):
 
 def test_una_medida_o_unas_temporadas_mal_escritas_se_detienen():
     with pytest.raises(ValueError):
-        marcar_ya_visto(_celdas(), _ya_visto(("1", "ES1", "ES-barcelona", "corners", "2015-2017")), SAL)
+        marcar_ya_visto(_celdas(), _ya_visto(("1", "ES1", "ES-barcelona", "corners", "2015-2017")), SAL, CLAVES)
     with pytest.raises(ValueError):
-        marcar_ya_visto(_celdas(), _ya_visto(("1", "ES1", "ES-barcelona", "penaltis", "2017-2015")), SAL)
+        marcar_ya_visto(_celdas(), _ya_visto(("1", "ES1", "ES-barcelona", "penaltis", "2017-2015")), SAL, CLAVES)
