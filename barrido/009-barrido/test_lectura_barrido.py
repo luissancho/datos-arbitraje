@@ -486,3 +486,12 @@ def test_con_19_clubes_el_minimo_es_0_05_y_no_puede_destacarse_en_ningun_sentido
         _celda(por_clubes=True, clubes=19, p_decide=0.5, minimo=1 / 20, podia_destacar=False), _celda(),
     )))  # fmt: skip
     assert "no baja de 0,0500: esa celda no podía destacarse en ningún sentido." in notas
+
+
+def test_la_nota_por_clubes_con_un_solo_numero_de_clubes_no_dice_entre():
+    """Menor aplazado de la revisión, arreglado en la puerta 2: «entre 19 y 19 clubes»."""
+    notas = _notas(_texto(_celdas(
+        _celda(por_clubes=True, clubes=19, p_decide=0.5, minimo=1 / 20, podia_destacar=False), _celda(),
+    )))  # fmt: skip
+    assert "con 19 clubes comparables no baja de 0,0500" in notas
+    assert "entre 19 y 19" not in notas

@@ -135,7 +135,7 @@ NOTAS: dict[str, str] = {
     ),
     "por_clubes": (
         "**Por clubes.** En {n_clubes} {celdas} decide el valor p por clubes, porque las temporadas de un "
-        "mismo club se parecen entre sí; con entre {c_min} y {c_max} clubes comparables no baja de "
+        "mismo club se parecen entre sí; con {c_clubes} clubes comparables no baja de "
         "{p_min}: {cuantas} no {podian} destacarse {como}."
     ),
     "calibracion": (
@@ -186,6 +186,7 @@ POR_CLUBES: dict[str, str] = {
     "algunas": "{n_no} de esas celdas",
     "ninguno": "en ningún sentido",
     "solas": "solas",
+    "entre": "entre {c_min} y {c_max}",
 }
 ROBUSTEZ = (
     "De {n} repeticiones de robustez, {cambian} {cambian_v} entre destacarse y no destacarse, {signo} "
@@ -437,10 +438,16 @@ def _nota_por_clubes(celdas: pd.DataFrame) -> str | None:
     else:
         cuantas = POR_CLUBES["algunas"].format(n_no=_entero(n_no))
     return NOTAS["por_clubes"].format(
-        n_clubes=_entero(len(suyas)), celdas=_celdas(len(suyas)), c_min=_entero(clubes.min()),
-        c_max=_entero(clubes.max()), p_min=_decimal(1 / (clubes.max() + 1), 4), cuantas=cuantas,
+        n_clubes=_entero(len(suyas)), celdas=_celdas(len(suyas)), c_clubes=_rango_de_clubes(clubes), p_min=_decimal(1 / (clubes.max() + 1), 4), cuantas=cuantas,
         como=POR_CLUBES["ninguno" if ni_en_grupo else "solas"], podian=_verbo(n_no, "podía", "podían"),
     )  # fmt: skip
+
+
+def _rango_de_clubes(clubes: pd.Series) -> str:
+    """«entre 17 y 40», o «19» si todas esas celdas tienen los mismos clubes comparables."""
+    if clubes.min() == clubes.max():
+        return _entero(clubes.min())
+    return POR_CLUBES["entre"].format(c_min=_entero(clubes.min()), c_max=_entero(clubes.max()))
 
 
 def _nota_una_temporada(celdas: pd.DataFrame) -> str | None:
