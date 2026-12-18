@@ -431,3 +431,5 @@ Luis abrió la puerta 1 el 17 de diciembre de 2026 («Empieza la parte II del pl
 4. **Frases de Claude (P2):** Luis las dio por buenas tal como están, y pidió arreglar el menor aplazado antes de la etiqueta: si todas las celdas que deciden por clubes tienen los mismos clubes comparables, la nota «Por clubes» dice «con 19 clubes comparables» y no «con entre 19 y 19» (`lectura._rango_de_clubes`, con su prueba, que falla sin el arreglo; 198 pruebas con `pytest barrido`). El anexo lo dice.
 
 Queda el visto bueno a la etiqueta `metodo-barrido-v1.0` (parte III).
+
+**Etiqueta, 18 de diciembre de 2026 (tareas 17 y 18).** Con el visto bueno expreso de Luis: `dev` subida hasta `ed74568`, con las pruebas de GitHub en verde; fusión #21 (commit `637978a`), con las pruebas en verde en la petición; y la etiqueta `metodo-barrido-v1.0` sobre `ed74568`, comprobada contra GitHub dentro de `master`, con las etiquetas anteriores donde estaban. Con el código etiquetado, las tres comprobaciones de congelado salen como se espera y el 006 y el 007 se reproducen sin cambiar ningún fichero.

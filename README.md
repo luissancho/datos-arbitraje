@@ -2,9 +2,11 @@
 
 > **Estado: los contrastes A, B y C se ejecutaron el 11 de diciembre de 2026 y ninguno rechaza.** Ninguno de los 6 contrastes confirmatorios rechaza su hipótesis nula, ni antes ni después de corregir por comparaciones múltiples. Tampoco rechaza, una vez corregido, ninguno de los 9 secundarios de liga ni de los 5 del control europeo que tienen valor p. Con estos datos y este método, la sospecha que motiva el trabajo no queda respaldada. No rechazar no es descartar: pasaría inadvertido un efecto menor que el que el método puede detectar, y los primeros años de los pagos no se han podido analizar. La tabla entera está en [`RESULTADOS.md`](RESULTADOS.md); la auditoría, con sus salvedades, en [`analisis/006-contrastes/README.md`](analisis/006-contrastes/README.md).
 >
-> El protocolo es la versión 1.7, sellada el 13 de diciembre de 2026 (la 1.0 es del día 8; lo que cambió entre una y otra está en [`DESVIACIONES.md`](DESVIACIONES.md)). Los contrastes A, B y C se hicieron con la versión 1.6, del 10 de diciembre; la 1.7 solo cambia el análisis de árbitros. El método se congeló con la etiqueta `metodo-v1.0` el 11 de diciembre, antes de publicar la sal y de calcular nada con nombre. Queda por hacer el barrido de las cinco ligas, exploratorio.
+> El protocolo es la versión 1.7, sellada el 13 de diciembre de 2026 (la 1.0 es del día 8; lo que cambió entre una y otra está en [`DESVIACIONES.md`](DESVIACIONES.md)). Los contrastes A, B y C se hicieron con la versión 1.6, del 10 de diciembre; la 1.7 solo cambia el análisis de árbitros. El método se congeló con la etiqueta `metodo-v1.0` el 11 de diciembre, antes de publicar la sal y de calcular nada con nombre.
 >
 > **Árbitros, exploratorio: ejecutado el 15 de diciembre de 2026.** En La Liga, el test colectivo no se rechaza en ninguna de las tres medidas, y ninguna de las 69 parejas de árbitro y FC Barcelona se destaca; en las cinco ligas no se destaca ninguna de las 7.607 parejas. De los 15 tests colectivos, uno por liga y medida, solo se rechaza el de las amarillas por falta de la Bundesliga: no dice qué árbitros ni qué equipos, ni indica causa ni intención, y puede deberse a cómo se asignan los árbitros a los partidos o a lo que el modelo no recoge. Es exploratorio por protocolo y la potencia es baja: no rechazar no es descartar. Tres frases del texto se corrigieron después de ver el resultado, sin cambiar ninguna cifra ni ningún veredicto (Corrección 1 (árbitros), en [`DESVIACIONES.md`](DESVIACIONES.md)). La tabla está en [`RESULTADOS-ARBITROS.md`](RESULTADOS-ARBITROS.md); la auditoría, con sus salvedades, en [`exploratorio/008-arbitros/README.md`](exploratorio/008-arbitros/README.md).
+>
+> **Barrido, exploratorio: ejecutado el 18 de diciembre de 2026.** Mira todo club de las cinco ligas, cada medida y toda ventana de 1, 3 y 5 temporadas. De las 22.816 celdas no se destaca ninguna, tampoco ninguna de las 279 del FC Barcelona. Eso no indica que el trato sea normal: con el protocolo ninguna celda podía destacarse sola, porque para que la corrección por comparaciones múltiples destacara alguna tenían que quedar a la vez 46 celdas en el valor p mínimo que permiten sus 10.000 conjuntos de comparables, y la potencia es nula. Lo más cerca del umbral son las 34 celdas que quedaron en ese mínimo, con una probabilidad corregida de 0,0671: 24 a favor del club y 10 en contra, de 21 clubes. Tres son del FC Barcelona, a su favor y de una sola temporada: penaltis y penaltis por tiro en 2015/16 y expulsiones en 2016/17. Ninguna es un hallazgo. Tienen explicaciones inocentes que no se pueden descartar, entre ellas que en las ventanas de una temporada el valor p es optimista; con las salidas no se sabe si 34 son más de las que da el azar; y las del FC Barcelona usan los mismos partidos que el contraste A, que no rechaza. El método se fijó antes de ver ninguna celda, con la etiqueta `metodo-barrido-v1.0`, pero no es ciego a los nombres: la sal y los contrastes A, B y C ya eran públicos. La tabla está en [`RESULTADOS-BARRIDO.md`](RESULTADOS-BARRIDO.md); la auditoría, con sus salvedades, en [`barrido/009-barrido/README.md`](barrido/009-barrido/README.md).
 >
 > Fuera de protocolo, el 11 de diciembre de 2026 se cotejaron con nuestros recuentos las cifras en bruto de penaltis y expulsiones que publican un hilo de Maketo Lari y dos vídeos de Mister Chip, que el autor conocía antes de empezar. No es un contraste y no cambia ninguno. Casi todas coinciden con nuestros recuentos: eso dice que contamos los mismos hechos, no que sean muchos o pocos para un equipo de ese nivel. El resultado y su auditoría, con sus salvedades, están en [`fuera-de-protocolo/007-cotejo-de-terceros/README.md`](fuera-de-protocolo/007-cotejo-de-terceros/README.md).
 
@@ -28,6 +30,7 @@ Investigación abierta sobre si el arbitraje en España durante el siglo XXI mue
 | Huella SHA-256 de la sal del análisis a ciegas | `d756c6a3f5bd5c7bfb8a17f5d2013196c9c32fbaef03acec112073caa29b3f3a` |
 | Método congelado | etiqueta `metodo-v1.0`, del 11 de diciembre de 2026 |
 | Método de árbitros congelado | etiqueta `metodo-arbitros-v1.0`, del 15 de diciembre de 2026; `metodo-arbitros-v1.0.1` tras la Corrección 1 (árbitros), con la que se repitió la ejecución |
+| Método del barrido congelado | etiqueta `metodo-barrido-v1.0`, del 18 de diciembre de 2026 |
 | Sal | [`datos/sal.txt`](datos/sal.txt), publicada el 11 de diciembre de 2026, después de la etiqueta |
 
 Para comprobarlo: `shasum -a 256 PROTOCOLO.md` debe dar la primera huella y `shasum -a 256 datos/sal.txt`, la segunda. La huella de la sal está publicada desde el sello de la versión 1.0, el 8 de diciembre de 2026; la sal, desde el desvelado. Los códigos de equipo y de árbitro salen del nombre y de la sal (`arbitraje.ciego.codigo`), así que con ella cualquiera puede comprobar que no cambiaron. Las tablas cegadas no están en el repositorio; sus huellas, en [`datos/ciego/HUELLAS.csv`](datos/ciego/HUELLAS.csv).
@@ -49,7 +52,9 @@ Además, un control secundario que compara el trato a cada club en su liga y en 
 ```
 PROTOCOLO.md      prerregistro
 DESVIACIONES.md   cambios posteriores al sellado
-RESULTADOS.md     tabla única de resultados
+RESULTADOS.md     tabla única de resultados confirmatorios
+RESULTADOS-ARBITROS.md   resultados exploratorios: árbitros
+RESULTADOS-BARRIDO.md    resultados exploratorios: barrido
 datos/            manifiesto de descargas y tablas agregadas
 src/arbitraje/    código
 analisis/         una carpeta por análisis
@@ -58,6 +63,7 @@ docs/             diseño y planes
 tests/            pruebas automáticas
 fuera-de-protocolo/   lo que se pide fuera del protocolo; no son contrastes
 exploratorio/   análisis exploratorios del protocolo; método congelado con etiqueta propia
+barrido/        el barrido de la sección 8, exploratorio; método congelado con etiqueta propia
 ```
 
 ## Ejecutar las pruebas

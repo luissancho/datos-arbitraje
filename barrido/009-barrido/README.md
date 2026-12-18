@@ -135,4 +135,83 @@ A la puerta 2: con la opción (iii), la frase de las celdas que no podían desta
 
 ## Resultado
 
-Todavía no hay resultado: la ejecución única no se ha hecho.
+Ejecución única del 18 de diciembre de 2026, con el código de la etiqueta `metodo-barrido-v1.0` (commit `ed74568`): de 12:22:46 a 12:39:48, sin errores, 1.021,94 segundos y 0,50 GB de memoria como máximo, medidos con `/usr/bin/time -l`. Todo está en `RESULTADOS-BARRIDO.md`, `celdas.csv` y `robustez.csv`.
+
+**Lo primero: nada respalda la sospecha que motiva el trabajo, y nada la descarta.** De las 22.816 celdas de la rejilla no se destaca ninguna, en ninguna medida, ventana ni liga; tampoco ninguna de las 279 del FC Barcelona, en ningún sentido. Pero con el protocolo ninguna celda podía destacarse sola: para que Benjamini-Hochberg destacara alguna tenían que quedar a la vez 46 celdas en el valor p mínimo, 1/10.001. En los 1.000 conjuntos simulados sin ningún efecto no se destacó ninguna celda (`calibracion.csv`), y la potencia es nula (`potencia.csv`). Este nulo no dice que el trato sea normal en ninguna celda.
+
+**Lo más cerca del umbral, que el texto fijado no dice.** La p corregida más baja de la rejilla es 0,0671. La comparten las 34 celdas cuyo valor p quedó en el mínimo, 1/10.001, de las 46 que habrían hecho falta; la siguiente p corregida es 0,1113. De esas 34 celdas, 24 van a favor del club y 10 en contra; son de 21 clubes, y 21 son de ventanas de una temporada, 5 de tres y 8 de cinco. En todas deciden los conjuntos. Tres son del FC Barcelona, las tres a su favor y de una temporada: penaltis en 2015/16 (38 partidos, +0,366 de saldo por partido), penaltis por tiro en 2015/16 (+0,316) y expulsiones en 2016/17 (38 partidos, +0,201). En las tres su estadístico es el más alto, frente a 111 club-temporadas de 17 clubes en penaltis y en penaltis por tiro y frente a 101 club-temporadas de 16 clubes en expulsiones, y su valor p por clubes es el mínimo que esos clubes permiten (0,0556 y 0,0588). Las ventanas de tres temporadas que contienen esas temporadas también lo dejan el primero de sus comparables, las nueve a su favor, y ninguna ventana de tres o cinco temporadas del FC Barcelona baja de una p corregida de 0,1573 (penaltis por tiro de 2013/14 a 2015/16).
+
+Las 34 celdas, en el orden de la rejilla (efecto: anomalía media del saldo por partido; puesto: entre el club y sus clubes comparables, desde el más favorable):
+
+| Liga | Club | Medida | Temporadas | Partidos | Comparables (club-temporadas / clubes) | Efecto | Puesto |
+|---|---|---|---|---|---|---|---|
+| La Liga | FC Barcelona | penaltis | 2015/16 | 38 | 111 / 17 | +0,366 | 1 de 18 |
+| La Liga | FC Barcelona | expulsiones | 2016/17 | 38 | 101 / 16 | +0,201 | 1 de 17 |
+| La Liga | FC Barcelona | penaltis por tiro | 2015/16 | 38 | 111 / 17 | +0,316 | 1 de 18 |
+| La Liga | Las Palmas | faltas | 2017/18 | 38 | 343 / 151 | +6,409 | 1 de 152 |
+| La Liga | Las Palmas | faltas | 2015/16–2017/18 | 114 | 635 / 177 | +5,224 | 1 de 178 |
+| La Liga | Villareal | penaltis | 2009/10 | 38 | 414 / 76 | -0,255 | 77 de 77 |
+| Premier League | Liverpool | expulsiones | 2008/09 | 38 | 168 / 26 | +0,245 | 1 de 27 |
+| Premier League | Liverpool | expulsiones | 2004/05–2008/09 | 190 | 316 / 49 | +0,125 | 1 de 50 |
+| Premier League | Aston Villa | expulsiones | 2019/20 | 38 | 218 / 123 | +0,170 | 1 de 124 |
+| Premier League | Man City | faltas | 2010/11–2014/15 | 190 | 207 / 30 | -2,479 | 31 de 31 |
+| Premier League | Leicester | penaltis por tiro | 2015/16 | 38 | 582 / 114 | +0,214 | 1 de 115 |
+| Premier League | Burnley | amarillas por falta | 2017/18–2019/20 | 114 | 1.000 / 158 | -0,683 | 159 de 159 |
+| Premier League | Burnley | amarillas por falta | 2017/18–2021/22 | 190 | 994 / 158 | -0,569 | 159 de 159 |
+| Premier League | Man United | penaltis por tiro | 2019/20 | 38 | 361 / 58 | +0,225 | 1 de 59 |
+| Premier League | Chelsea | amarillas por falta | 2000/01 | 38 | 421 / 68 | -0,817 | 69 de 69 |
+| Premier League | Crystal Palace | penaltis | 2016/17–2018/19 | 114 | 851 / 169 | +0,194 | 1 de 170 |
+| Bundesliga | Heidenheim | amarillas por falta | 2023/24 | 34 | 851 / 178 | +1,167 | 2 de 179 |
+| Bundesliga | Bayern Munich | penaltis | 2022/23 | 34 | 104 / 17 | -0,263 | 18 de 18 |
+| Bundesliga | Freiburg | amarillas por falta | 2021/22 | 34 | 697 / 126 | +0,958 | 4 de 127 |
+| Bundesliga | Hoffenheim | penaltis | 2008/09 | 34 | 838 / 142 | +0,277 | 1 de 143 |
+| Bundesliga | Hoffenheim | penaltis | 2013/14 | 34 | 875 / 160 | +0,291 | 2 de 161 |
+| Bundesliga | Hoffenheim | penaltis por tiro | 2013/14 | 34 | 875 / 160 | +0,265 | 1 de 161 |
+| Bundesliga | Hoffenheim | penaltis por tiro | 2011/12–2013/14 | 102 | 892 / 152 | +0,141 | 1 de 153 |
+| Bundesliga | Hoffenheim | penaltis por tiro | 2009/10–2013/14 | 170 | 877 / 145 | +0,102 | 1 de 146 |
+| Serie A | Lazio | faltas | 2011/12–2015/16 | 190 | 523 / 93 | -3,068 | 94 de 94 |
+| Serie A | Lazio | faltas | 2012/13–2016/17 | 190 | 515 / 93 | -3,367 | 94 de 94 |
+| Serie A | Sampdoria | faltas | 2009/10 | 38 | 627 / 113 | +7,089 | 2 de 114 |
+| Serie A | Sampdoria | faltas | 2008/09–2010/11 | 114 | 649 / 119 | +4,807 | 2 de 120 |
+| Serie A | Milan | penaltis | 2020/21 | 38 | 200 / 35 | +0,313 | 1 de 36 |
+| Serie A | Milan | penaltis por tiro | 2020/21 | 38 | 200 / 35 | +0,285 | 1 de 36 |
+| Serie A | Spal | amarillas por falta | 2017/18 | 38 | 312 / 146 | -1,256 | 147 de 147 |
+| Ligue 1 | Lorient | faltas | 2007/08–2011/12 | 190 | 833 / 137 | +3,483 | 1 de 138 |
+| Ligue 1 | Lorient | faltas | 2008/09–2012/13 | 190 | 844 / 137 | +3,632 | 1 de 138 |
+| Ligue 1 | Monaco | expulsiones | 2019/20 | 28 | 761 / 129 | -0,358 | 130 de 130 |
+
+Se reproduce con `python barrido/009-barrido/ejecucion.py --fecha 2026-12-18`.
+
+## Auditoría
+
+Skill `auditoria-anomalia`, el 18 de diciembre de 2026. Se audita un nulo que no podía ser otra cosa, así que el crítico puede venir de los dos lados: el que lee en las 34 celdas del mínimo, y en las tres del FC Barcelona, un efecto que el método no deja ver, y el que querría presentar el nulo como prueba de que no hubo nada.
+
+1. **Reproducción.** `python barrido/009-barrido/ejecucion.py --fecha 2026-12-18` deja `RESULTADOS-BARRIDO.md`, `celdas.csv` y `robustez.csv` idénticos byte a byte. `congelado_barrido.py comprobar` dice que el barrido, el protocolo y las entradas son los de `metodo-barrido-v1.0`.
+2. **Segunda fuente.** El plan la pide para las celdas destacadas, y no hay ninguna. De las tres del FC Barcelona en el mínimo: ninguna fila de `analisis/002-cotejo-fuentes/no_aptas.csv` frente a otro proveedor señala los penaltis ni las expulsiones de La Liga 2015/16 o 2016/17, y en el cotejo de terceros (007) los penaltis del FC Barcelona de 2015/16 a 2017/18 coinciden con la cifra publicada por otros. No se han contado partido a partido sus discrepancias entre fuentes.
+3. **Comparaciones múltiples.** Nada se eligió: la familia es la rejilla entera, m = 22.816 celdas, con una sola corrección de Benjamini-Hochberg, fijada antes de la etiqueta. Con 10.000 conjuntos, una celda aislada no podía destacarse (46 a la vez en el mínimo). Sin ningún efecto, una celda quedó por debajo de 0,05 sin corregir entre 0,0506 y 0,0514 de las veces donde deciden los conjuntos (`nivel.csv`). La calibración no guarda cuántas celdas caen en el mínimo en cada conjunto simulado, así que con las salidas no se puede decir si 34 son más o menos de las que da el azar; saberlo pide un cálculo nuevo, que sería exploratorio y con su propio plan.
+4. **Especificaciones alternativas.** De 6.168 repeticiones (decisión D7), ninguna cambia entre destacarse y no destacarse; 1.308 quedan sin contraste. 7 tocan alguna de las 34 celdas del mínimo, de las que 5 quedan sin contraste, y ninguna toca las tres del FC Barcelona: 2015/16 y 2016/17 no tienen temporada sin público, fuente de recambio ni liga completada a mano. La especificación con los tiros solo se repite en las celdas destacadas, y no hay ninguna: esas celdas no tienen repetición con los tiros.
+5. **La explicación inocente más fuerte.** No hay celdas destacadas; se escribe para las 34 del mínimo y, con más detalle, para las tres del FC Barcelona.
+   - **El valor p de una temporada es optimista** (hallazgo 3 del plan). Con una temporada, cada conjunto es una sola club-temporada de las comparables, así que basta con tener el estadístico más alto (o más bajo) de todas ellas para caer en 1/10.001: el valor p no dice lo improbable que es la celda, sino que ninguna comparable la iguala. 21 de las 34 celdas del mínimo son de una temporada, entre ellas las tres del FC Barcelona. Con la opción (iii) de la Desviación 8, que Luis decidió no proponer en la puerta 2, el valor p de esas celdas no bajaría de uno entre las comparables más uno. Su valor p por clubes, que no tiene ese problema, es el mínimo posible con 17 y 16 clubes comparables, y ese mínimo no baja de 0,05 ni sin corregir.
+   - **Una temporada empuja las ventanas que la contienen** (nota «Solape»). En las tres ventanas de tres temporadas de penaltis que contienen 2015/16, el extremo alto del intervalo es el valor de esa temporada. Las celdas del FC Barcelona en el mínimo y cerca de él son una o dos temporadas vistas en varias ventanas, no muchas independientes.
+   - **Juego y dominio.** El FC Barcelona de 2015/16 y 2016/17 está entre las club-temporadas más dominantes de las cinco ligas: su banda de dominio se ensanchó desde 0,5 hasta 1,1 en penaltis y 0,7 en expulsiones para reunir al menos 100 comparables, así que entre ellas hay club-temporadas menos dominantes que la suya. El modelo ajusta por el Elo, no por cuánto juega un equipo cerca del área contraria ni por cuánto tiene el balón. Un equipo que entra más en el área recibe más penaltis a favor y concede menos en contra, y los penaltis por tiro no lo corrigen si los tiros no miden la presencia en el área; un rival que defiende más tiempo comete más faltas y se expone a más expulsiones. Si lo que el modelo no recoge crece con el dominio, el club más dominante de su banda sale el primero sin ningún trato distinto. Qué parte del efecto explica esto no se ha medido.
+   - **Elegir la mejor temporada.** Estas celdas son la temporada más extrema de doce o trece del periodo A, y usan los mismos partidos que el contraste A de `RESULTADOS.md`, confirmatorio y con su corrección, que no rechaza ni en penaltis ni en expulsiones. Una temporada extrema dentro de un periodo que, entero, no se aparta, es lo que se espera al mirar muchas.
+   - **Pasa con otros clubes, en los dos sentidos.** En el mínimo hay 24 celdas a favor y 10 en contra, de 21 clubes de las cinco ligas. 9 son de faltas, donde las anomalías de temporada se dispersan entre 3,419 y 3,600 veces lo que espera el modelo, según el tercio de dominio (análisis 005): encajan con un modelo que no recoge el estilo de juego.
+6. **Vocabulario.** `arbitraje.contiene_vetado` no encuentra nada en `RESULTADOS-BARRIDO.md` ni en este README, y ningún texto atribuye intención.
+
+**«Lo ya visto».** De las 100 filas de `ya_visto.csv`, que caen en 98 celdas, ninguna está en una celda destacada ni en una del mínimo. 5 celdas del FC Barcelona de lo ya visto contienen las temporadas de arriba: los penaltis y los penaltis por tiro de 2015/16 a 2017/18 (cifras n.º 1 y 18 de `docs/hechos-verificados.md`) y de 2012/13 a 2016/17 (n.º 3), y las expulsiones de 2015/16 a 2017/18 (n.º 1). En todas es el primero de sus comparables, ninguna se destaca y la p corregida más baja es 0,3476. Se presentan como comprobación de cifras ya publicadas: el autor conocía esas cifras antes de empezar (secciones 7 y 8).
+
+**Simetría.** `celdas.csv` publica las 22.816 celdas, de todos los clubes y en los dos sentidos, y la tabla de arriba, las 34 del mínimo, sin elegir.
+
+## Veredicto
+
+**Publicable con salvedades.** Contra la sospecha que motiva el trabajo: ninguna celda se destaca, tampoco del FC Barcelona. Pero el nulo no podía ser otra cosa, y lo más cerca del umbral son 34 celdas en el mínimo, tres del FC Barcelona a su favor en 2015/16 y 2016/17, que tienen explicaciones inocentes que no se pueden descartar.
+
+Las salvedades tienen que ir en lo que se publique:
+
+- es exploratorio por protocolo: nada de aquí confirma ni descarta nada, y el método no es ciego a los nombres;
+- ninguna celda podía destacarse sola: el nulo no dice que el trato sea normal en ninguna celda, y la potencia es nula;
+- la p corregida más baja, 0,0671, la comparten 34 celdas en el mínimo, 24 a favor y 10 en contra, tres del FC Barcelona a su favor; se dan todas, en los dos sentidos, ninguna como hallazgo, y con las salidas no se sabe si son más de las que da el azar;
+- en las ventanas de una temporada el valor p de los conjuntos es optimista (hallazgo 3), y se dejó así por no proponer la Desviación 8;
+- las celdas del FC Barcelona usan los partidos de los contrastes A y B y no los sustituyen: el contraste A, confirmatorio, no rechaza;
+- el autor conocía antes de empezar cifras de penaltis y expulsiones del FC Barcelona de esas temporadas;
+- la calibración simula cada medida por separado y con el modelo, que no recoge el estilo de juego.
