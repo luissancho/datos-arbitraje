@@ -11,8 +11,9 @@ Los hilos para X de lo que ya está auditado, cada uno con el commit que lo resp
 | `002-contrastes-secundarios.md` | Secundario | Aprobado | |
 | `003-cotejo-de-terceros.md` | Fuera de protocolo | Aprobado | |
 | `004-arbitros.md` | Exploratorio | Aprobado | |
+| `005-barrido.md` | Exploratorio | Borrador | |
 
-El `005` queda para el hilo del barrido (plan 6b). El 001 y el 002 salen el mismo día, uno detrás de otro.
+El 001 y el 002 salen el mismo día, uno detrás de otro.
 
 ## Reglas de esta carpeta
 
