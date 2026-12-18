@@ -1,0 +1,17 @@
+medida,ventana,n_sim,celdas,media,p5,p95,alguna,n,puesto_en_una,sin_icc_en_una
+penaltis,1,1000,1932,0.0,0.0,0.0,0.0,10000,True,False
+penaltis,3,1000,1331,0.0,0.0,0.0,0.0,10000,True,False
+penaltis,5,1000,982,0.0,0.0,0.0,0.0,10000,True,False
+expulsiones,1,1000,2224,0.0,0.0,0.0,0.0,10000,True,False
+expulsiones,3,1000,1525,0.0,0.0,0.0,0.0,10000,True,False
+expulsiones,5,1000,1149,0.0,0.0,0.0,0.0,10000,True,False
+amarillas_por_falta,1,1000,2146,0.0,0.0,0.0,0.0,10000,True,False
+amarillas_por_falta,3,1000,1468,0.0,0.0,0.0,0.0,10000,True,False
+amarillas_por_falta,5,1000,1100,0.0,0.0,0.0,0.0,10000,True,False
+faltas,1,1000,2146,0.0,0.0,0.0,0.0,10000,True,False
+faltas,3,1000,1468,0.0,0.0,0.0,0.0,10000,True,False
+faltas,5,1000,1100,0.0,0.0,0.0,0.0,10000,True,False
+penaltis_por_tiro,1,1000,1932,0.0,0.0,0.0,0.0,10000,True,False
+penaltis_por_tiro,3,1000,1331,0.0,0.0,0.0,0.0,10000,True,False
+penaltis_por_tiro,5,1000,982,0.0,0.0,0.0,0.0,10000,True,False
+total,total,1000,22816,0.0,0.0,0.0,0.0,10000,True,False
