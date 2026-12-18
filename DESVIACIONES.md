@@ -56,6 +56,8 @@ Las mismas reglas valen para el análisis de árbitros (`exploratorio/008-arbitr
 
 El análisis ya es exploratorio, así que en el caso 3 no hay contraste que pase a exploratorio: se dice que el cambio se decidió después de ver resultados y se publican los dos. Un fallo en lo congelado con `metodo-v1.0` sigue las reglas de arriba, no estas.
 
+Valen también, con los mismos tres cambios, para el barrido (`barrido/009-barrido/`, plan 6b, precisión 23). Se fijaron el 17 de diciembre de 2026, antes de la etiqueta `metodo-barrido-v1.0` y antes de ver ninguna celda: la etiqueta nueva es `metodo-barrido-v1.0.N`, y la que cambia es `congelado_barrido.ETIQUETA`; las filas sustituidas se conservan en `RESULTADOS-BARRIDO.md`, y `celdas.csv` y `robustez.csv` originales se guardan con el nombre de su etiqueta; y la entrada se titula «Corrección N (barrido)», con el mismo formato y numerada aparte. El barrido también es exploratorio: en el caso 3 se dice que el cambio se decidió después de ver resultados y se publican los dos. Un fallo en lo congelado con `metodo-v1.0` o con `metodo-arbitros-v1.0.1` sigue sus propias reglas, no estas.
+
 Protocolo v1.0 sellado el 8 de diciembre de 2026.
 
 ## Desviación 1 — 2026-12-09

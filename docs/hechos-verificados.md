@@ -120,6 +120,12 @@ Cifras sobre árbitros concretos que el autor conocía antes de ver ningún resu
 
 Luis dijo el 15 de diciembre de 2026, en la puerta 2 del plan 5 y antes de la etiqueta `metodo-arbitros-v1.0`, que no conoce ninguna. La lista está vacía y `exploratorio/008-arbitros/ya_visto.csv` lleva solo su cabecera. Ninguna cifra de las secciones 7 y 8 nombra a un árbitro.
 
+## 10. Lo ya visto del barrido
+
+Cifras de clubes de las cinco ligas que el autor conocía antes de ver ninguna celda del barrido, además de las de las secciones 7 y 8 (plan 6b, precisión 17). Si una celda del barrido coincide con alguna, se presenta como comprobación de un dato ya publicado y no como hallazgo.
+
+Luis dijo el 18 de diciembre de 2026, en la puerta 2 del plan 6b y antes de la etiqueta `metodo-barrido-v1.0`, que no conoce otras. La lista está vacía; `barrido/009-barrido/ya_visto.csv` lleva solo las cifras de las secciones 7 y 8 que caen en una celda.
+
 ## Pendiente antes de sellar el protocolo
 
 - Segunda fuente para las filas marcadas "(una fuente)".
