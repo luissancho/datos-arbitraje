@@ -422,3 +422,9 @@ Luis abrió la puerta 1 el 17 de diciembre de 2026 («Empieza la parte II del pl
 **Comprobaciones del cierre.** 197 pruebas con `pytest barrido`, 185 con `pytest exploratorio`, 82 con `pytest fuera-de-protocolo`, 88 con `pytest publicaciones` y 693 con `pytest`; `ruff check .` limpio; `congelado comprobar` señala solo `PROTOCOLO.md` y `PROTOCOLO.sha256`, y `congelado_arbitros.py comprobar` está en verde.
 
 **Luis tiene que ver en la puerta 2:** `ya_visto.csv`, con las cuatro decisiones del punto 4; si conoce otras cifras; la Desviación 8, con todo lo del README delante; las frases nuevas de las adendas de la parte I, marcadas con P2, y la del menor aplazado; y, después, el visto bueno a la etiqueta.
+
+**Puerta 2, 18 de diciembre de 2026.** Claude preguntó por separado, con el README del 009 delante, y Luis contestó con la opción recomendada donde la había:
+
+1. **Desviación 8: no se propone.** Luis eligió la opción (i), no cambiar nada: se ejecuta como dice la sección 8, con 10.000 conjuntos y la regla de la correlación intraclase en todas las ventanas, y la calibración se publica al lado. Ninguna celda puede destacarse sola, y el texto lo dice con la nota «Suelo» y en «Lo que no se puede concluir». No hay versión 1.8 del protocolo. Los parámetros de las opciones candidatas (`--n`, `--puesto-en-una` y `--sin-icc-en-una`) se quedan en el código, con sus valores del protocolo por defecto, y sus tablas con sufijo en la carpeta, como registro de lo calibrado: la ejecución exige que `calibracion.csv`, `nivel.csv` y `potencia.csv` sean las del protocolo.
+2. **`ya_visto.csv`, tal como está,** con las cuatro decisiones de Claude.
+3. **Otras cifras:** Luis no conoce otras. Lo dice la sección 10 nueva de `docs/hechos-verificados.md`.
