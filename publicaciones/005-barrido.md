@@ -5,7 +5,7 @@ fuentes: RESULTADOS-BARRIDO.md, barrido/009-barrido/README.md
 respaldo: a276a3f (ejecución única del 18 de diciembre de 2026, código de metodo-barrido-v1.0, ed74568)
 auditoria: barrido/009-barrido/README.md, «Publicable con salvedades»
 salvedades: 005-1, 005-2, 005-3, 005-4, 005-5, 005-6, 005-7
-estado: borrador
+estado: aprobado
 url:
 
 ---
@@ -93,7 +93,7 @@ El primero ante 111 club-temporadas de 17 clubes (101 de 16, expulsiones).
 
 Las 22.816 celdas, de todos los clubes y en los dos sentidos, las 34 del mínimo y la auditoría con sus salvedades 👇
 https://github.com/luissancho/datos-arbitraje/commit/a276a3f
-https://github.com/luissancho/datos-arbitraje/tree/4efa07f/barrido/009-barrido
+https://github.com/luissancho/datos-arbitraje/tree/6a893fb/barrido/009-barrido
 
 ## Comprobaciones
 
