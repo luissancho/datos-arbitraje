@@ -8,6 +8,7 @@ se detiene antes de escribir una frase que no sería cierta.
 
 from __future__ import annotations
 
+import decimal
 import math
 import re
 from collections.abc import Mapping
@@ -180,6 +181,10 @@ NOMBRES_DE_LADO = {
 }
 
 
+# Decimales de más con que se quita el ruido de la coma flotante antes de redondear.
+HOLGURA = 6
+
+
 def _numero(valor: object) -> float:
     """El número que el texto tiene que decir; se detiene si falta o no es finito."""
     try:
@@ -206,12 +211,18 @@ def _con_signo(valor: object) -> str:
 
 
 def _decimal(valor: object, decimales: int = 1, *, signo: bool = False) -> str:
-    """Un decimal con coma y, si se pide, con su signo; el cero, sin él."""
-    escrito = f"{_numero(valor):,.{decimales}f}"
-    if float(escrito.replace(",", "")) == 0:
+    """Un decimal con coma y, si se pide, con su signo; el cero, sin él.
+
+    Redondea en decimal y, en los empates, alejándose del cero, después de quitar el ruido de la
+    coma flotante: dos sumas que son la misma cifra se escriben igual (fe de erratas del README).
+    """
+    limpio = decimal.Decimal(repr(round(_numero(valor), decimales + HOLGURA)))
+    paso = decimal.Decimal(1).scaleb(-decimales)
+    redondeado = limpio.quantize(paso, rounding=decimal.ROUND_HALF_UP)
+    escrito = f"{redondeado:,.{decimales}f}"
+    if redondeado == 0:
         escrito = escrito.lstrip("-")
-    positivo = float(escrito.replace(",", "")) > 0
-    return ("+" if signo and positivo else "") + escrito.translate(str.maketrans(",.", ".,"))
+    return ("+" if signo and redondeado > 0 else "") + escrito.translate(str.maketrans(",.", ".,"))
 
 
 def _probabilidad(valor: object) -> str:

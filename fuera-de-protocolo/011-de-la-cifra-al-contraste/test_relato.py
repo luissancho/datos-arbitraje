@@ -360,6 +360,18 @@ def test_los_clubes_con_alguna_ventana_igual():
         _texto(_escalera(_fila(desde=2016, hasta=2016)))
 
 
+def test_dos_sumas_iguales_se_escriben_igual():
+    # En coma flotante, 20,95 sumado en otro orden sale 20,950000000000003: es la misma cifra.
+    assert relato._decimal(20.95) == relato._decimal(20.950000000000003) == "21,0"
+    assert relato._decimal(16.55) == relato._decimal(16.549999999999997) == "16,6"
+    assert relato._decimal(-20.95, signo=True) == "-21,0"
+    assert relato._decimal(20.9499, 1) == "20,9" and relato._decimal(20.85) == "20,9"
+    assert relato._decimal(0.00005, 4) == "0,0001" and relato._decimal(0.000049, 4) == "0,0000"
+    assert relato._decimal(1272.3957651017017) == "1.272,4"
+    iguales = _fila(favor_media=20.95, contra_media=20.950000000000003)
+    assert "habría tenido 21,0 y 21,0." in _parrafo(_texto(_escalera(iguales)), "h_celda")
+
+
 def test_los_numeros_van_con_coma_y_sus_decimales():
     assert relato._decimal(24.26) == "24,3"
     assert relato._decimal(5.669, signo=True) == "+5,7"
