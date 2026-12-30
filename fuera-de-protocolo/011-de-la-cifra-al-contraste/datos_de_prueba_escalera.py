@@ -142,7 +142,7 @@ def celdas(filas: list[dict]) -> pd.DataFrame:
 
 
 CONTRASTES = [
-    "id", "tipo", "periodo", "partidos", "comparables", "clubes", "banda", "efecto",
+    "id", "tipo", "medida", "periodo", "partidos", "comparables", "clubes", "banda", "efecto",
     "estadistico", "optimista", "p_decide", "p_corregida", "puesto", "veredicto",
 ]  # fmt: skip
 
@@ -150,7 +150,8 @@ CONTRASTES = [
 def contraste(identificador: str, partidos: int, efecto: float, **otros: object) -> dict:
     """Una fila de `analisis/006-contrastes/resultados.csv`, que se lee como texto."""
     fila = {
-        "id": identificador, "tipo": "confirmatorio", "periodo": "2015/16–2015/16",
+        "id": identificador, "tipo": "confirmatorio", "medida": identificador.split("-")[1],
+        "periodo": "2015/16–2015/16",
         "partidos": partidos, "comparables": 110, "clubes": 18, "banda": 0.5, "efecto": efecto,
         "estadistico": 1.75, "optimista": False, "p_decide": 0.0698, "p_corregida": 0.3492,
         "puesto": 2, "veredicto": "no se rechaza",
@@ -160,3 +161,29 @@ def contraste(identificador: str, partidos: int, efecto: float, **otros: object)
 
 def contrastes(filas: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(filas, columns=CONTRASTES)
+
+
+CABECERA_DE_RESULTADOS = (
+    "| id | fecha | tipo | hipótesis | medida | periodo | n | comparables | efecto | IC 95 % | p "
+    "| p corregida | puesto entre placebos | detectable al 80 % | veredicto | commit | publicado |"
+)
+
+
+def _con_coma(valor: str, signo: bool) -> str:
+    return f"{float(valor):{'+' if signo else ''}.4f}".replace(".", ",")
+
+
+def resultados_md(tabla_: pd.DataFrame) -> str:
+    """Un `RESULTADOS.md` de prueba con la forma del publicado, una fila por contraste."""
+    lineas = ["# Resultados", "", CABECERA_DE_RESULTADOS, "|---|" + "---|" * 16]
+    for fila in tabla_.to_dict("records"):
+        total = int(fila["clubes"]) + 1
+        celdas = [
+            fila["id"], "2026-12-11", fila["tipo"], fila["id"][0], fila["medida"], fila["periodo"],
+            f"{fila['partidos']} partidos",
+            f"{fila['comparables']} club-temporadas de {fila['clubes']} clubes; banda 0,5",
+            _con_coma(fila["efecto"], True), "−", "0,5000", _con_coma(fila["p_corregida"], False),
+            f"{fila['puesto']} de {total}", "−", fila["veredicto"], "abc1234", "no",
+        ]  # fmt: skip
+        lineas.append("| " + " | ".join(celdas) + " |")
+    return "\n".join(lineas) + "\n"
