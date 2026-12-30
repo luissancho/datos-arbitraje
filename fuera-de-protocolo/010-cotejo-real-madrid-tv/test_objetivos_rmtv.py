@@ -111,4 +111,5 @@ def test_la_peticion_esta_anotada_antes_de_ejecutar():
     assert "`010-cotejo-real-madrid-tv/`" in indice
     hechos = (RAIZ / "docs" / "hechos-verificados.md").read_text(encoding="utf-8")
     assert "## 11. Llegado al proyecto después de los resultados" in hechos
-    assert "no ha dicho qué día" in hechos and "no ha dicho qué día" in entrada
+    cuando = "precisó que fue después del 18 de diciembre de 2026"
+    assert cuando in hechos and cuando in entrada

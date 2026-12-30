@@ -26,7 +26,7 @@ El vídeo dura algo más de dos minutos y enseña cinco gráficos. Sus 16 cifras
 
 Cuatro de los cinco gráficos llevan el rótulo de BeSoccer Pro; el de amarillas no lleva ninguno. El vídeo no dice cómo cuenta esa fuente.
 
-El vídeo no está en el repositorio: Luis lo dejó en `files/`, que no se sube, el 30 de diciembre de 2026, y dijo ese día que lo vio después del 8 de diciembre, con el trabajo ya empezado; no ha dicho qué día (sección 11 de `docs/hechos-verificados.md`). No constan su dirección ni su fecha de emisión; la copia lleva sobreimpresa la marca de una cuenta que lo difundió. Habla de los pagos como de algo conocido, así que es posterior a febrero de 2023, cuando se publicaron (n.º 1 de la sección 7 de `docs/hechos-verificados.md`).
+El vídeo no está en el repositorio: Luis lo dejó en `files/`, que no se sube, el 30 de diciembre de 2026, y dijo ese día cuándo lo vio: primero dijo que después del 8 de diciembre, con el trabajo ya empezado, y, preguntado aparte ese mismo día, ya con este cotejo ejecutado, precisó que fue después del 18 de diciembre de 2026, con las tres ejecuciones únicas (contrastes, árbitros y barrido) ya hechas (sección 11 de `docs/hechos-verificados.md`). No constan su dirección ni su fecha de emisión; la copia lleva sobreimpresa la marca de una cuenta que lo difundió. Habla de los pagos como de algo conocido, así que es posterior a febrero de 2023, cuando se publicaron (n.º 1 de la sección 7 de `docs/hechos-verificados.md`).
 
 `objetivos.csv` es la transcripción de los rótulos. Las cifras se leyeron de los fotogramas a resolución completa, se comprobaron con la locución, transcrita en local, y las leyó otra vez un lector aparte que no había visto la primera lectura: sus 16 cifras son las del fichero.
 
@@ -72,7 +72,7 @@ Ninguna cifra lleva probabilidad. Su denominador son los partidos.
 - No sabemos cómo cuenta la fuente del vídeo: si la primera amarilla de un expulsado por doble amarilla cuenta como amarilla, si cuenta las tarjetas del banquillo, qué llama competición nacional ni hasta cuándo llega «desde el año 2000». Si ese recuento acabara antes de 2017/18, la lectura de los Clásicos no valdría.
 - Nuestras amarillas y expulsiones de La Liga son las de football-data.co.uk (`consolidar.ELECCION`). Sus notas dicen que, fuera de Inglaterra y Escocia, la primera amarilla de un expulsado por doble amarilla cuenta como amarilla (`analisis/002-cotejo-fuentes/README.md`).
 - Un saldo en bruto no descuenta el nivel ni el estilo del equipo, que es lo que hace el modelo de los contrastes. Por eso no dice si es mucho o poco.
-- El autor vio el vídeo después del 8 de diciembre de 2026, con el trabajo ya empezado, y no consta qué día: no se sabe si fue antes o después de cada una de las tres ejecuciones. Este cotejo se hace, en todo caso, sabiendo ya que ningún contraste rechaza.
+- El autor dice que vio el vídeo después del 18 de diciembre de 2026, con las tres ejecuciones únicas ya hechas; lo precisó el 30 de diciembre, después de ejecutar este cotejo, y lo que consta es su palabra. Este cotejo se hizo sabiendo ya que ningún contraste rechaza.
 - No ha habido ensayo mudo: las amarillas y las temporadas anteriores a 2013/14 pasan por este código por primera vez en la ejecución.
 - No es un contraste, no se ha auditado y no se publica: son commits locales.
 
