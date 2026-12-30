@@ -138,3 +138,13 @@ Protocolo v1.0 sellado el 8 de diciembre de 2026.
 - **Lo que el autor ya conocía:** Luis dijo el 30 de diciembre de 2026 cuándo vio el vídeo: primero dijo que después del 8 de diciembre, con el trabajo ya empezado, y, preguntado aparte ese mismo día, ya con este cotejo ejecutado, precisó que fue después del 18 de diciembre de 2026, con las tres ejecuciones únicas (contrastes, árbitros y barrido) ya hechas. Lo que consta es su palabra. Lo dice la sección 11 de `docs/hechos-verificados.md`.
 - **Plan:** no tiene plan aparte. Luis eligió ese día un cotejo corto, con una sola ejecución y sin subir nada; lo que un plan habría fijado está en el README de la carpeta. Con el resultado delante, pidió ese mismo día auditarlo y subirlo a `dev`: la auditoría (skill `auditoria-anomalia`) está en ese README y da «publicable con salvedades».
 - **Dónde está:** `fuera-de-protocolo/010-cotejo-real-madrid-tv/`.
+
+## Fuera de protocolo 3 — 2026-12-30
+
+- **Qué se pide:** describir, paso a paso, por qué siete cifras en bruto del FC Barcelona en Liga que publican terceros, y que los cotejos pusieron al lado de nuestros recuentos, no se convierten en un rechazo: cuánto del saldo es lo que espera el modelo, dónde queda entre sus comparables, qué dice el contraste de su periodo y cuánto depende la corrección de entre cuántas celdas se elija.
+- **Por qué queda fuera:** las ventanas las fijan terceros; la media de la liga no es un paso del método; y las familias de corrección que se comparan se escriben después de ver los resultados. No es un contraste y no calcula el valor p de ninguno nuevo: copia los publicados y, en una tabla de familias, los corrige de varias maneras sin elegir ninguna.
+- **Se decidió antes o después de ver resultados:** después de todo. Los contrastes, los árbitros, el barrido y los dos cotejos estaban publicados, y quien lo diseña había leído ese mismo día, en la tabla pública del barrido, las celdas del FC Barcelona de penaltis y de expulsiones. No puede confirmar nada ni dar un hallazgo. Los hechos, las familias y el texto se fijan antes de leer ningún dato del modelo.
+- **Qué no cambia:** `PROTOCOLO.md`, `RESULTADOS.md`, `RESULTADOS-ARBITROS.md`, `RESULTADOS-BARRIDO.md`, las tablas del 006, el 007, el 009 y el 010, y lo congelado con las etiquetas `metodo-v1.0`, `metodo-arbitros-v1.0.1` y `metodo-barrido-v1.0`.
+- **Lo que el autor ya conocía:** todo lo publicado. Luis lo pidió el 30 de diciembre de 2026, después de preguntar por qué las cifras de terceros no llegan a rechazo y de leer la respuesta, que ya daba las cifras de dos celdas del barrido.
+- **Plan:** `docs/planes/plan-06c.md`, que Luis aprobó ese día («Aprobado, empieza.»).
+- **Dónde está:** `fuera-de-protocolo/011-de-la-cifra-al-contraste/`.

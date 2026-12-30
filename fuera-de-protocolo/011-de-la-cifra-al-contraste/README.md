@@ -1,0 +1,124 @@
+# 011 — De la cifra al contraste
+
+Fuera de protocolo 3 (`DESVIACIONES.md`), exploratorio. Plan: `docs/planes/plan-06c.md`, que Luis aprobó el 30 de diciembre de 2026.
+
+## Pregunta
+
+Los análisis 007 y 010 pusieron nuestros recuentos al lado de las cifras en bruto del FC Barcelona que publican tres terceros: Mister Chip, Maketo Lari y Real Madrid TV. Los contrastes prerregistrados, que usan esos mismos partidos, no rechazan (`RESULTADOS.md`). Luis preguntó por qué una cosa no lleva a la otra.
+
+La pregunta de este análisis es descriptiva: ¿qué le pasa a cada una de siete cifras en bruto, paso a paso, cuando pasa por el método del protocolo? Cuánto del saldo es lo que se espera de un equipo de su fuerza, dónde queda entre sus comparables, qué dice el contraste de su periodo y cuánto depende la corrección por comparaciones múltiples de entre cuántas celdas se elija.
+
+No pregunta si esas cifras son una anomalía. Eso lo contestan los contrastes, y este análisis no cambia ninguno.
+
+## Clasificación
+
+Fuera de protocolo, y exploratorio en el sentido de que no puede confirmar nada. Usa las medidas y el modelo del protocolo, pero:
+
+- las ventanas las fijan terceros;
+- la media de la liga no es un paso del método;
+- las familias de corrección que se comparan se escriben después de ver los resultados.
+
+No es un contraste. No calcula el valor p de ninguno nuevo: copia los publicados y, en una tabla de familias, los corrige de varias maneras sin elegir ninguna. No cambia `PROTOCOLO.md`, `RESULTADOS.md`, `RESULTADOS-ARBITROS.md`, `RESULTADOS-BARRIDO.md` ni ninguna tabla publicada.
+
+## Lo que se sabía antes de diseñarlo
+
+Este análisis no es ciego a nada.
+
+1. **Todo lo publicado.** Los contrastes A, B y C (11 de diciembre de 2026), los árbitros (15 de diciembre), el barrido (18 de diciembre) y los dos cotejos (11 y 30 de diciembre).
+2. **Las celdas del FC Barcelona en el barrido.** El 30 de diciembre de 2026, para contestar a Luis, Claude leyó en `barrido/009-barrido/celdas.csv` las 70 celdas del FC Barcelona de penaltis y de expulsiones en ventanas de tres y de cinco temporadas, y le dio las cifras de dos. Quien diseñó el análisis sabía, por tanto, el puesto y el valor p de las dos celdas que entran aquí y que varias ventanas vecinas tienen un valor p sin corregir bajo.
+3. **El sentido de la tabla de familias.** Sola, la celda de los penaltis de 2015/16 a 2017/18 queda por debajo de 0,05 (su valor p sin corregir es 0,0032); en la rejilla entera, no (su p corregida es 0,3476). Las dos cifras estaban publicadas. Con familias intermedias la p corregida queda entre una y otra. Al diseñar, Claude estimó de cabeza por dónde caerían algunas; esas cuentas no son cifras del proyecto y no están escritas en ningún sitio. Por eso la tabla no da un veredicto.
+4. **Lo que no se había visto.** Ningún valor de `datos/modelo`: ni lo esperado por cada lado ni la anomalía de ningún partido. Ninguna media de liga. Ninguna celda de otro club, más allá de lo que resume el README del 009. Ninguna familia calculada con código.
+5. **Lo que el modelo no acierta, y ya constaba.** En los partidos muy desiguales hay menos expulsiones de las que espera, para los dos equipos, y lo mismo, con desvíos menores, en las amarillas por falta; solo se compensa en el saldo (`analisis/004-elo-y-modelo/README.md`). Y en el barrido ninguna celda podía destacarse sola (`barrido/009-barrido/README.md`).
+
+Lo que Luis decidió, todo con la opción recomendada: antes de escribir el plan, que entran las siete cifras ya cotejadas, en lista cerrada; que solo se mira el FC Barcelona; y que el paso de elegir después de mirar se da como tabla de familias, sin veredicto. Con el plan escrito, que se quedan la media de la liga, lo esperado por lado en penaltis y el efecto con los tiros; y que en las tres cifras sin referencia se da la diferencia con el modelo sin comparables ni probabilidad, con su aviso.
+
+## Datos
+
+Doce ficheros, cuya huella queda en `entradas.csv`:
+
+- `datos/ciego/partidos.parquet` y `datos/ciego/recuentos.parquet`: los partidos y los recuentos de los contrastes.
+- `datos/modelo/saldos_liga_<medida>_principal.parquet`, de penaltis, expulsiones y amarillas por falta: por partido y equipo, lo que espera el modelo congelado para cada lado y la anomalía del saldo. Y la variante `_principal_con_tiros` de penaltis y de expulsiones. Están fuera de git; son entradas de la ejecución única de los contrastes.
+- `barrido/009-barrido/celdas.csv` y `analisis/006-contrastes/resultados.csv`: las dos tablas publicadas de las que se copia todo lo que lleva probabilidad.
+- `fuera-de-protocolo/007-cotejo-de-terceros/celdas.csv` y `fuera-de-protocolo/010-cotejo-real-madrid-tv/celdas.csv`: los recuentos en bruto ya cotejados, para comprobar que aquí salen los mismos.
+- `hechos.csv`: las siete cifras, que aquí se llaman hechos.
+
+| Hecho | Tercero | Medida | Ventana | Referencia |
+|---|---|---|---|---|
+| `mc_penaltis_2015_2017` | Mister Chip | penaltis | 2015/16 a 2017/18 | celda del barrido |
+| `mc_penaltis_2018_2020` | Mister Chip | penaltis | 2018/19 a 2020/21 | celda del barrido |
+| `ml_penaltis_2013_2020` | Maketo Lari | penaltis | 2013/14 a 2019/20, hasta el 3 de febrero de 2020 | ninguna |
+| `ml_expulsiones_2013_2020` | Maketo Lari | expulsiones | la misma | ninguna |
+| `mc_expulsiones_2016_2025` | Mister Chip | expulsiones | 2016/17 a 2025/26, aproximada | ninguna |
+| `rmtv_expulsiones_2005_2017` | Real Madrid TV | expulsiones | 2005/06 a 2017/18 | contraste `A-expulsiones-principal` |
+| `rmtv_amarillas_2005_2017` | Real Madrid TV | amarillas por falta | 2005/06 a 2017/18 | contraste `A-amarillas_por_falta-principal` |
+
+Los dos de Real Madrid TV no son la cifra del vídeo, que no se puede reproducir, sino nuestro recuento de las trece temporadas que tenemos, tal como lo fijó el 010. No se prueba ninguna otra ventana ni se añade ningún hecho, salga lo que salga.
+
+## Método
+
+Fijado antes de leer ningún dato. Nada se ajusta, no se saca ningún conjunto de comparables y no se simula nada.
+
+1. **Club y liga.** El FC Barcelona en La Liga. Su código sale de su clave y de la sal publicada, como en el 007.
+
+2. **Partidos de un hecho.** Los partidos jugados del club en la ventana, con las reglas del 007: el corte de fecha es inclusivo y solo toca a la última temporada. Tienen que ser los que contó el cotejo: si no, la ejecución se detiene. Las sumas se hacen sobre los de esos que tienen fila en la tabla del modelo de su medida. Si son menos, se publican los dos números y el texto lo dice.
+
+3. **Los dos lados.** «A favor» es el recuento que favorece al club y «en contra» el que lo perjudica, según el sentido del saldo de la medida en el protocolo: en penaltis, a favor y en contra; en expulsiones y en amarillas, las del rival y las propias. El saldo es a favor menos en contra. Ningún lado lleva probabilidad: el saldo es la medida del protocolo.
+
+4. **En bruto.** La suma de lo observado en esos partidos. Si los partidos son todos los del cotejo, las dos cifras tienen que ser las del cotejo: si no, la ejecución se detiene.
+
+5. **La media de la liga.** Lo que habría tenido un equipo medio en esos mismos partidos. Para cada liga, temporada y campo (local o visitante), la media del recuento entre todas las filas de la tabla del modelo de esa medida, las del club incluidas. Al club se le asigna la media de su campo y a su rival la del campo contrario. En amarillas es la media de amarillas por equipo y partido, sin contar las faltas. No es un paso del protocolo: se da para separar lo que explica la fuerza del equipo de lo que es de cualquier equipo.
+
+6. **Lo que espera el modelo.** La suma de lo que el modelo congelado espera para el club y para su rival en esos partidos. Por lado se da solo en penaltis. En expulsiones y en amarillas por falta se da solo el saldo esperado, porque en esas dos el modelo falla por lado en los partidos muy desiguales y solo se compensa en el saldo. La diferencia entre el saldo y el saldo esperado tiene que ser la suma de las anomalías que guardó el modelo, con una tolerancia de 1e-6: si no, la ejecución se detiene. El efecto es esa diferencia entre los partidos. En penaltis y en expulsiones se da además el efecto con los tiros de los dos equipos en el modelo, con los partidos que tenga esa variante.
+
+7. **Entre sus comparables y con su corrección.** Se copia, no se calcula. Si el hecho es una celda del barrido, de su fila de `celdas.csv`; si su ventana es la de un contraste, de su fila de `resultados.csv`. Los partidos y el efecto de la fila copiada tienen que ser los del paso anterior (tolerancia 1e-6 en el efecto): si no, la ejecución se detiene. Si no es ni una cosa ni la otra, no se da ninguna probabilidad: no hay familia fijada sobre la que corregirla. En esos tres hechos la diferencia con el modelo se da sin comparables, como excepción a la regla 5 que Luis aprobó, y el texto dice que sola no dice si es mucha o poca.
+
+8. **El periodo prerregistrado.** El texto empieza por los cinco contrastes del FC Barcelona que cubren estos años y estas medidas, copiados de `resultados.csv`: `A-penaltis-principal`, `A-expulsiones-principal`, `B-penaltis-principal`, `B-expulsiones-principal` y `A-amarillas_por_falta-principal`. Si alguna fila de esa tabla, citada o no, tiene un veredicto que no es no rechazar, la ejecución se detiene. Las cinco filas del texto se comprueban contra `RESULTADOS.md`.
+
+9. **Según entre cuántas se elija.** Solo para los dos hechos que son una celda del barrido. Las nueve familias de abajo, cada una con sus celdas, la p corregida de la celda con Benjamini-Hochberg y con Holm (`arbitraje.correccion`), si cada una queda por debajo de 0,05 y si la celda, ella sola, podía quedar por debajo en esa familia: si su valor p mínimo posible es menor que 0,05 dividido entre las celdas de la familia, la misma cuenta que hace el barrido. La familia de la rejilla entera tiene que dar la p corregida publicada: si no, la ejecución se detiene.
+
+10. **Clubes con alguna ventana igual de extrema.** Para cada una de esas dos celdas, entre las celdas de su misma medida y longitud: cuántos clubes tienen al menos una con un valor p igual o menor, y de ellos cuántos la tienen con el efecto a favor y cuántos en contra. Un club es una pareja de liga y club, y un club puede estar en los dos sentidos. El FC Barcelona no cuenta en ningún recuento ni en ningún denominador. Se da en La Liga y en las cinco ligas, y entre todos los clubes y entre los que tienen tantas ventanas de esas como el club que más tiene en su liga. Es un recuento, no una probabilidad.
+
+11. **El texto lo escribe el código** (`relato.py`), con frases fijadas antes de ver nada, entre las dos marcas de «Resultado». Ninguna cifra ni ninguna afirmación sobre las tablas se escribe a mano. Recuentos sin decimales; medias, esperados y anomalía con un decimal; efectos con cuatro decimales y signo; probabilidades con cuatro decimales.
+
+12. **Guardias.** Antes de leer nada: el código y las entradas de la fase 4 son los de `metodo-v1.0`, salvo `PROTOCOLO.md` y `PROTOCOLO.sha256`, y no hay cambios sin commit en `fuera-de-protocolo`, `DESVIACIONES.md` ni `docs/hechos-verificados.md`, salvo las cuatro tablas de salida. Antes de escribir: ningún código de la capa ciega en ninguna salida y ninguna palabra vetada en el texto. Todo o nada.
+
+13. **Una sola ejecución,** precedida de un ensayo mudo que solo dice recuentos. Lo que salga se publica entero. De las dos tablas publicadas que se copian, la huella de `entradas.csv` es la del contenido sin la columna `publicado`, para que marcar un hilo no cambie la reproducción.
+
+14. **Fallos posteriores.** Si después de ejecutar aparece un fallo del código, se arregla con su prueba, la salida anterior queda en el historial de git y este README lleva su fe de erratas.
+
+## Las familias
+
+Sobre las celdas del barrido que tienen valor p. Para la celda de un hecho, de un club, una liga, una medida, una longitud y una ventana:
+
+| Familia | Celdas |
+|---|---|
+| Sola, como si fuera la única prevista | La celda |
+| Las ventanas del club de esa medida y longitud dentro del periodo de su hipótesis | Las que caen enteras en el periodo A (hasta 2017/18) o en el B (desde 2018/19), el que contenga la del hecho |
+| Las ventanas del club de esa medida y longitud | Todas, de cualquier periodo |
+| Las ventanas del club de esa medida | Las de una, tres y cinco temporadas |
+| Las ventanas del club de penaltis y de expulsiones | Las dos medidas principales, de cualquier longitud |
+| Todas las celdas del club | Todas sus medidas y longitudes |
+| Las ventanas de esa medida y longitud de todos los clubes de su liga | Las de La Liga |
+| Todas las celdas de su liga | Las de La Liga |
+| Toda la rejilla del barrido | Todas |
+
+Solo la última se fijó antes de ver ninguna celda. Las otras ocho se fijan aquí, con las cifras a la vista: enseñan cuánto depende el resultado de la familia, y ninguna da un veredicto. Las celdas de una familia no son independientes: las ventanas de un club comparten temporadas, las de una temporada tienen un valor p optimista y los penaltis por tiro usan el mismo recuento que los penaltis.
+
+## Límites
+
+- No puede confirmar nada ni dar un hallazgo: se diseñó con todos los resultados publicados y con las celdas del FC Barcelona en el barrido a la vista.
+- El modelo saca la fuerza de cada equipo de sus resultados: si el arbitraje hubiera movido resultados, parte estaría ya dentro de lo que espera.
+- El modelo no sabe cuánto pisa el área un equipo ni cuánto tiene el balón: de eso solo tiene los tiros, y en una variante.
+- Un trato común a todos los clubes dominantes quedaría dentro de los comparables.
+- No hay dato de expulsiones de antes de 2005/06 ni de penaltis de antes de 2006/07.
+- Un saldo cerca de lo esperado no indica que el trato sea normal: pasaría inadvertido un efecto menor que el detectable.
+- Tres de los siete hechos se quedan sin probabilidad.
+- Solo el FC Barcelona. Del Real Madrid, con el que comparan los tres terceros, no hay contraste.
+- Quedan fuera la racha sin penalti en contra, los minutos en superioridad, los goles anulados, los penaltis proyectados por toques en el área, las copas y lo anterior a 2005/06.
+
+## Resultado
+
+Lo escribe el código en la ejecución única, entre las dos marcas.
+
+<!-- escalera:inicio -->
+<!-- escalera:fin -->
