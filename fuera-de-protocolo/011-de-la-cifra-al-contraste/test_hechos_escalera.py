@@ -77,6 +77,7 @@ CAMBIOS = {
     "un hecho repetido": (1, "hecho", "mc_penaltis_2015_2017"),
     "un corte fuera de la última temporada": (2, "corte", "2018-02-03"),
     "un corte que no es una fecha": (2, "corte", "febrero"),
+    "un corte en una ventana con referencia": (2, "referencia", "celda"),
     "un año que no es un entero": (0, "desde", "2015/16"),
     "un cotejo que no existe": (0, "cotejo", "008"),
     "sin clave del cotejo": (0, "clave_del_cotejo", ""),

@@ -102,3 +102,61 @@ def saldos(
     base = _por_equipo(ligas, temporadas, equipos or {}, factores or {})
     esperados = np.asarray(base["esperado"], dtype=float)
     return modelo.saldos(base.drop(columns="esperado"), esperados, tabla.MEDIDAS[medida], 0.0)
+
+
+CELDAS = [
+    "tipo", "liga", "club", "medida", "ventana", "temporadas", "desde", "hasta", "partidos",
+    "comparables", "clubes", "banda", "efecto", "ic_bajo", "ic_alto", "estadistico", "p",
+    "p_clubes", "icc", "por_clubes", "p_decide", "m", "p_corregida", "puesto", "minimo",
+    "podia_destacar", "veredicto", "motivo", "ya_visto", "fecha", "commit", "publicado",
+]  # fmt: skip
+
+
+def celda(
+    club: str, liga: str, medida: str, desde: int, hasta: int, p_decide: float | None,
+    efecto: float, **otros: object,
+) -> dict:  # fmt: skip
+    """Una fila de `barrido/009-barrido/celdas.csv`; `m` y la p corregida las pone `celdas`."""
+    fila = {
+        "tipo": "exploratorio", "liga": liga, "club": club, "medida": medida,
+        "ventana": hasta - desde + 1, "temporadas": f"{desde}–{hasta}", "desde": desde,
+        "hasta": hasta, "partidos": 2, "comparables": 104, "clubes": 17, "banda": 0.5,
+        "efecto": efecto, "ic_bajo": efecto - 0.1, "ic_alto": efecto + 0.1, "estadistico": 2.5,
+        "p": p_decide, "p_clubes": 0.5, "icc": 0.01, "por_clubes": False, "p_decide": p_decide,
+        "m": None, "p_corregida": None, "puesto": 1, "minimo": 0.0001, "podia_destacar": True,
+        "veredicto": "no se destaca", "motivo": None, "ya_visto": None, "fecha": "2026-12-18",
+        "commit": "abc1234", "publicado": "no",
+    }  # fmt: skip
+    return {**fila, **otros}
+
+
+def celdas(filas: list[dict]) -> pd.DataFrame:
+    """La tabla de celdas, con `m` y la p corregida de toda la rejilla como las pone el barrido."""
+    from arbitraje import correccion
+
+    tabla_ = pd.DataFrame(filas, columns=CELDAS)
+    valores = [None if pd.isna(valor) else float(valor) for valor in tabla_["p_decide"]]
+    tabla_["m"] = sum(valor is not None for valor in valores)
+    tabla_["p_corregida"] = correccion.benjamini_hochberg(valores)
+    return tabla_
+
+
+CONTRASTES = [
+    "id", "tipo", "periodo", "partidos", "comparables", "clubes", "banda", "efecto",
+    "estadistico", "optimista", "p_decide", "p_corregida", "puesto", "veredicto",
+]  # fmt: skip
+
+
+def contraste(identificador: str, partidos: int, efecto: float, **otros: object) -> dict:
+    """Una fila de `analisis/006-contrastes/resultados.csv`, que se lee como texto."""
+    fila = {
+        "id": identificador, "tipo": "confirmatorio", "periodo": "2015/16–2015/16",
+        "partidos": partidos, "comparables": 110, "clubes": 18, "banda": 0.5, "efecto": efecto,
+        "estadistico": 1.75, "optimista": False, "p_decide": 0.0698, "p_corregida": 0.3492,
+        "puesto": 2, "veredicto": "no se rechaza",
+    }  # fmt: skip
+    return {clave: str(valor) for clave, valor in {**fila, **otros}.items()}
+
+
+def contrastes(filas: list[dict]) -> pd.DataFrame:
+    return pd.DataFrame(filas, columns=CONTRASTES)

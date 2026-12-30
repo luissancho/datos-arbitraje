@@ -10,6 +10,7 @@ ningún conjunto de comparables y no se calcula el valor p de ningún contraste.
 from __future__ import annotations
 
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -87,6 +88,8 @@ def cargar_hechos(ruta: Path) -> list[Hecho]:
             raise HechoInvalido(f"{fila.hecho}: lleva contraste solo si esa es su referencia")
         if fila.cotejo not in COTEJOS:
             raise HechoInvalido(f"{fila.hecho}: el cotejo «{fila.cotejo}» no existe")
+        if fila.corte and fila.referencia != "ninguna":
+            raise HechoInvalido(f"{fila.hecho}: una ventana con corte no tiene referencia")
         comunes = (fila.hecho, fila.tercero, fila.descripcion, fila.medida, _ventana(fila))
         contraste = fila.contraste or None
         hechos.append(
@@ -228,3 +231,185 @@ def peldanos(
         "anomalia": anomalia,
         "efecto": anomalia / len(filas),
     }
+
+
+@dataclass(frozen=True)
+class Tablas:
+    """Todo lo que lee el cálculo: la capa ciega, el modelo congelado y las tablas publicadas."""
+
+    partidos: pd.DataFrame
+    recuentos: pd.DataFrame
+    saldos: Mapping[str, pd.DataFrame]  # por medida, la tabla principal del modelo
+    con_tiros: Mapping[str, pd.DataFrame]  # por medida, la variante con tiros; puede faltar
+    celdas: pd.DataFrame  # barrido/009-barrido/celdas.csv
+    resultados: pd.DataFrame  # analisis/006-contrastes/resultados.csv, leída como texto
+    del_007: pd.DataFrame  # celdas.csv del cotejo de terceros
+    del_010: pd.DataFrame  # celdas.csv del cotejo con el vídeo de Real Madrid TV
+
+
+# Lo que se copia de la tabla publicada: de la celda del barrido o de la fila del contraste.
+COPIADAS = (
+    "comparables", "clubes", "banda", "puesto", "estadistico", "p_decide", "por_clubes", "minimo",
+    "podia_destacar", "m", "p_corregida", "veredicto", "ya_visto",
+)  # fmt: skip
+ESCALERA = [
+    "hecho", "tercero", "medida", "desde", "hasta", "corte", "partidos_de_la_ventana",
+    "partidos_del_cotejo", "partidos", "favor", "contra", "saldo", "favor_media", "contra_media",
+    "saldo_media", "favor_esperado", "contra_esperado", "saldo_esperado", "anomalia", "efecto",
+    "partidos_con_tiros", "efecto_con_tiros", "referencia", "contraste", *COPIADAS,
+]  # fmt: skip
+ENTERAS = ["partidos_con_tiros", "comparables", "clubes", "puesto", "m"]
+# Del 007, la magnitud que favorece al club y la que lo perjudica, por medida.
+DEL_007 = {
+    "penaltis": ("penaltis_favor", "penaltis_contra"),
+    "expulsiones": ("expulsiones_rival", "expulsiones_propias"),
+}
+# Del 010, lo mismo por columnas: sus dos medidas son saldos de lo del rival menos lo propio.
+DEL_010 = {"expulsiones": ("del_rival", "propias"), "amarillas_por_falta": ("del_rival", "propias")}
+
+
+def con_tiros(
+    hecho: Hecho, partidos: pd.DataFrame, saldos_con_tiros: pd.DataFrame, equipo: str
+) -> dict[str, object]:
+    """El efecto con los tiros en el modelo, en los partidos del hecho que tenga esa variante."""
+    filas = filas_del_hecho(hecho, partidos, saldos_con_tiros, equipo)
+    if filas.empty:
+        return {"partidos_con_tiros": 0, "efecto_con_tiros": None}
+    efecto = float(filas["anomalia"].sum()) / len(filas)
+    return {"partidos_con_tiros": len(filas), "efecto_con_tiros": efecto}
+
+
+def _la_unica(filas: pd.DataFrame, de_que: str) -> pd.Series:
+    if len(filas) != 1:
+        raise NoCuadra(f"{de_que}: hay {len(filas)} filas y tenía que haber una")
+    return filas.iloc[0]
+
+
+def de_la_celda(hecho: Hecho, celdas: pd.DataFrame, club: str, liga: str) -> pd.Series:
+    """La fila del barrido del club, la medida, la longitud y las temporadas del hecho."""
+    ventana = hecho.ventana
+    suyas = celdas[
+        (celdas["club"] == club)
+        & (celdas["liga"] == liga)
+        & (celdas["medida"] == hecho.medida)
+        & (celdas["ventana"] == ventana.hasta - ventana.desde + 1)
+        & (celdas["desde"] == ventana.desde)
+        & (celdas["hasta"] == ventana.hasta)
+    ]
+    return _la_unica(suyas, f"{hecho.hecho}, celda del barrido")
+
+
+def del_contraste(hecho: Hecho, resultados: pd.DataFrame) -> pd.Series:
+    """La fila de la tabla de resultados del contraste del hecho."""
+    suyas = resultados[resultados["id"] == hecho.contraste]
+    return _la_unica(suyas, f"{hecho.hecho}, contraste {hecho.contraste}")
+
+
+def _cifra(filas: pd.DataFrame, columna: str, de_que: str) -> int:
+    fila = _la_unica(filas, de_que)
+    if pd.isna(fila[columna]):
+        raise NoCuadra(f"{de_que}: el cotejo no trae {columna}")
+    return _entero(fila[columna], de_que)
+
+
+def del_cotejo(hecho: Hecho, tablas: Tablas, clave: str) -> dict[str, int]:
+    """Lo que el cotejo ya publicado contó de cada lado, y en cuántos partidos."""
+    de_que = f"{hecho.hecho}, cotejo {hecho.cotejo}"
+    if hecho.cotejo == "010":
+        if hecho.medida not in DEL_010:
+            raise NoCuadra(f"{de_que}: no cotejó {hecho.medida}")
+        tabla_ = tablas.del_010
+        suya = tabla_[(tabla_["medida"] == hecho.clave_del_cotejo) & (tabla_["clave"] == clave)]
+        a_favor, en_contra = DEL_010[hecho.medida]
+        return {
+            "favor": _cifra(suya, a_favor, de_que),
+            "contra": _cifra(suya, en_contra, de_que),
+            "partidos": _cifra(suya, "partidos", de_que),
+        }
+    if hecho.medida not in DEL_007:
+        raise NoCuadra(f"{de_que}: no cotejó {hecho.medida}")
+    tabla_ = tablas.del_007
+    suyas = tabla_[(tabla_["objetivo"] == hecho.clave_del_cotejo) & (tabla_["clave"] == clave)]
+    lados_, partidos = {}, set()
+    for lado, magnitud in zip(("favor", "contra"), DEL_007[hecho.medida], strict=True):
+        de_ese = suyas[suyas["magnitud"] == magnitud]
+        lados_[lado] = _cifra(de_ese, "cifra_nuestra", de_que)
+        partidos.add(_cifra(de_ese, "partidos", de_que))
+    if len(partidos) != 1:
+        raise NoCuadra(f"{de_que}: los dos lados no cuentan los mismos partidos")
+    return {**lados_, "partidos": partidos.pop()}
+
+
+def _de_python(valor: object) -> object:
+    """Un valor de una tabla, sin tipos de numpy y con `None` donde no hay dato."""
+    if pd.isna(valor):
+        return None
+    return valor.item() if hasattr(valor, "item") else valor
+
+
+def _copiada(hecho: Hecho, tablas: Tablas, club: str) -> tuple[dict, int | None, float | None]:
+    """Lo copiado de la tabla publicada, con los partidos y el efecto que tienen que coincidir."""
+    vacia = dict.fromkeys(COPIADAS)
+    if hecho.referencia == "celda":
+        fila = de_la_celda(hecho, tablas.celdas, club, LIGA)
+        copia = {columna: _de_python(fila[columna]) for columna in COPIADAS}
+        return copia, int(fila["partidos"]), float(fila["efecto"])
+    if hecho.referencia == "contraste":
+        fila = del_contraste(hecho, tablas.resultados)
+        try:
+            copia = {
+                **vacia,
+                "comparables": int(float(fila["comparables"])),
+                "clubes": int(float(fila["clubes"])),
+                "banda": float(fila["banda"]),
+                "puesto": int(float(fila["puesto"])),
+                "estadistico": float(fila["estadistico"]),
+                "p_decide": float(fila["p_decide"]),
+                "por_clubes": str(fila["optimista"]) == "True",
+                "p_corregida": float(fila["p_corregida"]),
+                "veredicto": str(fila["veredicto"]),
+            }
+            return copia, int(float(fila["partidos"])), float(fila["efecto"])
+        except ValueError as error:
+            raise NoCuadra(f"{hecho.hecho}: al contraste le falta un dato: {error}") from error
+    return vacia, None, None
+
+
+def calcular(
+    hechos: list[Hecho], tablas: Tablas, equipo: str, clave: str, club: str
+) -> pd.DataFrame:
+    """La escalera entera: una fila por hecho, en su orden.
+
+    `equipo` es el código del club en la capa ciega; `clave`, su clave en las equivalencias, que
+    es como lo llevan los cotejos; `club`, su nombre en la tabla del barrido. Se detiene si la
+    ventana no es la del cotejo, si con los mismos partidos no sale su cifra en bruto, o si los
+    partidos y el efecto de la fila publicada no son los que aquí se calculan.
+    """
+    filas = []
+    for hecho in hechos:
+        ventana = hecho.ventana
+        del_modelo = tablas.saldos[hecho.medida]
+        suyo = peldanos(hecho, tablas.partidos, tablas.recuentos, del_modelo, equipo)
+        cotejo = del_cotejo(hecho, tablas, clave)
+        if suyo["partidos_de_la_ventana"] != cotejo["partidos"]:
+            raise NoCuadra(f"{hecho.hecho}: la ventana no tiene los partidos del cotejo")
+        en_bruto = {"favor": suyo["favor"], "contra": suyo["contra"], "partidos": suyo["partidos"]}
+        if suyo["partidos"] == cotejo["partidos"] and en_bruto != cotejo:
+            raise NoCuadra(f"{hecho.hecho}: en bruto no sale la cifra del cotejo")
+        tiros = {"partidos_con_tiros": None, "efecto_con_tiros": None}
+        if hecho.medida in tablas.con_tiros:
+            tiros = con_tiros(hecho, tablas.partidos, tablas.con_tiros[hecho.medida], equipo)
+        copia, partidos, efecto = _copiada(hecho, tablas, club)
+        if partidos is not None and partidos != suyo["partidos"]:
+            raise NoCuadra(f"{hecho.hecho}: lo publicado no cuenta los mismos partidos")
+        if efecto is not None and abs(efecto - suyo["efecto"]) > TOLERANCIA:
+            raise NoCuadra(f"{hecho.hecho}: lo publicado no da el mismo efecto")
+        filas.append({
+            "hecho": hecho.hecho, "tercero": hecho.tercero, "medida": hecho.medida,
+            "desde": ventana.desde, "hasta": ventana.hasta,
+            "corte": ventana.corte.isoformat() if ventana.corte else None,
+            "partidos_del_cotejo": cotejo["partidos"], **suyo, **tiros,
+            "referencia": hecho.referencia, "contraste": hecho.contraste, **copia,
+        })  # fmt: skip
+    tabla_ = pd.DataFrame(filas, columns=ESCALERA)
+    return tabla_.astype({columna: "Int64" for columna in ENTERAS})

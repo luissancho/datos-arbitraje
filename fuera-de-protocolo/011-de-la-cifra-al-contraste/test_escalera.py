@@ -1,12 +1,14 @@
 """Los peldaños del análisis 011, con tablas hechas a mano."""
 
 from datetime import date
+from pathlib import Path
 
 import datos_de_prueba_escalera as datos
 import escalera
 import pandas as pd
 import pytest
 
+CARPETA = Path(__file__).resolve().parent
 Ventana = escalera.terceros.Ventana
 
 
@@ -139,3 +141,211 @@ def test_se_detiene_si_el_modelo_trae_dos_filas_de_un_partido():
 def test_se_detiene_sin_ningun_partido():
     with pytest.raises(escalera.NoCuadra):
         _peldanos(ventana=Ventana(2001, 2002))
+
+
+# --- Lo copiado de las tablas publicadas y el cálculo entero ---
+
+CLAVE, CLUB = "ES-x", "FC X"
+H_CELDA = _hecho(hecho="con_celda", referencia="celda", clave_del_cotejo="v1")
+H_CONTRASTE = _hecho(
+    "expulsiones", hecho="con_contraste", referencia="contraste",
+    contraste="A-expulsiones-principal", cotejo="010", clave_del_cotejo="saldo_expulsiones",
+)  # fmt: skip
+H_NINGUNA = _hecho("expulsiones", hecho="sin_referencia")
+H_AMARILLAS = _hecho(
+    "amarillas_por_falta", hecho="de_amarillas", referencia="contraste",
+    contraste="A-amarillas_por_falta-principal", cotejo="010", clave_del_cotejo="saldo_amarillas",
+)  # fmt: skip
+HECHOS = [H_CELDA, H_NINGUNA, H_CONTRASTE, H_AMARILLAS]
+
+
+def _celdas(**de_la_suya) -> pd.DataFrame:
+    suya = {"puesto": 3, "ya_visto": "1, 18", "por_clubes": True, **de_la_suya}
+    return datos.celdas([
+        datos.celda(CLUB, "ES1", "penaltis", 2015, 2015, 0.004, 0.75, **suya),
+        datos.celda(CLUB, "ES1", "penaltis", 2014, 2016, 0.2, 0.1),
+        datos.celda(CLUB, "ES1", "expulsiones", 2015, 2015, 0.3, -0.75),
+        datos.celda(CLUB, "EN1", "penaltis", 2015, 2015, 0.6, 0.2),
+        datos.celda("Otro", "ES1", "penaltis", 2015, 2015, 0.9, 0.3),
+    ])  # fmt: skip
+
+
+def _resultados(**del_suyo) -> pd.DataFrame:
+    suyo = {"identificador": "A-expulsiones-principal", "partidos": 2, "efecto": -0.75}
+    return datos.contrastes([
+        datos.contraste(**{**suyo, **del_suyo}),
+        datos.contraste("A-amarillas_por_falta-principal", 2, -0.75, tipo="secundario",
+                        clubes=17, optimista=True),
+        datos.contraste("A-expulsiones-sin_publico", 2, -0.5, tipo="robustez"),
+    ])  # fmt: skip
+
+
+def _del_007(**cambios) -> pd.DataFrame:
+    filas = [
+        ("v1", CLAVE, "penaltis_favor", 3, 2), ("v1", CLAVE, "penaltis_contra", 1, 2),
+        ("hilo1", CLAVE, "expulsiones_rival", 1, 2), ("hilo1", CLAVE, "expulsiones_propias", 3, 2),
+        ("v1", "ES-otro", "penaltis_favor", 9, 9), ("v1", "ES-otro", "penaltis_contra", 9, 9),
+    ]  # fmt: skip
+    columnas = ["objetivo", "clave", "magnitud", "cifra_nuestra", "partidos"]
+    tabla = pd.DataFrame(filas, columns=columnas)
+    for (objetivo, magnitud, columna), valor in cambios.get("celdas", {}).items():
+        suya = (tabla["objetivo"] == objetivo) & (tabla["magnitud"] == magnitud)
+        tabla.loc[suya & (tabla["clave"] == CLAVE), columna] = valor
+    return tabla
+
+
+def _del_010() -> pd.DataFrame:
+    filas = [
+        ("saldo_expulsiones", CLAVE, 1, 3, 2), ("saldo_amarillas", CLAVE, 1, 3, 2),
+        ("saldo_expulsiones", "ES-otro", 9, 9, 9),
+    ]  # fmt: skip
+    return pd.DataFrame(filas, columns=["medida", "clave", "del_rival", "propias", "partidos"])
+
+
+def _tablas(**cambios) -> escalera.Tablas:
+    medidas = ("penaltis", "expulsiones", "amarillas_por_falta")
+    campos = {
+        "partidos": datos.partidos(), "recuentos": datos.recuentos(),
+        "saldos": {medida: datos.saldos(medida) for medida in medidas},
+        "con_tiros": {medida: datos.saldos(medida) for medida in medidas[:2]},
+        "celdas": _celdas(), "resultados": _resultados(), "del_007": _del_007(),
+        "del_010": _del_010(),
+    }  # fmt: skip
+    return escalera.Tablas(**{**campos, **cambios})
+
+
+def _calcular(hechos=None, **cambios) -> pd.DataFrame:
+    return escalera.calcular(hechos or HECHOS, _tablas(**cambios), "X", CLAVE, CLUB)
+
+
+def test_una_fila_por_hecho_en_su_orden():
+    tabla = _calcular()
+    assert list(tabla.columns) == escalera.ESCALERA
+    assert tabla["hecho"].tolist() == [hecho.hecho for hecho in HECHOS]
+    assert tabla["partidos"].tolist() == [2, 2, 2, 2]
+    assert tabla["partidos_del_cotejo"].tolist() == [2, 2, 2, 2]
+    assert tabla["saldo"].tolist() == [2, -2, -2, -2]
+    assert tabla["referencia"].tolist() == ["celda", "ninguna", "contraste", "contraste"]
+    sin_referencia = tabla[tabla["hecho"] == "sin_referencia"].iloc[0]
+    assert all(pd.isna(sin_referencia[columna]) for columna in escalera.COPIADAS)
+    assert pd.isna(sin_referencia["contraste"])
+
+
+def test_las_columnas_son_las_del_plan():
+    plan = (CARPETA.parents[1] / "docs" / "planes" / "plan-06c.md").read_text(encoding="utf-8")
+    lista = ", ".join(f"`{columna}`" for columna in escalera.ESCALERA)
+    assert f"{lista}, `fecha` y `commit`." in plan
+
+
+def test_con_tiros_usa_su_tabla_y_sus_partidos():
+    variante = datos.saldos("penaltis")
+    solo_p1 = variante[variante["id_partido"] == "p1"]
+    tiros = escalera.con_tiros(H_CELDA, datos.partidos(), solo_p1, "X")
+    assert tiros["partidos_con_tiros"] == 1
+    assert tiros["efecto_con_tiros"] == pytest.approx(1.6)
+    tabla = _calcular(con_tiros={"penaltis": solo_p1})
+    assert tabla["partidos_con_tiros"].tolist()[0] == 1
+    assert tabla["efecto_con_tiros"].tolist()[0] == pytest.approx(1.6)
+    assert tabla["partidos_con_tiros"].isna().tolist() == [False, True, True, True]
+
+
+def test_copia_la_celda_del_barrido():
+    fila = _calcular().iloc[0]
+    esperado = {
+        "comparables": 104, "clubes": 17, "banda": 0.5, "puesto": 3, "estadistico": 2.5,
+        "p_decide": 0.004, "por_clubes": True, "minimo": 0.0001, "podia_destacar": True, "m": 5,
+        "veredicto": "no se destaca", "ya_visto": "1, 18",
+    }  # fmt: skip
+    assert {columna: fila[columna] for columna in esperado} == esperado
+    assert fila["p_corregida"] == pytest.approx(0.02)
+    assert set(escalera.COPIADAS) == {*esperado, "p_corregida"}
+
+
+@pytest.mark.parametrize(
+    "celdas",
+    [
+        _celdas().iloc[1:],
+        pd.concat([_celdas(), _celdas().iloc[[0]]], ignore_index=True),
+        _celdas(partidos=3),
+        datos.celdas([datos.celda(CLUB, "ES1", "penaltis", 2015, 2015, 0.004, 0.7501)]),
+    ],
+    ids=["sin fila", "dos filas", "otros partidos", "otro efecto"],
+)
+def test_se_detiene_si_la_celda_no_es_la_suya(celdas):
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CELDA], celdas=celdas)
+
+
+def test_copia_el_contraste():
+    tabla = _calcular()
+    fila = tabla[tabla["hecho"] == "con_contraste"].iloc[0]
+    esperado = {
+        "contraste": "A-expulsiones-principal", "comparables": 110, "clubes": 18, "banda": 0.5,
+        "puesto": 2, "estadistico": 1.75, "p_decide": 0.0698, "por_clubes": False,
+        "p_corregida": 0.3492, "veredicto": "no se rechaza",
+    }  # fmt: skip
+    assert {columna: fila[columna] for columna in esperado} == esperado
+    assert all(pd.isna(fila[una]) for una in ("minimo", "podia_destacar", "m", "ya_visto"))
+    de_amarillas = tabla[tabla["hecho"] == "de_amarillas"].iloc[0]
+    assert de_amarillas["por_clubes"] is True and de_amarillas["clubes"] == 17
+
+
+@pytest.mark.parametrize(
+    "resultados",
+    [_resultados().iloc[1:], _resultados(partidos=3), _resultados(efecto=-0.7501)],
+    ids=["sin fila", "otros partidos", "otro efecto"],
+)
+def test_se_detiene_si_el_contraste_no_es_el_suyo(resultados):
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CONTRASTE], resultados=resultados)
+
+
+def test_del_cotejo_dice_los_dos_lados_y_los_partidos():
+    tablas = _tablas()
+    al_reves = {"favor": 1, "contra": 3, "partidos": 2}
+    assert escalera.del_cotejo(H_CELDA, tablas, CLAVE) == {"favor": 3, "contra": 1, "partidos": 2}
+    assert escalera.del_cotejo(H_NINGUNA, tablas, CLAVE) == al_reves
+    assert escalera.del_cotejo(H_AMARILLAS, tablas, CLAVE) == al_reves
+
+
+def test_la_ventana_tiene_que_ser_la_del_cotejo():
+    celdas = {("v1", "penaltis_favor", "partidos"): 3, ("v1", "penaltis_contra", "partidos"): 3}
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CELDA], del_007=_del_007(celdas=celdas))
+
+
+def test_el_bruto_es_el_del_cotejo():
+    de_mas = {("v1", "penaltis_favor", "cifra_nuestra"): 4}
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CELDA], del_007=_del_007(celdas=de_mas))
+    de_menos = {("hilo1", "expulsiones_propias", "cifra_nuestra"): 2}
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_NINGUNA], del_007=_del_007(celdas=de_menos))
+
+
+def test_con_menos_partidos_en_el_modelo_no_se_compara_con_el_cotejo():
+    saldos = datos.saldos("expulsiones")
+    sin_p2 = {"expulsiones": saldos[saldos["id_partido"] != "p2"]}
+    fila = _calcular([H_NINGUNA], saldos=sin_p2, con_tiros=sin_p2).iloc[0]
+    assert (fila["partidos_de_la_ventana"], fila["partidos_del_cotejo"]) == (2, 2)
+    assert fila["partidos"] == 1
+    assert (fila["favor"], fila["contra"]) == (0, 2)
+
+
+@pytest.mark.parametrize(
+    "del_007",
+    [
+        _del_007().iloc[1:],
+        _del_007(celdas={("v1", "penaltis_favor", "cifra_nuestra"): None}),
+        _del_007(celdas={("v1", "penaltis_contra", "partidos"): 3}),
+    ],
+    ids=["sin fila", "sin cifra", "partidos distintos en cada lado"],
+)
+def test_se_detiene_si_el_cotejo_no_trae_la_cifra(del_007):
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CELDA], del_007=del_007)
+
+
+def test_un_hecho_de_amarillas_no_sale_del_007():
+    with pytest.raises(escalera.NoCuadra):
+        escalera.del_cotejo(_hecho("amarillas_por_falta"), _tablas(), CLAVE)
