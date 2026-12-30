@@ -79,7 +79,33 @@ Ninguna cifra lleva probabilidad. Su denominador son los partidos.
 ## Resultado
 
 <!-- cotejo:inicio -->
-Sin ejecutar.
+Esto no es un contraste. Un recuento en bruto no dice si es mucho o poco para un equipo de ese nivel y estilo: eso lo miden, para el Barcelona y en Liga, los contrastes prerregistrados, y ninguno rechaza (`RESULTADOS.md`). El confirmatorio que mide expulsiones en estos años y el secundario que mide amarillas por falta:
+
+| Contraste | Tipo | Periodo | Efecto, por partido | Partidos | Comparables | Puesto | p corregida | Veredicto |
+|---|---|---|---|---|---|---|---|---|
+| A-expulsiones-principal | confirmatorio | 2005/06–2017/18 | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 2 de 19 | 0,3492 | no se rechaza |
+| A-amarillas_por_falta-principal | secundario | 2005/06–2017/18 | -0,0899 | 494 | 106 club-temporadas de 17 clubes | 13 de 18 | 0,7500 | no se rechaza |
+
+El efecto es por partido y su signo positivo es el favorable al club; el puesto se cuenta desde el más favorable. El de amarillas por falta es secundario y no podía rechazar en ningún sentido: en él decide el valor p por clubes, que con 17 comparables no baja de 0,0556. Se lee por el puesto.
+
+Lo que sigue pone nuestros recuentos al lado de las cifras del vídeo. Ninguna se puede reproducir tal cual: el vídeo cuenta desde 2001/02, y en los Clásicos desde 2000, y nuestros datos de La Liga empiezan en 2005/06; y en dos de sus gráficos cuenta, o puede contar, copas que no tenemos. Que las cifras cuadren no las convierte en hallazgo y que no cuadren no corrige nuestros datos. Ninguna lleva probabilidad: su denominador son los partidos.
+
+**Saldo de amarillas en Liga (gráfico 3 del vídeo).**
+
+- FC Barcelona: amarillas de sus rivales, 1391; propias, 909; en 494 partidos de Liga, de 2005/06 a 2017/18. Saldo: +482 en 13 temporadas, +37,08 por temporada (la más baja, +19; la más alta, +63). El vídeo da +551 en 17 temporadas, +32,41 por temporada. Para llegar a la cifra del vídeo, las 4 temporadas que no tenemos tendrían que sumar +69, +17,25 por temporada: fuera de lo que va de nuestra temporada más baja a la más alta. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, +482; sportmonks, +525.
+- Real Madrid: amarillas de sus rivales, 1402; propias, 1141; en 494 partidos de Liga, de 2005/06 a 2017/18. Saldo: +261 en 13 temporadas, +20,08 por temporada (la más baja, -10; la más alta, +47). El vídeo da +278 en 17 temporadas, +16,35 por temporada. Para llegar a la cifra del vídeo, las 4 temporadas que no tenemos tendrían que sumar +17, +4,25 por temporada: dentro de lo que va de nuestra temporada más baja a la más alta. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, +261; sportmonks, +288.
+
+**Saldo de expulsiones (gráfico 2 del vídeo).**
+
+- FC Barcelona: expulsiones de sus rivales, 90; propias, 46; en 494 partidos de Liga, de 2005/06 a 2017/18. Saldo: +44. El vídeo da +73 en «competiciones nacionales» de 2001/02 a 2017/18, que por su rótulo es más que la Liga. La diferencia, +29, tendría que salir de las 4 temporadas de Liga que no tenemos y de las copas de las 17: no se puede decir si cuadra. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, +44; sportmonks, +43.
+- Real Madrid: expulsiones de sus rivales, 79; propias, 76; en 494 partidos de Liga, de 2005/06 a 2017/18. Saldo: +3. El vídeo da -15 en «competiciones nacionales» de 2001/02 a 2017/18, que por su rótulo es más que la Liga. La diferencia, -18, tendría que salir de las 4 temporadas de Liga que no tenemos y de las copas de las 17: no se puede decir si cuadra. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, +3; sportmonks, +3.
+
+**Expulsiones en los Clásicos (gráfico 5 del vídeo).**
+
+- FC Barcelona: expulsiones propias, 5, en los 26 Clásicos de Liga de 2005/06 a 2017/18. El vídeo da 12 «desde el año 2000», sin decir hasta cuándo ni en qué competiciones. Si su recuento llega al menos hasta 2017/18, esos partidos son parte de los suyos y nuestra cifra no puede ser mayor: cabe; la diferencia, 7, sería de los Clásicos que no tenemos. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, 5; sportmonks, 5.
+- Real Madrid: expulsiones propias, 9, en los 26 Clásicos de Liga de 2005/06 a 2017/18. El vídeo da 23 «desde el año 2000», sin decir hasta cuándo ni en qué competiciones. Si su recuento llega al menos hasta 2017/18, esos partidos son parte de los suyos y nuestra cifra no puede ser mayor: cabe; la diferencia, 14, sería de los Clásicos que no tenemos. Nuestra cifra sale de football_data. Con cada fuente que trae todos esos partidos: football_data, 9; sportmonks, 8.
+
+Lo que no se ha cotejado: los minutos en superioridad numérica, porque nuestras tablas no llevan el minuto de cada expulsión; los goles anulados, que no tenemos; el saldo de expulsiones de 1984/85 a 2000/01, años de los que no tenemos expulsiones; de los saldos, las temporadas de 2001/02 a 2004/05 y las copas; y, de los Clásicos, los anteriores a 2005/06, los posteriores a 2017/18 y los de copas y competiciones europeas.
 <!-- cotejo:fin -->
 
 ## Cómo se reproduce
