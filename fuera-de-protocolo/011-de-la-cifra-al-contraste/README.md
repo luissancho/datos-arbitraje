@@ -121,6 +121,71 @@ Solo la última se fijó antes de ver ninguna celda. Las otras ocho se fijan aqu
 Lo escribe el código en la ejecución única, entre las dos marcas.
 
 <!-- escalera:inicio -->
+Exploratorio y fuera de protocolo. No es un contraste y no cambia ninguno: ninguno rechaza (`RESULTADOS.md`). Este análisis se diseñó el 30 de diciembre de 2026, con todos los resultados publicados y las celdas del FC Barcelona en el barrido a la vista: no puede confirmar nada ni dar un hallazgo. Describe qué le pasa a una cifra en bruto cuando pasa por cada paso del método. Los contrastes prerregistrados que cubren estos años:
+
+| Contraste | Tipo | Periodo | Efecto en el saldo, por partido | Partidos | Comparables | Puesto | p corregida | Veredicto |
+|---|---|---|---|---|---|---|---|---|
+| A-penaltis-principal | confirmatorio | 2006/07–2017/18 | +0,0201 | 456 | 109 club-temporadas de 17 clubes | 6 de 18 | 1,0000 | no se rechaza |
+| A-expulsiones-principal | confirmatorio | 2005/06–2017/18 | +0,0427 | 494 | 110 club-temporadas de 18 clubes | 2 de 19 | 0,3492 | no se rechaza |
+| B-penaltis-principal | confirmatorio | 2018/19–2025/26 | -0,0219 | 304 | 104 club-temporadas de 18 clubes | 15 de 19 | 1,0000 | no se rechaza |
+| B-expulsiones-principal | confirmatorio | 2018/19–2025/26 | +0,0239 | 304 | 112 club-temporadas de 18 clubes | 3 de 19 | 1,0000 | no se rechaza |
+| A-amarillas_por_falta-principal | secundario | 2005/06–2017/18 | -0,0899 | 494 | 106 club-temporadas de 17 clubes | 13 de 18 | 0,7500 | no se rechaza |
+
+El efecto es por partido y su signo positivo es el favorable al club; el puesto se cuenta desde el más favorable. `A-amarillas_por_falta-principal` no podía rechazar en ningún sentido: decide el valor p por clubes, que con 17 comparables no baja de 0,0556.
+
+Lo que sigue son sumas sobre los partidos de cada cifra: lo que hubo, lo que habría tenido un equipo medio de su liga y lo que espera el modelo para un equipo de su fuerza. Las sumas no llevan probabilidad. Las probabilidades que aparecen están copiadas de `RESULTADOS.md` y de la tabla del barrido, salvo las p corregidas de las tablas de familias, que se calculan aquí sobre valores p ya publicados, en familias escritas después de verlos.
+
+**Mister Chip, penaltis de 2015/16 a 2017/18.** En 114 partidos: 33 penaltis a favor y 3 penaltis en contra; saldo, +30. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 16,6 y 16,6. El modelo, que cuenta además con la fuerza de los dos equipos, espera 24,3 y 10,7; saldo, +13,7. La diferencia entre el saldo y lo que espera el modelo es +16,3: +0,1433 por partido. Con los tiros de los dos equipos en el modelo, +0,1508 por partido (114 partidos). Es una celda del barrido: entre sus comparables (104 club-temporadas de 17 clubes) es el 1 de 18, con un valor p sin corregir de 0,0032 y una p corregida entre las 22.816 celdas de 0,3476: no se destaca. En el barrido esa celda no podía destacarse sola: su valor p no baja de 1 entre 10.001, y sola habría necesitado uno menor que 0,05 dividido entre 22.816. Que no se destaque no dice que el trato sea normal. Su ventana estaba en «Lo ya visto» (n.º 1, 18): se conocía antes de calcular.
+
+Según entre cuántas celdas se elija, la p corregida de esa celda:
+
+| Familia | Celdas | Benjamini-Hochberg | Holm | ¿Podía quedar por debajo de 0,05 ella sola? |
+|---|---|---|---|---|
+| Sola, como si fuera la única prevista | 1 | 0,0032 | 0,0032 | sí |
+| Las ventanas del club de esa medida y longitud dentro del periodo de su hipótesis | 10 | 0,0173 | 0,0320 | sí |
+| Las ventanas del club de esa medida y longitud | 18 | 0,0312 | 0,0576 | sí |
+| Las ventanas del club de esa medida | 54 | 0,0702 | 0,1696 | sí |
+| Las ventanas del club de penaltis y de expulsiones | 111 | 0,0592 | 0,3392 | sí |
+| Todas las celdas del club | 279 | 0,0992 | 0,8671 | sí |
+| Las ventanas de esa medida y longitud de todos los clubes de su liga | 268 | 0,3484 | 0,8575 | sí |
+| Todas las celdas de su liga | 4.429 | 0,2674 | 1,0000 | no |
+| Toda la rejilla del barrido | 22.816 | 0,3476 | 1,0000 | no |
+
+Con Benjamini-Hochberg queda por debajo de 0,05 en 3 de las 9 familias; con Holm, en 2. Solo la última, la rejilla entera, se fijó antes de ver ninguna celda. Las demás se escriben aquí con las cifras ya a la vista: enseñan cuánto depende el resultado de la familia, y ninguna da un veredicto. Las celdas de una familia no son independientes: las ventanas de un club comparten temporadas y las de una temporada tienen un valor p optimista (`barrido/009-barrido/README.md`), y los penaltis por tiro usan el mismo recuento que los penaltis. Con Benjamini-Hochberg, varias celdas con valores p bajos se rebajan unas a otras la p corregida; con Holm también, pero menos. Por eso se dan las dos.
+
+Clubes con alguna ventana de 3 temporadas de penaltis con un valor p igual o menor, sin contar al FC Barcelona: en La Liga, 0 de 31 (0 con el efecto a favor y 0 en contra); en las cinco ligas, 7 de 148 (5 y 2). Entre los clubes que tienen tantas ventanas de esas como el que más de su liga: 0 de 5 en La Liga y 3 de 28 en las cinco. Es un recuento, no una probabilidad: la medida y la longitud vienen de la cifra del tercero, no de un criterio fijado antes, y las ventanas de un mismo club comparten temporadas.
+
+**Mister Chip, penaltis de 2018/19 a 2020/21.** En 114 partidos: 23 penaltis a favor y 14 penaltis en contra; saldo, +9. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 20,9 y 21,0. El modelo, que cuenta además con la fuerza de los dos equipos, espera 29,4 y 14,4; saldo, +15,0. La diferencia entre el saldo y lo que espera el modelo es -6,0: -0,0525 por partido. Con los tiros de los dos equipos en el modelo, -0,0412 por partido (114 partidos). Es una celda del barrido: entre sus comparables (103 club-temporadas de 17 clubes) es el 17 de 18, con un valor p sin corregir de 0,3935 y una p corregida entre las 22.816 celdas de 0,9502: no se destaca. En el barrido esa celda no podía destacarse sola: su valor p no baja de 1 entre 10.001, y sola habría necesitado uno menor que 0,05 dividido entre 22.816. Que no se destaque no dice que el trato sea normal. Su ventana estaba en «Lo ya visto» (n.º 18): se conocía antes de calcular.
+
+Según entre cuántas celdas se elija, la p corregida de esa celda:
+
+| Familia | Celdas | Benjamini-Hochberg | Holm | ¿Podía quedar por debajo de 0,05 ella sola? |
+|---|---|---|---|---|
+| Sola, como si fuera la única prevista | 1 | 0,3935 | 0,3935 | sí |
+| Las ventanas del club de esa medida y longitud dentro del periodo de su hipótesis | 6 | 0,8140 | 1,0000 | sí |
+| Las ventanas del club de esa medida y longitud | 18 | 0,7873 | 1,0000 | sí |
+| Las ventanas del club de esa medida | 54 | 0,8810 | 1,0000 | sí |
+| Las ventanas del club de penaltis y de expulsiones | 111 | 0,9473 | 1,0000 | sí |
+| Todas las celdas del club | 279 | 0,7971 | 1,0000 | sí |
+| Las ventanas de esa medida y longitud de todos los clubes de su liga | 268 | 0,8535 | 1,0000 | sí |
+| Todas las celdas de su liga | 4.429 | 0,8744 | 1,0000 | no |
+| Toda la rejilla del barrido | 22.816 | 0,9502 | 1,0000 | no |
+
+Con Benjamini-Hochberg queda por debajo de 0,05 en 0 de las 9 familias; con Holm, en 0. Solo la última, la rejilla entera, se fijó antes de ver ninguna celda. Las demás se escriben aquí con las cifras ya a la vista: enseñan cuánto depende el resultado de la familia, y ninguna da un veredicto. Las celdas de una familia no son independientes: las ventanas de un club comparten temporadas y las de una temporada tienen un valor p optimista (`barrido/009-barrido/README.md`), y los penaltis por tiro usan el mismo recuento que los penaltis. Con Benjamini-Hochberg, varias celdas con valores p bajos se rebajan unas a otras la p corregida; con Holm también, pero menos. Por eso se dan las dos.
+
+Clubes con alguna ventana de 3 temporadas de penaltis con un valor p igual o menor, sin contar al FC Barcelona: en La Liga, 25 de 31 (19 con el efecto a favor y 20 en contra); en las cinco ligas, 125 de 148 (88 y 92). Entre los clubes que tienen tantas ventanas de esas como el que más de su liga: 5 de 5 en La Liga y 28 de 28 en las cinco. Es un recuento, no una probabilidad: la medida y la longitud vienen de la cifra del tercero, no de un criterio fijado antes, y las ventanas de un mismo club comparten temporadas.
+
+**Maketo Lari, penaltis de 2013/14 al 3 de febrero de 2020.** En 250 partidos: 64 penaltis a favor y 17 penaltis en contra; saldo, +47. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 38,6 y 38,6. El modelo, que cuenta además con la fuerza de los dos equipos, espera 56,8 y 24,9; saldo, +31,9. La diferencia entre el saldo y lo que espera el modelo es +15,1: +0,0605 por partido. Con los tiros de los dos equipos en el modelo, +0,0694 por partido (250 partidos). Su ventana no es la de ningún contraste ni una celda del barrido: no hay ninguna familia fijada sobre la que corregir un valor p, y no se da ninguno. Sin comparables, esa diferencia no dice si es mucha o poca para un equipo de su nivel: eso lo miden los contrastes de sus periodos, en la tabla de arriba.
+
+**Maketo Lari, expulsiones de 2013/14 al 3 de febrero de 2020.** En 250 partidos: 40 expulsiones del rival y 14 expulsiones propias; saldo, +26. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 30,7 y 30,7. El modelo, que cuenta además con la fuerza de los dos equipos, espera un saldo de +10,4. De cada lado por separado no se da lo que espera: en esta medida falla por lado en los partidos muy desiguales y solo se compensa en el saldo (`analisis/004-elo-y-modelo/README.md`). La diferencia entre el saldo y lo que espera el modelo es +15,6: +0,0626 por partido. Con los tiros de los dos equipos en el modelo, +0,0778 por partido (250 partidos). Su ventana no es la de ningún contraste ni una celda del barrido: no hay ninguna familia fijada sobre la que corregir un valor p, y no se da ninguno. Sin comparables, esa diferencia no dice si es mucha o poca para un equipo de su nivel: eso lo miden los contrastes de sus periodos, en la tabla de arriba.
+
+**Mister Chip, expulsiones de 2016/17 a 2025/26 (su «última década», que no podemos reproducir con exactitud).** En 380 partidos: 59 expulsiones del rival y 31 expulsiones propias; saldo, +28. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 44,6 y 44,6. El modelo, que cuenta además con la fuerza de los dos equipos, espera un saldo de +12,4. De cada lado por separado no se da lo que espera: en esta medida falla por lado en los partidos muy desiguales y solo se compensa en el saldo (`analisis/004-elo-y-modelo/README.md`). La diferencia entre el saldo y lo que espera el modelo es +15,6: +0,0411 por partido. Con los tiros de los dos equipos en el modelo, +0,0396 por partido (380 partidos). Su ventana no es la de ningún contraste ni una celda del barrido: no hay ninguna familia fijada sobre la que corregir un valor p, y no se da ninguno. Sin comparables, esa diferencia no dice si es mucha o poca para un equipo de su nivel: eso lo miden los contrastes de sus periodos, en la tabla de arriba.
+
+**Real Madrid TV, expulsiones en Liga de 2005/06 a 2017/18 (su gráfico cuenta desde 2001/02 y más competiciones).** En 494 partidos: 90 expulsiones del rival y 46 expulsiones propias; saldo, +44. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 81,1 y 81,1. El modelo, que cuenta además con la fuerza de los dos equipos, espera un saldo de +22,9. De cada lado por separado no se da lo que espera: en esta medida falla por lado en los partidos muy desiguales y solo se compensa en el saldo (`analisis/004-elo-y-modelo/README.md`). La diferencia entre el saldo y lo que espera el modelo es +21,1: +0,0427 por partido. Con los tiros de los dos equipos en el modelo, +0,0196 por partido (494 partidos). Es la ventana del contraste `A-expulsiones-principal`, que está en la tabla de arriba.
+
+**Real Madrid TV, amarillas en Liga de 2005/06 a 2017/18 (su gráfico cuenta desde 2001/02).** En 494 partidos: 1.391 amarillas del rival y 909 amarillas propias; saldo, +482. Un equipo medio de su liga y temporada, en esos mismos partidos y en el mismo campo, habría tenido 1.272,4 y 1.272,4. El modelo, que cuenta además con la fuerza de los dos equipos y con las faltas que comete cada uno, espera un saldo de +526,4. De cada lado por separado no se da lo que espera: en esta medida falla por lado en los partidos muy desiguales y solo se compensa en el saldo (`analisis/004-elo-y-modelo/README.md`). La diferencia entre el saldo y lo que espera el modelo es -44,4: -0,0899 por partido. Es la ventana del contraste `A-amarillas_por_falta-principal`, que está en la tabla de arriba.
+
+Lo que esta escalera no mide. El modelo saca la fuerza de cada equipo de sus resultados: si el arbitraje hubiera movido resultados, parte estaría ya dentro de lo que espera. No sabe cuánto pisa el área un equipo ni cuánto tiene el balón: de eso solo tiene los tiros, y en una variante. Un trato común a todos los clubes dominantes quedaría dentro de los comparables. No hay dato de expulsiones de antes de 2005/06 ni de penaltis de antes de 2006/07. Y un saldo cerca de lo esperado no indica que el trato sea normal: pasaría inadvertido un efecto menor que el detectable (`RESULTADOS.md`).
 <!-- escalera:fin -->
 
 ## Cómo se reproduce
