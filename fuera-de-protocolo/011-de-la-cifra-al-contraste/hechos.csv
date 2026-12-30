@@ -1,0 +1,8 @@
+hecho,tercero,descripcion,medida,desde,hasta,corte,referencia,contraste,cotejo,clave_del_cotejo
+mc_penaltis_2015_2017,Mister Chip,"Mister Chip, penaltis de 2015/16 a 2017/18",penaltis,2015,2017,,celda,,007,video1_2016_2018
+mc_penaltis_2018_2020,Mister Chip,"Mister Chip, penaltis de 2018/19 a 2020/21",penaltis,2018,2020,,celda,,007,video1_2019_2021
+ml_penaltis_2013_2020,Maketo Lari,"Maketo Lari, penaltis de 2013/14 al 3 de febrero de 2020",penaltis,2013,2019,2020-02-03,ninguna,,007,hilo1
+ml_expulsiones_2013_2020,Maketo Lari,"Maketo Lari, expulsiones de 2013/14 al 3 de febrero de 2020",expulsiones,2013,2019,2020-02-03,ninguna,,007,hilo1
+mc_expulsiones_2016_2025,Mister Chip,"Mister Chip, expulsiones de 2016/17 a 2025/26 (su «última década», que no podemos reproducir con exactitud)",expulsiones,2016,2025,,ninguna,,007,video2
+rmtv_expulsiones_2005_2017,Real Madrid TV,"Real Madrid TV, expulsiones en Liga de 2005/06 a 2017/18 (su gráfico cuenta desde 2001/02 y más competiciones)",expulsiones,2005,2017,,contraste,A-expulsiones-principal,010,saldo_expulsiones
+rmtv_amarillas_2005_2017,Real Madrid TV,"Real Madrid TV, amarillas en Liga de 2005/06 a 2017/18 (su gráfico cuenta desde 2001/02)",amarillas_por_falta,2005,2017,,contraste,A-amarillas_por_falta-principal,010,saldo_amarillas
