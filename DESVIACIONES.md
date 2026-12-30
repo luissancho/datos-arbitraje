@@ -128,3 +128,13 @@ Protocolo v1.0 sellado el 8 de diciembre de 2026.
 - **Prueba:** `exploratorio/008-arbitros/test_lectura.py`, con datos sintéticos: con la razón distinta entre ligas, «o más» y «o menos» siguen a la cifra y «según la liga» y «ni eso» van después.
 - **Etiqueta nueva:** `metodo-arbitros-v1.0.1`. Antes de repetir, `colectivo.csv` y `parejas.csv` originales se guardan con el nombre de su etiqueta.
 - **Filas de `RESULTADOS-ARBITROS.md` afectadas:** ninguna fila de tabla; las tres frases citadas de la sección «Parejas» y el commit de la cabecera. En las tablas solo puede cambiar la columna `commit`.
+
+## Fuera de protocolo 2 — 2026-12-30
+
+- **Qué se pide:** poner nuestros recuentos al lado de las cifras en bruto de un vídeo de Real Madrid TV sobre el FC Barcelona y el Real Madrid: saldo de amarillas en Liga, saldo de expulsiones en competiciones nacionales y expulsiones en los Clásicos.
+- **Por qué queda fuera:** las ventanas, los clubes y las medidas los fija un tercero; son recuentos sin modelo, sin comparables y sin valor p. Además, ninguna cifra del vídeo se puede reproducir tal cual: cuenta desde 2001/02 y nuestros datos de La Liga empiezan en 2005/06, y en dos de sus gráficos cuenta, o puede contar, copas que no tenemos.
+- **Se decidió antes o después de ver resultados:** después de las tres ejecuciones únicas (contrastes, árbitros y barrido) y del cotejo de terceros, y antes de calcular ninguna cifra de este cotejo. La ventana, las medidas y la lectura están fijadas en el README de la carpeta, en un commit anterior a la ejecución.
+- **Qué no cambia:** `PROTOCOLO.md`, `RESULTADOS.md`, `RESULTADOS-ARBITROS.md`, `RESULTADOS-BARRIDO.md` y lo congelado con las etiquetas `metodo-v1.0`, `metodo-arbitros-v1.0.1` y `metodo-barrido-v1.0`.
+- **Lo que el autor ya conocía:** Luis dijo el 30 de diciembre de 2026 que vio el vídeo después del 8 de diciembre de 2026, con el trabajo ya empezado; no ha dicho qué día. Lo dice la sección 11 de `docs/hechos-verificados.md`.
+- **Plan:** no tiene plan aparte. Luis eligió ese día un cotejo corto, con una sola ejecución y sin subir nada; lo que un plan habría fijado está en el README de la carpeta.
+- **Dónde está:** `fuera-de-protocolo/010-cotejo-real-madrid-tv/`.
