@@ -51,8 +51,9 @@ def test_la_ventana_es_una_sola_y_es_la_fijada():
     assert rmtv.CLUBES == {"ES-barcelona": "FC Barcelona", "ES-real-madrid": "Real Madrid"}
     assert rmtv.CONTRASTES == ("A-expulsiones-principal", "A-amarillas_por_falta-principal")
     readme = (CARPETA / "README.md").read_text(encoding="utf-8")
-    assert "**Ventana.** Una sola, de 2005/06 a 2017/18, para las tres medidas" in readme
-    assert "2021/22" not in readme
+    metodo = readme[readme.index("## Método") : readme.index("## Límites")]
+    assert "**Ventana.** Una sola, de 2005/06 a 2017/18, para las tres medidas" in metodo
+    assert "2021/22" not in metodo
 
 
 def test_las_cifras_reales_pasan_por_el_calculo_y_el_texto_cuadra_con_lo_publicado(tmp_path):

@@ -108,6 +108,14 @@ Lo que sigue pone nuestros recuentos al lado de las cifras del vídeo. Ninguna s
 Lo que no se ha cotejado: los minutos en superioridad numérica, porque nuestras tablas no llevan el minuto de cada expulsión; los goles anulados, que no tenemos; el saldo de expulsiones de 1984/85 a 2000/01, años de los que no tenemos expulsiones; de los saldos, las temporadas de 2001/02 a 2004/05 y las copas; y, de los Clásicos, los anteriores a 2005/06, los posteriores a 2017/18 y los de copas y competiciones europeas.
 <!-- cotejo:fin -->
 
+## Ejecución
+
+Una sola, el 30 de diciembre de 2026, de 02:07:10 a 02:07:11, con el código del commit `0ea9bd6` y sin errores. Se reproduce byte a byte con `--fecha 2026-12-30 --commit 0ea9bd6`: comprobado ese día, con las salidas ya en un commit, sin que cambie ningún fichero. Las tablas de `datos/` que lee, y que también leyó el cotejo del 007, tienen la misma huella que entonces (`entradas.csv` de las dos carpetas).
+
+Antes de ejecutar, y sin leer ningún dato, un revisor aparte repasó el código y el texto fijado. No encontró ningún fallo de cálculo y sí tres cosas del texto, que se arreglaron antes de la ejecución: la ventana de los Clásicos, que llegaba a 2021/22 y daba por hecho hasta cuándo cuenta el vídeo; la tabla de la entrada, que citaba el contraste secundario de amarillas por falta sin decir que no podía rechazar; y lo que consta de cuándo vio el autor el vídeo.
+
+El texto de «Resultado» es todo lo que este cotejo dice. No se ha auditado.
+
 ## Cómo se reproduce
 
 ```bash
