@@ -10,7 +10,7 @@ No pregunta si esas cifras son anómalas. Eso lo miden, para el Barcelona y en L
 
 Fuera de protocolo: `DESVIACIONES.md`, «Fuera de protocolo 2», 30 de diciembre de 2026. Las ventanas, los clubes y las medidas los fija un tercero. Son recuentos en bruto, sin modelo, sin comparables y sin valor p. No es un contraste y no puede dar un hallazgo.
 
-Se decidió después de las tres ejecuciones únicas (contrastes, árbitros y barrido) y del cotejo de terceros del 007, y antes de calcular ninguna cifra de este cotejo. No tiene plan aparte: Luis eligió ese día un cotejo corto, con una sola ejecución y sin subir nada, y lo que un plan habría fijado está en la sección «Método» de este README, en un commit anterior a la ejecución.
+Se decidió después de las tres ejecuciones únicas (contrastes, árbitros y barrido) y del cotejo de terceros del 007, y antes de calcular ninguna cifra de este cotejo. No tiene plan aparte: Luis eligió ese día un cotejo corto, con una sola ejecución y sin subir nada, y, con el resultado delante, pidió auditarlo y subirlo a `dev`; lo que un plan habría fijado está en la sección «Método» de este README, en un commit anterior a la ejecución.
 
 ## Datos
 
@@ -74,7 +74,7 @@ Ninguna cifra lleva probabilidad. Su denominador son los partidos.
 - Un saldo en bruto no descuenta el nivel ni el estilo del equipo, que es lo que hace el modelo de los contrastes. Por eso no dice si es mucho o poco.
 - El autor dice que vio el vídeo después del 18 de diciembre de 2026, con las tres ejecuciones únicas ya hechas; lo precisó el 30 de diciembre, después de ejecutar este cotejo, y lo que consta es su palabra. Este cotejo se hizo sabiendo ya que ningún contraste rechaza.
 - No ha habido ensayo mudo: las amarillas y las temporadas anteriores a 2013/14 pasan por este código por primera vez en la ejecución.
-- No es un contraste, no se ha auditado y no se publica: son commits locales.
+- No es un contraste. Se ejecutó para dejarlo en local; después, el mismo día, Luis pidió auditarlo y subirlo a `dev`. La auditoría está más abajo.
 
 ## Resultado
 
@@ -114,7 +114,51 @@ Una sola, el 30 de diciembre de 2026, de 02:07:10 a 02:07:11, con el código del
 
 Antes de ejecutar, y sin leer ningún dato, un revisor aparte repasó el código y el texto fijado. No encontró ningún fallo de cálculo y sí tres cosas del texto, que se arreglaron antes de la ejecución: la ventana de los Clásicos, que llegaba a 2021/22 y daba por hecho hasta cuándo cuenta el vídeo; la tabla de la entrada, que citaba el contraste secundario de amarillas por falta sin decir que no podía rechazar; y lo que consta de cuándo vio el autor el vídeo.
 
-El texto de «Resultado» es todo lo que este cotejo dice. No se ha auditado.
+El texto de «Resultado» es lo que la ejecución dice. La auditoría va debajo.
+
+## Auditoría
+
+Skill `auditoria-anomalia`, 30 de diciembre de 2026, sobre la ejecución única: código del commit `0ea9bd6`, salidas en el `708d0cf`. Luis la pidió ese día, con el resultado delante. Sus cifras están en `celdas.csv`, en `por_fuente.csv` o en la tabla que se cita, y las copió de ahí un script de usar y tirar, sin versionar, que se detiene si una comparación de las que aquí se afirman no es cierta. No calcula ninguna cifra nueva.
+
+**Lo primero.** El cotejo no respalda la sospecha que motiva el trabajo y tampoco la contradice: no la mide. Dice si las cifras en bruto del vídeo se parecen a nuestros recuentos, y solo de 6 de sus 16 cifras, sobre 13 de sus 17 temporadas y sin las copas. Si son muchas o pocas para un equipo de ese nivel lo miden los contrastes, y ninguno rechaza.
+
+**1. Reproducción.** Repetida con `--fecha 2026-12-30 --commit 0ea9bd6`: las tres tablas y este README salen idénticos. `python -m arbitraje.congelado comprobar` señala solo `PROTOCOLO.md` y `PROTOCOLO.sha256`, como se espera desde la versión 1.7 del protocolo, y `python -m arbitraje.congelado entradas` dice que ninguna entrada de los contrastes ha cambiado. Las tablas de `datos/` tienen la huella que tenían cuando las leyó el 007. Límite: quien lea el repositorio no puede repetirla, porque esas tablas no están en git. Están sus huellas, en `entradas.csv`.
+
+**2. Segunda fuente** (`por_fuente.csv`). Solo dos fuentes traen todos los partidos: football-data.co.uk, de la que salen nuestras cifras, y los eventos de Sportmonks. Las otras tres no dan cifra: las estadísticas de Sportmonks traen las expulsiones de 114 de los 494 partidos de cada club, el volcado de Transfermarkt trae 228 de esos partidos y el European Soccer Database, 304.
+
+- Expulsiones: las dos fuentes dan casi lo mismo. Saldo del Barcelona, +44 y +43; del Real Madrid, +3 y +3 (494 partidos). En los Clásicos, 5 y 5 del Barcelona, y 9 y 8 del Real Madrid (26 partidos). La unidad que separa los dos saldos del Barcelona cuadra con lo que ya anotaba `analisis/006-contrastes/cotejo_del_club.csv`: en el periodo A, una expulsión de un rival que football-data.co.uk cuenta y Sportmonks no.
+- Amarillas: no dan lo mismo. Saldo del Barcelona, +482 con football-data.co.uk y +525 con Sportmonks; del Real Madrid, +261 y +288 (494 partidos). Era de esperar: las dos fuentes no cuentan igual las amarillas, y en La Liga coinciden partido a partido en el 84,82 % (`analisis/002-cotejo-fuentes/README.md`). No se ha mirado de dónde sale la diferencia en estos dos clubes.
+- No hay tercera fuente completa para estos años, y la del vídeo no la tenemos.
+
+**3. Comparaciones múltiples.** No hay probabilidad que corregir: ninguna cifra del cotejo lleva valor p, y no se eligió ningún caso. Las 16 cifras del vídeo están en `objetivos.csv`: se cotejan las 6 que se podían cotejar en parte y se dice por qué no las otras 10. La ventana es una sola y se fijó antes de leer los datos; la de los Clásicos se cambió una vez, de 2021/22 a 2017/18, también antes de leerlos y por la revisión aparte. Los dos contrastes de la entrada llevan la probabilidad corregida de `RESULTADOS.md`. El riesgo que queda está fuera del código: quien cite solo «cabe» o «dentro del rango» elige las lecturas que suenan a coincidencia, y quien cite solo «fuera del rango», la contraria.
+
+**4. Especificaciones alternativas.** No hay modelo que variar. La variante que cabe es la fuente, y en amarillas la cifra cambia con ella.
+
+- La lectura del Barcelona, `fuera_del_rango`, sale de que las cuatro temporadas que faltan tendrían que dar +17,25 por temporada y nuestra temporada más baja da +19: queda fuera por debajo, y por poco.
+- Con Sportmonks nuestros saldos son mayores (+525 y +288), así que a esas cuatro temporadas les quedaría menos: para el Barcelona, menos que los +69 de football-data.co.uk; para el Real Madrid, un saldo negativo, porque +288 pasa de los +278 del vídeo. La lectura con esa fuente no se ha calculado: `por_fuente.csv` no lleva el saldo de cada temporada y no estaba fijado hacerlo. `dentro_del_rango` y `fuera_del_rango` valen para football-data.co.uk.
+- En las dos fuentes la dirección es la misma: por temporada, nuestros saldos de amarillas son más altos que los del vídeo (+37,08 frente a +32,41 el Barcelona y +20,08 frente a +16,35 el Real Madrid, con football-data.co.uk). Las cuatro temporadas que no tenemos tendrían que haber sido más bajas, de media, que las trece que tenemos, o la fuente del vídeo cuenta de otra manera. No sabemos cuál de las dos.
+- No se ha probado ninguna otra ventana.
+
+**5. La explicación inocente más fuerte.**
+
+- De que las cifras se parezcan: las tarjetas son hechos públicos, y quien cuente con datos de partido llega a algo parecido. No dice nada del trato arbitral.
+- De que no sean iguales: no son los mismos partidos. Faltan las temporadas de 2001/02 a 2004/05, que pueden no parecerse a las trece que tenemos, y las copas; y no sabemos cómo cuenta la fuente del vídeo la doble amarilla ni las tarjetas del banquillo. Nuestras dos fuentes ya difieren entre sí en amarillas contando los mismos partidos.
+- De los saldos en sí, como el +482 de amarillas y el +44 de expulsiones del Barcelona en 494 partidos: el estilo. Un equipo que tiene más el balón puede hacer menos faltas y recibir más. Es lo que los contrastes descuentan con el modelo y los comparables: el de expulsiones no rechaza (p corregida 0,3492; puesto 2 de 19) y el de amarillas por falta deja al club en el puesto 13 de 18. El cotejo no añade nada a eso.
+- Del Real Madrid: su saldo de expulsiones en Liga es +3 en 494 partidos y el vídeo da -15 en competiciones nacionales y diecisiete temporadas. Los signos no son los mismos y no tiene por qué haber contradicción: la diferencia tendría que salir de cuatro temporadas de Liga y de las copas, que no tenemos. Del Real Madrid no hay contraste.
+
+**6. Vocabulario.** Las pruebas del README pasan con el resultado y con esta sección, y ninguna frase atribuye intención. El texto no dice que las cifras cuadren ni que no cuadren más allá de su lectura fijada, y cada cifra lleva sus partidos. El vídeo sostiene una tesis: aquí no se recoge ni se discute.
+
+**Lo ya visto.** Ninguna de nuestras seis cifras reproduce un recuento de las secciones 7 y 8 de `docs/hechos-verificados.md`: los que dan expulsiones de estos dos clubes (n.º 1, 2, 14, 16, 17 y 19) son de otras ventanas. Hay una coincidencia entre terceros, que no es nuestra: restando las expulsiones propias del Barcelona de las de sus rivales en el n.º 17 (competiciones nacionales, de 2003 a 2021) sale +73, el mismo saldo que da el vídeo para otro periodo, de 2001/02 a 2017/18. No sabemos si es casualidad o si las dos cifras vienen de la misma cuenta. No se ha cotejado.
+
+**Veredicto: publicable con salvedades.** Las cifras se sostienen como recuentos, se reproducen y el texto no les hace decir más. Lo que se publica es el cotejo en el repositorio: no hay hilo. Las salvedades tienen que ir en lo que se publique:
+
+- No es un contraste: no hay modelo, ni comparables, ni probabilidad. Ningún contraste rechaza, y eso va lo primero.
+- Que las cifras se parezcan no respalda la sospecha, y que no sean iguales no la desmiente.
+- Ninguna cifra del vídeo se reproduce: faltan cuatro temporadas y las copas, y 10 de sus 16 cifras no se cotejan.
+- En amarillas la cifra depende de la fuente, y no sabemos cómo cuenta la del vídeo: `dentro_del_rango` y `fuera_del_rango` valen para football-data.co.uk.
+- La lectura de los Clásicos descansa en una suposición sobre hasta cuándo cuenta el vídeo.
+- Del Real Madrid no hay contraste: de sus cifras solo se da el recuento.
+- No constan la dirección ni la fecha del vídeo. El autor dice que lo vio después de las tres ejecuciones únicas, y el cotejo se hizo sabiendo ya que ningún contraste rechaza.
 
 ## Cómo se reproduce
 
