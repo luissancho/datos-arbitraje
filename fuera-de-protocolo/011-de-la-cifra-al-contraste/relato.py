@@ -182,7 +182,7 @@ NOMBRES_DE_LADO = {
 def _entero(valor: object) -> str:
     """Un recuento, sin decimales y con punto en los millares."""
     if float(valor) != int(float(valor)):
-        raise FraseFalsa(f"{valor} no es un recuento")
+        raise FraseFalsa("un recuento no es un número entero")
     return f"{int(float(valor)):,}".replace(",", ".")
 
 
@@ -205,7 +205,7 @@ def _probabilidad(valor: object) -> str:
     """Una probabilidad con cuatro decimales; se detiene si redondeada cambia de lado de 0,05."""
     escrita = _decimal(valor, 4)
     if (float(valor) < familias.Q) != (float(escrita.replace(",", ".")) < familias.Q):
-        raise FraseFalsa(f"{valor} redondeada no queda al mismo lado de 0,05")
+        raise FraseFalsa("una probabilidad redondeada no queda al mismo lado de 0,05")
     return escrita
 
 
@@ -213,13 +213,13 @@ def _fraccion(valor: object) -> str:
     """Un valor p mínimo, que es uno entre un entero, escrito así."""
     entre = round(1 / float(valor))
     if not math.isclose(1 / entre, float(valor), rel_tol=1e-9):
-        raise FraseFalsa(f"{valor} no es uno entre un entero")
+        raise FraseFalsa("un valor p mínimo no es uno entre un entero")
     return f"1 entre {_entero(entre)}"
 
 
 def _cierto(valor: object, de_que: str) -> bool:
     if str(valor) not in ("True", "False"):
-        raise FraseFalsa(f"{de_que} no dice ni sí ni no: {valor!r}")
+        raise FraseFalsa(f"{de_que} no dice ni sí ni no")
     return str(valor) == "True"
 
 

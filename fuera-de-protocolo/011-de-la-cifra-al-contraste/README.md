@@ -122,3 +122,15 @@ Lo escribe el código en la ejecución única, entre las dos marcas.
 
 <!-- escalera:inicio -->
 <!-- escalera:fin -->
+
+## Cómo se reproduce
+
+```bash
+pytest fuera-de-protocolo
+python fuera-de-protocolo/011-de-la-cifra-al-contraste/de_la_cifra.py --ensayo
+python fuera-de-protocolo/011-de-la-cifra-al-contraste/de_la_cifra.py --fecha AAAA-MM-DD --commit XXXXXXX
+```
+
+El ensayo hace el cálculo entero y no escribe nada: solo dice nueve recuentos (hechos, con celda, con contraste, sin referencia, con menos partidos que su ventana, con tiros, familias, filas de clubes y entradas). Con la fecha y el commit de la ejecución, que están en `escalera.csv`, la tercera orden no debe cambiar ningún fichero. Se reproduce con las salidas ya en un commit: con un cambio sin commit en el README, que lleva lo fijado, no se ejecuta. Hacen falta `datos/ciego/` y `datos/modelo/`, que no están en git.
+
+No necesita el protocolo de la versión 1.6: admite, como el 010, que `PROTOCOLO.md` y `PROTOCOLO.sha256` difieran de la etiqueta `metodo-v1.0`. Lee las tablas publicadas del 006, del 007, del 009 y del 010, así que en el orden de reproducción va después de ellos. Marcar un hilo no la cambia: de `analisis/006-contrastes/resultados.csv` y de `barrido/009-barrido/celdas.csv` guarda en `entradas.csv` la huella del contenido sin la columna `publicado`.

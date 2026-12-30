@@ -159,6 +159,9 @@ python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py          
 python fuera-de-protocolo/007-cotejo-de-terceros/cotejo_de_terceros.py --fecha AAAA-MM-DD --commit XXXXXXX   # la reproduce: no debe cambiar ningún fichero
 git checkout HEAD -- PROTOCOLO.md PROTOCOLO.sha256          # después de reproducir el 006 o el 007: el protocolo vigente
 python fuera-de-protocolo/010-cotejo-real-madrid-tv/cotejo_rmtv.py --fecha 2026-12-30 --commit 0ea9bd6   # reproduce el cotejo con el vídeo de Real Madrid TV: no debe cambiar ningún fichero; vale con el protocolo vigente
+python fuera-de-protocolo/011-de-la-cifra-al-contraste/de_la_cifra.py --ensayo   # ensayo mudo del análisis 011; solo nueve recuentos; pide el visto bueno de Luis
+python fuera-de-protocolo/011-de-la-cifra-al-contraste/de_la_cifra.py            # la ejecución única del 011; solo tras el ensayo y con el visto bueno de Luis
+python fuera-de-protocolo/011-de-la-cifra-al-contraste/de_la_cifra.py --fecha AAAA-MM-DD --commit XXXXXXX   # la reproduce: no debe cambiar ningún fichero; vale con el protocolo vigente
 pytest exploratorio                                 # las pruebas de lo exploratorio (árbitros)
 python exploratorio/008-arbitros/comprobaciones.py   # cobertura, identidades, equilibrio, nivel, potencia y suelo; solo agregados; --solo NOMBRE repite una
 python exploratorio/008-arbitros/identidad.py lista  # claves candidatas a ser un mismo árbitro; la lista, fuera de git, la mira Luis
@@ -177,7 +180,7 @@ python barrido/009-barrido/congelado_barrido.py anotar      # antes de la etique
 python barrido/009-barrido/congelado_barrido.py comprobar   # la fase 4, el 008, el barrido y sus entradas son los de sus etiquetas
 python barrido/009-barrido/ejecucion.py              # la ejecución única del barrido; solo tras la etiqueta y con el visto bueno de Luis; --fecha la reproduce
 pytest publicaciones                                 # las pruebas de publicaciones/
-# Reproducir con hilos ya publicados, en este orden: el 006 y el 007 con el protocolo v1.6, el protocolo vigente, el 010, el 008 si toca y al final marcar.py --aplicar
+# Reproducir con hilos ya publicados, en este orden: el 006 y el 007 con el protocolo v1.6, el protocolo vigente, el 010, el 011, el 008 si toca y al final marcar.py --aplicar
 ```
 
 ## Convenciones

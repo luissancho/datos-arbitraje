@@ -10,23 +10,7 @@ from arbitraje import correccion
 BARCELONA, LIGA = "FC Barcelona", "ES1"
 
 
-def _filas(**de_la_suya) -> list[dict]:
-    """Las doce celdas del plan; las once con valor p forman la rejilla."""
-    suyas = [
-        ("penaltis", 2013, 2015, 0.20, 0.1), ("penaltis", 2014, 2016, 0.01, 0.1),
-        ("penaltis", 2015, 2017, 0.004, 0.1), ("penaltis", 2018, 2020, 0.50, -0.1),
-        ("penaltis", 2016, 2018, 0.30, 0.1), ("penaltis", 2015, 2015, 0.03, 0.1),
-        ("expulsiones", 2015, 2017, 0.30, 0.1), ("faltas", 2015, 2017, None, 0.1),
-    ]  # fmt: skip
-    filas = [datos.celda(BARCELONA, LIGA, *una) for una in suyas]
-    filas[2] = {**filas[2], **de_la_suya}
-    return [
-        *filas,
-        datos.celda("Otro", LIGA, "penaltis", 2015, 2017, 0.002, -0.1),
-        datos.celda("Otro", LIGA, "penaltis", 2014, 2016, 0.60, 0.1),
-        datos.celda("Tercero", "EN1", "penaltis", 2015, 2017, 0.90, 0.1),
-        datos.celda("Tercero", "EN1", "faltas", 2015, 2015, 0.40, 0.1),
-    ]
+_filas = datos.filas_de_familias
 
 
 def _la_suya(celdas: pd.DataFrame, desde: int = 2015, hasta: int = 2017) -> pd.Series:
