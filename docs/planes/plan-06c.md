@@ -646,3 +646,17 @@ Un revisor aparte repasó el código de la parte I contra este plan, sin datos y
 **Cómo queda.** 135 pruebas en la carpeta del 011 y 301 con `pytest fuera-de-protocolo`; las 693, 185, 88 y 198 de siempre pasan, `ruff` está limpio, `congelado comprobar` señala solo `PROTOCOLO.md` y `PROTOCOLO.sha256`, y `congelado_arbitros.py comprobar` y `congelado_barrido.py comprobar` siguen en verde. Nadie ha ejecutado `de_la_cifra.py`, ni en ensayo.
 
 **Lo que Luis tiene que ver en la puerta 2.** Los cuatro cambios respecto al texto que aprobó (puntos 1, 2, 21 y 22), las familias tal como quedaron (punto 8) y las guardias añadidas (puntos 6 a 14 y 19 a 20); y después, aparte, si se sube `dev` con lo fijado y si se leen los datos reales.
+
+## Adenda de la parte II: puerta 2, ejecución y auditoría (30 de diciembre de 2026)
+
+**Puerta 2.** Claude preguntó tres cosas por separado, con opciones cerradas, y Luis contestó las tres con la recomendada: da por buenos el texto fijado y las familias tal como quedaron, con los cuatro cambios de la adenda de la parte I (puntos 1, 2, 21 y 22); se sube `dev` con lo fijado antes de ejecutar; y se leen los datos reales con el ensayo mudo y, solo si sale limpio, con la ejecución única.
+
+**Lo que Claude decidió al ejecutar.**
+
+1. Se subió exactamente lo que Luis tenía delante al aprobar (once commits, hasta `8337a72`), y la ejecución se hizo con ese mismo commit, ya público. La anotación de la puerta 2 en el estado va después, con el resultado, para no meter un commit sin subir entre lo fijado y lo ejecutado.
+2. Que no había otra sesión en la carpeta se comprobó con los procesos: las otras dos sesiones abiertas trabajaban en otro repositorio.
+3. Del ensayo y de la ejecución se enseñó solo la salida del script y, de haber fallado, el nombre de la clase del error.
+4. Las secciones «Ejecución» y «Auditoría» del README las rellenó un guion de usar y tirar, sin versionar, que copia cada cifra de `escalera.csv`, `familias.csv`, `clubes.csv` y las tablas del 006, el 007 y el 010, escritas con las funciones de `relato.py`, y que se detiene si una comparación de las que la auditoría afirma no es cierta. No calcula ninguna cifra.
+5. La auditoría añade un párrafo que el plan no pedía, «Lo que enseña la escalera», porque es la pregunta de Luis que dio origen al plan: se contesta solo con cifras ya escritas y con comparaciones comprobadas.
+
+**Lo que se encontró después de ejecutar.** En una de las siete cifras el texto escribe «20,9 y 21,0» dos medias que son la misma (20,95): las dos sumas se hacen en coma flotante y, con un decimal, cada una cae a un lado. Es un fallo de redondeo de `relato._decimal`, que ni las pruebas ni la revisión aparte vieron. No cambia ninguna otra cifra ni ninguna tabla. Está anotado en la auditoría, y corregirlo (con su prueba, repitiendo la ejecución y con fe de erratas, como dice el punto 14 del método) lo decide Luis en la puerta 3.
