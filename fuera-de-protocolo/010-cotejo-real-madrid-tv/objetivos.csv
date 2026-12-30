@@ -1,0 +1,17 @@
+grafico,titulo,periodo,ambito,club,clave,cifra,unidad,rotulo,cotejo,medida,motivo
+1,Saldo superioridad/inferioridad numérica,2001/02–2017/18,no lo dice,Real Madrid,ES-real-madrid,-147,minutos,BeSoccer Pro,no,,sin el minuto de cada expulsión
+1,Saldo superioridad/inferioridad numérica,2001/02–2017/18,no lo dice,FC Barcelona,ES-barcelona,1114,minutos,BeSoccer Pro,no,,sin el minuto de cada expulsión
+2,Saldo arbitral de expulsiones,1984/85–2000/01,competiciones nacionales,Real Madrid,ES-real-madrid,22,expulsiones,BeSoccer Pro,no,,sin expulsiones de esos años
+2,Saldo arbitral de expulsiones,1984/85–2000/01,competiciones nacionales,FC Barcelona,ES-barcelona,21,expulsiones,BeSoccer Pro,no,,sin expulsiones de esos años
+2,Saldo arbitral de expulsiones,2001/02–2017/18,competiciones nacionales,Real Madrid,ES-real-madrid,-15,expulsiones,BeSoccer Pro,en_parte,saldo_expulsiones,solo la Liga de 2005/06 a 2017/18
+2,Saldo arbitral de expulsiones,2001/02–2017/18,competiciones nacionales,FC Barcelona,ES-barcelona,73,expulsiones,BeSoccer Pro,en_parte,saldo_expulsiones,solo la Liga de 2005/06 a 2017/18
+3,Saldo de amarillas en Liga,2001/02–2017/18,Liga,FC Barcelona,ES-barcelona,551,amarillas,,en_parte,saldo_amarillas,13 de las 17 temporadas
+3,Saldo de amarillas en Liga,2001/02–2017/18,Liga,Real Madrid,ES-real-madrid,278,amarillas,,en_parte,saldo_amarillas,13 de las 17 temporadas
+4,Goles anulados en Liga,2001/02–2017/18,Liga,FC Barcelona,ES-barcelona,69,goles,BeSoccer Pro,no,,sin goles anulados
+4,Goles anulados en Liga,2001/02–2017/18,Liga,Real Madrid,ES-real-madrid,96,goles,BeSoccer Pro,no,,sin goles anulados
+4,Goles anulados en Liga,2001/02–2017/18,Liga,Bayern de Múnich,,61,goles,BeSoccer Pro,no,,sin goles anulados
+4,Goles anulados en Liga,2001/02–2017/18,Liga,Manchester City,,38,goles,BeSoccer Pro,no,,sin goles anulados
+4,Goles anulados en Liga,2001/02–2017/18,Liga,Inter de Milán,,69,goles,BeSoccer Pro,no,,sin goles anulados
+4,Goles anulados en Liga,2001/02–2017/18,Liga,Paris Saint-Germain,,62,goles,BeSoccer Pro,no,,sin goles anulados
+5,Expulsiones en Clásicos,desde el año 2000,no lo dice,FC Barcelona,ES-barcelona,12,expulsiones,BeSoccer Pro,en_parte,expulsiones_en_clasicos,solo los Clásicos de Liga de 2005/06 a 2017/18
+5,Expulsiones en Clásicos,desde el año 2000,no lo dice,Real Madrid,ES-real-madrid,23,expulsiones,BeSoccer Pro,en_parte,expulsiones_en_clasicos,solo los Clásicos de Liga de 2005/06 a 2017/18

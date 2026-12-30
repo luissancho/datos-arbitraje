@@ -1,0 +1,7 @@
+medida,club,clave,liga,desde,hasta,temporadas,partidos,partidos_con_dato,propias,del_rival,cifra_nuestra,por_temporada_nuestra,minimo_de_temporada,maximo_de_temporada,grafico,periodo_del_video,ambito_del_video,temporadas_del_video,cifra_del_video,por_temporada_del_video,resto,temporadas_que_faltan,resto_por_temporada,lectura,fuente_nuestra,fecha,commit
+saldo_amarillas,FC Barcelona,ES-barcelona,ES1,2005/06,2017/18,13,494,494,909,1391,482,37.08,19,63,3,2001/02–2017/18,Liga,17,551,32.41,69,4,17.25,fuera_del_rango,football_data,2026-12-30,0ea9bd6
+saldo_amarillas,Real Madrid,ES-real-madrid,ES1,2005/06,2017/18,13,494,494,1141,1402,261,20.08,-10,47,3,2001/02–2017/18,Liga,17,278,16.35,17,4,4.25,dentro_del_rango,football_data,2026-12-30,0ea9bd6
+saldo_expulsiones,FC Barcelona,ES-barcelona,ES1,2005/06,2017/18,13,494,494,46,90,44,,,,2,2001/02–2017/18,competiciones nacionales,17,73,,29,4,,sin_lectura,football_data,2026-12-30,0ea9bd6
+saldo_expulsiones,Real Madrid,ES-real-madrid,ES1,2005/06,2017/18,13,494,494,76,79,3,,,,2,2001/02–2017/18,competiciones nacionales,17,-15,,-18,4,,sin_lectura,football_data,2026-12-30,0ea9bd6
+expulsiones_en_clasicos,FC Barcelona,ES-barcelona,ES1,2005/06,2017/18,13,26,26,5,,5,,,,5,desde el año 2000,no lo dice,,12,,7,,,cabe,football_data,2026-12-30,0ea9bd6
+expulsiones_en_clasicos,Real Madrid,ES-real-madrid,ES1,2005/06,2017/18,13,26,26,9,,9,,,,5,desde el año 2000,no lo dice,,23,,14,,,cabe,football_data,2026-12-30,0ea9bd6

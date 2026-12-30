@@ -126,6 +126,12 @@ Cifras de clubes de las cinco ligas que el autor conocía antes de ver ninguna c
 
 Luis dijo el 18 de diciembre de 2026, en la puerta 2 del plan 6b y antes de la etiqueta `metodo-barrido-v1.0`, que no conoce otras. La lista está vacía; `barrido/009-barrido/ya_visto.csv` lleva solo las cifras de las secciones 7 y 8 que caen en una celda.
 
+## 11. Llegado al proyecto después de los resultados
+
+Cifras de terceros que el autor trajo al proyecto con los resultados ya ejecutados. Se anotan para que conste qué se ha cotejado y cuándo llegó. De cuándo las vio el autor solo consta lo que aquí se dice, que es su palabra; si alguna la hubiera visto antes de alguna de las tres ejecuciones, las secciones 7 a 10 estarían incompletas para ella y habría que decirlo. Siguen la numeración de las secciones 7 y 8.
+
+N.º 20. Un vídeo de Real Madrid TV, de algo más de dos minutos, con cinco gráficos sobre el FC Barcelona y el Real Madrid: minutos en superioridad numérica, saldo de expulsiones en competiciones nacionales, saldo de amarillas en Liga, goles anulados en Liga (con otros cuatro clubes europeos) y expulsiones en los Clásicos. Cuatro cuentan de 2001/02 a 2017/18 y el quinto, «desde el año 2000»; cuatro llevan el rótulo de BeSoccer Pro. Luis lo dejó en `files/`, que no se sube, el 30 de diciembre de 2026, y dijo ese día cuándo lo vio: primero dijo que después del 8 de diciembre, con el trabajo ya empezado, y, preguntado aparte ese mismo día, ya con este cotejo ejecutado, precisó que fue después del 18 de diciembre de 2026, con las tres ejecuciones únicas (contrastes, árbitros y barrido) ya hechas. Las secciones 7 a 10 no quedan incompletas por él. No constan su dirección ni su fecha de emisión. Sus cifras están en `fuera-de-protocolo/010-cotejo-real-madrid-tv/objetivos.csv` y se ponen al lado de nuestros recuentos en esa carpeta («Fuera de protocolo 2» de `DESVIACIONES.md`).
+
 ## Pendiente antes de sellar el protocolo
 
 - Segunda fuente para las filas marcadas "(una fuente)".
