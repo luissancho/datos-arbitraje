@@ -1,6 +1,7 @@
 """El script del análisis 011, de punta a punta con una raíz de mentira. No lee `datos/`."""
 
 import re
+import warnings
 from datetime import date
 
 import datos_de_prueba_escalera as datos
@@ -117,6 +118,7 @@ def test_el_readme_conserva_lo_fijado_y_gana_el_texto(sitio):
         assert f"**{hecho.descripcion}.**" in dentro
     assert dentro.count(relato.S_SEGUN) == 2
     assert "(n.º 1, 18)" in dentro and "no baja de 1 entre 18" in dentro
+    assert "(n.º 18)" in dentro
     assert "| A-expulsiones-principal | confirmatorio | 2005/06–2017/18 | -0,7500 | 26 |" in dentro
 
 
@@ -162,6 +164,45 @@ def test_ninguna_salida_lleva_codigos(sitio):
     assert _ficheros(carpeta) == antes
     with pytest.raises(escalera.terceros.LlevaCodigos):
         de_la_cifra.ensayo(raiz, carpeta, sal=SAL)
+
+
+@pytest.mark.parametrize(("columna", "donde"), [("tercero", "tabla"), ("descripcion", "texto")])
+def test_un_codigo_solo_en_una_tabla_o_solo_en_el_texto_tambien_detiene(sitio, columna, donde):
+    _, carpeta = sitio
+    hechos = pd.read_csv(carpeta / "hechos.csv", dtype=str, keep_default_na=False)
+    hechos.loc[0, columna] = "Alguien, de " + ciego.codigo("ES-otro", "equipo", SAL)
+    hechos.to_csv(carpeta / "hechos.csv", index=False, lineterminator="\n")
+    antes = _ficheros(carpeta)
+    with pytest.raises(escalera.terceros.LlevaCodigos):
+        _ejecutar(sitio)
+    assert _ficheros(carpeta) == antes
+
+
+def test_lo_ya_visto_se_copia_como_texto(sitio):
+    raiz, carpeta = sitio
+    _cambiar(raiz, CELDAS, "ya_visto", "", _la_de_2015)
+    assert _ejecutar(sitio) == 0
+    readme = (carpeta / "README.md").read_text(encoding="utf-8")
+    assert "(n.º 18)" in readme and "18.0" not in readme and "(n.º 1, 18)" not in readme
+    peldanos = pd.read_csv(carpeta / "escalera.csv", dtype=str, keep_default_na=False)
+    assert peldanos["ya_visto"].tolist() == ["", "18", "", "", "", "", ""]
+
+
+def test_un_fallo_al_escribir_no_deja_nada_a_medias(sitio, monkeypatch):
+    _, carpeta = sitio
+    antes = _ficheros(carpeta)
+    de_verdad, veces = pd.DataFrame.to_csv, []
+
+    def a_la_tercera(tabla, *argumentos, **opciones):
+        veces.append(1)
+        if len(veces) == 3:
+            raise OSError("disco lleno")
+        return de_verdad(tabla, *argumentos, **opciones)
+
+    monkeypatch.setattr(pd.DataFrame, "to_csv", a_la_tercera)
+    with pytest.raises(OSError):
+        _ejecutar(sitio)
+    assert len(veces) == 3 and _ficheros(carpeta) == antes
 
 
 def test_se_reproduce_byte_a_byte(sitio):
@@ -212,7 +253,9 @@ def test_la_huella_no_cambia_al_marcar_un_hilo(tmp_path):
 def test_los_recuentos_del_ensayo(sitio):
     raiz, carpeta = sitio
     antes = _ficheros(carpeta)
-    assert de_la_cifra.ensayo(raiz, carpeta, sal=SAL) == DEL_ENSAYO
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert de_la_cifra.ensayo(raiz, carpeta, sal=SAL) == DEL_ENSAYO
     assert _ficheros(carpeta) == antes
 
 
@@ -276,7 +319,9 @@ def test_el_ensayo_solo_dice_recuentos(orden, capsys):
     hecho, carpeta = orden
     antes = _ficheros(carpeta)
     assert de_la_cifra.main(["--ensayo"]) == 0
-    lineas = capsys.readouterr().out.splitlines()
+    dicho = capsys.readouterr()
+    lineas = dicho.out.splitlines()
+    assert dicho.err == ""
     assert lineas == [f"{nombre}: {cuantos}" for nombre, cuantos in DEL_ENSAYO.items()]
     assert len(lineas) == 9 and all(re.fullmatch(r"[a-z_]+: \d+", linea) for linea in lineas)
     assert _ficheros(carpeta) == antes

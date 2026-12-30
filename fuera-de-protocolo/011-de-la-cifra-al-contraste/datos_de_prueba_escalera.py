@@ -85,8 +85,11 @@ def recuentos(
 ) -> pd.DataFrame:
     """Los recuentos, con las columnas de `datos/ciego/recuentos.parquet`."""
     base = _por_equipo(ligas, temporadas, equipos or {}, factores or {})
+    # Las faltas, siete veces el recuento: quien las tome por las amarillas no saca lo mismo.
     trozos = [
-        base[["id_partido", "equipo", "valor"]].assign(medida=medida, fuente="a_mano")
+        base[["id_partido", "equipo"]].assign(
+            valor=base["valor"] * (7 if medida == "faltas" else 1), medida=medida, fuente="a_mano"
+        )
         for medida in RECUENTOS
     ]
     columnas = ["id_partido", "equipo", "medida", "valor", "fuente"]
@@ -218,7 +221,7 @@ README = (
 # Lo que cambia en la celda de cada hecho que es una celda, para que el texto diga sus avisos.
 DE_LAS_CELDAS = {
     (2015, 2017): {"ya_visto": "1, 18"},
-    (2018, 2020): {"por_clubes": True, "minimo": 1 / 18, "podia_destacar": False},
+    (2018, 2020): {"por_clubes": True, "minimo": 1 / 18, "podia_destacar": False, "ya_visto": "18"},
 }
 
 
@@ -292,6 +295,9 @@ def raiz_de_prueba(base: Path, sal: str) -> tuple[Path, Path]:
             continue
         for magnitud, lado in zip(escalera.DEL_007[hecho.medida], ("favor", "contra"), strict=True):
             del_007.append((hecho.clave_del_cotejo, clave, magnitud, suyo[lado], de_la_ventana))
+    # Los cotejos de verdad traen más clubes: otro, con otras cifras y otros partidos.
+    del_007 += [(objetivo, "ES-otro", magnitud, 99, 5) for objetivo, _, magnitud, *_ in del_007]
+    del_010 += [(medida, "ES-otro", 99, 99, 5) for medida, *_ in del_010]
 
     tablas = {
         "datos/ciego/partidos.parquet": los_partidos,

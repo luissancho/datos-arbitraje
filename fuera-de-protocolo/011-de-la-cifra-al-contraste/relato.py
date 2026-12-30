@@ -134,7 +134,8 @@ S_FAMILIAS = (
     "independientes: las ventanas de un club comparten temporadas y las de una temporada tienen "
     "un valor p optimista (`barrido/009-barrido/README.md`), y los penaltis por tiro usan el "
     "mismo recuento que los penaltis. Con Benjamini-Hochberg, varias celdas con valores p bajos "
-    "se rebajan unas a otras la p corregida; con Holm, no. Por eso se dan las dos."
+    "se rebajan unas a otras la p corregida; con Holm también, pero menos. Por eso se dan las "
+    "dos."
 )
 
 S_CLUBES = (
@@ -179,22 +180,34 @@ NOMBRES_DE_LADO = {
 }
 
 
+def _numero(valor: object) -> float:
+    """El número que el texto tiene que decir; se detiene si falta o no es finito."""
+    try:
+        numero = float(valor)
+    except (TypeError, ValueError) as error:
+        raise FraseFalsa("falta un número que el texto tiene que decir") from error
+    if not math.isfinite(numero):
+        raise FraseFalsa("un número que el texto tiene que decir no es finito")
+    return numero
+
+
 def _entero(valor: object) -> str:
     """Un recuento, sin decimales y con punto en los millares."""
-    if float(valor) != int(float(valor)):
+    numero = _numero(valor)
+    if numero != int(numero):
         raise FraseFalsa("un recuento no es un número entero")
-    return f"{int(float(valor)):,}".replace(",", ".")
+    return f"{int(numero):,}".replace(",", ".")
 
 
 def _con_signo(valor: object) -> str:
     """Un recuento con su signo; el cero, sin él."""
-    numero = int(float(valor))
+    numero = _numero(valor)
     return ("+" if numero > 0 else "-" if numero < 0 else "") + _entero(abs(numero))
 
 
 def _decimal(valor: object, decimales: int = 1, *, signo: bool = False) -> str:
     """Un decimal con coma y, si se pide, con su signo; el cero, sin él."""
-    escrito = f"{float(valor):,.{decimales}f}"
+    escrito = f"{_numero(valor):,.{decimales}f}"
     if float(escrito.replace(",", "")) == 0:
         escrito = escrito.lstrip("-")
     positivo = float(escrito.replace(",", "")) > 0
@@ -202,17 +215,24 @@ def _decimal(valor: object, decimales: int = 1, *, signo: bool = False) -> str:
 
 
 def _probabilidad(valor: object) -> str:
-    """Una probabilidad con cuatro decimales; se detiene si redondeada cambia de lado de 0,05."""
-    escrita = _decimal(valor, 4)
-    if (float(valor) < familias.Q) != (float(escrita.replace(",", ".")) < familias.Q):
-        raise FraseFalsa("una probabilidad redondeada no queda al mismo lado de 0,05")
-    return escrita
+    """Una probabilidad con cuatro decimales, o con los que hagan falta junto a 0,05.
+
+    Escrita tiene que quedar al mismo lado de 0,05 que sin redondear: si con cuatro decimales
+    cambiaría de lado, se escribe con los que hagan falta para que no cambie.
+    """
+    numero = _numero(valor)
+    for decimales in range(4, 13):
+        escrita = _decimal(numero, decimales)
+        if (numero < familias.Q) == (float(escrita.replace(",", ".")) < familias.Q):
+            return escrita
+    raise FraseFalsa("una probabilidad no se puede escribir al mismo lado de 0,05 que su valor")
 
 
 def _fraccion(valor: object) -> str:
     """Un valor p mínimo, que es uno entre un entero, escrito así."""
-    entre = round(1 / float(valor))
-    if not math.isclose(1 / entre, float(valor), rel_tol=1e-9):
+    numero = _numero(valor)
+    entre = round(1 / numero) if numero > 0 else 0
+    if entre < 1 or not math.isclose(1 / entre, numero, rel_tol=1e-9):
         raise FraseFalsa("un valor p mínimo no es uno entre un entero")
     return f"1 entre {_entero(entre)}"
 

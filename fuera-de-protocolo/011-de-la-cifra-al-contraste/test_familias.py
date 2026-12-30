@@ -40,6 +40,18 @@ def test_cuantas_celdas_tiene_cada_una():
     assert _corregidas()["celdas"].tolist() == [1, 3, 5, 6, 7, 7, 7, 9, 11]
 
 
+def test_un_club_con_el_mismo_nombre_en_otra_liga_no_es_el_club():
+    filas = [
+        *_filas(),
+        datos.celda(BARCELONA, "EN1", "penaltis", 2013, 2015, 0.0001, 0.1),
+        datos.celda(BARCELONA, "EN1", "expulsiones", 2015, 2015, 0.0001, 0.1),
+    ]
+    celdas = datos.celdas(filas)
+    assert familias.corregidas(celdas, _la_suya(celdas))["celdas"].tolist() == [
+        1, 3, 5, 6, 7, 7, 7, 9, 13,
+    ]  # fmt: skip
+
+
 def test_la_del_periodo_deja_fuera_la_ventana_a_caballo():
     celdas = datos.celdas(_filas())
     suyas = familias.miembros(celdas, _la_suya(celdas), "club_medida_ventana_periodo")

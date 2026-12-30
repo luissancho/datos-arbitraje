@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute:** en la propia sesión, tarea a tarea, con la skill superpowers:executing-plans. Los pasos llevan casilla (`- [ ]`). Lee antes las decisiones de Luis y las precisiones: ninguna tarea las repite.
 
-**Estado:** escrito el 30 de diciembre de 2026, después de las tres ejecuciones únicas (contrastes, árbitros y barrido) y de los dos cotejos de cifras de terceros (007 y 010). Antes de escribirlo, Luis decidió con la opción recomendada tres cosas que el plan ya no pregunta (D1 a D3) y, con el plan escrito, otras dos que se le preguntaron aparte (D4 y D6). Un revisor aparte lo repasó ese día contra el protocolo y el código, sin datos: «listo con arreglos», y los arreglos están dentro (última sección). **Luis pasó la puerta 1 ese mismo día** («Aprobado, empieza.»). Lo que Claude decida al ejecutar irá en una adenda, al final.
+**Estado:** escrito el 30 de diciembre de 2026, después de las tres ejecuciones únicas (contrastes, árbitros y barrido) y de los dos cotejos de cifras de terceros (007 y 010). Antes de escribirlo, Luis decidió con la opción recomendada tres cosas que el plan ya no pregunta (D1 a D3) y, con el plan escrito, otras dos que se le preguntaron aparte (D4 y D6). Un revisor aparte lo repasó ese día contra el protocolo y el código, sin datos: «listo con arreglos», y los arreglos están dentro (última sección). **Luis pasó la puerta 1 ese mismo día** («Aprobado, empieza.»). **La parte I está hecha** (30 de diciembre de 2026), sin leer ningún dato real: lo que Claude decidió al ejecutarla, y lo que cambió con la revisión aparte del código, está en la adenda, al final.
 
 **Objetivo:** describir, peldaño a peldaño, qué le pasa a cada una de siete cifras en bruto del FC Barcelona que publican terceros cuando pasa por el método del protocolo: cuánto del saldo es lo esperable para un equipo de su fuerza, dónde queda entre sus comparables, qué dice el contraste de su periodo y cuánto depende la corrección por comparaciones múltiples de entre cuántas celdas se elija. No contrasta nada y no puede confirmar nada.
 
@@ -123,7 +123,7 @@ Lo que este plan fija y Luis aprueba con él. Todo queda escrito en el README de
 Lo que más fácil puede salir mal sin que ninguna prueba obvia lo vea. Cada uno tiene su prueba en la tarea que se indica.
 
 1. **El lado cambiado.** En expulsiones y amarillas, `favor` es lo del rival. Con el sentido al revés la escalera sale con el signo contrario y nada se detiene, salvo en los hechos que tienen fila copiada. Tarea 3.
-2. **El campo del rival.** La media del rival es la del campo contrario al del club. Con el mismo campo, el saldo medio deja de ser cero sin motivo. Tarea 3.
+2. **El campo del rival.** La media del rival es la del campo contrario al del club. Con el mismo campo, el saldo medio saldría siempre cero, también cuando el club juega más partidos en un campo que en el otro. Tarea 3.
 3. **El corte de fecha.** Inclusivo, solo en la última temporada, igual con fecha que con fecha y hora. Tarea 3.
 4. **Una familia mal contada.** Celdas sin valor p dentro de la cuenta, la celda del hecho fuera de su propia familia, o la familia del periodo que deja pasar una ventana a caballo de 2017/18 y 2018/19. Tarea 5.
 5. **Una frase que la tabla no respalda.** «Ninguno rechaza», el veredicto de la celda o los recuentos de familias por debajo de 0,05 con una tabla que dice otra cosa; o un código de la capa ciega en una salida o en un mensaje de error. Tarea 6.
@@ -247,7 +247,7 @@ Según entre cuántas celdas se elija, la p corregida de esa celda:
 |---|---|---|---|---|
 | {nombre} | {celdas} | {p_bh} | {p_holm} | {podia_sola} |
 
-Con Benjamini-Hochberg queda por debajo de 0,05 en {n_bh} de las {total} familias; con Holm, en {n_holm}. Solo la última, la rejilla entera, se fijó antes de ver ninguna celda. Las demás se escriben aquí con las cifras ya a la vista: enseñan cuánto depende el resultado de la familia, y ninguna da un veredicto. Las celdas de una familia no son independientes: las ventanas de un club comparten temporadas y las de una temporada tienen un valor p optimista (`barrido/009-barrido/README.md`), y los penaltis por tiro usan el mismo recuento que los penaltis. Con Benjamini-Hochberg, varias celdas con valores p bajos se rebajan unas a otras la p corregida; con Holm, no. Por eso se dan las dos.
+Con Benjamini-Hochberg queda por debajo de 0,05 en {n_bh} de las {total} familias; con Holm, en {n_holm}. Solo la última, la rejilla entera, se fijó antes de ver ninguna celda. Las demás se escriben aquí con las cifras ya a la vista: enseñan cuánto depende el resultado de la familia, y ninguna da un veredicto. Las celdas de una familia no son independientes: las ventanas de un club comparten temporadas y las de una temporada tienen un valor p optimista (`barrido/009-barrido/README.md`), y los penaltis por tiro usan el mismo recuento que los penaltis. Con Benjamini-Hochberg, varias celdas con valores p bajos se rebajan unas a otras la p corregida; con Holm también, pero menos. Por eso se dan las dos.
 
 Clubes con alguna ventana de {k} temporadas de {medida} con un valor p igual o menor, sin contar al FC Barcelona: en La Liga, {con} de {clubes} ({a_favor} con el efecto a favor y {en_contra} en contra); en las cinco ligas, {con} de {clubes} ({a_favor} y {en_contra}). Entre los clubes que tienen tantas ventanas de esas como el que más de su liga: {con} de {clubes} en La Liga y {con} de {clubes} en las cinco. Es un recuento, no una probabilidad: la medida y la longitud vienen de la cifra del tercero, no de un criterio fijado antes, y las ventanas de un mismo club comparten temporadas.
 ```
@@ -596,3 +596,53 @@ Un revisor que solo leyó ficheros versionados, sin abrir `datos/` ni calcular n
 6. Los clubes con alguna ventana igual de extrema se cuentan por liga y club, y el texto dice que el recuento no es una probabilidad.
 7. Los cinco contrastes citados se comprueban contra `RESULTADOS.md` con una función propia, y la frase de que ninguno rechaza mira toda la tabla.
 8. Menores: las pruebas se lanzan carpeta a carpeta; `test_hechos_escalera.py`, para no chocar con `tests/test_hechos.py`; la convención del signo y del puesto; los años sin dato de cada medida; `familias.corregidas`, para no pisar `arbitraje.tabla`; las columnas de `escalera.csv`; los recuentos del ensayo; la raíz de mentira de la tarea 7; y el formato de la anotación de `DESVIACIONES.md`.
+
+## Adenda de la parte I: lo que Claude decidió al ejecutar (30 de diciembre de 2026)
+
+Las tareas 1 a 7 están hechas, sin leer ningún dato real, en siete commits locales de `dev` (de `71a01db` a `2c4ce1c`); la tarea 8, la revisión aparte y sus arreglos, va en el commit siguiente. Lo que el plan dejaba a quien ejecuta, o decía de otra manera, quedó así. Luis lo ve en la puerta 2.
+
+**Lo que cambia algo que el plan decía**
+
+1. **El valor p mínimo de una celda se escribe «1 entre N»,** no con cuatro decimales (precisión 12 y anexo C). Con cuatro decimales el mínimo de una celda que decide con 10.000 conjuntos se quedaría en «0,0001», redondeado, al lado de «0,05 dividido entre m». Si el mínimo de la tabla no es uno entre un entero, el texto se detiene.
+2. **Los recuentos llevan punto en los millares,** como en `RESULTADOS-BARRIDO.md` y en el 007. El plan solo decía «sin decimales».
+3. **`relato.texto(peldanos, corregidas, clubes, contrastes, descripciones)`.** El plan decía `texto(escalera, familias, clubes, contrastes)`: cambian dos nombres para no tapar los módulos `escalera` y `familias`, y se añade la descripción de cada hecho, que `escalera.csv` no lleva.
+4. **`familias.de_las_celdas(celdas, suyas)`** reúne las familias y los clubes de cada hecho con su columna `hecho`. El plan no decía quién lo hacía.
+5. **«Cómo se reproduce» va al final del README,** como en el 010.
+
+**Guardias que el plan no nombraba**
+
+6. Un hecho con corte de fecha y con referencia distinta de «ninguna» es inválido: una celda o un contraste no tienen corte.
+7. Del 007 se leen las magnitudes `penaltis_favor` y `penaltis_contra`, o `expulsiones_rival` y `expulsiones_propias`, y se exige que los dos lados cuenten los mismos partidos; del 010, `del_rival` y `propias`. Un hecho de amarillas no puede salir del 007.
+8. La familia `club_principales` no existe para una celda cuya medida no es penaltis ni expulsiones, igual que la del periodo no existe para una ventana a caballo. Los dos hechos con celda son de penaltis: no cambia nada.
+9. `familias.corregidas` comprueba además que la rejilla tiene las `m` celdas que publicó el barrido.
+10. El texto se detiene, además de en los casos del anexo C: si una celda que «no podía destacarse» trae otro veredicto que «no se destaca» o un mínimo por debajo de 0,05 entre `m`; si las familias de un hecho no están en su orden o no acaban en la rejilla, o si otra que la rejilla dice que se fijó antes; si la ventana de la frase de los clubes es de una temporada; si el contraste de un hecho no está en la tabla de arriba; y si los contrastes citados de una medida no cubren los años de un hecho de esa medida.
+11. Qué contrastes cubren una medida sale del identificador del contraste (`A-penaltis-principal` es de penaltis), no de la columna `medida` de la tabla.
+12. La huella «sin publicado» se calcula fila a fila sobre las celdas leídas, sin esa columna, y se detiene si la tabla no la tiene una vez y solo una.
+13. El ensayo mudo pasa por las mismas guardias que la ejecución (lo congelado y los cambios sin commit) y hace todas las comprobaciones del texto (marcas, `RESULTADOS.md`, códigos y vocabulario): la ejecución única no puede detenerse por nada que el ensayo no haya visto.
+14. Los mensajes de error del texto no llevan el valor que falla, para que un ensayo que se detenga no enseñe ninguna cifra.
+
+**De cómo se ejecutó**
+
+15. Se trabajó en `dev`, en la carpeta de siempre y sin worktree: `datos/` no está en git.
+16. Las frases de `relato.py` no se copiaron a mano: un guion de usar y tirar, sin versionar, las sacó del anexo C y las partió en líneas. No calcula nada, y una prueba comprueba que cada constante está, letra a letra, en los anexos B y C.
+17. En la raíz de mentira de las pruebas, la tabla con tiros se hace con los recuentos al doble, para que su efecto no sea el del modelo principal; la celda del primer hecho lleva «Lo ya visto» y la del segundo no podía destacarse, para que el texto de punta a punta diga sus avisos.
+
+**La revisión aparte del código y lo que cambió con ella**
+
+Un revisor aparte repasó el código de la parte I contra este plan, sin datos y sin tocar el repositorio: hizo unos 95 cambios a propósito en una copia para ver si las pruebas los veían. Veredicto: «listo con arreglos», ningún fallo de cálculo. Todo lo que señaló está arreglado, cada cosa con su prueba, antes de leer ningún dato.
+
+18. **Pruebas que faltaban en la media de la liga.** El código estaba bien, pero ninguna prueba habría fallado si la media del rival se tomara del mismo campo que la del club, si se cruzaran los dos lados, si el saldo medio cambiara de signo o si se usara la media de otra temporada: en las tablas de prueba el club jugaba un partido en cada campo y todo se compensaba. Hay tres pruebas nuevas (un solo partido en casa, dos temporadas con medias distintas, y amarillas con las faltas a siete veces el recuento para que nadie las confunda) y otra del efecto cuando falta un partido en el modelo.
+19. **La tabla del barrido se lee entera y con «Lo ya visto» como texto.** Leída por trozos, pandas podía tomar un «18» suelto por el número 18,0 y el texto habría dicho «(n.º 18.0)», con un aviso en la salida de errores también en el ensayo mudo. La raíz de mentira lleva ahora una celda con un solo número, y el ensayo de las pruebas falla con cualquier aviso.
+20. **Un valor que no es un número detiene la ejecución.** Si en los partidos de un hecho la tabla del modelo trae un valor no finito, si lo publicado no trae un efecto que comparar, o si el texto tiene que escribir un número que falta o no es finito. Antes, un valor así habría pasado las comparaciones con tolerancia sin hacer saltar ninguna.
+21. **Una probabilidad pegada a 0,05 ya no detiene el texto** (cambia el punto 10 de esta adenda tal como estaba y la precisión 12): se escribe con cuatro decimales y, si así escrita cambiaría de lado de 0,05, con los que hagan falta para que no cambie (0,04996 y no 0,0500). El revisor avisó de que es un estado legítimo de las p corregidas de las familias, que son nuevas, y de que una ejecución única no debe detenerse por él.
+22. **La frase de Holm del anexo C cambió después de que Luis aprobara el texto,** antes de leer ningún dato. Decía «con Holm, no», y no es exacto: con Holm la p corregida de una celda también baja algo cuando otras de su familia tienen valores p menores. Ahora dice «con Holm también, pero menos», que es cierto siempre (el factor de Holm nunca es menor que el de Benjamini-Hochberg). Luis tiene que verla en la puerta 2.
+23. **El README del 011 dice ahora lo que hace el código** en lo que el revisor encontró distinto: los formatos (puntos 1, 2 y 21), que el denominador de los clubes son los que tienen alguna celda con valor p de esa medida y longitud, que la rejilla entera tiene que reproducir las celdas, la p corregida y si podía destacarse, y que la huella sin la columna `publicado` no cambia con otro entrecomillado ni otro fin de línea.
+24. **Otras pruebas que faltaban:** que un fallo al escribir no deja nada a medias; que el rival del modelo es el del partido; que del cotejo solo se leen las filas del club; que un club con el mismo nombre en otra liga no entra en las familias del club; que el contraste de un hecho está en la tabla de arriba, que las familias van en su orden y que «por debajo» dice lo que la p; que un contraste repetido detiene el texto; que la comprobación contra `RESULTADOS.md` mira también los comparables y el periodo; y que un código de la capa ciega detiene la ejecución esté solo en una tabla o solo en el texto.
+25. **Corregida una frase de «Focos de revisión»** de este plan, la del foco 2, que estaba al revés: con el mismo campo el saldo medio saldría siempre cero; con el campo contrario no, cuando el club juega más partidos en un campo que en otro.
+26. **Comprobado con cambios a propósito.** Después de los arreglos se hicieron 25 cambios a propósito en una copia temporal de la carpeta, uno cada vez, y las pruebas ven los 25. La copia y su guion están borrados; no leen ningún dato.
+
+**Lo que la revisión no pudo comprobar sin datos reales.** Lo dirá el ensayo mudo, que se detiene sin enseñar ninguna cifra: que los partidos y el efecto de cada hecho son los de su celda o su contraste publicados, y lo que hubo, lo del cotejo; que cada fila del modelo tiene su recuento y ningún valor no finito; y el orden y los tipos de la tabla del barrido de verdad.
+
+**Cómo queda.** 135 pruebas en la carpeta del 011 y 301 con `pytest fuera-de-protocolo`; las 693, 185, 88 y 198 de siempre pasan, `ruff` está limpio, `congelado comprobar` señala solo `PROTOCOLO.md` y `PROTOCOLO.sha256`, y `congelado_arbitros.py comprobar` y `congelado_barrido.py comprobar` siguen en verde. Nadie ha ejecutado `de_la_cifra.py`, ni en ensayo.
+
+**Lo que Luis tiene que ver en la puerta 2.** Los cuatro cambios respecto al texto que aprobó (puntos 1, 2, 21 y 22), las familias tal como quedaron (punto 8) y las guardias añadidas (puntos 6 a 14 y 19 a 20); y después, aparte, si se sube `dev` con lo fijado y si se leen los datos reales.

@@ -64,6 +64,7 @@ RECUENTOS = (
 # Las medidas que tienen en `datos/modelo` la variante con los tiros de los dos equipos.
 CON_TIROS = ("penaltis", "expulsiones")
 DEL_BARRIDO = "barrido/009-barrido/celdas.csv"
+DEL_BARRIDO_COMO = {"dtype": {"ya_visto": str}, "low_memory": False}
 DEL_006 = "analisis/006-contrastes/resultados.csv"
 ENTRADAS = del_007.ENTRADAS
 SinMarcas = del_007.SinMarcas
@@ -152,7 +153,8 @@ def _calcular(raiz: Path, carpeta: Path, sal: str) -> Calculado:
             medida: _leer(raiz, del_modelo.format(medida, "_con_tiros"), entradas)
             for medida in CON_TIROS
         },
-        celdas=_leer(raiz, DEL_BARRIDO, entradas, sin_publicado=True),
+        # Entera y con «Lo ya visto» como texto: por trozos, un «18» suelto se leería como 18,0.
+        celdas=_leer(raiz, DEL_BARRIDO, entradas, sin_publicado=True, **DEL_BARRIDO_COMO),
         resultados=_leer(
             raiz, DEL_006, entradas, sin_publicado=True, dtype=str, keep_default_na=False
         ),

@@ -85,6 +85,45 @@ def test_la_media_no_mezcla_ligas_ni_temporadas():
     assert peldanos["contra_media"] == pytest.approx(5 / 3)
 
 
+def test_con_mas_partidos_en_un_campo_la_media_no_se_compensa():
+    solo_en_casa = Ventana(2015, 2015, date(2016, 2, 2))
+    penaltis = _peldanos(ventana=solo_en_casa)
+    assert penaltis["partidos"] == 1
+    assert penaltis["favor_media"] == pytest.approx(4 / 3)
+    assert penaltis["contra_media"] == pytest.approx(1 / 3)
+    assert penaltis["saldo_media"] == pytest.approx(1)
+    expulsiones = _peldanos("expulsiones", solo_en_casa)
+    assert expulsiones["favor_media"] == pytest.approx(1 / 3)
+    assert expulsiones["contra_media"] == pytest.approx(4 / 3)
+    assert expulsiones["saldo_media"] == pytest.approx(-1)
+
+
+def test_la_media_es_la_de_cada_temporada():
+    de_2014 = {"temporadas": (2014,), "factores": {"ES1": 10}}
+    tablas = {
+        "partidos": [datos.partidos(temporadas=(2014,)), datos.partidos()],
+        "recuentos": [datos.recuentos(**de_2014), datos.recuentos()],
+        "saldos": [datos.saldos("penaltis", **de_2014), datos.saldos("penaltis")],
+    }
+    tablas = {nombre: pd.concat(dos, ignore_index=True) for nombre, dos in tablas.items()}
+    for ventana, media in ((Ventana(2014, 2015), 55 / 3), (Ventana(2015, 2015), 5 / 3),
+                           (Ventana(2014, 2014), 50 / 3)):  # fmt: skip
+        peldanos = _peldanos(ventana=ventana, **tablas)
+        assert peldanos["favor_media"] == pytest.approx(media)
+        assert peldanos["contra_media"] == pytest.approx(media)
+
+
+def test_las_amarillas_no_son_las_faltas():
+    recuentos = datos.recuentos()
+    de_x = (recuentos["id_partido"] == "p1") & (recuentos["equipo"] == "X")
+    assert recuentos.loc[de_x & (recuentos["medida"] == "amarillas"), "valor"].tolist() == [2]
+    assert recuentos.loc[de_x & (recuentos["medida"] == "faltas"), "valor"].tolist() == [14]
+    peldanos = _peldanos("amarillas_por_falta")
+    assert (peldanos["favor"], peldanos["contra"]) == (1, 3)
+    assert peldanos["favor_media"] == pytest.approx(5 / 3)
+    assert peldanos["contra_media"] == pytest.approx(5 / 3)
+
+
 def test_el_corte_es_inclusivo():
     assert _peldanos(ventana=Ventana(2015, 2015, date(2016, 2, 3)))["partidos"] == 2
     con_corte = _peldanos(ventana=Ventana(2015, 2015, date(2016, 2, 2)))
@@ -116,11 +155,33 @@ def test_un_partido_sin_fila_del_modelo_no_cuenta():
     assert (peldanos["partidos"], peldanos["partidos_de_la_ventana"]) == (1, 2)
     assert (peldanos["favor"], peldanos["contra"]) == (2, 0)
     assert peldanos["anomalia"] == pytest.approx(2 - 0.6 + 0.2)
+    assert peldanos["efecto"] == pytest.approx(1.6)
 
 
 def test_se_detiene_si_el_saldo_no_cuadra():
     saldos = datos.saldos("penaltis")
     saldos.loc[(saldos["id_partido"] == "p1") & (saldos["equipo"] == "X"), "anomalia"] += 0.01
+    with pytest.raises(escalera.NoCuadra):
+        _peldanos(saldos=saldos)
+
+
+@pytest.mark.parametrize("columna", ["anomalia", "esperado_propio", "esperado_rival"])
+@pytest.mark.parametrize("valor", [float("nan"), float("inf")])
+def test_se_detiene_con_un_valor_no_finito_en_el_modelo(columna, valor):
+    saldos = datos.saldos("penaltis")
+    saldos.loc[(saldos["id_partido"] == "p1") & (saldos["equipo"] == "X"), columna] = valor
+    with pytest.raises(escalera.NoCuadra):
+        _peldanos(saldos=saldos)
+    with pytest.raises(escalera.NoCuadra):
+        escalera.con_tiros(_hecho(), datos.partidos(), saldos, "X")
+    de_otro = datos.saldos("penaltis")
+    de_otro.loc[(de_otro["id_partido"] == "p3") & (de_otro["equipo"] == "Y"), columna] = valor
+    assert escalera.con_tiros(_hecho(), datos.partidos(), de_otro, "X")["partidos_con_tiros"] == 2
+
+
+def test_se_detiene_si_el_rival_del_modelo_no_es_el_del_partido():
+    saldos = datos.saldos("penaltis")
+    saldos.loc[(saldos["id_partido"] == "p1") & (saldos["equipo"] == "X"), "rival"] = "Z"
     with pytest.raises(escalera.NoCuadra):
         _peldanos(saldos=saldos)
 
@@ -162,7 +223,7 @@ HECHOS = [H_CELDA, H_NINGUNA, H_CONTRASTE, H_AMARILLAS]
 def _celdas(**de_la_suya) -> pd.DataFrame:
     suya = {"puesto": 3, "ya_visto": "1, 18", "por_clubes": True, **de_la_suya}
     return datos.celdas([
-        datos.celda(CLUB, "ES1", "penaltis", 2015, 2015, 0.004, 0.75, **suya),
+        {**datos.celda(CLUB, "ES1", "penaltis", 2015, 2015, 0.004, 0.75), **suya},
         datos.celda(CLUB, "ES1", "penaltis", 2014, 2016, 0.2, 0.1),
         datos.celda(CLUB, "ES1", "expulsiones", 2015, 2015, 0.3, -0.75),
         datos.celda(CLUB, "EN1", "penaltis", 2015, 2015, 0.6, 0.2),
@@ -298,6 +359,30 @@ def test_copia_el_contraste():
 def test_se_detiene_si_el_contraste_no_es_el_suyo(resultados):
     with pytest.raises(escalera.NoCuadra):
         _calcular([H_CONTRASTE], resultados=resultados)
+
+
+def test_se_detiene_si_lo_publicado_no_trae_un_efecto_que_comparar():
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CELDA], celdas=_celdas(efecto=float("nan")))
+    with pytest.raises(escalera.NoCuadra):
+        _calcular([H_CONTRASTE], resultados=_resultados(efecto="nan"))
+
+
+def test_del_cotejo_solo_lee_las_filas_del_club():
+    tablas = _tablas()
+    de_otro = {
+        "del_007": tablas.del_007.assign(clave="ES-tercero", cifra_nuestra=77, partidos=7),
+        "del_010": tablas.del_010.assign(clave="ES-tercero", del_rival=77, propias=77, partidos=7),
+    }
+    con_otro = _tablas(**{
+        nombre: pd.concat([otra, getattr(tablas, nombre)], ignore_index=True)
+        for nombre, otra in de_otro.items()
+    })  # fmt: skip
+    al_reves = {"favor": 1, "contra": 3, "partidos": 2}
+    assert escalera.del_cotejo(H_CELDA, con_otro, CLAVE) == {"favor": 3, "contra": 1, "partidos": 2}
+    assert escalera.del_cotejo(H_NINGUNA, con_otro, CLAVE) == al_reves
+    assert escalera.del_cotejo(H_CONTRASTE, con_otro, CLAVE) == al_reves
+    assert escalera.del_cotejo(H_AMARILLAS, con_otro, CLAVE) == al_reves
 
 
 def test_del_cotejo_dice_los_dos_lados_y_los_partidos():

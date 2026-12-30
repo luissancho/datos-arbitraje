@@ -146,6 +146,9 @@ def filas_del_hecho(
     if (filas["rival"] != filas["rival_del_modelo"]).any():
         raise NoCuadra(f"{hecho.hecho}: el rival del modelo no es el del partido")
     filas = filas.drop(columns="rival_del_modelo")
+    del_modelo = filas[["anomalia", "esperado_propio", "esperado_rival"]].to_numpy(dtype=float)
+    if not np.isfinite(del_modelo).all():
+        raise NoCuadra(f"{hecho.hecho}: el modelo trae un valor que no es un número")
     filas = filas.assign(campo=_campo(partidos, filas["id_partido"], filas["equipo"]))
     filas.attrs["partidos_de_la_ventana"] = len(suyos)
     return filas
@@ -213,7 +216,7 @@ def peldanos(
     contra = _entero(observado[en_contra], hecho.hecho)
     saldo_esperado = float(esperado[a_favor] - esperado[en_contra])
     anomalia = float(filas["anomalia"].sum())
-    if abs((favor - contra) - saldo_esperado - anomalia) > TOLERANCIA:
+    if not abs((favor - contra) - saldo_esperado - anomalia) <= TOLERANCIA:
         raise NoCuadra(f"{hecho.hecho}: el saldo menos lo esperado no es la anomalía del modelo")
     por_lado = hecho.medida in POR_LADO
     return {
@@ -402,7 +405,7 @@ def calcular(
         copia, partidos, efecto = _copiada(hecho, tablas, club)
         if partidos is not None and partidos != suyo["partidos"]:
             raise NoCuadra(f"{hecho.hecho}: lo publicado no cuenta los mismos partidos")
-        if efecto is not None and abs(efecto - suyo["efecto"]) > TOLERANCIA:
+        if efecto is not None and not abs(efecto - suyo["efecto"]) <= TOLERANCIA:
             raise NoCuadra(f"{hecho.hecho}: lo publicado no da el mismo efecto")
         filas.append({
             "hecho": hecho.hecho, "tercero": hecho.tercero, "medida": hecho.medida,

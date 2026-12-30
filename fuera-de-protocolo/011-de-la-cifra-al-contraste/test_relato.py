@@ -166,6 +166,9 @@ def test_se_detiene_si_algun_contraste_rechaza():
         tabla = _contrastes()
         with pytest.raises(relato.FraseFalsa):
             _texto(contrastes=tabla[tabla["id"] != sin_uno])
+    repetido = pd.concat([_contrastes(), _contrastes().iloc[[0]]], ignore_index=True)
+    with pytest.raises(relato.FraseFalsa):
+        _texto(contrastes=repetido)
 
 
 def test_los_contrastes_citados_tienen_que_cubrir_los_anos_de_cada_hecho():
@@ -181,7 +184,8 @@ def test_cuadra_con_los_cinco():
     for contraste in relato.CONTRASTES:
         for columna, valor in (
             ("efecto", "0.5"), ("puesto", "5"), ("veredicto", "descriptivo"), ("partidos", "7"),
-            ("tipo", "otro"), ("p_corregida", "0.9"),
+            ("tipo", "otro"), ("p_corregida", "0.9"), ("comparables", "99"),
+            ("periodo", "2001/02–2017/18"),
         ):  # fmt: skip
             otra = tabla.copy()
             otra.loc[otra["id"] == contraste, columna] = valor
@@ -243,6 +247,12 @@ def test_cada_hecho_dice_su_referencia():
         "arriba."
     )
     assert es_celda not in de_contraste and es_ninguna not in de_contraste
+
+
+def test_el_contraste_de_un_hecho_tiene_que_estar_en_la_tabla_de_arriba():
+    de_otro = {**CONTRASTE, "contraste": "A-expulsiones-sin_publico"}
+    with pytest.raises(relato.FraseFalsa):
+        _texto(_escalera(_fila(**de_otro)))
 
 
 def test_lo_esperado_por_lado_solo_en_penaltis():
@@ -328,6 +338,11 @@ def test_los_recuentos_de_las_familias():
         _texto(corregidas=_familias(fijada_antes=[True] * 9))
     with pytest.raises(relato.FraseFalsa):
         _texto(corregidas=_familias(hecho="otro"))
+    with pytest.raises(relato.FraseFalsa):
+        _texto(corregidas=_familias().iloc[[1, 0, 2, 3, 4, 5, 6, 7, 8]])
+    for columna in ("debajo_bh", "debajo_holm"):
+        with pytest.raises(relato.FraseFalsa):
+            _texto(corregidas=_familias().assign(**{columna: False}))
 
 
 def test_los_clubes_con_alguna_ventana_igual():
@@ -363,16 +378,33 @@ def test_los_numeros_van_con_coma_y_sus_decimales():
         relato._fraccion(0.0003)
     with pytest.raises(relato.FraseFalsa):
         relato._entero(2.5)
+    for sin_numero in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(relato.FraseFalsa):
+            relato._decimal(sin_numero)
+        with pytest.raises(relato.FraseFalsa):
+            relato._entero(sin_numero)
+    with pytest.raises(relato.FraseFalsa):
+        _texto(_escalera(_fila(favor_media=float("nan"))))
 
 
 def test_una_probabilidad_no_cambia_de_lado_al_redondearla():
     assert relato._probabilidad(0.0432) == "0,0432"
     assert relato._probabilidad(0.05) == "0,0500"
     assert relato._probabilidad(1.0) == "1,0000"
-    with pytest.raises(relato.FraseFalsa):
-        relato._probabilidad(0.04996)
-    with pytest.raises(relato.FraseFalsa):
-        _texto(corregidas=_familias(p_holm=[0.0032, 0.0128, 0.0288, 0.04996, 0.2, 0.9, 1, 1, 1]))
+    assert relato._probabilidad(0.050004) == "0,0500"
+    assert relato._probabilidad(0.04996) == "0,04996"
+    assert relato._probabilidad(0.0499996) == "0,0499996"
+    for sin_numero in (float("nan"), float("inf"), None):
+        with pytest.raises(relato.FraseFalsa):
+            relato._probabilidad(sin_numero)
+    con_holm = [0.0032, 0.0128, 0.0288, 0.04996, 0.2, 0.9, 1, 1, 1]
+    pegada = _texto(corregidas=_familias(p_holm=con_holm))
+    assert "| Las ventanas del club de esa medida | 27 | 0,0432 | 0,04996 | sí |" in pegada
+    assert "queda por debajo de 0,05 en 4 de las 9 familias; con Holm, en 4." in pegada
+    pegadas = _escalera(_fila(p_decide=0.04996, p_corregida=0.050004))
+    de_la_celda = _parrafo(_texto(pegadas), "h_celda")
+    assert "un valor p sin corregir de 0,04996 y una p corregida" in de_la_celda
+    assert "entre las 22.816 celdas de 0,0500: no se destaca." in de_la_celda
 
 
 def test_sin_palabras_vetadas_ni_codigos():
